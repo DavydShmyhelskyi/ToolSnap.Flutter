@@ -1,0 +1,87 @@
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+/// Результат перевірки PIN-коду.
+enum PinCheck { correct, wrong, locked }
+
+/// PIN-код для швидкого входу.
+///
+/// Сам PIN не зберігається: у захищеному сховищі лежать лише випадкова сіль
+/// і результат PBKDF2-HMAC-SHA256, тож навіть зі сховища код не відновити
+/// без перебору. Кількість невдалих спроб теж зберігається — перезапуск
+/// застосунку її не скидає.
+class PinService {
+  const PinService([this._storage = const FlutterSecureStorage()]);
+
+  /// Довжина PIN-коду в цифрах.
+  static const length = 4;
+
+  /// Після стількох помилок поспіль PIN більше не приймається.
+  static const maxAttempts = 5;
+
+  static const _hashKey = 'pin_hash';
+  static const _saltKey = 'pin_salt';
+  static const _failedKey = 'pin_failed_attempts';
+  static const _iterations = 20000;
+
+  final FlutterSecureStorage _storage;
+
+  Future<bool> hasPin() async => await _storage.read(key: _hashKey) != null;
+
+  Future<void> setPin(String pin) async {
+    final random = Random.secure();
+    final salt = Uint8List.fromList([
+      for (var i = 0; i < 16; i++) random.nextInt(256),
+    ]);
+    await _storage.write(key: _saltKey, value: base64Encode(salt));
+    await _storage.write(key: _hashKey, value: _derive(pin, salt));
+    await _storage.delete(key: _failedKey);
+  }
+
+  /// Скільки спроб лишилось до блокування.
+  Future<int> attemptsLeft() async => maxAttempts - await _failed();
+
+  /// Перевіряє [pin] і веде лік помилок.
+  Future<PinCheck> verify(String pin) async {
+    final hash = await _storage.read(key: _hashKey);
+    final salt = await _storage.read(key: _saltKey);
+    if (hash == null || salt == null) return PinCheck.locked;
+    if (await _failed() >= maxAttempts) return PinCheck.locked;
+
+    if (_derive(pin, base64Decode(salt)) == hash) {
+      await _storage.delete(key: _failedKey);
+      return PinCheck.correct;
+    }
+    final failed = await _failed() + 1;
+    await _storage.write(key: _failedKey, value: '$failed');
+    return failed >= maxAttempts ? PinCheck.locked : PinCheck.wrong;
+  }
+
+  Future<void> clear() async {
+    await _storage.delete(key: _hashKey);
+    await _storage.delete(key: _saltKey);
+    await _storage.delete(key: _failedKey);
+  }
+
+  Future<int> _failed() async =>
+      int.tryParse(await _storage.read(key: _failedKey) ?? '') ?? 0;
+
+  /// PBKDF2-HMAC-SHA256, один блок (32 байти). Багато ітерацій сповільнюють
+  /// перебір чотиризначного коду, якщо сховище все ж потрапить не в ті руки.
+  static String _derive(String pin, List<int> salt) {
+    final hmac = Hmac(sha256, utf8.encode(pin));
+    var block = hmac.convert([...salt, 0, 0, 0, 1]).bytes;
+    final result = Uint8List.fromList(block);
+    for (var i = 1; i < _iterations; i++) {
+      block = hmac.convert(block).bytes;
+      for (var j = 0; j < result.length; j++) {
+        result[j] ^= block[j];
+      }
+    }
+    return base64Encode(result);
+  }
+}

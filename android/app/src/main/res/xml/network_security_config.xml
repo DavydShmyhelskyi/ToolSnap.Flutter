@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release: лише HTTPS. Debug-збірка підміняє цей файл своїм
+     (src/debug/res/xml), де HTTP дозволено для локального API. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

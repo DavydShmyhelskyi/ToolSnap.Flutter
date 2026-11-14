@@ -1,0 +1,274 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../config/strings.dart';
+import '../../data/models/detection_models.dart';
+import '../../data/models/vehicle_models.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/vehicle_repository.dart';
+import '../../data/services/device_services.dart';
+import '../../utils/result.dart';
+import 'vehicles_view_model.dart';
+
+class FuelLogViewModel extends ChangeNotifier {
+  FuelLogViewModel({
+    required this._auth,
+    required this._vehicles,
+    required this._picker,
+    required this.vehicleId,
+  });
+
+  final AuthRepository _auth;
+  final VehicleRepository _vehicles;
+  final PhotoPickerService _picker;
+  final String vehicleId;
+
+  FuelKind kind = FuelKind.diesel;
+  PickedPhoto? receipt;
+  bool busy = false;
+  String? error;
+
+  void setKind(FuelKind? value) {
+    if (value == null) return;
+    kind = value;
+    notifyListeners();
+  }
+
+  Future<void> pickReceipt({required bool fromCamera}) async {
+    try {
+      final photo = fromCamera
+          ? await _picker.fromCamera()
+          : (await _picker.fromGallery()).firstOrNull;
+      if (photo != null) {
+        receipt = photo;
+        error = null;
+      }
+    } on Exception {
+      error = S.cameraFailed;
+    }
+    notifyListeners();
+  }
+
+  /// Число з поля вводу; кому теж приймаємо як десятковий роздільник.
+  static num? parseNumber(String text) =>
+      num.tryParse(text.trim().replaceAll(',', '.'));
+
+  /// Повертає `true`, якщо запис створено.
+  Future<bool> submit({
+    required num liters,
+    required num amount,
+    int? usage,
+    String? note,
+  }) async {
+    final userId = _auth.user?.id;
+    final photo = receipt;
+    if (userId == null) return false;
+    if (photo == null) {
+      error = S.fuelReceiptRequired;
+      notifyListeners();
+      return false;
+    }
+
+    busy = true;
+    error = null;
+    notifyListeners();
+    final result = await _vehicles.addFuelLog(
+      vehicleId: vehicleId,
+      userId: userId,
+      kind: kind,
+      liters: liters,
+      amount: amount,
+      usage: usage,
+      note: note,
+      receipt: photo,
+    );
+    busy = false;
+    if (result case Err(:final message)) error = message;
+    notifyListeners();
+    return result is Ok;
+  }
+}
+
+/// Запис про заправку з обов'язковим фото чека.
+/// Запис чекає підтвердження адміністратора.
+class FuelLogScreen extends StatefulWidget {
+  const FuelLogScreen({super.key, required this.item});
+
+  final MyVehicleItem item;
+
+  @override
+  State<FuelLogScreen> createState() => _FuelLogScreenState();
+}
+
+class _FuelLogScreenState extends State<FuelLogScreen> {
+  late final FuelLogViewModel _viewModel;
+  final _formKey = GlobalKey<FormState>();
+  final _liters = TextEditingController();
+  final _amount = TextEditingController();
+  final _usage = TextEditingController();
+  final _note = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = FuelLogViewModel(
+      auth: context.read(),
+      vehicles: context.read(),
+      picker: context.read(),
+      vehicleId: widget.item.vehicle.id,
+    );
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    _liters.dispose();
+    _amount.dispose();
+    _usage.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  String? _positive(String? value) {
+    final number = FuelLogViewModel.parseNumber(value ?? '');
+    return number == null || number <= 0 ? S.fuelNumberRequired : null;
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final saved = await _viewModel.submit(
+      liters: FuelLogViewModel.parseNumber(_liters.text)!,
+      amount: FuelLogViewModel.parseNumber(_amount.text)!,
+      usage: int.tryParse(_usage.text.trim()),
+      note: _note.text.trim(),
+    );
+    if (!saved) return;
+    messenger.showSnackBar(const SnackBar(content: Text(S.fuelSaved)));
+    router.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const decimal = TextInputType.numberWithOptions(decimal: true);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text(S.fuelAdd)),
+      body: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (context, _) {
+          final vm = _viewModel;
+          return Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  '${widget.item.title} · ${widget.item.plate}',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<FuelKind>(
+                  initialValue: vm.kind,
+                  decoration: const InputDecoration(labelText: S.fuelKindLabel),
+                  items: [
+                    for (final kind in FuelKind.values)
+                      DropdownMenuItem(
+                        value: kind,
+                        child: Text(S.fuelKind(kind)),
+                      ),
+                  ],
+                  onChanged: vm.setKind,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _liters,
+                  keyboardType: decimal,
+                  decoration: const InputDecoration(labelText: S.fuelLiters),
+                  validator: _positive,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _amount,
+                  keyboardType: decimal,
+                  decoration: const InputDecoration(labelText: S.fuelAmount),
+                  validator: _positive,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _usage,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: S.fuelUsage),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? null
+                      : int.tryParse(value.trim()) == null
+                      ? S.fuelUsageInvalid
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _note,
+                  decoration: const InputDecoration(labelText: S.note),
+                  maxLines: 2,
+                ),
+                const SizedBox(height: 16),
+                Text(S.fuelReceipt, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 8),
+                if (vm.receipt case final receipt?)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.memory(
+                      receipt.bytes,
+                      height: 160,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: vm.busy
+                            ? null
+                            : () => vm.pickReceipt(fromCamera: true),
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        label: const Text(S.camera),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: vm.busy
+                            ? null
+                            : () => vm.pickReceipt(fromCamera: false),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: const Text(S.gallery),
+                      ),
+                    ),
+                  ],
+                ),
+                if (vm.error case final error?) ...[
+                  const SizedBox(height: 12),
+                  Text(error, style: TextStyle(color: theme.colorScheme.error)),
+                ],
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: vm.busy ? null : _submit,
+                  child: const Text(S.fuelSubmit),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  S.fuelApprovalNote,
+                  style: theme.textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

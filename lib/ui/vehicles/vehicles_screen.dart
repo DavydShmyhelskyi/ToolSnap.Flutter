@@ -1,0 +1,402 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../config/strings.dart';
+import '../../data/models/detection_models.dart';
+import '../../data/models/transfer_models.dart';
+import '../../data/models/vehicle_models.dart';
+import '../../routing/routes.dart';
+import '../../utils/json.dart';
+import '../../utils/result.dart';
+import '../core/app_drawer.dart';
+import '../core/widgets.dart';
+import 'vehicles_view_model.dart';
+
+/// Модуль транспорту для працівника: «Мій транспорт», передачі, заправки.
+class VehiclesScreen extends StatefulWidget {
+  const VehiclesScreen({super.key});
+
+  @override
+  State<VehiclesScreen> createState() => _VehiclesScreenState();
+}
+
+class _VehiclesScreenState extends State<VehiclesScreen> {
+  late final VehiclesViewModel _viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = VehiclesViewModel(
+      auth: context.read(),
+      vehicles: context.read(),
+      users: context.read(),
+      locations: context.read(),
+      geolocation: context.read(),
+    )..load();
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<String> Function() action) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = await action();
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Відкриває екран і після повернення оновлює списки.
+  Future<void> _open(String route, {Object? extra}) async {
+    await context.push(route, extra: extra);
+    await _viewModel.load();
+  }
+
+  Future<void> _return(MyVehicleItem item) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final choice = await _viewModel.locationChoice();
+    if (!mounted) return;
+    switch (choice) {
+      case Err(:final message):
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+      case Ok(:final value):
+        final location = await showDialog<Location>(
+          context: context,
+          builder: (context) => _PickDialog<Location>(
+            title: S.vehicleReturnWhere,
+            options: value.locations,
+            // Найближчу локацію пропонуємо першою і підписуємо.
+            label: (l) => l.id == value.nearest?.id
+                ? '${l.name} ${S.nearestMark}'
+                : l.name,
+            emptyText: S.mapNoLocations,
+          ),
+        );
+        if (location != null) {
+          await _run(() => _viewModel.returnVehicle(item, location));
+        }
+    }
+  }
+
+  Future<void> _transfer(MyVehicleItem item) async {
+    final recipient = await showDialog<AppUser>(
+      context: context,
+      builder: (context) => _PickDialog<AppUser>(
+        title: S.chooseRecipient,
+        options: _viewModel.recipients,
+        label: (u) => u.fullName,
+        emptyText: S.noRecipients,
+      ),
+    );
+    if (recipient != null) {
+      await _run(() => _viewModel.transfer(item, recipient));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(S.menuVehicles),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: S.vehiclesMine),
+              Tab(text: S.menuTransfers),
+              Tab(text: S.fuelLogs),
+            ],
+          ),
+        ),
+        drawer: const AppDrawer(),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => _open(Routes.vehicleSearch),
+          icon: const Icon(Icons.search),
+          label: const Text(S.vehicleTake),
+        ),
+        body: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final vm = _viewModel;
+            Widget tab(List<Widget> children) => AsyncBody(
+              loading: vm.loading,
+              error: vm.error,
+              onRefresh: vm.load,
+              child: ListView(
+                // Нижній відступ, щоб кнопка «Взяти» не закривала картки.
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                children: children,
+              ),
+            );
+
+            return TabBarView(
+              children: [
+                tab([
+                  if (vm.mine.isEmpty) const EmptyListMessage(S.noVehicles),
+                  for (final item in vm.mine)
+                    _VehicleCard(
+                      item: item,
+                      enabled: !vm.busy,
+                      onReturn: () => _return(item),
+                      onTransfer: () => _transfer(item),
+                      onFuel: () => _open(Routes.fuelLog, extra: item),
+                    ),
+                ]),
+                tab([
+                  Text(
+                    S.incoming,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  if (vm.incoming.isEmpty) const EmptyListMessage(S.noIncoming),
+                  for (final item in vm.incoming)
+                    _TransferCard(
+                      item: item,
+                      userLine: S.fromUser(item.otherUserName),
+                      actions: [
+                        TextButton(
+                          onPressed: vm.busy
+                              ? null
+                              : () => _run(() => vm.reject(item)),
+                          child: const Text(S.reject),
+                        ),
+                        FilledButton.tonal(
+                          onPressed: vm.busy
+                              ? null
+                              : () => _run(() => vm.accept(item)),
+                          child: const Text(S.accept),
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 16),
+                  Text(
+                    S.outgoing,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  if (vm.outgoing.isEmpty) const EmptyListMessage(S.noOutgoing),
+                  for (final item in vm.outgoing)
+                    _TransferCard(
+                      item: item,
+                      userLine: S.toUser(item.otherUserName),
+                      actions: [
+                        if (item.transfer.status == TransferStatus.pending)
+                          TextButton(
+                            onPressed: vm.busy
+                                ? null
+                                : () => _run(() => vm.cancel(item)),
+                            child: const Text(S.cancelTransfer),
+                          ),
+                      ],
+                    ),
+                ]),
+                tab([
+                  if (vm.fuelLogs.isEmpty) const EmptyListMessage(S.noFuelLogs),
+                  for (final item in vm.fuelLogs) _FuelLogTile(item: item),
+                ]),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _VehicleCard extends StatelessWidget {
+  const _VehicleCard({
+    required this.item,
+    required this.enabled,
+    required this.onReturn,
+    required this.onTransfer,
+    required this.onFuel,
+  });
+
+  final MyVehicleItem item;
+  final bool enabled;
+  final VoidCallback onReturn;
+  final VoidCallback onTransfer;
+  final VoidCallback onFuel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final overdue = item.assignment.isOverdue;
+    final due = item.assignment.dueAt;
+
+    return Card(
+      color: overdue ? colors.errorContainer : null,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                ToolThumbnail(photo: item.photo, size: 72),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.title, style: theme.textTheme.titleMedium),
+                      Text(item.category),
+                      Text(item.plate, style: theme.textTheme.titleSmall),
+                      if (due != null)
+                        Text(
+                          S.dueAt(formatDateTime(due)),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      if (overdue)
+                        Text(
+                          S.overdue,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colors.error,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              spacing: 4,
+              children: [
+                TextButton.icon(
+                  onPressed: enabled ? onFuel : null,
+                  icon: const Icon(Icons.local_gas_station_outlined),
+                  label: const Text(S.fuelAdd),
+                ),
+                TextButton.icon(
+                  onPressed: enabled ? onTransfer : null,
+                  icon: const Icon(Icons.swap_horiz),
+                  label: const Text(S.transferTool),
+                ),
+                FilledButton.tonal(
+                  onPressed: enabled ? onReturn : null,
+                  child: const Text(S.vehicleReturn),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TransferCard extends StatelessWidget {
+  const _TransferCard({
+    required this.item,
+    required this.userLine,
+    required this.actions,
+  });
+
+  final VehicleTransferItem item;
+  final String userLine;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.vehicleLabel,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      Text(userLine),
+                      Text(
+                        formatDateTime(item.transfer.initiatedAt),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                TransferStatusChip(item.transfer.status),
+              ],
+            ),
+            if (actions.isNotEmpty)
+              OverflowBar(
+                alignment: MainAxisAlignment.end,
+                spacing: 8,
+                children: actions,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FuelLogTile extends StatelessWidget {
+  const _FuelLogTile({required this.item});
+
+  final FuelLogItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final log = item.log;
+    final colors = Theme.of(context).colorScheme;
+    final (label, color) = switch (log.status) {
+      FuelLogStatus.pending => (S.fuelPending, colors.tertiary),
+      FuelLogStatus.approved => (S.fuelApproved, colors.primary),
+      FuelLogStatus.rejected => (S.fuelRejected, colors.error),
+      FuelLogStatus.unknown => (S.statusUnknown, colors.outline),
+    };
+    return Card(
+      child: ListTile(
+        title: Text(item.vehicleLabel),
+        subtitle: Text(
+          '${S.fuelKind(log.kind)} · ${formatNumber(log.liters)} л · '
+          '${formatPrice(log.amount)}\n${formatDateTime(log.fueledAt)}',
+        ),
+        isThreeLine: true,
+        trailing: Text(label, style: TextStyle(color: color)),
+      ),
+    );
+  }
+}
+
+/// Діалог вибору одного варіанта зі списку.
+class _PickDialog<T> extends StatelessWidget {
+  const _PickDialog({
+    required this.title,
+    required this.options,
+    required this.label,
+    required this.emptyText,
+  });
+
+  final String title;
+  final List<T> options;
+  final String Function(T) label;
+  final String emptyText;
+
+  @override
+  Widget build(BuildContext context) => SimpleDialog(
+    title: Text(title),
+    children: [
+      if (options.isEmpty)
+        Padding(padding: const EdgeInsets.all(24), child: Text(emptyText)),
+      for (final option in options)
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(context, option),
+          child: Text(label(option)),
+        ),
+    ],
+  );
+}

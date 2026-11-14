@@ -1,0 +1,20 @@
+/// Шляхи екранів.
+abstract final class Routes {
+  static const login = '/login';
+  static const lock = '/lock';
+  static const pinSetup = '/pin-setup';
+  static const home = '/';
+  static const profile = '/profile';
+  static const myTools = '/tools';
+  static const toolDetails = '/tools/details';
+  static const transferCreate = '/tools/transfer';
+  static const transfers = '/transfers';
+  static const history = '/history';
+  static const map = '/map';
+  static const vehicles = '/vehicles';
+  static const vehicleSearch = '/vehicles/search';
+  static const fuelLog = '/vehicles/fuel';
+  static const take = '/take';
+  static const returnTool = '/return';
+  static const confirm = '/confirm';
+}

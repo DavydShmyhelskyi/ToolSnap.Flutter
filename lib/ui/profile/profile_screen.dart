@@ -1,0 +1,232 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../config/strings.dart';
+import '../../routing/routes.dart';
+import '../core/app_drawer.dart';
+import 'profile_view_model.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late final ProfileViewModel _viewModel;
+  final _formKey = GlobalKey<FormState>();
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  final _confirm = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = ProfileViewModel(
+      auth: context.read(),
+      settings: context.read(),
+      users: context.read(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    _current.dispose();
+    _next.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _changePassword() async {
+    if (!_formKey.currentState!.validate()) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final error = await _viewModel.changePassword(_current.text, _next.text);
+    if (error == null) {
+      _current.clear();
+      _next.clear();
+      _confirm.clear();
+    }
+    messenger.showSnackBar(SnackBar(content: Text(error ?? S.passwordChanged)));
+  }
+
+  Future<void> _removePin() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text(S.pinRemoveAction),
+        content: const Text(S.pinRemoveConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text(S.cancel),
+          ),
+          FilledButton.tonal(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(S.turnOff),
+          ),
+        ],
+      ),
+    );
+    if (!(confirmed ?? false)) return;
+    await _viewModel.removePin();
+    messenger.showSnackBar(const SnackBar(content: Text(S.pinRemoved)));
+  }
+
+  Widget _passwordField(
+    TextEditingController controller,
+    String label,
+    String? Function(String value) validate,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      obscureText: true,
+      decoration: InputDecoration(labelText: label),
+      validator: (value) =>
+          (value == null || value.isEmpty) ? S.fieldRequired : validate(value),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(S.profileTitle)),
+      drawer: const AppDrawer(),
+      body: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (context, _) {
+          final viewModel = _viewModel;
+          final user = viewModel.user;
+          // Після виходу користувача вже немає, а екран ще закривається.
+          if (user == null) return const SizedBox.shrink();
+          final textTheme = Theme.of(context).textTheme;
+
+          return ListView(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            children: [
+              ListTile(
+                title: Text(user.fullName, style: textTheme.headlineSmall),
+                subtitle: Text(user.email),
+              ),
+              ListTile(
+                title: const Text(S.role),
+                trailing: Text(S.roleTitle(user.role)),
+              ),
+              ListTile(
+                title: const Text(S.emailConfirmed),
+                trailing: Text(user.emailConfirmed ? S.yes : S.no),
+              ),
+              ListTile(
+                title: const Text(S.accountStatus),
+                trailing: Text(user.isActive ? S.active : S.inactive),
+              ),
+              const Divider(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Text(S.theme, style: textTheme.titleSmall),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SegmentedButton<ThemeMode>(
+                  segments: const [
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      label: Text(S.themeLight),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      label: Text(S.themeDark),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      label: Text(S.themeSystem),
+                    ),
+                  ],
+                  selected: {viewModel.themeMode},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (selection) =>
+                      viewModel.setThemeMode(selection.first),
+                ),
+              ),
+              const Divider(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(S.quickLogin, style: textTheme.titleSmall),
+              ),
+              ListTile(
+                leading: const Icon(Icons.pin_outlined),
+                title: Text(
+                  viewModel.hasPin ? S.pinChangeAction : S.pinCreateAction,
+                ),
+                onTap: () => context.push(Routes.pinSetup),
+              ),
+              if (viewModel.hasPin && viewModel.biometricAvailable)
+                SwitchListTile(
+                  secondary: const Icon(Icons.fingerprint),
+                  title: const Text(S.biometricLogin),
+                  value: viewModel.biometricEnabled,
+                  onChanged: viewModel.setBiometricEnabled,
+                ),
+              if (viewModel.hasPin)
+                ListTile(
+                  leading: const Icon(Icons.lock_open_outlined),
+                  title: const Text(S.pinRemoveAction),
+                  onTap: _removePin,
+                ),
+              ExpansionTile(
+                title: const Text(S.changePassword),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                children: [
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _passwordField(
+                          _current,
+                          S.currentPassword,
+                          (_) => null,
+                        ),
+                        _passwordField(
+                          _next,
+                          S.newPassword,
+                          (value) =>
+                              value.length < 6 ? S.passwordTooShort : null,
+                        ),
+                        _passwordField(
+                          _confirm,
+                          S.confirmPassword,
+                          (value) =>
+                              value != _next.text ? S.passwordsDiffer : null,
+                        ),
+                        FilledButton.tonal(
+                          onPressed: viewModel.changingPassword
+                              ? null
+                              : _changePassword,
+                          child: const Text(S.changePassword),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: OutlinedButton.icon(
+                  onPressed: viewModel.logout,
+                  icon: const Icon(Icons.logout),
+                  label: const Text(S.signOut),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

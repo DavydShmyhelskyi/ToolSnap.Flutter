@@ -1,0 +1,122 @@
+import 'package:go_router/go_router.dart';
+
+import '../data/repositories/auth_repository.dart';
+import '../data/models/detection_models.dart';
+import '../ui/auth/login_screen.dart';
+import '../ui/capture/capture_screen.dart';
+import '../ui/confirm/confirm_screen.dart';
+import '../ui/history/history_screen.dart';
+import '../ui/home/home_screen.dart';
+import '../ui/lock/lock_screen.dart';
+import '../ui/lock/pin_setup_screen.dart';
+import '../ui/map/map_screen.dart';
+import '../ui/profile/profile_screen.dart';
+import '../ui/tools/my_tools_screen.dart';
+import '../ui/tools/my_tools_view_model.dart';
+import '../ui/tools/tool_details_screen.dart';
+import '../ui/transfers/transfer_create_screen.dart';
+import '../ui/transfers/transfers_screen.dart';
+import '../ui/vehicles/fuel_log_screen.dart';
+import '../ui/vehicles/vehicle_search_screen.dart';
+import '../ui/vehicles/vehicles_screen.dart';
+import '../ui/vehicles/vehicles_view_model.dart';
+import 'routes.dart';
+
+/// Маршрути застосунку. Перенаправлення залежить від стану сесії:
+/// без входу доступний лише екран логіну, із закритою сесією — екран PIN.
+GoRouter createRouter(AuthRepository auth) => GoRouter(
+  initialLocation: Routes.home,
+  refreshListenable: auth.statusChanges,
+  redirect: (context, state) {
+    final location = state.matchedLocation;
+    // Без сесії доступний лише вхід, із закритою сесією — лише екран PIN.
+    switch (auth.status) {
+      case AuthStatus.signedOut:
+        return location == Routes.login ? null : Routes.login;
+      case AuthStatus.locked:
+        return location == Routes.lock ? null : Routes.lock;
+      case AuthStatus.signedIn:
+        if (location == Routes.login || location == Routes.lock) {
+          return Routes.home;
+        }
+    }
+    // Екрани деталей і передачі отримують інструмент через extra;
+    // без нього (наприклад, після відновлення стану) повертаємо до списку.
+    final needsTool =
+        location == Routes.toolDetails || location == Routes.transferCreate;
+    if (needsTool && state.extra is! MyToolItem) return Routes.myTools;
+    // Заправка стосується конкретного транспорту з «Мого транспорту».
+    if (location == Routes.fuelLog && state.extra is! MyVehicleItem) {
+      return Routes.vehicles;
+    }
+    // Підтвердження неможливе без результату розпізнавання.
+    final needsResult = location == Routes.confirm;
+    return needsResult && state.extra is! DetectionResult ? Routes.home : null;
+  },
+  routes: [
+    GoRoute(
+      path: Routes.login,
+      builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(path: Routes.lock, builder: (context, state) => const LockScreen()),
+    GoRoute(
+      path: Routes.pinSetup,
+      builder: (context, state) => const PinSetupScreen(),
+    ),
+    GoRoute(path: Routes.home, builder: (context, state) => const HomeScreen()),
+    GoRoute(
+      path: Routes.profile,
+      builder: (context, state) => const ProfileScreen(),
+    ),
+    GoRoute(
+      path: Routes.myTools,
+      builder: (context, state) => const MyToolsScreen(),
+    ),
+    GoRoute(
+      path: Routes.toolDetails,
+      builder: (context, state) =>
+          ToolDetailsScreen(item: state.extra! as MyToolItem),
+    ),
+    GoRoute(
+      path: Routes.transferCreate,
+      builder: (context, state) =>
+          TransferCreateScreen(item: state.extra! as MyToolItem),
+    ),
+    GoRoute(
+      path: Routes.transfers,
+      builder: (context, state) => const TransfersScreen(),
+    ),
+    GoRoute(
+      path: Routes.take,
+      builder: (context, state) => const CaptureScreen(mode: CaptureMode.take),
+    ),
+    GoRoute(
+      path: Routes.returnTool,
+      builder: (context, state) =>
+          const CaptureScreen(mode: CaptureMode.return_),
+    ),
+    GoRoute(
+      path: Routes.confirm,
+      builder: (context, state) =>
+          ConfirmScreen(result: state.extra! as DetectionResult),
+    ),
+    GoRoute(
+      path: Routes.vehicles,
+      builder: (context, state) => const VehiclesScreen(),
+    ),
+    GoRoute(
+      path: Routes.vehicleSearch,
+      builder: (context, state) => const VehicleSearchScreen(),
+    ),
+    GoRoute(
+      path: Routes.fuelLog,
+      builder: (context, state) =>
+          FuelLogScreen(item: state.extra! as MyVehicleItem),
+    ),
+    GoRoute(path: Routes.map, builder: (context, state) => const MapScreen()),
+    GoRoute(
+      path: Routes.history,
+      builder: (context, state) => const HistoryScreen(),
+    ),
+  ],
+);

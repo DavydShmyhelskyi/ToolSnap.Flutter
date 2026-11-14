@@ -1,0 +1,301 @@
+import '../data/models/vehicle_models.dart';
+
+/// Усі рядки інтерфейсу. Мова застосунку одна — українська.
+abstract final class S {
+  static const appName = 'ToolSnap';
+
+  // Загальні
+  static const ok = 'Гаразд';
+  static const noConnection =
+      'Немає зв\'язку з сервером. Перевірте інтернет і спробуйте ще раз.';
+
+  static const requestFailed = 'Не вдалося виконати запит. Спробуйте ще раз.';
+  static const retry = 'Повторити';
+  static const cancel = 'Скасувати';
+
+  // Вхід
+  static const loginTitle = 'Вхід';
+  static const email = 'Електронна пошта';
+  static const password = 'Пароль';
+  static const signIn = 'Увійти';
+  static const signInWithBiometrics = 'Увійти за біометрією';
+  static const signInWithPassword = 'Увійти з паролем';
+  static const emailRequired = 'Вкажіть електронну пошту';
+  static const passwordRequired = 'Вкажіть пароль';
+  static const loginWrongCredentials = 'Невірна пошта або пароль.';
+  static const loginFailed = 'Не вдалося увійти. Спробуйте ще раз.';
+  static String welcomeBack(String name) => 'З поверненням, $name!';
+
+  // Швидкий вхід (PIN)
+  static const quickLogin = 'Швидкий вхід';
+  static const quickLoginOfferTitle = 'Налаштувати швидкий вхід?';
+  static const quickLoginOfferText =
+      'Створіть PIN-код, щоб наступного разу не вводити пароль.';
+  static const setUp = 'Налаштувати';
+  static const pinEnter = 'Введіть PIN-код';
+  static const pinCurrent = 'Введіть поточний PIN-код';
+  static const pinCreate = 'Придумайте PIN-код';
+  static const pinRepeat = 'Повторіть PIN-код';
+  static const pinHint = 'Чотири цифри. Пароль на пристрої не зберігається.';
+  static const pinMismatch = 'Коди не збігаються. Спробуйте ще раз.';
+  static const pinCreated = 'PIN-код створено.';
+  static const pinChanged = 'PIN-код змінено.';
+  static const pinBackspace = 'Стерти цифру';
+  static String pinEntered(int entered, int total) =>
+      'Введено цифр: $entered з $total';
+  static String pinWrong(int attemptsLeft) =>
+      'Невірний PIN-код. Лишилось спроб: $attemptsLeft';
+  static const pinCreateAction = 'Створити PIN-код';
+  static const pinChangeAction = 'Змінити PIN-код';
+  static const pinRemoveAction = 'Вимкнути швидкий вхід';
+  static const pinRemoveConfirm =
+      'PIN-код і вхід за біометрією буде вимкнено. '
+      'Для входу знадобиться пароль.';
+  static const pinRemoved = 'Швидкий вхід вимкнено.';
+  static const turnOff = 'Вимкнути';
+
+  // Біометрія
+  static const biometricReason = 'Підтвердьте особу для входу в ToolSnap';
+  static const biometricOfferTitle = 'Увімкнути біометрію?';
+  static const biometricOfferText =
+      'Замість PIN-коду можна буде входити за відбитком пальця '
+      'або Face ID.';
+  static const enable = 'Увімкнути';
+  static const notNow = 'Не зараз';
+
+  // Меню
+  static const menuHome = 'Головна';
+  static const menuProfile = 'Профіль';
+
+  // Головна
+  static const homeSubtitle = 'Оберіть дію';
+  static const takeTool = 'Взяти інструмент';
+  static const returnTool = 'Повернути інструмент';
+
+  // Профіль
+  static const profileTitle = 'Профіль';
+  static const role = 'Роль';
+  static const emailConfirmed = 'Пошту підтверджено';
+  static const accountStatus = 'Обліковий запис';
+  static const yes = 'Так';
+  static const no = 'Ні';
+  static const active = 'Активний';
+  static const inactive = 'Неактивний';
+  static const theme = 'Тема';
+  static const themeLight = 'Світла';
+  static const themeDark = 'Темна';
+  static const themeSystem = 'Системна';
+  static const biometricLogin = 'Вхід за біометрією';
+  static const signOut = 'Вийти';
+
+  static const changePassword = 'Змінити пароль';
+  static const currentPassword = 'Поточний пароль';
+  static const newPassword = 'Новий пароль';
+  static const confirmPassword = 'Повторіть новий пароль';
+  static const fieldRequired = 'Заповніть поле';
+  static const passwordTooShort = 'Щонайменше 6 символів';
+  static const passwordsDiffer = 'Паролі не збігаються';
+  static const passwordChanged = 'Пароль змінено.';
+  static const passwordChangeFailed =
+      'Не вдалося змінити пароль. Перевірте поточний пароль.';
+
+  // Мої інструменти
+  static const menuMyTools = 'Мої інструменти';
+  static const unknownTool = 'Інструмент';
+  static const noTools = 'У вас немає взятих інструментів.';
+  static const totalLiability = 'Матеріальна відповідальність';
+  static String toolCount(int count) => 'Інструментів: $count';
+  static String serial(String? number) => 'S/N: ${number ?? '—'}';
+  static const overdue = 'ПРОСТРОЧЕНО';
+  static const dueSoon = 'СКОРО ТЕРМІН';
+  static String dueAt(String date) => 'Повернути до $date';
+
+  // Деталі інструменту
+  static const toolDetails = 'Інструмент';
+  static const serialNumber = 'Серійний номер';
+  static const price = 'Вартість';
+  static const takenAt = 'Взято';
+  static const deadline = 'Повернути до';
+  static const noDeadline = 'Без терміну';
+  static const transferTool = 'Передати';
+
+  // Передачі
+  static const menuTransfers = 'Передачі';
+  static const transferTitle = 'Передача інструменту';
+  static const recipient = 'Отримувач';
+  static const chooseRecipient = 'Оберіть отримувача';
+  static const noRecipients = 'Немає інших активних працівників.';
+  static const sendTransfer = 'Надіслати запит';
+  static String transferSent(String name) =>
+      'Запит на передачу надіслано: $name.';
+  static const transferCreateFailed =
+      'Не вдалося створити передачу. Можливо, запит на цей інструмент уже є.';
+  static const transferActionFailed =
+      'Не вдалося виконати дію. Можливо, передачу вже опрацьовано.';
+  static const incoming = 'Вхідні';
+  static const outgoing = 'Мої запити';
+  static const noIncoming = 'Немає вхідних запитів.';
+  static const noOutgoing = 'Ви ще нічого не передавали.';
+  static String fromUser(String name) => 'Від: $name';
+  static String toUser(String name) => 'Кому: $name';
+  static const accept = 'Прийняти';
+  static const reject = 'Відхилити';
+  static const cancelTransfer = 'Скасувати запит';
+  static const transferAccepted = 'Передачу прийнято. Інструмент тепер ваш.';
+  static const transferRejected = 'Передачу відхилено.';
+  static const transferCancelled = 'Запит скасовано.';
+  static const unknownUser = 'Невідомий користувач';
+  static const statusPending = 'Очікує';
+  static const statusAccepted = 'Прийнято';
+  static const statusRejected = 'Відхилено';
+  static const statusCancelled = 'Скасовано';
+  static const statusUnknown = 'Невідомо';
+
+  // Історія
+  static const menuHistory = 'Історія дій';
+  static const noHistory = 'Історія порожня.';
+  static const historyTook = 'Взято інструмент';
+  static const historyReturned = 'Повернено інструмент';
+  static const historySent = 'Надіслано передачу';
+  static const historyReceived = 'Отримано передачу';
+
+  // Зйомка
+  static const takeTitle = 'Взяти інструмент';
+  static const returnTitle = 'Повернути інструмент';
+  static const captureHint =
+      'Сфотографуйте інструмент або оберіть фото з галереї. '
+      'Можна додати кілька фото.';
+  static const camera = 'Камера';
+  static const gallery = 'Галерея';
+  static const recognize = 'Розпізнати';
+  static const removePhoto = 'Прибрати фото';
+  static const stageLocation = 'Визначаємо місце…';
+  static const stageSession = 'Готуємо сесію…';
+  static String stageUpload(int done, int total) =>
+      'Завантажуємо фото $done з $total…';
+  static const stageDetect = 'Розпізнаємо інструменти…';
+  static const locationServiceOff =
+      'Геолокацію вимкнено. Увімкніть її, щоб визначити місце.';
+  static const locationDenied =
+      'Немає дозволу на геолокацію. Надайте його в налаштуваннях застосунку.';
+  static const locationUnavailable =
+      'Не вдалося визначити місце. Спробуйте ще раз.';
+  static const noLocationNearby =
+      'Поруч немає жодної локації компанії (у радіусі 50 м).';
+  static const photoUploadFailed = 'Не вдалося завантажити фото.';
+  static const detectionFailed =
+      'Не вдалося розпізнати фото. Спробуйте ще раз.';
+  static const nothingDetected =
+      'На фото не розпізнано жодного інструменту. Спробуйте інше фото.';
+  static const cameraFailed = 'Не вдалося відкрити камеру або галерею.';
+
+  // Підтвердження
+  static const confirmTitle = 'Підтвердження';
+  static String atLocation(String name) => 'Локація: $name';
+  static const toolType = 'Тип';
+  static const brand = 'Бренд';
+  static const model = 'Модель';
+  static const tool = 'Інструмент';
+  static const any = 'Будь-який';
+  static const noMatchingTools = 'Немає відповідних інструментів.';
+  static String confidence(int percent) => 'Впевненість: $percent%';
+  static const redFlagged = 'Розпізнавання сумнівне — перевірте вибір.';
+  static const setDeadline = 'Встановити термін повернення';
+  static const removeItem = 'Прибрати';
+  static const confirm = 'Підтвердити';
+  static const chooseToolForEach = 'Оберіть інструмент у кожній картці.';
+  static const duplicateTool = 'Один інструмент обрано двічі.';
+  static const noActiveAssignment =
+      'Для обраного інструмента немає активного взяття.';
+  static const confirmFailed = 'Не вдалося зберегти. Спробуйте ще раз.';
+  static const takeDone = 'Інструменти взято.';
+  static const returnDone = 'Інструменти повернено.';
+
+  // Карта
+  static const menuMap = 'Карта';
+  static const mapSearchHint = 'Пошук локації';
+  static const mapClearSearch = 'Очистити пошук';
+  static const mapList = 'Список локацій';
+  static const mapMyPosition = 'Моє місце';
+  static const mapCloseCard = 'Закрити';
+  static const mapNoLocations = 'У компанії ще немає локацій.';
+  static const mapNothingFound = 'Нічого не знайдено.';
+  static String mapDistance(String distance) => 'Відстань: $distance';
+  static const mapWithinRange =
+      'Ви поруч — тут можна взяти або повернути інструмент.';
+
+  // Пошкодження
+  static const damaged = 'Інструмент пошкоджено';
+  static const damageNote = 'Що саме пошкоджено';
+  static const damageNoteRequired = 'Опишіть пошкодження інструмента.';
+  static const damageHint =
+      'Адміністратор побачить опис і вирішить щодо компенсації.';
+  static String debtLine(String amount, int count) =>
+      'Борг за пошкоджене або втрачене: $amount (інструментів: $count)';
+
+  // Транспорт
+  static const menuVehicles = 'Транспорт';
+  static const vehiclesMine = 'Мій транспорт';
+  static const unknownVehicle = 'Транспорт';
+  static const noPlate = 'Без номера';
+  static const noVehicles = 'У вас немає взятого транспорту.';
+  static const vehicleTake = 'Взяти транспорт';
+  static const vehicleTakeConfirm = 'Взяти';
+  static const vehicleTakeWhere = 'Де берете';
+  static const vehicleTaken = 'Транспорт узято.';
+  static const vehicleTakeFailed =
+      'Не вдалося взяти транспорт. Можливо, він уже зайнятий.';
+  static const vehicleReturn = 'Повернути';
+  static const vehicleReturnWhere = 'Куди повертаєте?';
+  static const vehicleReturned = 'Транспорт повернено.';
+  static const vehicleReturnFailed = 'Не вдалося повернути транспорт.';
+  static const vehicleTransferAccepted =
+      'Передачу прийнято. Транспорт тепер ваш.';
+  static const nearestMark = '(найближча)';
+  static const plateSearch = 'Номерний знак';
+  static const plateSearchHint = 'Наприклад: 1247';
+  static const plateSearchStart =
+      'Введіть щонайменше два символи номера або VIN.';
+  static const plateSearchEmpty = 'Транспорт із таким номером не знайдено.';
+
+  // Заправки
+  static const fuelLogs = 'Заправки';
+  static const noFuelLogs = 'Ви ще не додавали заправок.';
+  static const fuelAdd = 'Заправка';
+  static const fuelKindLabel = 'Вид пального';
+  static const fuelLiters = 'Літри';
+  static const fuelAmount = 'Сума, грн';
+  static const fuelUsage = 'Пробіг або мотогодини (необов\'язково)';
+  static const fuelUsageInvalid = 'Введіть ціле число';
+  static const fuelNumberRequired = 'Введіть число більше нуля';
+  static const note = 'Примітка';
+  static const fuelReceipt = 'Фото чека (обов\'язково)';
+  static const fuelReceiptRequired = 'Додайте фото чека.';
+  static const fuelSubmit = 'Зберегти заправку';
+  static const fuelSaved = 'Заправку збережено. Вона чекає підтвердження.';
+  static const fuelLogFailed = 'Не вдалося зберегти заправку.';
+  static const fuelApprovalNote =
+      'Заправку враховують у витратах після підтвердження адміністратором.';
+  static const fuelPending = 'Очікує';
+  static const fuelApproved = 'Підтверджено';
+  static const fuelRejected = 'Відхилено';
+  static String fuelKind(FuelKind kind) => switch (kind) {
+    FuelKind.diesel => 'Дизель',
+    FuelKind.petrol => 'Бензин',
+    FuelKind.gas => 'Газ',
+    FuelKind.electric => 'Електрика',
+    FuelKind.adBlue => 'AdBlue',
+  };
+
+  // Сповіщення
+  static const reminderTitle = 'Час повертати інструмент';
+  static String reminderBody(String tool, String due) =>
+      '$tool: повернути до $due.';
+
+  static String roleTitle(String role) => switch (role) {
+    'owner' => 'Власник',
+    'admin' => 'Адміністратор',
+    'worker' => 'Працівник',
+    _ => role,
+  };
+}

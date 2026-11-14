@@ -1,0 +1,110 @@
+import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../models/detection_models.dart';
+
+/// Чому не вдалося отримати координати.
+enum LocationFailure { serviceDisabled, permissionDenied, unavailable }
+
+/// Координати пристрою або причина, з якої їх немає.
+class LocationReading {
+  const LocationReading.ok(double this.latitude, double this.longitude)
+    : failure = null;
+  const LocationReading.failed(LocationFailure this.failure)
+    : latitude = null,
+      longitude = null;
+
+  final double? latitude;
+  final double? longitude;
+  final LocationFailure? failure;
+}
+
+/// Геолокація пристрою. Потрібна серверу, щоб знайти найближчу локацію.
+class GeolocationService {
+  Future<LocationReading> current() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        return const LocationReading.failed(LocationFailure.serviceDisabled);
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return const LocationReading.failed(LocationFailure.permissionDenied);
+      }
+      final position = await _position();
+      return LocationReading.ok(position.latitude, position.longitude);
+    } on Exception {
+      return const LocationReading.failed(LocationFailure.unavailable);
+    }
+  }
+
+  static const _timeLimit = Duration(seconds: 15);
+
+  // Користувач уже відмовився вмикати «Точність геолокації» Google:
+  // до кінця сеансу не показуємо системне вікно знову, беремо GPS одразу.
+  bool _gpsOnly = false;
+
+  Future<Position> _position() async {
+    if (_gpsOnly) return _gpsPosition();
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: _timeLimit,
+        ),
+      );
+    } on Exception {
+      if (defaultTargetPlatform != TargetPlatform.android) rethrow;
+      // Сервіси Google вимагають увімкнути «Точність геолокації». Якщо
+      // користувач відмовився, беремо координати напряму з GPS.
+      final position = await _gpsPosition();
+      _gpsOnly = true;
+      return position;
+    }
+  }
+
+  Future<Position> _gpsPosition() => Geolocator.getCurrentPosition(
+    locationSettings: AndroidSettings(
+      accuracy: LocationAccuracy.high,
+      timeLimit: _timeLimit,
+      forceLocationManager: true,
+    ),
+  );
+}
+
+/// Камера та галерея. Фото зменшуємо ще на пристрої: сервер однаково
+/// стискає їх перед відправкою в Gemini, а вивантаження стає швидшим.
+class PhotoPickerService {
+  PhotoPickerService([ImagePicker? picker]) : _picker = picker ?? ImagePicker();
+
+  static const _maxSide = 1600.0;
+  static const _quality = 85;
+
+  final ImagePicker _picker;
+
+  Future<PickedPhoto?> fromCamera() async {
+    final file = await _picker.pickImage(
+      source: ImageSource.camera,
+      maxWidth: _maxSide,
+      maxHeight: _maxSide,
+      imageQuality: _quality,
+    );
+    return file == null ? null : _read(file);
+  }
+
+  Future<List<PickedPhoto>> fromGallery() async {
+    final files = await _picker.pickMultiImage(
+      maxWidth: _maxSide,
+      maxHeight: _maxSide,
+      imageQuality: _quality,
+    );
+    return [for (final file in files) await _read(file)];
+  }
+
+  Future<PickedPhoto> _read(XFile file) async =>
+      PickedPhoto(name: file.name, bytes: await file.readAsBytes());
+}

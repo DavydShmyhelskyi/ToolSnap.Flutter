@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Лише debug: локальний API працює по HTTP
+     (10.0.2.2 на емуляторі, 127.0.0.1 через adb reverse на телефоні). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
