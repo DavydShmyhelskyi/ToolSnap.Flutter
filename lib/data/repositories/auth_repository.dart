@@ -8,8 +8,8 @@ import '../../config/strings.dart';
 import '../../utils/result.dart';
 import '../models/auth_models.dart';
 import '../services/api_client.dart';
+import '../services/app_lock_service.dart';
 import '../services/biometric_service.dart';
-import '../services/pin_service.dart';
 import '../services/token_storage.dart';
 
 enum AuthStatus {
@@ -55,19 +55,18 @@ class AuthRepository extends ChangeNotifier {
     required this._tokens,
     required this._prefs,
     required this._biometrics,
-    required this._pin,
+    required this._lock,
   }) {
     _api.onSessionExpired = _onSessionExpired;
   }
 
   static const _userKey = 'current_user';
-  static const _biometricKey = 'biometric_enabled';
 
   final ApiClient _api;
   final TokenStorage _tokens;
   final SharedPreferences _prefs;
   final BiometricService _biometrics;
-  final PinService _pin;
+  final AppLockService _lock;
 
   AuthStatus _status = AuthStatus.signedOut;
   AuthStatus get status => _status;
@@ -92,8 +91,10 @@ class AuthRepository extends ChangeNotifier {
   /// Чи налаштовано швидкий вхід.
   bool get hasPin => _hasPin;
 
-  bool get biometricEnabled =>
-      _hasPin && (_prefs.getBool(_biometricKey) ?? false);
+  bool _biometricEnabled = false;
+
+  /// Біометрія — надбудова над PIN: без нього вона не діє.
+  bool get biometricEnabled => _hasPin && _biometricEnabled;
 
   Future<bool> isBiometricAvailable() => _biometrics.isAvailable();
 
@@ -109,7 +110,10 @@ class AuthRepository extends ChangeNotifier {
     if (cached == null || refreshToken == null) return;
 
     _user = SessionUser.fromJson(jsonDecode(cached) as Map<String, Object?>);
-    _hasPin = await _pin.hasPin();
+    _hasPin = await _lock.hasPin();
+    _biometricEnabled = await _lock.biometricEnabled();
+    // Без PIN (сесія зі старої версії) пускаємо далі — маршрутизатор
+    // одразу відправить на обов'язкове створення PIN-коду.
     _status = _hasPin ? AuthStatus.locked : AuthStatus.signedIn;
     statusChanges.value = _status;
   }
@@ -154,14 +158,8 @@ class AuthRepository extends ChangeNotifier {
 
   /// Задає або змінює PIN-код.
   Future<void> setPin(String pin) async {
-    await _pin.setPin(pin);
+    await _lock.setPin(pin);
     _hasPin = true;
-    notifyListeners();
-  }
-
-  /// Вимикає швидкий вхід повністю (разом з біометрією).
-  Future<void> removePin() async {
-    await _clearQuickLogin();
     notifyListeners();
   }
 
@@ -172,7 +170,7 @@ class AuthRepository extends ChangeNotifier {
   Future<PinUnlock> unlockWithPin(String pin) => _check(pin, unlock: true);
 
   Future<PinUnlock> _check(String pin, {required bool unlock}) async {
-    switch (await _pin.verify(pin)) {
+    switch (await _lock.verify(pin)) {
       case PinCheck.correct:
         if (unlock && _status == AuthStatus.locked) {
           _status = AuthStatus.signedIn;
@@ -180,7 +178,7 @@ class AuthRepository extends ChangeNotifier {
         }
         return const PinUnlocked();
       case PinCheck.wrong:
-        return PinWrong(await _pin.attemptsLeft());
+        return PinWrong(await _lock.attemptsLeft());
       case PinCheck.locked:
         // Перебір PIN-коду: завершуємо сесію, далі — лише пароль.
         await logout();
@@ -206,7 +204,8 @@ class AuthRepository extends ChangeNotifier {
       if (!_hasPin) return false;
       if (!await _biometrics.authenticate(S.biometricReason)) return false;
     }
-    await _prefs.setBool(_biometricKey, enabled);
+    await _lock.setBiometricEnabled(enabled);
+    _biometricEnabled = enabled;
     notifyListeners();
     return true;
   }
@@ -240,9 +239,9 @@ class AuthRepository extends ChangeNotifier {
   void _onSessionExpired() => unawaited(_clearSession());
 
   Future<void> _clearQuickLogin() async {
-    await _pin.clear();
-    await _prefs.remove(_biometricKey);
+    await _lock.clear();
     _hasPin = false;
+    _biometricEnabled = false;
   }
 
   Future<void> _clearSession() async {

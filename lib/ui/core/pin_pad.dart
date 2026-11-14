@@ -1,23 +1,28 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/strings.dart';
-import '../../data/services/pin_service.dart';
+import '../../data/services/app_lock_service.dart';
 
-/// Цифрова клавіатура для PIN-коду з індикатором введених цифр.
+/// Цифрова клавіатура для PIN-коду з кружечками-індикаторами.
+/// Системна клавіатура не використовується.
 ///
-/// Викликає [onCompleted], щойно введено всі цифри. Щоб очистити поле
-/// (наприклад, після помилки), батьківський віджет змінює [resetToken].
+/// Викликає [onCompleted], щойно введено всі цифри. Зміна [resetToken]
+/// очищає поле; зміна [errorCount] ще й коротко «трусить» індикатори.
 class PinPad extends StatefulWidget {
   const PinPad({
     super.key,
     required this.onCompleted,
     this.resetToken = 0,
+    this.errorCount = 0,
     this.enabled = true,
     this.extraAction,
   });
 
   final ValueChanged<String> onCompleted;
   final int resetToken;
+  final int errorCount;
   final bool enabled;
 
   /// Додаткова кнопка ліворуч від нуля (наприклад, біометрія).
@@ -27,19 +32,36 @@ class PinPad extends StatefulWidget {
   State<PinPad> createState() => _PinPadState();
 }
 
-class _PinPadState extends State<PinPad> {
+class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 350),
+  );
+
   String _digits = '';
 
   @override
   void didUpdateWidget(PinPad oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.resetToken != widget.resetToken) _digits = '';
+    if (oldWidget.errorCount != widget.errorCount) {
+      _digits = '';
+      _shake.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
   }
 
   void _add(String digit) {
-    if (!widget.enabled || _digits.length >= PinService.length) return;
+    if (!widget.enabled || _digits.length >= AppLockService.pinLength) return;
     setState(() => _digits += digit);
-    if (_digits.length == PinService.length) widget.onCompleted(_digits);
+    if (_digits.length == AppLockService.pinLength) {
+      widget.onCompleted(_digits);
+    }
   }
 
   void _backspace() {
@@ -60,23 +82,34 @@ class _PinPadState extends State<PinPad> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(
-          label: S.pinEntered(_digits.length, PinService.length),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < PinService.length; i++)
-                Container(
-                  width: 16,
-                  height: 16,
-                  margin: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i < _digits.length ? colors.primary : null,
-                    border: Border.all(color: colors.outline),
+        AnimatedBuilder(
+          animation: _shake,
+          // Три затухаючі коливання ліворуч-праворуч.
+          builder: (context, child) => Transform.translate(
+            offset: Offset(
+              sin(_shake.value * pi * 6) * 12 * (1 - _shake.value),
+              0,
+            ),
+            child: child,
+          ),
+          child: Semantics(
+            label: S.pinEntered(_digits.length, AppLockService.pinLength),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < AppLockService.pinLength; i++)
+                  Container(
+                    width: 16,
+                    height: 16,
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i < _digits.length ? colors.primary : null,
+                      border: Border.all(color: colors.outline),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 32),

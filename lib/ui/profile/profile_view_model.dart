@@ -25,11 +25,6 @@ class ProfileViewModel extends ChangeNotifier {
   ThemeMode get themeMode => _settings.themeMode;
   bool get biometricEnabled => _auth.biometricEnabled;
 
-  /// Чи налаштовано PIN-код (без нього біометрія недоступна).
-  bool get hasPin => _auth.hasPin;
-
-  Future<void> removePin() => _auth.removePin();
-
   bool _biometricAvailable = false;
 
   /// Перемикач біометрії показуємо лише там, де вона є.

@@ -5,32 +5,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
-import 'package:toolsnap_mobile/data/services/pin_service.dart';
+import 'package:toolsnap_mobile/data/services/app_lock_service.dart';
+import 'package:toolsnap_mobile/ui/core/pin_pad.dart';
 
 import '../fakes.dart';
 
 void main() {
+  const lock = AppLockService();
   late FakeBiometricService biometrics;
   late FakeServer server;
 
+  /// Запуск без автоматичного PIN: ці тести перевіряють саме вхід.
   Future<void> start(WidgetTester tester) =>
-      pumpApp(tester, server: server, biometrics: biometrics);
+      pumpApp(tester, server: server, biometrics: biometrics, autoPin: false);
 
-  /// Вхід паролем; на пропозицію швидкого входу відповідає [setUpPin].
-  Future<void> signIn(
-    WidgetTester tester,
-    String password, {
-    bool setUpPin = false,
-  }) async {
+  Future<void> signIn(WidgetTester tester, String password) async {
     await tester.enterText(
       find.byType(TextFormField).at(0),
       'olena@example.com',
     );
     await tester.enterText(find.byType(TextFormField).at(1), password);
     await tester.tap(find.widgetWithText(FilledButton, S.signIn));
-    await tester.pumpAndSettle();
-    if (find.text(S.quickLoginOfferTitle).evaluate().isEmpty) return;
-    await tester.tap(find.text(setUpPin ? S.setUp : S.notNow));
     await tester.pumpAndSettle();
   }
 
@@ -39,9 +34,9 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({'refresh_token': 'saved'});
     SharedPreferences.setMockInitialValues({
       'current_user': jsonEncode(authJson()),
-      'biometric_enabled': biometric,
     });
-    await const PinService().setPin('1234');
+    await lock.setPin('1234');
+    if (biometric) await lock.setBiometricEnabled(true);
   }
 
   setUp(() {
@@ -71,33 +66,23 @@ void main() {
     await signIn(tester, 'wrong');
 
     expect(find.text(S.loginWrongCredentials), findsOneWidget);
-    expect(find.text(S.homeSubtitle), findsNothing);
+    expect(find.text(S.pinCreate), findsNothing);
   });
 
-  testWidgets('вхід без PIN → головна → профіль → вихід', (tester) async {
-    await start(tester);
-
-    await signIn(tester, 'secret');
-    expect(find.text(S.homeSubtitle), findsOneWidget);
-
-    await openFromDrawer(tester, S.menuProfile);
-    expect(find.text('olena@example.com'), findsOneWidget);
-    expect(find.text('Працівник'), findsOneWidget);
-    // Без PIN-коду перемикача біометрії немає.
-    expect(find.text(S.pinCreateAction), findsOneWidget);
-    expect(find.text(S.biometricLogin), findsNothing);
-
-    await tapVisible(tester, find.text(S.signOut));
-    expect(find.widgetWithText(FilledButton, S.signIn), findsOneWidget);
-  });
-
-  testWidgets('після входу: створення PIN і пропозиція біометрії', (
+  testWidgets('перший вхід: PIN обов\'язковий, пропустити не можна', (
     tester,
   ) async {
-    biometrics.available = true;
     await start(tester);
+    await signIn(tester, 'secret');
 
-    await signIn(tester, 'secret', setUpPin: true);
+    // Одразу створення PIN — без запитань і без кнопки «назад».
+    expect(find.text(S.pinCreate), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
+    expect(find.byTooltip('Відкрити меню навігації'), findsNothing);
+
+    // Системна «назад» теж не випускає.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(find.text(S.pinCreate), findsOneWidget);
 
     // Повтор не збігся — починаємо заново.
@@ -108,45 +93,94 @@ void main() {
 
     await enterPin(tester, '1234');
     await enterPin(tester, '1234');
+
+    // Біометрії на пристрої немає — питання про неї не ставимо.
+    expect(find.text(S.biometricOfferTitle), findsNothing);
+    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(await lock.verify('1234'), PinCheck.correct);
+  });
+
+  testWidgets('після створення PIN пропонуємо біометрію (Так / Ні)', (
+    tester,
+  ) async {
+    biometrics.available = true;
+    await start(tester);
+    await signIn(tester, 'secret');
+    await enterPin(tester, '1234');
+    await enterPin(tester, '1234');
+
     expect(find.text(S.biometricOfferTitle), findsOneWidget);
-    await tester.tap(find.text(S.enable));
+    await tester.tap(find.text(S.yes));
     await tester.pumpAndSettle();
 
     expect(find.text(S.homeSubtitle), findsOneWidget);
-    expect(await const PinService().hasPin(), isTrue);
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('biometric_enabled'), isTrue);
+    expect(await lock.biometricEnabled(), isTrue);
   });
 
-  testWidgets('перезапуск із PIN: екран коду, помилка, правильний код', (
+  testWidgets('сесія без PIN (зі старої версії) теж веде на створення PIN', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({'refresh_token': 'saved'});
+    SharedPreferences.setMockInitialValues({
+      'current_user': jsonEncode(authJson()),
+    });
+
+    await start(tester);
+
+    expect(find.text(S.pinCreate), findsOneWidget);
+  });
+
+  testWidgets('наступне відкриття: екран PIN, помилка з трусінням, вхід', (
     tester,
   ) async {
     await seedLockedSession();
     await start(tester);
 
+    // Ні пошти, ні пароля — лише PIN.
     expect(find.text(S.pinEnter), findsOneWidget);
-    expect(find.text(S.homeSubtitle), findsNothing);
+    expect(find.byType(TextFormField), findsNothing);
+    // Біометрію вимкнено — кнопки для неї немає.
+    expect(find.byTooltip(S.signInWithBiometrics), findsNothing);
 
-    await enterPin(tester, '0000');
-    expect(find.text(S.pinWrong(4)), findsOneWidget);
+    for (final digit in '0000'.split('')) {
+      await tester.tap(find.byKey(ValueKey('pin-$digit')));
+      await tester.pump();
+    }
+    // Посеред анімації індикатори зсунуті вбік.
+    await tester.pump(const Duration(milliseconds: 60));
+    final shifted = tester.widget<Transform>(
+      find.descendant(
+        of: find.byType(PinPad),
+        matching: find.byType(Transform),
+      ),
+    );
+    expect(shifted.transform.getTranslation().x, isNot(0));
+    await tester.pumpAndSettle();
+    expect(find.text('Неправильний PIN. Залишилось спроб: 4'), findsOneWidget);
 
     await enterPin(tester, '1234');
     expect(find.text(S.homeSubtitle), findsOneWidget);
   });
 
-  testWidgets('перебір PIN повертає на вхід паролем', (tester) async {
+  testWidgets('5 неправильних PIN — на вхід поштою, все стерто', (
+    tester,
+  ) async {
     await seedLockedSession();
     await start(tester);
 
-    for (var i = 0; i < PinService.maxAttempts; i++) {
+    for (var i = 0; i < AppLockService.maxAttempts; i++) {
       await enterPin(tester, '0000');
     }
 
     expect(find.widgetWithText(FilledButton, S.signIn), findsOneWidget);
-    expect(await const PinService().hasPin(), isFalse);
+    expect(await lock.hasPin(), isFalse);
+    expect(
+      await const FlutterSecureStorage().read(key: 'refresh_token'),
+      isNull,
+    );
   });
 
-  testWidgets('біометрія відкриває застосунок без введення PIN', (
+  testWidgets('біометрія пропонується першою й відкриває без PIN', (
     tester,
   ) async {
     biometrics.available = true;
@@ -157,7 +191,9 @@ void main() {
     expect(find.text(S.homeSubtitle), findsOneWidget);
   });
 
-  testWidgets('біометрія не спрацювала — лишається PIN', (tester) async {
+  testWidgets('біометрія не вдалася — PIN і кнопка повторити біометрію', (
+    tester,
+  ) async {
     biometrics
       ..available = true
       ..succeeds = false;
@@ -165,43 +201,80 @@ void main() {
     await start(tester);
 
     expect(find.text(S.pinEnter), findsOneWidget);
-    expect(find.byTooltip(S.signInWithBiometrics), findsOneWidget);
 
+    // Повторна спроба біометрії з екрана PIN.
+    biometrics.succeeds = true;
+    await tester.tap(find.byTooltip(S.signInWithBiometrics));
+    await tester.pumpAndSettle();
+    expect(find.text(S.homeSubtitle), findsOneWidget);
+  });
+
+  testWidgets('біометрію ввімкнено, але на пристрої вона зникла — лише PIN', (
+    tester,
+  ) async {
+    await seedLockedSession(biometric: true);
+    await start(tester);
+
+    expect(find.text(S.pinEnter), findsOneWidget);
+    expect(find.byTooltip(S.signInWithBiometrics), findsNothing);
     await enterPin(tester, '1234');
     expect(find.text(S.homeSubtitle), findsOneWidget);
   });
 
-  testWidgets('«Увійти з паролем» з екрана PIN завершує сесію', (tester) async {
-    await seedLockedSession();
-    await start(tester);
-
-    await tester.tap(find.text(S.signInWithPassword));
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(FilledButton, S.signIn), findsOneWidget);
-    expect(server.writes, isEmpty);
-  });
-
-  testWidgets('профіль: зміна PIN потребує поточного; вимкнення прибирає', (
+  testWidgets('«Забули PIN?» — повний вихід і створення нового PIN', (
     tester,
   ) async {
     await seedLockedSession();
     await start(tester);
-    await enterPin(tester, '1234');
+
+    await tester.tap(find.text(S.forgotPin));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilledButton, S.signIn), findsOneWidget);
+    expect(await lock.hasPin(), isFalse);
+
+    await signIn(tester, 'secret');
+    expect(find.text(S.pinCreate), findsOneWidget);
+  });
+
+  testWidgets(
+    'профіль: змінити PIN (старий → новий двічі); вимкнути не можна',
+    (tester) async {
+      biometrics.available = true;
+      await seedLockedSession();
+      await start(tester);
+      await enterPin(tester, '1234');
+      await openFromDrawer(tester, S.menuProfile);
+
+      // У профілі лише зміна PIN і перемикач біометрії.
+      expect(find.text(S.pinChangeAction), findsOneWidget);
+      expect(find.text(S.biometricLogin), findsOneWidget);
+      expect(find.textContaining('Вимкнути'), findsNothing);
+
+      await tapVisible(tester, find.text(S.pinChangeAction));
+      expect(find.text(S.pinCurrent), findsOneWidget);
+      await enterPin(tester, '9999');
+      expect(find.text(S.pinWrong(4)), findsOneWidget);
+      await enterPin(tester, '1234');
+      await enterPin(tester, '5678');
+      await enterPin(tester, '5678');
+
+      expect(find.text(S.pinChanged), findsOneWidget);
+      expect(find.text(S.pinChangeAction), findsOneWidget);
+      expect(await lock.verify('5678'), PinCheck.correct);
+    },
+  );
+
+  testWidgets('«Вийти» в профілі прибирає PIN і біометрію', (tester) async {
+    biometrics.available = true;
+    await seedLockedSession(biometric: true);
+    await start(tester);
     await openFromDrawer(tester, S.menuProfile);
 
-    await tapVisible(tester, find.text(S.pinChangeAction));
-    expect(find.text(S.pinCurrent), findsOneWidget);
-    await enterPin(tester, '1234');
-    await enterPin(tester, '5678');
-    await enterPin(tester, '5678');
-    expect(find.text(S.pinChanged), findsOneWidget);
-    expect(await const PinService().verify('5678'), PinCheck.correct);
+    await tapVisible(tester, find.text(S.signOut));
 
-    await tapVisible(tester, find.text(S.pinRemoveAction));
-    await tester.tap(find.text(S.turnOff));
-    await tester.pumpAndSettle();
-    expect(await const PinService().hasPin(), isFalse);
-    expect(find.text(S.pinCreateAction), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, S.signIn), findsOneWidget);
+    expect(await lock.hasPin(), isFalse);
+    expect(await lock.biometricEnabled(), isFalse);
   });
 }

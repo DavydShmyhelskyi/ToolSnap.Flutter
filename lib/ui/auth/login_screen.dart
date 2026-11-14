@@ -1,9 +1,7 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
-import '../../routing/routes.dart';
 import 'login_view_model.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -37,7 +35,6 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     final viewModel = _viewModel;
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
 
     if (!await viewModel.login(_email.text.trim(), _password.text)) return;
 
@@ -47,28 +44,8 @@ class _LoginScreenState extends State<LoginScreen> {
       messenger.showSnackBar(SnackBar(content: Text(S.welcomeBack(name))));
     }
 
-    // Після входу паролем PIN-коду ще немає — пропонуємо створити.
-    final setUp = !mounted
-        ? false
-        : await showDialog<bool>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text(S.quickLoginOfferTitle),
-              content: const Text(S.quickLoginOfferText),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: const Text(S.notNow),
-                ),
-                FilledButton.tonal(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: const Text(S.setUp),
-                ),
-              ],
-            ),
-          );
+    // PIN-коду ще немає, тож маршрутизатор одразу відкриє його створення.
     viewModel.enterApp();
-    if (setUp ?? false) router.go(Routes.pinSetup);
   }
 
   @override

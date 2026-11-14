@@ -52,30 +52,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     messenger.showSnackBar(SnackBar(content: Text(error ?? S.passwordChanged)));
   }
 
-  Future<void> _removePin() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text(S.pinRemoveAction),
-        content: const Text(S.pinRemoveConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text(S.cancel),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(S.turnOff),
-          ),
-        ],
-      ),
-    );
-    if (!(confirmed ?? false)) return;
-    await _viewModel.removePin();
-    messenger.showSnackBar(const SnackBar(content: Text(S.pinRemoved)));
-  }
-
   Widget _passwordField(
     TextEditingController controller,
     String label,
@@ -159,23 +135,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.pin_outlined),
-                title: Text(
-                  viewModel.hasPin ? S.pinChangeAction : S.pinCreateAction,
-                ),
+                title: const Text(S.pinChangeAction),
                 onTap: () => context.push(Routes.pinSetup),
               ),
-              if (viewModel.hasPin && viewModel.biometricAvailable)
+              if (viewModel.biometricAvailable)
                 SwitchListTile(
                   secondary: const Icon(Icons.fingerprint),
                   title: const Text(S.biometricLogin),
                   value: viewModel.biometricEnabled,
                   onChanged: viewModel.setBiometricEnabled,
-                ),
-              if (viewModel.hasPin)
-                ListTile(
-                  leading: const Icon(Icons.lock_open_outlined),
-                  title: const Text(S.pinRemoveAction),
-                  onTap: _removePin,
                 ),
               ExpansionTile(
                 title: const Text(S.changePassword),

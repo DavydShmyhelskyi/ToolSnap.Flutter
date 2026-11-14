@@ -10,14 +10,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/data/models/detection_models.dart';
 import 'package:toolsnap_mobile/data/repositories/auth_repository.dart';
 import 'package:toolsnap_mobile/data/services/api_client.dart';
+import 'package:toolsnap_mobile/data/services/app_lock_service.dart';
 import 'package:toolsnap_mobile/data/services/biometric_service.dart';
 import 'package:toolsnap_mobile/data/services/device_services.dart';
 import 'package:toolsnap_mobile/data/services/notification_service.dart';
-import 'package:toolsnap_mobile/data/services/pin_service.dart';
 import 'package:toolsnap_mobile/data/services/push_service.dart';
 import 'package:toolsnap_mobile/data/services/token_storage.dart';
 import 'package:toolsnap_mobile/main.dart';
 import 'package:toolsnap_mobile/ui/map/map_screen.dart';
+
+/// PIN-код, з яким тести входять у застосунок.
+const testPin = '1234';
 
 const meId = '11111111-1111-1111-1111-111111111111';
 const ivanId = '33333333-3333-3333-3333-333333333333';
@@ -691,6 +694,7 @@ Future<void> pumpApp(
   NotificationService? notifications,
   PushService? push,
   bool phoneSurface = true,
+  bool autoPin = true,
 }) async {
   // Екран телефона (411×914 логічних пікселів) замість типових 800×600.
   if (phoneSurface) {
@@ -711,9 +715,20 @@ Future<void> pumpApp(
     tokens: tokens,
     prefs: prefs,
     biometrics: biometrics,
-    pin: const PinService(),
+    lock: const AppLockService(),
   );
+  // PIN обов'язковий. Тести інших екранів стартують зі збереженою сесією,
+  // уже створеним PIN-кодом [testPin] і відкритим застосунком.
+  const lock = AppLockService();
+  if (autoPin &&
+      prefs.getString('current_user') != null &&
+      !await lock.hasPin()) {
+    await lock.setPin(testPin);
+  }
   await auth.restore();
+  if (autoPin && auth.status == AuthStatus.locked) {
+    await auth.unlockWithPin(testPin);
+  }
 
   await tester.pumpWidget(
     MultiProvider(

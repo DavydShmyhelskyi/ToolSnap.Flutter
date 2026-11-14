@@ -31,6 +31,7 @@ void main() {
       server: server,
       biometrics: FakeBiometricService(),
       phoneSurface: false,
+      autoPin: false,
     );
 
     /// Знімає фото, чекає розпізнавання й відкриває вибір інструмента.
@@ -55,9 +56,9 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'secret');
     await tester.tap(find.widgetWithText(FilledButton, S.signIn));
     await tester.pumpAndSettle();
-    // Швидкий вхід перевіряє окремий тест (pin_login_test.dart).
-    await tester.tap(find.text(S.notNow));
-    await tester.pumpAndSettle();
+    // PIN обов'язковий; сам швидкий вхід перевіряє pin_login_test.dart.
+    await enterPin(tester, testPin);
+    await enterPin(tester, testPin);
     expect(find.text(S.homeSubtitle), findsOneWidget);
 
     // --- Взяти запасний перфоратор

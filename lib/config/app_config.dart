@@ -11,7 +11,4 @@ abstract final class AppConfig {
 
   /// Ідентифікатор застосунку — ним він представляється серверу плиток карти.
   static const applicationId = 'com.grafdavid.toolsnap';
-
-  /// Після такої паузи у фоні застосунок знову просить PIN-код.
-  static const lockAfter = Duration(minutes: 1);
 }

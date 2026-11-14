@@ -19,7 +19,7 @@ abstract final class S {
   static const password = 'Пароль';
   static const signIn = 'Увійти';
   static const signInWithBiometrics = 'Увійти за біометрією';
-  static const signInWithPassword = 'Увійти з паролем';
+  static const forgotPin = 'Забули PIN? Увійти поштою';
   static const emailRequired = 'Вкажіть електронну пошту';
   static const passwordRequired = 'Вкажіть пароль';
   static const loginWrongCredentials = 'Невірна пошта або пароль.';
@@ -28,15 +28,12 @@ abstract final class S {
 
   // Швидкий вхід (PIN)
   static const quickLogin = 'Швидкий вхід';
-  static const quickLoginOfferTitle = 'Налаштувати швидкий вхід?';
-  static const quickLoginOfferText =
-      'Створіть PIN-код, щоб наступного разу не вводити пароль.';
-  static const setUp = 'Налаштувати';
   static const pinEnter = 'Введіть PIN-код';
   static const pinCurrent = 'Введіть поточний PIN-код';
-  static const pinCreate = 'Придумайте PIN-код';
+  static const pinCreate = 'Створіть PIN-код';
   static const pinRepeat = 'Повторіть PIN-код';
-  static const pinHint = 'Чотири цифри. Пароль на пристрої не зберігається.';
+  static const pinHint =
+      'Чотири цифри. Ними ви відкриватимете застосунок замість пароля.';
   static const pinMismatch = 'Коди не збігаються. Спробуйте ще раз.';
   static const pinCreated = 'PIN-код створено.';
   static const pinChanged = 'PIN-код змінено.';
@@ -44,24 +41,16 @@ abstract final class S {
   static String pinEntered(int entered, int total) =>
       'Введено цифр: $entered з $total';
   static String pinWrong(int attemptsLeft) =>
-      'Невірний PIN-код. Лишилось спроб: $attemptsLeft';
-  static const pinCreateAction = 'Створити PIN-код';
+      'Неправильний PIN. Залишилось спроб: $attemptsLeft';
   static const pinChangeAction = 'Змінити PIN-код';
-  static const pinRemoveAction = 'Вимкнути швидкий вхід';
-  static const pinRemoveConfirm =
-      'PIN-код і вхід за біометрією буде вимкнено. '
-      'Для входу знадобиться пароль.';
-  static const pinRemoved = 'Швидкий вхід вимкнено.';
-  static const turnOff = 'Вимкнути';
 
   // Біометрія
   static const biometricReason = 'Підтвердьте особу для входу в ToolSnap';
-  static const biometricOfferTitle = 'Увімкнути біометрію?';
+  static const biometricOfferTitle =
+      'Використовувати відбиток / Face ID для входу?';
   static const biometricOfferText =
       'Замість PIN-коду можна буде входити за відбитком пальця '
       'або Face ID.';
-  static const enable = 'Увімкнути';
-  static const notNow = 'Не зараз';
 
   // Меню
   static const menuHome = 'Головна';

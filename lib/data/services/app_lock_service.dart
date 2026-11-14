@@ -8,27 +8,34 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// Результат перевірки PIN-коду.
 enum PinCheck { correct, wrong, locked }
 
-/// PIN-код для швидкого входу.
+/// Локальне блокування застосунку: PIN-код, лік невдалих спроб,
+/// налаштування біометрії та правило блокування після фону.
 ///
-/// Сам PIN не зберігається: у захищеному сховищі лежать лише випадкова сіль
-/// і результат PBKDF2-HMAC-SHA256, тож навіть зі сховища код не відновити
-/// без перебору. Кількість невдалих спроб теж зберігається — перезапуск
-/// застосунку її не скидає.
-class PinService {
-  const PinService([this._storage = const FlutterSecureStorage()]);
+/// Усе зберігається лише на пристрої, у захищеному сховищі; на сервер
+/// PIN не передається. Сам PIN не зберігається: лежать тільки випадкова
+/// сіль і результат PBKDF2-HMAC-SHA256.
+class AppLockService {
+  const AppLockService([this._storage = const FlutterSecureStorage()]);
 
   /// Довжина PIN-коду в цифрах.
-  static const length = 4;
+  static const pinLength = 4;
 
   /// Після стількох помилок поспіль PIN більше не приймається.
   static const maxAttempts = 5;
 
+  /// Довша пауза у фоні знову блокує застосунок.
+  static const lockAfter = Duration(minutes: 2);
+
   static const _hashKey = 'pin_hash';
   static const _saltKey = 'pin_salt';
   static const _failedKey = 'pin_failed_attempts';
+  static const _biometricKey = 'biometric_enabled';
   static const _iterations = 20000;
 
   final FlutterSecureStorage _storage;
+
+  /// Чи треба блокувати застосунок після [inBackground] у фоні.
+  static bool shouldLock(Duration inBackground) => inBackground >= lockAfter;
 
   Future<bool> hasPin() async => await _storage.read(key: _hashKey) != null;
 
@@ -45,7 +52,8 @@ class PinService {
   /// Скільки спроб лишилось до блокування.
   Future<int> attemptsLeft() async => maxAttempts - await _failed();
 
-  /// Перевіряє [pin] і веде лік помилок.
+  /// Перевіряє [pin] і веде лік помилок. Лік зберігається у сховищі,
+  /// тож перезапуск застосунку його не скидає.
   Future<PinCheck> verify(String pin) async {
     final hash = await _storage.read(key: _hashKey);
     final salt = await _storage.read(key: _saltKey);
@@ -61,10 +69,18 @@ class PinService {
     return failed >= maxAttempts ? PinCheck.locked : PinCheck.wrong;
   }
 
+  Future<bool> biometricEnabled() async =>
+      await _storage.read(key: _biometricKey) == 'true';
+
+  Future<void> setBiometricEnabled(bool enabled) =>
+      _storage.write(key: _biometricKey, value: '$enabled');
+
+  /// Прибирає PIN, лік спроб і налаштування біометрії (повний вихід).
   Future<void> clear() async {
     await _storage.delete(key: _hashKey);
     await _storage.delete(key: _saltKey);
     await _storage.delete(key: _failedKey);
+    await _storage.delete(key: _biometricKey);
   }
 
   Future<int> _failed() async =>

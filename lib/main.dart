@@ -19,10 +19,10 @@ import 'data/repositories/transfer_repository.dart';
 import 'data/repositories/user_repository.dart';
 import 'data/repositories/vehicle_repository.dart';
 import 'data/services/api_client.dart';
+import 'data/services/app_lock_service.dart';
 import 'data/services/biometric_service.dart';
 import 'data/services/device_services.dart';
 import 'data/services/notification_service.dart';
-import 'data/services/pin_service.dart';
 import 'data/services/push_service.dart';
 import 'data/services/token_storage.dart';
 import 'routing/router.dart';
@@ -41,7 +41,7 @@ Future<void> main() async {
     tokens: tokens,
     prefs: prefs,
     biometrics: BiometricService(),
-    pin: const PinService(),
+    lock: const AppLockService(),
   );
   // Читає лише локальне сховище, тому не затримує перший кадр.
   await auth.restore();
@@ -164,7 +164,7 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
         final pausedAt = _pausedAt;
         _pausedAt = null;
         if (pausedAt != null &&
-            DateTime.now().difference(pausedAt) >= AppConfig.lockAfter) {
+            AppLockService.shouldLock(DateTime.now().difference(pausedAt))) {
           context.read<AuthRepository>().lock();
         }
       case AppLifecycleState.inactive ||

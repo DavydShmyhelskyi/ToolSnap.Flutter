@@ -36,6 +36,10 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
       case AuthStatus.locked:
         return location == Routes.lock ? null : Routes.lock;
       case AuthStatus.signedIn:
+        // PIN обов'язковий: без нього доступне лише його створення.
+        if (!auth.hasPin) {
+          return location == Routes.pinSetup ? null : Routes.pinSetup;
+        }
         if (location == Routes.login || location == Routes.lock) {
           return Routes.home;
         }
