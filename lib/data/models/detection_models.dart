@@ -197,20 +197,13 @@ class ReturnRequest {
   /// Опис пошкодження; `null` — інструмент повернено цілим.
   final String? damageNote;
 
-  /// Тіло одиночного `PATCH tool-assignments/{id}/return` — лише воно
-  /// приймає ознаку й опис пошкодження. Суму компенсації визначає
-  /// адміністратор, тому працівник її не передає.
-  Map<String, Object?> toDamagedJson() => {
-    'returnedLocationId': locationId,
-    'returnedDetectedToolId': returnedDetectedToolId,
-    'damaged': true,
-    'damageNote': damageNote,
-  };
-
+  /// Елемент `POST tool-assignments/batch/return`. Суму компенсації
+  /// визначає адміністратор, тому працівник її не передає.
   Map<String, Object?> toJson() => {
     'toolAssignmentId': toolAssignmentId,
     'locationId': locationId,
     'returnedDetectedToolId': returnedDetectedToolId,
+    if (damageNote != null) ...{'damaged': true, 'damageNote': damageNote},
   };
 }
 

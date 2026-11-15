@@ -123,16 +123,26 @@ class DetectionRepository {
     onApiError: S.confirmFailed,
   );
 
-  /// Повертає один пошкоджений інструмент: призначення закривається,
-  /// а матеріальна відповідальність лишається відкритим боргом.
-  Future<Result<void>> returnDamaged(ReturnRequest item) => guard(
-    () => _api.patch(
-      'tool-assignments/${item.toolAssignmentId}/return',
-      body: item.toDamagedJson(),
+  /// Додає фото до повернення, оформленого як пошкоджене.
+  Future<Result<void>> uploadDamagePhoto(
+    String toolAssignmentId,
+    PickedPhoto photo,
+  ) => guard(
+    () => _api.postFile(
+      'tool-assignments/$toolAssignmentId/damage-photo',
+      fields: const {},
+      fileField: 'File',
+      fileName: photo.name,
+      bytes: photo.bytes,
+      contentType: photo.name.toLowerCase().endsWith('.png')
+          ? MediaType('image', 'png')
+          : MediaType('image', 'jpeg'),
     ),
-    onApiError: S.confirmFailed,
+    onApiError: S.damagePhotoFailed,
   );
 
+  /// Повертає інструменти одним пакетом. Для пошкодженого призначення
+  /// закривається, а матеріальна відповідальність лишається відкритим боргом.
   Future<Result<void>> returnTools(List<ReturnRequest> items) => guard(
     () => _api.post(
       'tool-assignments/batch/return',

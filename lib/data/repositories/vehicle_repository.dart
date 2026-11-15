@@ -165,18 +165,13 @@ class VehicleRepository {
   // ------------------------------------------------------------ передачі
 
   /// Передачі, де користувач — відправник або отримувач.
-  /// Сервер віддає всі передачі компанії, тому відбираємо на клієнті.
-  Future<Result<List<VehicleTransfer>>> transfers(String userId) =>
-      guard(() async {
-        final all = parseList(
-          await _api.get('vehicle-transfers'),
-          VehicleTransfer.fromJson,
-        );
-        return [
-          for (final t in all)
-            if (t.fromUserId == userId || t.toUserId == userId) t,
-        ];
-      });
+  /// Чужих сервер працівникові не віддає.
+  Future<Result<List<VehicleTransfer>>> transfers() => guard(
+    () async => parseList(
+      await _api.get('vehicle-transfers'),
+      VehicleTransfer.fromJson,
+    ),
+  );
 
   Future<Result<void>> initiateTransfer({
     required String vehicleId,
@@ -214,20 +209,13 @@ class VehicleRepository {
 
   // ------------------------------------------------------------ заправки
 
-  /// Заправки користувача — від найновішої.
-  Future<Result<List<FuelLog>>> fuelLogs(String userId) => guard(() async {
-    final all = parseList(await _api.get('fuel-logs'), FuelLog.fromJson);
-    return [
-      for (final log in all)
-        if (log.userId == userId) log,
-    ]..sort((a, b) => b.fueledAt.compareTo(a.fueledAt));
-  });
+  /// Власні заправки користувача — від найновішої (так їх віддає сервер).
+  Future<Result<List<FuelLog>>> fuelLogs() => guard(
+    () async => parseList(await _api.get('fuel-logs'), FuelLog.fromJson),
+  );
 
   /// Запис про заправку. Фото чека обов'язкове — без нього сервер відмовить.
-  ///
-  /// Сервер розбирає числа форми за локаллю своєї ОС: українська чекає
-  /// кому («45,5»), англійська — крапку. Клієнт цього знати не може, тому
-  /// спершу шле крапку, а на відмову 400 повторює з комою.
+  /// Числа йдуть з крапкою: сервер розбирає їх незалежно від локалі.
   Future<Result<void>> addFuelLog({
     required String vehicleId,
     required String userId,
@@ -237,15 +225,15 @@ class VehicleRepository {
     required PickedPhoto receipt,
     int? usage,
     String? note,
-  }) => guard(() async {
-    Future<Object?> send(String separator) => _api.postFile(
+  }) => guard(
+    () => _api.postFile(
       'fuel-logs',
       fields: {
         'VehicleId': vehicleId,
         'UserId': userId,
         'FuelKind': kind.apiName,
-        'Liters': '$liters'.replaceAll('.', separator),
-        'Amount': '$amount'.replaceAll('.', separator),
+        'Liters': '$liters',
+        'Amount': '$amount',
         'UsageAtEvent': ?usage?.toString(),
         if (note != null && note.isNotEmpty) 'Note': note,
       },
@@ -255,14 +243,7 @@ class VehicleRepository {
       contentType: receipt.name.toLowerCase().endsWith('.png')
           ? MediaType('image', 'png')
           : MediaType('image', 'jpeg'),
-    );
-
-    try {
-      await send('.');
-    } on ApiException catch (e) {
-      final hasFraction = '$liters$amount'.contains('.');
-      if (e.statusCode != 400 || !hasFraction) rethrow;
-      await send(',');
-    }
-  }, onApiError: S.fuelLogFailed);
+    ),
+    onApiError: S.fuelLogFailed,
+  );
 }

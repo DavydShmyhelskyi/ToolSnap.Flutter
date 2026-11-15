@@ -18,6 +18,8 @@ class HistoryItem {
     required this.toolLabel,
     required this.at,
     this.status,
+    this.damaged = false,
+    this.damageNote,
   });
 
   final HistoryKind kind;
@@ -26,6 +28,10 @@ class HistoryItem {
 
   /// Статус — лише для передач.
   final TransferStatus? status;
+
+  /// Повернення з пошкодженням та його опис.
+  final bool damaged;
+  final String? damageNote;
 }
 
 class HistoryViewModel extends ChangeNotifier {
@@ -99,6 +105,8 @@ class HistoryViewModel extends ChangeNotifier {
                 kind: HistoryKind.returned,
                 toolLabel: label(a.toolId),
                 at: returnedAt,
+                damaged: a.isDamaged,
+                damageNote: a.damageNote,
               ),
           ],
           for (final t in sent)

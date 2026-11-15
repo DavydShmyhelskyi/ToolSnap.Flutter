@@ -16,10 +16,17 @@ typedef GeoPoint = ({double latitude, double longitude});
 
 /// Локація компанії разом з відстанню від користувача (якщо місце відоме).
 class LocationItem {
-  const LocationItem({required this.location, this.distanceMeters});
+  const LocationItem({
+    required this.location,
+    this.distanceMeters,
+    this.toolCount = 0,
+  });
 
   final Location location;
   final double? distanceMeters;
+
+  /// Скільки інструментів зараз лежить на локації.
+  final int toolCount;
 }
 
 class MapViewModel extends ChangeNotifier {
@@ -45,6 +52,7 @@ class MapViewModel extends ChangeNotifier {
   String? get error => _error;
 
   List<Location> _all = const [];
+  Map<String, int> _toolCounts = const {};
 
   /// Колеги, чиє місце відоме серверу.
   List<AppUser> coworkers = const [];
@@ -74,6 +82,7 @@ class MapViewModel extends ChangeNotifier {
             (location.address?.toLowerCase().contains(needle) ?? false))
           LocationItem(
             location: location,
+            toolCount: _toolCounts[location.id] ?? 0,
             distanceMeters: me == null
                 ? null
                 : distanceMeters(me, (
@@ -105,7 +114,11 @@ class MapViewModel extends ChangeNotifier {
     _loading = true;
     _notify();
 
-    final (locations, users) = await (_locations.all(), _users.all()).wait;
+    final (locations, users, counts) = await (
+      _locations.all(),
+      _users.all(),
+      _locations.toolCounts(),
+    ).wait;
     switch (locations) {
       case Ok(:final value):
         // Неактивні локації працівнику не потрібні.
@@ -117,7 +130,11 @@ class MapViewModel extends ChangeNotifier {
       case Err(:final message):
         _error = message;
     }
-    // Колеги — доповнення: без них карта так само корисна.
+    // Кількість інструментів і колеги — доповнення: без них карта так само корисна.
+    _toolCounts = switch (counts) {
+      Ok(:final value) => value,
+      Err() => const {},
+    };
     final me = _auth.user?.id;
     coworkers = switch (users) {
       Ok(:final value) => [

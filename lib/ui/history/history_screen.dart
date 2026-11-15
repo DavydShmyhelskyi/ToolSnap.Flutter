@@ -58,6 +58,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       Icons.arrow_circle_down,
                       color: colors.primary,
                     ),
+                    HistoryKind.returned when item.damaged => Icon(
+                      Icons.report_problem_outlined,
+                      color: colors.error,
+                    ),
                     HistoryKind.returned => Icon(
                       Icons.arrow_circle_up,
                       color: colors.secondary,
@@ -73,12 +77,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   },
                   title: Text(switch (item.kind) {
                     HistoryKind.took => S.historyTook,
+                    HistoryKind.returned when item.damaged =>
+                      S.historyReturnedDamaged,
                     HistoryKind.returned => S.historyReturned,
                     HistoryKind.sent => S.historySent,
                     HistoryKind.received => S.historyReceived,
                   }),
                   subtitle: Text(
-                    '${item.toolLabel}\n${formatDateTime(item.at)}',
+                    [
+                      item.toolLabel,
+                      if (item.damageNote case final note?) S.damageLine(note),
+                      formatDateTime(item.at),
+                    ].join('\n'),
                   ),
                   isThreeLine: true,
                   trailing: switch (item.status) {

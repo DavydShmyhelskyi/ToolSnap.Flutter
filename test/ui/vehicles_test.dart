@@ -149,7 +149,7 @@ void main() {
           to: meId,
         ),
       )
-      // Передача між іншими людьми: сервер її віддає, клієнт відсіює.
+      // Передача між іншими людьми: сервер її працівникові не віддає.
       ..add(
         server.vehicleTransfer(
           id: 'vt-other',
@@ -205,10 +205,9 @@ void main() {
     expect(find.text(S.fuelPending), findsOneWidget);
   });
 
-  testWidgets('сервер з українською локаллю: число повторно йде з комою', (
+  testWidgets('дробові літри йдуть на сервер одним запитом з крапкою', (
     tester,
   ) async {
-    server.commaDecimals = true;
     await openVehicles(tester);
     await tapAndSettle(tester, find.text(S.fuelAdd));
 
@@ -218,8 +217,9 @@ void main() {
     await tapVisible(tester, find.text(S.camera));
     await tapVisible(tester, find.text(S.fuelSubmit));
 
-    expect(server.fuelForm['Liters'], '45,5');
+    expect(server.fuelForm['Liters'], '45.5');
     expect(server.fuelLogs.single['liters'], 45.5);
+    expect(server.writes.where((w) => w.contains('fuel-logs')), hasLength(1));
     expect(find.text(S.fuelSaved), findsOneWidget);
   });
 }

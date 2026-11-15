@@ -140,8 +140,8 @@ class VehiclesViewModel extends ChangeNotifier {
     final (catalogResult, assignments, transfers, logs, users) = await (
       _vehicles.catalog(),
       _vehicles.assignments(userId),
-      _vehicles.transfers(userId),
-      _vehicles.fuelLogs(userId),
+      _vehicles.transfers(),
+      _vehicles.fuelLogs(),
       _users.all(),
     ).wait;
 

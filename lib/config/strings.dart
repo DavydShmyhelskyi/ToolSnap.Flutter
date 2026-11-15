@@ -210,6 +210,7 @@ abstract final class S {
   static const mapNoLocations = 'У компанії ще немає локацій.';
   static const mapNothingFound = 'Нічого не знайдено.';
   static String mapDistance(String distance) => 'Відстань: $distance';
+  static String mapToolsHere(int count) => 'Інструментів на локації: $count';
   static const mapWithinRange =
       'Ви поруч — тут можна взяти або повернути інструмент.';
 
@@ -219,6 +220,13 @@ abstract final class S {
   static const damageNoteRequired = 'Опишіть пошкодження інструмента.';
   static const damageHint =
       'Адміністратор побачить опис і вирішить щодо компенсації.';
+  static const damagePhotoAdd = 'Сфотографувати пошкодження';
+  static const damagePhotoRetake = 'Перезняти';
+  static const damagePhotoRemove = 'Прибрати фото';
+  static const damagePhotoFailed =
+      'Інструмент повернено, але фото пошкодження не надіслалось.';
+  static const historyReturnedDamaged = 'Повернено з пошкодженням';
+  static String damageLine(String note) => 'Пошкодження: $note';
   static String debtLine(String amount, int count) =>
       'Борг за пошкоджене або втрачене: $amount (інструментів: $count)';
 

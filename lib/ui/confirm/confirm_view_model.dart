@@ -7,6 +7,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/catalog_repository.dart';
 import '../../data/repositories/detection_repository.dart';
 import '../../data/repositories/tool_repository.dart';
+import '../../data/services/device_services.dart';
 import '../../utils/result.dart';
 
 /// Один розпізнаний інструмент разом з вибором користувача.
@@ -27,6 +28,7 @@ class ConfirmItem {
   /// Пошкодження — лише коли інструмент повертають.
   bool damaged = false;
   String damageNote = '';
+  PickedPhoto? damagePhoto;
 
   /// Термін повернення — лише коли інструмент беруть.
   bool hasDeadline = false;
@@ -40,6 +42,7 @@ class ConfirmViewModel extends ChangeNotifier {
     required this._catalogRepository,
     required this._detection,
     required this._tools,
+    required this._photos,
   });
 
   final DetectionResult result;
@@ -47,6 +50,7 @@ class ConfirmViewModel extends ChangeNotifier {
   final CatalogRepository _catalogRepository;
   final DetectionRepository _detection;
   final ToolRepository _tools;
+  final PhotoPickerService _photos;
 
   bool get isTake => result.mode == CaptureMode.take;
 
@@ -57,6 +61,9 @@ class ConfirmViewModel extends ChangeNotifier {
   bool get saving => _saving;
 
   String? error;
+
+  /// Зауваження після успішного збереження (наприклад, фото не надіслалось).
+  String? notice;
 
   Catalog? _catalog;
   Catalog? get catalog => _catalog;
@@ -174,6 +181,24 @@ class ConfirmViewModel extends ChangeNotifier {
     _notify();
   }
 
+  /// Знімає фото пошкодження камерою.
+  Future<void> pickDamagePhoto(ConfirmItem item) async {
+    try {
+      final photo = await _photos.fromCamera();
+      if (photo == null) return;
+      item.damagePhoto = photo;
+      error = null;
+    } on Exception {
+      error = S.cameraFailed;
+    }
+    _notify();
+  }
+
+  void removeDamagePhoto(ConfirmItem item) {
+    item.damagePhoto = null;
+    _notify();
+  }
+
   /// Прибирає хибне розпізнавання зі списку.
   void remove(ConfirmItem item) {
     items.remove(item);
@@ -279,26 +304,30 @@ class ConfirmViewModel extends ChangeNotifier {
     return outcome is Ok;
   }
 
-  /// Пошкоджені інструменти повертаємо по одному — лише одиночний запит
-  /// приймає опис пошкодження; решту — одним пакетом, як раніше.
+  /// Повертає все одним пакетом, потім досилає фото пошкоджень.
+  /// Невдале фото повернення не скасовує — лише лишає зауваження.
   Future<Result<void>> _returnAll(List<String> detectedIds) async {
-    final intact = <ReturnRequest>[];
-    for (final (index, item) in items.indexed) {
-      final request = ReturnRequest(
-        toolAssignmentId: _active[item.tool!.id]!.id,
-        locationId: result.location.id,
-        returnedDetectedToolId: detectedIds[index],
-        damageNote: item.damaged ? item.damageNote.trim() : null,
+    final returned = await _detection.returnTools([
+      for (final (index, item) in items.indexed)
+        ReturnRequest(
+          toolAssignmentId: _active[item.tool!.id]!.id,
+          locationId: result.location.id,
+          returnedDetectedToolId: detectedIds[index],
+          damageNote: item.damaged ? item.damageNote.trim() : null,
+        ),
+    ]);
+    if (returned is Err) return returned;
+
+    for (final item in items) {
+      final photo = item.damagePhoto;
+      if (!item.damaged || photo == null) continue;
+      final sent = await _detection.uploadDamagePhoto(
+        _active[item.tool!.id]!.id,
+        photo,
       );
-      if (!item.damaged) {
-        intact.add(request);
-      } else if (await _detection.returnDamaged(request) case Err(
-        :final message,
-      )) {
-        return Err(message);
-      }
+      if (sent case Err(:final message)) notice = message;
     }
-    return intact.isEmpty ? const Ok(null) : _detection.returnTools(intact);
+    return const Ok(null);
   }
 
   bool _fail(String message) {

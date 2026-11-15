@@ -33,6 +33,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
       catalogRepository: context.read(),
       detection: context.read(),
       tools: context.read(),
+      photos: context.read(),
     )..load();
   }
 
@@ -47,7 +48,11 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
     final router = GoRouter.of(context);
     if (!await _viewModel.confirm()) return;
     messenger.showSnackBar(
-      SnackBar(content: Text(_viewModel.isTake ? S.takeDone : S.returnDone)),
+      SnackBar(
+        content: Text(
+          _viewModel.notice ?? (_viewModel.isTake ? S.takeDone : S.returnDone),
+        ),
+      ),
     );
     router.go(Routes.myTools);
   }
@@ -267,6 +272,39 @@ class _ItemCard extends StatelessWidget {
                   ),
                   onChanged: (text) => vm.setDamage(item, note: text),
                 ),
+              if (item.damaged) ...[
+                const SizedBox(height: 8),
+                if (item.damagePhoto case final photo?)
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.memory(
+                          photo.bytes,
+                          width: 72,
+                          height: 72,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: () => vm.pickDamagePhoto(item),
+                        child: const Text(S.damagePhotoRetake),
+                      ),
+                      IconButton(
+                        tooltip: S.damagePhotoRemove,
+                        onPressed: () => vm.removeDamagePhoto(item),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    ],
+                  )
+                else
+                  OutlinedButton.icon(
+                    onPressed: () => vm.pickDamagePhoto(item),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: const Text(S.damagePhotoAdd),
+                  ),
+              ],
             ],
             if (vm.isTake) ...[
               SwitchListTile(

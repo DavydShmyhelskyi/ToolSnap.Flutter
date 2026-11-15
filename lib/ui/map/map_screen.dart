@@ -401,6 +401,7 @@ class _SelectedCard extends StatelessWidget {
         subtitle: Text(
           [
             if (address != null && address.isNotEmpty) address,
+            if (item.toolCount > 0) S.mapToolsHere(item.toolCount),
             if (distance != null) S.mapDistance(formatDistance(distance)),
             // Сервер приймає «взяти / повернути» лише в радіусі 50 м.
             if (distance != null && distance <= 50) S.mapWithinRange,

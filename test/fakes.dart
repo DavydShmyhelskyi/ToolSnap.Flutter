@@ -235,11 +235,12 @@ class FakeServer {
     },
   ];
 
+  /// Призначення, до яких надійшло фото пошкодження.
+  final List<String> damagePhotos = [];
+  bool damagePhotoFails = false;
+
   final List<Map<String, Object?>> vehicleTransfers = [];
   final List<Map<String, Object?>> fuelLogs = [];
-
-  /// Чи розбирає сервер числа форми за українською локаллю (кома).
-  bool commaDecimals = false;
 
   /// Текстові поля останнього multipart-запису про заправку.
   Map<String, String> fuelForm = {};
@@ -317,8 +318,11 @@ class FakeServer {
         assignment['returnedLocationId'] = body['returnedLocationId'];
         return jsonResponse(assignment);
       case ('GET', ['', 'vehicle-transfers']):
-        // Справжній сервер теж віддає передачі всієї компанії.
-        return jsonResponse(vehicleTransfers);
+        // Як і справжній сервер: працівник отримує лише свої передачі.
+        return jsonResponse([
+          for (final t in vehicleTransfers)
+            if (t['fromUserId'] == meId || t['toUserId'] == meId) t,
+        ]);
       case ('POST', ['', 'vehicle-transfers']):
         vehicleTransfers.add(
           vehicleTransfer(
@@ -338,7 +342,10 @@ class FakeServer {
         };
         return jsonResponse(transfer);
       case ('GET', ['', 'fuel-logs']):
-        return jsonResponse(fuelLogs);
+        return jsonResponse([
+          for (final log in fuelLogs)
+            if (log['userId'] == meId) log,
+        ]);
       case ('POST', ['', 'fuel-logs']):
         final raw = latin1.decode(request.bodyBytes);
         fuelForm = {
@@ -348,17 +355,13 @@ class FakeServer {
             m[1]!: m[2]!,
         };
         if (!raw.contains('name="File"')) return http.Response('', 400);
-        // Сервер з українською локаллю не приймає крапку в числах.
-        if (commaDecimals && fuelForm['Liters']!.contains('.')) {
-          return http.Response('', 400);
-        }
         fuelLogs.add({
           'id': 'fl-${fuelLogs.length + 1}',
           'vehicleId': fuelForm['VehicleId'],
           'userId': fuelForm['UserId'],
           'fuelKind': fuelForm['FuelKind'],
-          'liters': num.parse(fuelForm['Liters']!.replaceAll(',', '.')),
-          'amount': num.parse(fuelForm['Amount']!.replaceAll(',', '.')),
+          'liters': num.parse(fuelForm['Liters']!),
+          'amount': num.parse(fuelForm['Amount']!),
           'usageAtEvent': int.tryParse(fuelForm['UsageAtEvent'] ?? ''),
           'receiptFileId': 'file-1',
           'status': 'Pending',
@@ -587,6 +590,12 @@ class FakeServer {
       case ('GET', '/action-types/by-title/take') ||
           ('GET', '/action-types/by-title/return'):
         return jsonResponse({'id': 'action-1', 'title': path.split('/').last});
+      case ('GET', '/tools/placements'):
+        return jsonResponse([
+          {'toolId': 'tool-9', 'locationId': 'loc-1', 'userId': null},
+          {'toolId': 'tool-8', 'locationId': 'loc-1', 'userId': null},
+          {'toolId': 'tool-1', 'locationId': null, 'userId': meId},
+        ]);
       case ('GET', '/locations'):
         return failLocations ? http.Response('', 500) : jsonResponse(locations);
       case ('GET', '/locations/nearest'):
@@ -646,10 +655,16 @@ class FakeServer {
         return jsonResponse(const <Object?>[], 201);
       case ('POST', '/tool-assignments/batch/return'):
         for (final item in body['items']! as List<Object?>) {
-          final id = (item! as Map<String, Object?>)['toolAssignmentId'];
+          final entry = item! as Map<String, Object?>;
+          final id = entry['toolAssignmentId'];
           final assignment = assignments.firstWhere((a) => a['id'] == id);
           assignment['returnedAt'] = '2026-11-14T09:00:00Z';
           held.remove(assignment['toolId']);
+          if (entry['damaged'] == true) {
+            assignment['isDamaged'] = true;
+            assignment['damageNote'] = entry['damageNote'];
+            debt = {'userId': meId, 'totalDebt': 7400.0, 'count': 1};
+          }
         }
         return jsonResponse(const <Object?>[], 201);
       case ('PATCH', '/users/$meId/fcm-token'):
@@ -660,14 +675,18 @@ class FakeServer {
         return jsonResponse(const <String, Object?>{});
     }
 
-    // PATCH /tool-assignments/{id}/return — одиночне повернення (з пошкодженням)
-    if (path.split('/') case ['', 'tool-assignments', final id, 'return']) {
+    // POST /tool-assignments/{id}/damage-photo — фото до пошкодженого повернення
+    if (path.split('/') case [
+      '',
+      'tool-assignments',
+      final id,
+      'damage-photo',
+    ]) {
       final assignment = assignments.firstWhere((a) => a['id'] == id);
-      assignment['returnedAt'] = '2026-11-14T09:00:00Z';
-      held.remove(assignment['toolId']);
-      if (body['damaged'] == true) {
-        debt = {'userId': meId, 'totalDebt': 7400.0, 'count': 1};
+      if (assignment['isDamaged'] != true || damagePhotoFails) {
+        return http.Response('', 400);
       }
+      damagePhotos.add(id);
       return jsonResponse(assignment);
     }
 

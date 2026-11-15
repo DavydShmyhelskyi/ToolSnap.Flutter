@@ -78,6 +78,8 @@ void main() {
     // У радіусі 50 м сервер дозволяє брати й повертати інструмент.
     expect(find.textContaining(S.mapDistance('0 м')), findsOneWidget);
     expect(find.textContaining(S.mapWithinRange), findsOneWidget);
+    // Два інструменти лежать на складі; той, що на руках, не рахується.
+    expect(find.textContaining(S.mapToolsHere(2)), findsOneWidget);
     expect(find.textContaining('вул. Складська, 1'), findsOneWidget);
   });
 

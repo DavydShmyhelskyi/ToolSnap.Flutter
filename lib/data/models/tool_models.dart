@@ -107,6 +107,8 @@ class ToolAssignment {
     required this.isOverdue,
     this.returnedAt,
     this.dueAt,
+    this.isDamaged = false,
+    this.damageNote,
   });
 
   factory ToolAssignment.fromJson(Map<String, Object?> json) => ToolAssignment(
@@ -117,6 +119,8 @@ class ToolAssignment {
     returnedAt: parseUtcOrNull(json['returnedAt']),
     dueAt: parseUtcOrNull(json['dueAt']),
     isOverdue: json['isOverdue'] as bool? ?? false,
+    isDamaged: json['isDamaged'] as bool? ?? false,
+    damageNote: json['damageNote'] as String?,
   );
 
   final String id;
@@ -126,6 +130,10 @@ class ToolAssignment {
   final DateTime? returnedAt;
   final DateTime? dueAt;
   final bool isOverdue;
+
+  /// Інструмент повернено пошкодженим; [damageNote] — опис від працівника.
+  final bool isDamaged;
+  final String? damageNote;
 
   bool get isActive => returnedAt == null;
 
@@ -144,6 +152,8 @@ class ToolAssignment {
     'takenAt': takenAt.toIso8601String(),
     'returnedAt': returnedAt?.toIso8601String(),
     'dueAt': dueAt?.toIso8601String(),
+    'isDamaged': isDamaged,
+    'damageNote': damageNote,
     'isOverdue': isOverdue,
   };
 }
