@@ -35,6 +35,9 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:5029
 Прокидання діє, доки телефон підключено; після перепідключення кабелю команду `adb reverse`
 треба повторити. На телефоні має бути ввімкнено «Налагодження через USB».
 
+Release-збірка приймає лише HTTPS, тому для неї адресу API задають обовʼязково:
+`flutter build apk --dart-define=API_BASE_URL=https://api.приклад`.
+
 Ідентифікатор застосунку — `com.grafdavid.toolsnap` (Android `applicationId`, iOS Bundle Identifier).
 
 ## Перевірка
