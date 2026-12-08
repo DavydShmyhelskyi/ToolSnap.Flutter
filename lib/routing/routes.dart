@@ -1,6 +1,8 @@
 /// Шляхи екранів.
 abstract final class Routes {
   static const login = '/login';
+  static const register = '/register';
+  static const temporaryPassword = '/temporary-password';
   static const lock = '/lock';
   static const pinSetup = '/pin-setup';
   static const home = '/';

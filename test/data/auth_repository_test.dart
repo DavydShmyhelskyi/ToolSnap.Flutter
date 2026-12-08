@@ -61,7 +61,7 @@ void main() {
         expect(request.url.path, '/auth/login');
         expect(request.headers.containsKey('Authorization'), isFalse);
         expect(jsonDecode(request.body), {
-          'email': 'olena@example.com',
+          'login': 'olena@example.com',
           'password': 'secret',
         });
         return loginOk(request);

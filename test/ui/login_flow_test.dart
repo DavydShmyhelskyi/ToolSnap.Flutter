@@ -54,7 +54,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, S.signIn));
     await tester.pumpAndSettle();
 
-    expect(find.text(S.emailRequired), findsOneWidget);
+    expect(find.text(S.loginRequired), findsOneWidget);
     expect(find.text(S.passwordRequired), findsOneWidget);
   });
 

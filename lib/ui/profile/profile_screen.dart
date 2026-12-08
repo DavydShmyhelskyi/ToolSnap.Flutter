@@ -90,16 +90,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               ListTile(
                 title: Text(user.fullName, style: textTheme.headlineSmall),
-                subtitle: Text(user.email),
+                subtitle: Text(user.loginName),
               ),
               ListTile(
                 title: const Text(S.role),
                 trailing: Text(S.roleTitle(user.role)),
               ),
-              ListTile(
-                title: const Text(S.emailConfirmed),
-                trailing: Text(user.emailConfirmed ? S.yes : S.no),
-              ),
+              if (user.email != null)
+                ListTile(
+                  title: const Text(S.emailConfirmed),
+                  trailing: Text(user.emailConfirmed ? S.yes : S.no),
+                ),
               ListTile(
                 title: const Text(S.accountStatus),
                 trailing: Text(user.isActive ? S.active : S.inactive),

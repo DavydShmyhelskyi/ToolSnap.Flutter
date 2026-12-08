@@ -1,7 +1,9 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../routing/routes.dart';
 import 'login_view_model.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -82,13 +84,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 32),
                         TextFormField(
                           controller: _email,
-                          decoration: const InputDecoration(labelText: S.email),
+                          decoration: const InputDecoration(
+                            labelText: S.loginField,
+                          ),
                           keyboardType: TextInputType.emailAddress,
+                          autocorrect: false,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.username],
                           validator: (value) =>
                               (value == null || value.trim().isEmpty)
-                              ? S.emailRequired
+                              ? S.loginRequired
                               : null,
                         ),
                         const SizedBox(height: 16),
@@ -124,6 +129,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 )
                               : const Text(S.signIn),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: viewModel.busy
+                              ? null
+                              : () => context.push(Routes.register),
+                          child: const Text(S.registerCompany),
                         ),
                       ],
                     ),

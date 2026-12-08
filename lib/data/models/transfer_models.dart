@@ -86,7 +86,7 @@ class AppUser {
   const AppUser({
     required this.id,
     required this.fullName,
-    required this.email,
+    this.email,
     required this.isActive,
     this.latitude,
     this.longitude,
@@ -95,7 +95,7 @@ class AppUser {
   factory AppUser.fromJson(Map<String, Object?> json) => AppUser(
     id: json['id'] as String,
     fullName: json['fullName'] as String,
-    email: json['email'] as String,
+    email: json['email'] as String?,
     isActive: json['isActive'] as bool,
     latitude: (json['latitude'] as num?)?.toDouble(),
     longitude: (json['longitude'] as num?)?.toDouble(),
@@ -103,7 +103,9 @@ class AppUser {
 
   final String id;
   final String fullName;
-  final String email;
+
+  /// Чужу пошту сервер працівникові не віддає, та й власної може не бути.
+  final String? email;
   final bool isActive;
 
   /// Останнє відоме серверу місце користувача (може бути застарілим).

@@ -19,12 +19,34 @@ abstract final class S {
   static const password = 'Пароль';
   static const signIn = 'Увійти';
   static const signInWithBiometrics = 'Увійти за біометрією';
-  static const forgotPin = 'Забули PIN? Увійти поштою';
+  static const forgotPin = 'Забули PIN? Увійти паролем';
   static const emailRequired = 'Вкажіть електронну пошту';
+  static const loginField = 'Пошта, телефон або логін';
+  static const loginRequired = 'Вкажіть пошту, телефон або логін';
   static const passwordRequired = 'Вкажіть пароль';
-  static const loginWrongCredentials = 'Невірна пошта або пароль.';
+  static const loginWrongCredentials = 'Невірний логін або пароль.';
   static const loginFailed = 'Не вдалося увійти. Спробуйте ще раз.';
   static String welcomeBack(String name) => 'З поверненням, $name!';
+
+  // Реєстрація замовника та тимчасовий пароль
+  static const registerCompany = 'Зареєструвати компанію';
+  static const registerTitle = 'Реєстрація замовника';
+  static const registerHint =
+      'Буде створено окрему компанію. Працівникам реєструватися не треба: '
+      'логін і пароль їм видає замовник.';
+  static const registerAction = 'Зареєструватися';
+  static const registerEmailTaken = 'Така пошта вже зареєстрована.';
+  static const registerFailed =
+      'Не вдалося зареєструватися. Перевірте дані та спробуйте ще раз.';
+  static const fullName = 'Ім\'я та прізвище';
+  static const companyName = 'Назва компанії (необов\'язково)';
+  static const repeatPassword = 'Повторіть пароль';
+  static const temporaryPasswordTitle = 'Новий пароль';
+  static const temporaryPasswordHint =
+      'Ви увійшли з тимчасовим паролем. Задайте власний, щоб продовжити.';
+  static const temporaryPassword = 'Тимчасовий пароль';
+  static const passwordSameAsTemporary = 'Придумайте інший пароль';
+  static const savePassword = 'Зберегти пароль';
 
   // Швидкий вхід (PIN)
   static const quickLogin = 'Швидкий вхід';
@@ -331,7 +353,7 @@ abstract final class S {
       '$tool: повернути до $due.';
 
   static String roleTitle(String role) => switch (role) {
-    'owner' => 'Власник',
+    'owner' => 'Замовник',
     'admin' => 'Адміністратор',
     'worker' => 'Працівник',
     _ => role,

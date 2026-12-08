@@ -480,6 +480,9 @@ class FakeServer {
   /// Правильний поточний пароль для `change-password`.
   String password = 'secret';
 
+  /// Працівник щойно створений: пароль тимчасовий, пошти немає.
+  bool temporaryPassword = false;
+
   Map<String, Object?> transfer({
     required String id,
     required String from,
@@ -515,9 +518,25 @@ class FakeServer {
 
     switch ((request.method, path)) {
       case ('POST', '/auth/login'):
-        return body['password'] == password
-            ? jsonResponse(authJson())
-            : http.Response('', 401);
+        if (body['password'] != password) return http.Response('', 401);
+        return jsonResponse(
+          temporaryPassword
+              ? {
+                  ...authJson(),
+                  'email': null,
+                  'username': 'olena.k',
+                  'mustChangePassword': true,
+                }
+              : authJson(),
+        );
+      case ('POST', '/auth/register'):
+        if (body['email'] == 'taken@example.com') return http.Response('', 409);
+        return jsonResponse({
+          ...authJson(),
+          'fullName': body['fullName'],
+          'email': body['email'],
+          'role': 'owner',
+        }, 201);
       case ('POST', '/auth/revoke'):
         return http.Response('', 200);
       case ('GET', '/tool-types'):

@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/models/detection_models.dart';
 import '../ui/auth/login_screen.dart';
+import '../ui/auth/register_screen.dart';
+import '../ui/auth/temporary_password_screen.dart';
 import '../ui/capture/capture_screen.dart';
 import '../ui/confirm/confirm_screen.dart';
 import '../ui/history/history_screen.dart';
@@ -28,21 +30,32 @@ import 'routes.dart';
 /// без входу доступний лише екран логіну, із закритою сесією — екран PIN.
 GoRouter createRouter(AuthRepository auth) => GoRouter(
   initialLocation: Routes.home,
-  refreshListenable: auth.statusChanges,
+  refreshListenable: auth.routeChanges,
   redirect: (context, state) {
     final location = state.matchedLocation;
     // Без сесії доступний лише вхід, із закритою сесією — лише екран PIN.
     switch (auth.status) {
       case AuthStatus.signedOut:
-        return location == Routes.login ? null : Routes.login;
+        return location == Routes.login || location == Routes.register
+            ? null
+            : Routes.login;
       case AuthStatus.locked:
         return location == Routes.lock ? null : Routes.lock;
       case AuthStatus.signedIn:
+        // Спершу тимчасовий пароль: доки він є, сервер нічого іншого не дає.
+        if (auth.mustChangePassword) {
+          return location == Routes.temporaryPassword
+              ? null
+              : Routes.temporaryPassword;
+        }
         // PIN обов'язковий: без нього доступне лише його створення.
         if (!auth.hasPin) {
           return location == Routes.pinSetup ? null : Routes.pinSetup;
         }
-        if (location == Routes.login || location == Routes.lock) {
+        if (location == Routes.login ||
+            location == Routes.register ||
+            location == Routes.temporaryPassword ||
+            location == Routes.lock) {
           return Routes.home;
         }
     }
@@ -63,6 +76,14 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
     GoRoute(
       path: Routes.login,
       builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: Routes.register,
+      builder: (context, state) => const RegisterScreen(),
+    ),
+    GoRoute(
+      path: Routes.temporaryPassword,
+      builder: (context, state) => const TemporaryPasswordScreen(),
     ),
     GoRoute(path: Routes.lock, builder: (context, state) => const LockScreen()),
     GoRoute(

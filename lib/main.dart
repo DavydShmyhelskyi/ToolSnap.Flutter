@@ -100,19 +100,22 @@ List<SingleChildWidget> buildProviders({
 
   // Сповіщення: ініціалізація, реєстрація пристрою після входу
   // і відписка перед виходом.
+  // З тимчасовим паролем сервер нічого, крім його зміни, не приймає.
+  bool ready() =>
+      auth.status == AuthStatus.signedIn && !auth.mustChangePassword;
   void registerDevice() {
     final userId = auth.user?.id;
-    if (auth.status == AuthStatus.signedIn && userId != null) {
+    if (ready() && userId != null) {
       unawaited(notificationRepository.onSignedIn(userId));
     }
   }
 
   unawaited(notificationRepository.init().then((_) => registerDevice()));
-  var wasSignedIn = auth.status == AuthStatus.signedIn;
+  var wasReady = ready();
   auth.addListener(() {
-    final signedIn = auth.status == AuthStatus.signedIn;
-    if (signedIn && !wasSignedIn) registerDevice();
-    wasSignedIn = signedIn;
+    final isReady = ready();
+    if (isReady && !wasReady) registerDevice();
+    wasReady = isReady;
   });
   auth.onBeforeLogout = notificationRepository.onSigningOut;
 
