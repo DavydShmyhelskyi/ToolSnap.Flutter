@@ -208,6 +208,8 @@ abstract final class S {
   static const menuMap = 'Карта';
   static const mapSearchHint = 'Локація або адреса';
   static const mapSearchAddress = 'Шукати за адресою';
+  static const mapNoLocationMatch =
+      'Серед локацій немає. Натисніть пошук, щоб знайти за адресою.';
   static const mapAddressNotFound =
       'Адресу не знайдено. Уточніть місто або вулицю.';
   static const mapAddressFailed = 'Не вдалося знайти адресу. Спробуйте ще раз.';

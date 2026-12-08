@@ -378,7 +378,7 @@ class _MapScreenState extends State<MapScreen> {
                   !vm.hasLocations
                       ? S.mapNoLocations
                       : vm.items.isEmpty
-                      ? S.mapNothingFound
+                      ? S.mapNoLocationMatch
                       : vm.positionNotice!,
                   textAlign: TextAlign.center,
                 ),

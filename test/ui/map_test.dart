@@ -110,7 +110,8 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'немає такої');
     await tester.pumpAndSettle();
-    expect(find.text(S.mapNothingFound), findsOneWidget);
+    // Це ще не пошук адреси — підказуємо, як його запустити.
+    expect(find.text(S.mapNoLocationMatch), findsOneWidget);
 
     await tester.tap(find.byTooltip(S.mapClearSearch));
     await tester.pumpAndSettle();
