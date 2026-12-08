@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../utils/json.dart';
 import '../core/app_drawer.dart';
+import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'history_view_model.dart';
 
@@ -26,6 +27,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       tools: context.read(),
       transfers: context.read(),
       catalog: context.read(),
+      vehicles: context.read(),
     )..load();
   }
 
@@ -40,7 +42,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.menuHistory)),
+      appBar: AppBar(
+        title: const Text(S.menuHistory),
+        actions: const [NotificationBell()],
+      ),
       drawer: const AppDrawer(),
       body: ListenableBuilder(
         listenable: _viewModel,
@@ -54,6 +59,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
               for (final item in _viewModel.items)
                 ListTile(
                   leading: switch (item.kind) {
+                    _ when item.vehicle => Icon(
+                      Icons.local_shipping_outlined,
+                      color: colors.primary,
+                    ),
                     HistoryKind.took => Icon(
                       Icons.arrow_circle_down,
                       color: colors.primary,
@@ -76,6 +85,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   },
                   title: Text(switch (item.kind) {
+                    HistoryKind.took when item.vehicle => S.historyVehicleTook,
+                    HistoryKind.returned when item.vehicle =>
+                      S.historyVehicleReturned,
+                    HistoryKind.sent when item.vehicle => S.historyVehicleSent,
+                    HistoryKind.received when item.vehicle =>
+                      S.historyVehicleReceived,
                     HistoryKind.took => S.historyTook,
                     HistoryKind.returned when item.damaged =>
                       S.historyReturnedDamaged,
@@ -85,7 +100,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   }),
                   subtitle: Text(
                     [
-                      item.toolLabel,
+                      item.label,
                       if (item.damageNote case final note?) S.damageLine(note),
                       formatDateTime(item.at),
                     ].join('\n'),

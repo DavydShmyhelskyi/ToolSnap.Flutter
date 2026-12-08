@@ -11,6 +11,8 @@ import 'config/strings.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/catalog_repository.dart';
 import 'data/repositories/detection_repository.dart';
+import 'data/repositories/inbox_repository.dart';
+import 'data/repositories/liability_repository.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/notification_repository.dart';
 import 'data/repositories/settings_repository.dart';
@@ -80,6 +82,13 @@ List<SingleChildWidget> buildProviders({
   final transfers = TransferRepository(api: api);
   final vehicles = VehicleRepository(api: api);
   final users = UserRepository(api: api);
+  final liabilities = LiabilityRepository(api: api);
+  final inbox = InboxRepository(
+    liabilities: liabilities,
+    transfers: transfers,
+    vehicles: vehicles,
+    prefs: prefs,
+  );
   final notificationRepository = NotificationRepository(
     local: notifications,
     push: push,
@@ -112,6 +121,7 @@ List<SingleChildWidget> buildProviders({
     tools.clear();
     vehicles.clear();
     transfers.clear();
+    inbox.clear();
   });
 
   return [
@@ -122,6 +132,8 @@ List<SingleChildWidget> buildProviders({
     Provider.value(value: tools),
     Provider.value(value: vehicles),
     Provider.value(value: users),
+    Provider.value(value: liabilities),
+    ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
     Provider.value(value: notifications),
     Provider(create: (_) => DetectionRepository(api: api)),

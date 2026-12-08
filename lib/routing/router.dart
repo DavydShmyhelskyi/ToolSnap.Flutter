@@ -7,9 +7,11 @@ import '../ui/capture/capture_screen.dart';
 import '../ui/confirm/confirm_screen.dart';
 import '../ui/history/history_screen.dart';
 import '../ui/home/home_screen.dart';
+import '../ui/liability/liability_screen.dart';
 import '../ui/lock/lock_screen.dart';
 import '../ui/lock/pin_setup_screen.dart';
 import '../ui/map/map_screen.dart';
+import '../ui/notifications/notifications_screen.dart';
 import '../ui/profile/profile_screen.dart';
 import '../ui/tools/my_tools_screen.dart';
 import '../ui/tools/my_tools_view_model.dart';
@@ -118,6 +120,14 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
           FuelLogScreen(item: state.extra! as MyVehicleItem),
     ),
     GoRoute(path: Routes.map, builder: (context, state) => const MapScreen()),
+    GoRoute(
+      path: Routes.liability,
+      builder: (context, state) => const LiabilityScreen(),
+    ),
+    GoRoute(
+      path: Routes.notifications,
+      builder: (context, state) => const NotificationsScreen(),
+    ),
     GoRoute(
       path: Routes.history,
       builder: (context, state) => const HistoryScreen(),

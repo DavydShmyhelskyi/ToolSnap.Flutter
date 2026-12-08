@@ -92,7 +92,7 @@ abstract final class S {
   static const menuMyTools = 'Мої інструменти';
   static const unknownTool = 'Інструмент';
   static const noTools = 'У вас немає взятих інструментів.';
-  static const totalLiability = 'Матеріальна відповідальність';
+  static const totalLiability = 'Вартість інструментів на руках';
   static String toolCount(int count) => 'Інструментів: $count';
   static String serial(String? number) => 'S/N: ${number ?? '—'}';
   static const overdue = 'ПРОСТРОЧЕНО';
@@ -147,6 +147,10 @@ abstract final class S {
   static const historyReturned = 'Повернено інструмент';
   static const historySent = 'Надіслано передачу';
   static const historyReceived = 'Отримано передачу';
+  static const historyVehicleTook = 'Взято транспорт';
+  static const historyVehicleReturned = 'Повернено транспорт';
+  static const historyVehicleSent = 'Надіслано передачу транспорту';
+  static const historyVehicleReceived = 'Отримано передачу транспорту';
 
   // Зйомка
   static const takeTitle = 'Взяти інструмент';
@@ -227,8 +231,39 @@ abstract final class S {
       'Інструмент повернено, але фото пошкодження не надіслалось.';
   static const historyReturnedDamaged = 'Повернено з пошкодженням';
   static String damageLine(String note) => 'Пошкодження: $note';
-  static String debtLine(String amount, int count) =>
-      'Борг за пошкоджене або втрачене: $amount (інструментів: $count)';
+
+  // Матеріальна відповідальність
+  static const menuLiability = 'Матеріальна відповідальність';
+  static const noLiabilities = 'Заборгованостей немає.';
+  static String debtTotal(String amount) => 'До відшкодування: $amount';
+  static const liabilityDamaged = 'Борг за пошкодження';
+  static const liabilityLost = 'Борг за втрату';
+  static const liabilityPending = 'Квитанція на розгляді';
+  static const liabilityRejected = 'Квитанцію відхилено';
+  static const liabilityPaid = 'Відшкодовано';
+  static const liabilityWrittenOff = 'Списано';
+  static String adminNote(String note) => 'Адміністратор: $note';
+  static const receiptChooseFile = 'Вибрати файл';
+  static String receiptAttached(String name) => 'Файл: $name';
+  static const receiptDescription = 'Опис';
+  static const receiptSend = 'Відправити';
+  static const receiptSent = 'Квитанцію надіслано.';
+  static String receiptSentAt(String date) => 'Надіслано $date';
+  static const receiptIncomplete = 'Додайте файл квитанції та опис.';
+  static const receiptWrongType = 'Підходять лише фото та PDF.';
+  static const receiptTooLarge = 'Файл більший за 10 МБ.';
+  static const receiptSendFailed = 'Не вдалося надіслати квитанцію.';
+
+  // Сповіщення під дзвіночком
+  static const notifications = 'Сповіщення';
+  static const noNotifications = 'Сповіщень немає.';
+  static String noticeDebt(String amount) => 'Нараховано борг: $amount';
+  static const noticeDebtHint = 'Відкрийте, щоб надіслати квитанцію.';
+  static const noticeReceiptAccepted = 'Квитанцію прийнято';
+  static const noticeReceiptRejected = 'Квитанцію відхилено';
+  static const noticeToolTransfer = 'Вам передають інструмент';
+  static const noticeVehicleTransfer = 'Вам передають транспорт';
+  static const noticeRespond = 'Прийміть або відхиліть передачу.';
 
   // Транспорт
   static const menuVehicles = 'Транспорт';

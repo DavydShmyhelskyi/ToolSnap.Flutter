@@ -161,6 +161,7 @@ class VehicleTransfer {
     required this.status,
     required this.initiatedAt,
     this.vehicleId,
+    this.respondedAt,
   });
 
   factory VehicleTransfer.fromJson(Map<String, Object?> json) =>
@@ -171,6 +172,7 @@ class VehicleTransfer {
         toUserId: json['toUserId'] as String,
         status: TransferStatus.parse(json['status'] as String),
         initiatedAt: parseUtc(json['initiatedAt'] as String),
+        respondedAt: parseUtcOrNull(json['respondedAt']),
       );
 
   final String id;
@@ -179,6 +181,7 @@ class VehicleTransfer {
   final String toUserId;
   final TransferStatus status;
   final DateTime initiatedAt;
+  final DateTime? respondedAt;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -187,6 +190,7 @@ class VehicleTransfer {
     'toUserId': toUserId,
     'status': status.name,
     'initiatedAt': initiatedAt.toIso8601String(),
+    'respondedAt': respondedAt?.toIso8601String(),
   };
 }
 

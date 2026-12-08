@@ -77,9 +77,10 @@ void main() {
     expect(server.damagePhotos, ['as-1']);
     expect(find.text(S.returnDone), findsOneWidget);
 
-    // Інструмент зник зі списку, а борг з'явився в підсумку.
+    // Інструмент зник зі списку; боргу немає, доки його не підтвердить
+    // адміністратор.
     expect(find.text(S.noTools), findsOneWidget);
-    expect(find.text(S.debtLine('7400.00 грн', 1)), findsOneWidget);
+    expect(find.textContaining('Борг'), findsNothing);
   });
 
   testWidgets('фото пошкодження необов\'язкове і його можна прибрати', (

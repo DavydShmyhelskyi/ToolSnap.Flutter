@@ -10,6 +10,7 @@ import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/app_drawer.dart';
+import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'vehicles_view_model.dart';
 
@@ -102,6 +103,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text(S.menuVehicles),
+          actions: const [NotificationBell()],
           bottom: const TabBar(
             tabs: [
               Tab(text: S.vehiclesMine),

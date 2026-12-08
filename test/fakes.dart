@@ -392,8 +392,26 @@ class FakeServer {
     'respondedAt': null,
   };
 
-  /// Борг користувача за пошкоджені інструменти.
-  Map<String, Object?> debt = {'userId': meId, 'totalDebt': 0, 'count': 0};
+  /// Підтверджені адміністратором борги користувача.
+  final List<Map<String, Object?>> liabilities = [];
+
+  Map<String, Object?> liability({
+    required String id,
+    num amount = 740,
+    String status = 'Damaged',
+    String? note,
+  }) => {
+    'id': id,
+    'toolId': drillId,
+    'status': status,
+    'isDebt': status == 'Damaged' || status == 'Lost',
+    'priceAtAssignment': 7400,
+    'compensationAmount': amount,
+    'note': note,
+    'damageNote': 'Тріснув корпус',
+    'createdAt': '2026-11-14T09:00:00Z',
+    'claim': null,
+  };
 
   /// Передачі, які бачить поточний користувач.
   final List<Map<String, Object?>> transfers = [];
@@ -559,8 +577,8 @@ class FakeServer {
                   }
                 : a,
         ]);
-      case ('GET', '/tool-valuations/worker/$meId/debt'):
-        return jsonResponse(debt);
+      case ('GET', '/tool-valuations/worker/$meId/liabilities'):
+        return jsonResponse(liabilities);
       case ('GET', '/tool-photos/file'):
         return http.Response('', 404);
       case ('GET', '/tool-transfers/pending/to/$meId'):
@@ -663,7 +681,6 @@ class FakeServer {
           if (entry['damaged'] == true) {
             assignment['isDamaged'] = true;
             assignment['damageNote'] = entry['damageNote'];
-            debt = {'userId': meId, 'totalDebt': 7400.0, 'count': 1};
           }
         }
         return jsonResponse(const <Object?>[], 201);
@@ -688,6 +705,26 @@ class FakeServer {
       }
       damagePhotos.add(id);
       return jsonResponse(assignment);
+    }
+
+    // POST /tool-valuations/liabilities/{id}/claim — квитанція
+    if (path.split('/') case [
+      '',
+      'tool-valuations',
+      'liabilities',
+      final id,
+      'claim',
+    ]) {
+      final target = liabilities.firstWhere((l) => l['id'] == id);
+      target['claim'] = {
+        'id': 'claim-1',
+        'status': 'Pending',
+        'description': 'Оплатив на картку',
+        'submittedAt': '2026-11-15T09:00:00Z',
+        'resolutionNote': null,
+        'fileName': 'camera.jpg',
+      };
+      return jsonResponse(target);
     }
 
     // PATCH /tool-transfers/{id}/accept|reject|cancel

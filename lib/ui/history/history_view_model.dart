@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart';
 import '../../config/strings.dart';
 import '../../data/models/tool_models.dart';
 import '../../data/models/transfer_models.dart';
+import '../../data/models/vehicle_models.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/catalog_repository.dart';
 import '../../data/repositories/tool_repository.dart';
 import '../../data/repositories/transfer_repository.dart';
+import '../../data/repositories/vehicle_repository.dart';
 import '../../utils/result.dart';
 
 enum HistoryKind { took, returned, sent, received }
@@ -15,15 +17,21 @@ enum HistoryKind { took, returned, sent, received }
 class HistoryItem {
   const HistoryItem({
     required this.kind,
-    required this.toolLabel,
+    required this.label,
     required this.at,
+    this.vehicle = false,
     this.status,
     this.damaged = false,
     this.damageNote,
   });
 
   final HistoryKind kind;
-  final String toolLabel;
+
+  /// Назва інструмента або транспорту.
+  final String label;
+
+  /// Подія стосується транспорту.
+  final bool vehicle;
   final DateTime at;
 
   /// Статус — лише для передач.
@@ -40,12 +48,14 @@ class HistoryViewModel extends ChangeNotifier {
     required this._tools,
     required this._transfers,
     required this._catalog,
+    required this._vehicles,
   });
 
   final AuthRepository _auth;
   final ToolRepository _tools;
   final TransferRepository _transfers;
   final CatalogRepository _catalog;
+  final VehicleRepository _vehicles;
 
   bool _loading = true;
   bool get loading => _loading;
@@ -60,11 +70,12 @@ class HistoryViewModel extends ChangeNotifier {
     final userId = _auth.user?.id;
     if (userId == null) return;
 
-    final (assignments, sent, received, catalogResult) = await (
+    final (assignments, sent, received, catalogResult, vehicleItems) = await (
       _tools.assignments(userId),
       _transfers.initiatedBy(userId),
       _transfers.receivedBy(userId),
       _catalog.load(),
+      _vehicleHistory(userId),
     ).wait;
 
     switch ((assignments, sent, received)) {
@@ -97,13 +108,13 @@ class HistoryViewModel extends ChangeNotifier {
           for (final a in assignments) ...[
             HistoryItem(
               kind: HistoryKind.took,
-              toolLabel: label(a.toolId),
+              label: label(a.toolId),
               at: a.takenAt,
             ),
             if (a.returnedAt case final returnedAt?)
               HistoryItem(
                 kind: HistoryKind.returned,
-                toolLabel: label(a.toolId),
+                label: label(a.toolId),
                 at: returnedAt,
                 damaged: a.isDamaged,
                 damageNote: a.damageNote,
@@ -112,17 +123,18 @@ class HistoryViewModel extends ChangeNotifier {
           for (final t in sent)
             HistoryItem(
               kind: HistoryKind.sent,
-              toolLabel: label(t.toolId),
+              label: label(t.toolId),
               at: t.initiatedAt,
               status: t.status,
             ),
           for (final t in received)
             HistoryItem(
               kind: HistoryKind.received,
-              toolLabel: label(t.toolId),
+              label: label(t.toolId),
               at: t.respondedAt ?? t.initiatedAt,
               status: t.status,
             ),
+          ...vehicleItems,
         ]..sort((a, b) => b.at.compareTo(a.at));
         _error = null;
       case (Err(:final message), _, _) ||
@@ -132,5 +144,73 @@ class HistoryViewModel extends ChangeNotifier {
     }
     _loading = false;
     notifyListeners();
+  }
+
+  /// Події з транспортом. Якщо щось не завантажилось, історію інструменту
+  /// все одно показуємо.
+  Future<List<HistoryItem>> _vehicleHistory(String userId) async {
+    final (assigned, transferred, catalogResult) = await (
+      _vehicles.assignments(userId),
+      _vehicles.transfers(),
+      _vehicles.catalog(),
+    ).wait;
+    final assignments = switch (assigned) {
+      Ok(:final value) => value,
+      Err() => const <VehicleAssignment>[],
+    };
+    final transfers = switch (transferred) {
+      Ok(:final value) => value,
+      Err() => const <VehicleTransfer>[],
+    };
+
+    final ids = {
+      for (final a in assignments) a.vehicleId,
+      for (final t in transfers) ?t.vehicleId,
+    };
+    final vehicles = <String, Vehicle>{
+      for (final result in await Future.wait(ids.map(_vehicles.byId)))
+        if (result case Ok(:final value)) value.id: value,
+    };
+
+    String label(String? vehicleId) {
+      final vehicle = vehicles[vehicleId];
+      if (vehicle == null) return S.unknownVehicle;
+      final title = switch (catalogResult) {
+        Ok(:final value) => value.title(vehicle.modelId),
+        Err() => S.unknownVehicle,
+      };
+      return '$title · ${vehicle.plateNumber ?? S.noPlate}';
+    }
+
+    HistoryItem item(
+      HistoryKind kind,
+      String? vehicleId,
+      DateTime at, [
+      TransferStatus? status,
+    ]) => HistoryItem(
+      kind: kind,
+      label: label(vehicleId),
+      at: at,
+      status: status,
+      vehicle: true,
+    );
+
+    return [
+      for (final a in assignments) ...[
+        item(HistoryKind.took, a.vehicleId, a.takenAt),
+        if (a.returnedAt case final returnedAt?)
+          item(HistoryKind.returned, a.vehicleId, returnedAt),
+      ],
+      for (final t in transfers)
+        if (t.fromUserId == userId)
+          item(HistoryKind.sent, t.vehicleId, t.initiatedAt, t.status)
+        else if (t.toUserId == userId)
+          item(
+            HistoryKind.received,
+            t.vehicleId,
+            t.respondedAt ?? t.initiatedAt,
+            t.status,
+          ),
+    ];
   }
 }

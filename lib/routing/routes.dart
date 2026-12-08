@@ -11,6 +11,8 @@ abstract final class Routes {
   static const transfers = '/transfers';
   static const history = '/history';
   static const map = '/map';
+  static const liability = '/liability';
+  static const notifications = '/notifications';
   static const vehicles = '/vehicles';
   static const vehicleSearch = '/vehicles/search';
   static const fuelLog = '/vehicles/fuel';

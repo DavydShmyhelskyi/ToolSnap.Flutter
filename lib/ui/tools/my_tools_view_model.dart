@@ -55,9 +55,6 @@ class MyToolsViewModel extends ChangeNotifier {
   List<MyToolItem> _items = const [];
   List<MyToolItem> get items => _items;
 
-  /// Борг за пошкоджені чи втрачені інструменти; `null` — боргу немає.
-  ({num total, int count})? debt;
-
   num get totalValue => _items.fold<num>(0, (sum, i) => sum + i.tool.price);
 
   bool _disposed = false;
@@ -66,17 +63,11 @@ class MyToolsViewModel extends ChangeNotifier {
     final userId = _auth.user?.id;
     if (userId == null) return;
 
-    final (catalog, tools, assignments, debtResult) = await (
+    final (catalog, tools, assignments) = await (
       _catalog.load(),
       _tools.notReturned(userId),
       _tools.assignments(userId),
-      _tools.debt(userId),
     ).wait;
-    // Борг — довідка: якщо не завантажився, список усе одно показуємо.
-    debt = switch (debtResult) {
-      Ok(:final value) when value.count > 0 => value,
-      _ => null,
-    };
 
     switch ((catalog, tools, assignments)) {
       case (Ok(value: final catalog), Ok(value: final tools), final assigned):

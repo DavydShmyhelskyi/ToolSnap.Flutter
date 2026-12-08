@@ -81,6 +81,11 @@ class _AppDrawerState extends State<AppDrawer> {
           ),
           item(Icons.local_shipping_outlined, S.menuVehicles, Routes.vehicles),
           item(Icons.history, S.menuHistory, Routes.history),
+          item(
+            Icons.account_balance_wallet_outlined,
+            S.menuLiability,
+            Routes.liability,
+          ),
           item(Icons.map_outlined, S.menuMap, Routes.map),
           item(Icons.person_outline, S.menuProfile, Routes.profile),
         ],

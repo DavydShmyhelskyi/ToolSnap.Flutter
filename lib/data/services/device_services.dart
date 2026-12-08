@@ -1,3 +1,4 @@
+import 'package:file_selector/file_selector.dart' show XTypeGroup, openFile;
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
@@ -103,6 +104,26 @@ class PhotoPickerService {
       imageQuality: _quality,
     );
     return [for (final file in files) await _read(file)];
+  }
+
+  /// Довільний файл квитанції з пам'яті телефона: фото або PDF.
+  Future<PickedPhoto?> document() async {
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(
+          label: 'receipt',
+          extensions: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf'],
+          mimeTypes: [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/heic',
+            'application/pdf',
+          ],
+        ),
+      ],
+    );
+    return file == null ? null : _read(file);
   }
 
   Future<PickedPhoto> _read(XFile file) async =>

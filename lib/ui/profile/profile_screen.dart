@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../routing/routes.dart';
 import '../core/app_drawer.dart';
+import '../core/notification_bell.dart';
 import 'profile_view_model.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -70,7 +71,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(S.profileTitle)),
+      appBar: AppBar(
+        title: const Text(S.profileTitle),
+        actions: const [NotificationBell()],
+      ),
       drawer: const AppDrawer(),
       body: ListenableBuilder(
         listenable: _viewModel,

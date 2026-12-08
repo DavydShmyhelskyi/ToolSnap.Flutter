@@ -6,6 +6,7 @@ import '../../config/strings.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../core/app_drawer.dart';
+import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'my_tools_view_model.dart';
 
@@ -40,7 +41,10 @@ class _MyToolsScreenState extends State<MyToolsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(S.menuMyTools)),
+      appBar: AppBar(
+        title: const Text(S.menuMyTools),
+        actions: const [NotificationBell()],
+      ),
       drawer: const AppDrawer(),
       body: ListenableBuilder(
         listenable: _viewModel,
@@ -54,7 +58,6 @@ class _MyToolsScreenState extends State<MyToolsScreen> {
               _Summary(
                 count: _viewModel.items.length,
                 total: _viewModel.totalValue,
-                debt: _viewModel.debt,
               ),
               const SizedBox(height: 8),
               if (_viewModel.items.isEmpty) const EmptyListMessage(S.noTools),
@@ -77,11 +80,10 @@ class _MyToolsScreenState extends State<MyToolsScreen> {
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary({required this.count, required this.total, this.debt});
+  const _Summary({required this.count, required this.total});
 
   final int count;
   final num total;
-  final ({num total, int count})? debt;
 
   @override
   Widget build(BuildContext context) {
@@ -100,17 +102,6 @@ class _Summary extends StatelessWidget {
               style: theme.textTheme.headlineSmall,
             ),
             Text(S.toolCount(count)),
-            if (debt case final debt?)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  S.debtLine(formatPrice(debt.total), debt.count),
-                  style: TextStyle(
-                    color: theme.colorScheme.error,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
           ],
         ),
       ),

@@ -7,6 +7,7 @@ import '../../config/app_config.dart';
 import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
 import '../core/app_drawer.dart';
+import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'map_view_model.dart';
 
@@ -118,7 +119,10 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(S.menuMap)),
+      appBar: AppBar(
+        title: const Text(S.menuMap),
+        actions: const [NotificationBell()],
+      ),
       drawer: const AppDrawer(),
       body: ListenableBuilder(
         listenable: _viewModel,

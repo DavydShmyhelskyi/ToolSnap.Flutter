@@ -5,6 +5,7 @@ import '../../config/strings.dart';
 import '../../data/models/transfer_models.dart';
 import '../../utils/json.dart';
 import '../core/app_drawer.dart';
+import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'transfers_view_model.dart';
 
@@ -48,7 +49,10 @@ class _TransfersScreenState extends State<TransfersScreen> {
     final titleStyle = Theme.of(context).textTheme.titleMedium;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.menuTransfers)),
+      appBar: AppBar(
+        title: const Text(S.menuTransfers),
+        actions: const [NotificationBell()],
+      ),
       drawer: const AppDrawer(),
       body: ListenableBuilder(
         listenable: _viewModel,

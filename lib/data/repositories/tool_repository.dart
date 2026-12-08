@@ -43,18 +43,6 @@ class ToolRepository {
     ),
   );
 
-  /// Непогашений борг користувача за пошкоджені чи втрачені інструменти.
-  Future<Result<({num total, int count})>> debt(String userId) =>
-      guard(() async {
-        final json = await _api.get(
-          'tool-valuations/worker/$userId/debt',
-        ) as Map<String, Object?>;
-        return (
-          total: json['totalDebt'] as num? ?? 0,
-          count: json['count'] as int? ?? 0,
-        );
-      });
-
   /// Фото «спереду» або `null`, якщо його немає чи воно не завантажилось.
   Future<Uint8List?> frontPhoto(String toolId) async {
     if (_photoCache.containsKey(toolId)) return _photoCache[toolId];

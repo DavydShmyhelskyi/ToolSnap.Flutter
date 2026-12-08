@@ -82,9 +82,13 @@ void main() {
 
     await tester.tap(find.byTooltip('Відкрити меню навігації'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(Badge, '1'), findsOneWidget);
+    final menuItem = find.widgetWithText(ListTile, S.menuTransfers);
+    expect(
+      find.descendant(of: menuItem, matching: find.widgetWithText(Badge, '1')),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.widgetWithText(ListTile, S.menuTransfers));
+    await tester.tap(menuItem);
     await tester.pumpAndSettle();
     expect(find.text('Перфоратор — BSH-0013'), findsOneWidget);
     expect(find.text(S.fromUser('Іван Петренко')), findsOneWidget);
@@ -95,6 +99,14 @@ void main() {
     expect(server.writes, ['PATCH /tool-transfers/tr-1/accept']);
     expect(find.text(S.transferAccepted), findsOneWidget);
     expect(find.text(S.noIncoming), findsOneWidget);
+    // Дзвіночок теж спорожнів.
+    expect(
+      find.descendant(
+        of: find.byTooltip(S.notifications),
+        matching: find.text('1'),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('власний запит можна скасувати, доки він очікує', (tester) async {

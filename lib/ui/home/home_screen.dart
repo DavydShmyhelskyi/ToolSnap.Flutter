@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../config/strings.dart';
 import '../../routing/routes.dart';
 import '../core/app_drawer.dart';
+import '../core/notification_bell.dart';
 
 /// Головний екран-хаб: звідси починаються «взяти» та «повернути».
 class HomeScreen extends StatelessWidget {
@@ -14,7 +15,10 @@ class HomeScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.appName)),
+      appBar: AppBar(
+        title: const Text(S.appName),
+        actions: const [NotificationBell()],
+      ),
       drawer: const AppDrawer(),
       body: Center(
         child: SingleChildScrollView(
