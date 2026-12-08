@@ -9,6 +9,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/location_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../data/services/device_services.dart';
+import '../../data/services/geocoding_service.dart';
 import '../../utils/result.dart';
 
 /// Точка на карті в градусах.
@@ -35,6 +36,7 @@ class MapViewModel extends ChangeNotifier {
     required this._locations,
     required this._users,
     required this._geolocation,
+    required this._geocoding,
   });
 
   /// Центр карти, доки невідомо ні місця користувача, ні локацій (Київ).
@@ -44,6 +46,7 @@ class MapViewModel extends ChangeNotifier {
   final LocationRepository _locations;
   final UserRepository _users;
   final GeolocationService _geolocation;
+  final GeocodingService _geocoding;
 
   bool _loading = true;
   bool get loading => _loading;
@@ -68,6 +71,13 @@ class MapViewModel extends ChangeNotifier {
 
   Location? _selected;
   Location? get selected => _selected;
+
+  /// Місце, знайдене за адресою й показане на карті.
+  Place? _place;
+  Place? get place => _place;
+
+  bool _searchingAddress = false;
+  bool get searchingAddress => _searchingAddress;
 
   bool _disposed = false;
 
@@ -175,6 +185,31 @@ class MapViewModel extends ChangeNotifier {
 
   void select(Location? location) {
     _selected = location;
+    _notify();
+  }
+
+  /// Шукає введений текст як адресу: спершу поблизу користувача.
+  Future<Result<List<Place>>> searchAddress() async {
+    _searchingAddress = true;
+    _notify();
+    final near = initialCenter;
+    final result = await _geocoding.search(
+      _query.trim(),
+      latitude: near.latitude,
+      longitude: near.longitude,
+    );
+    _searchingAddress = false;
+    _notify();
+    return result;
+  }
+
+  /// Показує знайдене місце; фільтр локацій скидається, щоб вони не зникли.
+  void showPlace(Place? place) {
+    _place = place;
+    if (place != null) {
+      _query = '';
+      _selected = null;
+    }
     _notify();
   }
 

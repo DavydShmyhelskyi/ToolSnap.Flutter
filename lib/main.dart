@@ -24,6 +24,7 @@ import 'data/services/api_client.dart';
 import 'data/services/app_lock_service.dart';
 import 'data/services/biometric_service.dart';
 import 'data/services/device_services.dart';
+import 'data/services/geocoding_service.dart';
 import 'data/services/notification_service.dart';
 import 'data/services/push_service.dart';
 import 'data/services/token_storage.dart';
@@ -59,6 +60,7 @@ Future<void> main() async {
         notifications: NotificationService(),
         push: PushService(defaultRoute: Routes.myTools),
         mapTiles: MapTileSource.openStreetMap,
+        geocoding: GeocodingService(),
       ),
       child: const ToolSnapApp(),
     ),
@@ -76,6 +78,7 @@ List<SingleChildWidget> buildProviders({
   required NotificationService notifications,
   required PushService push,
   required MapTileSource mapTiles,
+  required GeocodingService geocoding,
 }) {
   final catalog = CatalogRepository(api: api);
   final tools = ToolRepository(api: api);
@@ -139,6 +142,7 @@ List<SingleChildWidget> buildProviders({
     Provider(create: (_) => DetectionRepository(api: api)),
     Provider(create: (_) => LocationRepository(api: api)),
     Provider.value(value: mapTiles),
+    Provider.value(value: geocoding),
     Provider.value(value: geolocation),
     Provider.value(value: photoPicker),
   ];

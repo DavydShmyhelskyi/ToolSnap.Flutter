@@ -206,7 +206,11 @@ abstract final class S {
 
   // Карта
   static const menuMap = 'Карта';
-  static const mapSearchHint = 'Пошук локації';
+  static const mapSearchHint = 'Локація або адреса';
+  static const mapSearchAddress = 'Шукати за адресою';
+  static const mapAddressNotFound =
+      'Адресу не знайдено. Уточніть місто або вулицю.';
+  static const mapAddressFailed = 'Не вдалося знайти адресу. Спробуйте ще раз.';
   static const mapClearSearch = 'Очистити пошук';
   static const mapList = 'Список локацій';
   static const mapMyPosition = 'Моє місце';

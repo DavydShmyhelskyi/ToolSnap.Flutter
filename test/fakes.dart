@@ -13,6 +13,7 @@ import 'package:toolsnap_mobile/data/services/api_client.dart';
 import 'package:toolsnap_mobile/data/services/app_lock_service.dart';
 import 'package:toolsnap_mobile/data/services/biometric_service.dart';
 import 'package:toolsnap_mobile/data/services/device_services.dart';
+import 'package:toolsnap_mobile/data/services/geocoding_service.dart';
 import 'package:toolsnap_mobile/data/services/notification_service.dart';
 import 'package:toolsnap_mobile/data/services/push_service.dart';
 import 'package:toolsnap_mobile/data/services/token_storage.dart';
@@ -749,6 +750,7 @@ Future<void> pumpApp(
   GeolocationService? geolocation,
   NotificationService? notifications,
   PushService? push,
+  GeocodingService? geocoding,
   bool phoneSurface = true,
   bool autoPin = true,
 }) async {
@@ -797,6 +799,11 @@ Future<void> pumpApp(
         notifications: notifications ?? FakeNotificationService(),
         push: push ?? FakePushService(),
         mapTiles: const MapTileSource(null),
+        geocoding:
+            geocoding ??
+            GeocodingService(
+              client: MockClient((_) async => http.Response('[]', 200)),
+            ),
       ),
       child: const ToolSnapApp(),
     ),
