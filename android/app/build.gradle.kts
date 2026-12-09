@@ -4,6 +4,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase вмикається, лише коли поруч лежить google-services.json (його
+// кожен розробник створює сам і в репозиторій не кладе). Без нього збірка така
+// сама, як раніше, а push просто вимкнений.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.grafdavid.toolsnap"
     // flutter_local_notifications вимагає compileSdk 37 або новіший.

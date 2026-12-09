@@ -109,6 +109,7 @@ List<SingleChildWidget> buildProviders({
     local: notifications,
     push: push,
     users: users,
+    prefs: prefs,
   );
 
   // Сповіщення: ініціалізація, реєстрація пристрою після входу
@@ -144,7 +145,7 @@ List<SingleChildWidget> buildProviders({
   }
 
   unawaited(
-    notificationRepository.init().then((_) {
+    notificationRepository.init(onPush: () => unawaited(sync.sync())).then((_) {
       registerDevice();
       if (ready()) unawaited(startSync());
     }),
@@ -165,6 +166,15 @@ List<SingleChildWidget> buildProviders({
   };
   auth.addListener(() {
     if (auth.status == AuthStatus.signedOut) inbox.clear();
+  });
+
+  // Після кожної вдалої синхронізації донесемо серверу ідентифікатор пристрою,
+  // якщо раніше не було зв'язку.
+  sync.addListener(() {
+    final userId = auth.user?.id;
+    if (!sync.syncing && !sync.offline && userId != null && ready()) {
+      unawaited(notificationRepository.flush(userId));
+    }
   });
 
   // Мережа з'явилася — відправляємо чергу.

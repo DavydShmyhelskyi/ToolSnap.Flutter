@@ -153,4 +153,38 @@ void main() {
 
     expect(notifications.shown, ['Термін|Поверніть дриль|/tools']);
   });
+
+  testWidgets('push каже, що є нове, — застосунок синхронізується', (
+    tester,
+  ) async {
+    final push = FakePushService(configured: true);
+    await start(tester, push: push);
+    final before = server.syncs;
+
+    push.deliver(
+      const PushMessage(title: 'Нове', body: 'Є зміни', route: '/tools'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(server.syncs, before + 1);
+  });
+
+  testWidgets('ідентифікатор пристрою, що не дійшов, відправляється пізніше', (
+    tester,
+  ) async {
+    server.offline = true;
+    final push = FakePushService(configured: true);
+    await start(tester, push: push);
+    expect(server.bodies.containsKey('/users/$meId/fcm-token'), isFalse);
+
+    server.offline = false;
+    final connectivity = FakeConnectivity();
+    // Наступна вдала синхронізація доносить ідентифікатор.
+    await openFromDrawer(tester, S.menuQueue);
+    await tester.tap(find.byTooltip(S.queueSync));
+    await tester.pumpAndSettle();
+
+    expect(server.bodies['/users/$meId/fcm-token'], {'fcmToken': 'device-1'});
+    connectivity.restore();
+  });
 }
