@@ -29,6 +29,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       geolocation: context.read(),
       picker: context.read(),
       detection: context.read(),
+      subscription: context.read(),
     );
   }
 

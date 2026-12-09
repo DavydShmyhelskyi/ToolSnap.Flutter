@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/transfer_models.dart';
 import '../../data/models/vehicle_models.dart';
@@ -115,7 +116,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         ),
         drawer: const AppDrawer(),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => _open(Routes.vehicleSearch),
+          onPressed: context.watch<SubscriptionRepository>().canCreate
+              ? () => _open(Routes.vehicleSearch)
+              : null,
           icon: const Icon(Icons.search),
           label: const Text(S.vehicleTake),
         ),
@@ -125,6 +128,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             listenable: _viewModel,
             builder: (context, _) {
               final vm = _viewModel;
+              final canCreate = context
+                  .watch<SubscriptionRepository>()
+                  .canCreate;
               Widget tab(List<Widget> children) => AsyncBody(
                 loading: vm.loading,
                 error: vm.error,
@@ -144,6 +150,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                       _VehicleCard(
                         item: item,
                         enabled: !vm.busy,
+                        canTransfer: canCreate,
                         onReturn: () => _return(item),
                         onTransfer: () => _transfer(item),
                         onFuel: () => _open(Routes.fuelLog, extra: item),
@@ -168,7 +175,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                             child: const Text(S.reject),
                           ),
                           FilledButton.tonal(
-                            onPressed: vm.busy
+                            onPressed: vm.busy || !canCreate
                                 ? null
                                 : () => _run(() => vm.accept(item)),
                             child: const Text(S.accept),
@@ -216,6 +223,7 @@ class _VehicleCard extends StatelessWidget {
   const _VehicleCard({
     required this.item,
     required this.enabled,
+    required this.canTransfer,
     required this.onReturn,
     required this.onTransfer,
     required this.onFuel,
@@ -223,6 +231,7 @@ class _VehicleCard extends StatelessWidget {
 
   final MyVehicleItem item;
   final bool enabled;
+  final bool canTransfer;
   final VoidCallback onReturn;
   final VoidCallback onTransfer;
   final VoidCallback onFuel;
@@ -280,7 +289,7 @@ class _VehicleCard extends StatelessWidget {
                   label: const Text(S.fuelAdd),
                 ),
                 TextButton.icon(
-                  onPressed: enabled ? onTransfer : null,
+                  onPressed: enabled && canTransfer ? onTransfer : null,
                   icon: const Icon(Icons.swap_horiz),
                   label: const Text(S.transferTool),
                 ),

@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import '../../config/strings.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
+import '../demo/demo_data.dart';
+import '../repositories/subscription_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../services/api_client.dart';
 import 'local_store.dart';
@@ -16,7 +18,12 @@ import 'pending_action.dart';
 /// Запускається при вході, після дії, коли з'явилася мережа, за push і вручну.
 /// Постійного опитування немає.
 class SyncService extends ChangeNotifier {
-  SyncService({required this._api, required this._auth, required this._store}) {
+  SyncService({
+    required this._api,
+    required this._auth,
+    required this._store,
+    required this._subscription,
+  }) {
     _store.loadFirst = () async {
       final done = await sync();
       return done ? null : _error ?? S.noConnection;
@@ -30,9 +37,13 @@ class SyncService extends ChangeNotifier {
   final ApiClient _api;
   final AuthRepository _auth;
   final LocalStore _store;
+  final SubscriptionRepository _subscription;
 
   Future<bool>? _running;
   bool _again = false;
+
+  /// Відмови демо за номером дії: у пісочниці їх теж видно одразу.
+  final Map<String, String> _demoFailures = {};
 
   bool get syncing => _running != null;
 
@@ -74,6 +85,16 @@ class SyncService extends ChangeNotifier {
   Future<bool> _once() async {
     final user = _auth.user;
     if (user == null || user.mustChangePassword) return false;
+    // Демо живе лише на телефоні: дії виконуються на місці, мережі немає.
+    if (_store.demo) {
+      final failures = DemoData.run(_store.database, _store.actions);
+      for (final entry in failures.entries) {
+        _demoFailures[entry.key] = entry.value;
+      }
+      _store.changed();
+      _lastSyncAt = DateTime.now();
+      return true;
+    }
     _store.bindTo(user.id);
 
     try {
@@ -93,6 +114,9 @@ class SyncService extends ChangeNotifier {
 
         final retry = _applyResults(response['results'] as List<Object?>);
         _store.applyChanges(response);
+        if (response['subscription'] case final Map<String, Object?> status) {
+          _subscription.apply(status);
+        }
         _store.changed();
         // Відкладену сервером дію пробуємо наступного разу, а не по колу.
         if (retry || batch.isEmpty || _nextBatch().isEmpty) break;
@@ -181,6 +205,7 @@ class SyncService extends ChangeNotifier {
   /// причиною; без мережі дія лишається в черзі й це не помилка.
   Future<Result<void>> submit(PendingAction action) async {
     await sync().timeout(_submitWait, onTimeout: () => false);
+    if (_demoFailures.remove(action.id) case final reason?) return Err(reason);
     final rejected = _store.actions
         .where((a) => a.id == action.id && a.failed)
         .firstOrNull;

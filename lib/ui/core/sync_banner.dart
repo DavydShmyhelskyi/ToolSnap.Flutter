@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../data/sync/local_store.dart';
 import '../../data/sync/sync_service.dart';
 import '../../routing/routes.dart';
@@ -19,23 +20,71 @@ class SyncBanner extends StatelessWidget {
     final store = context.watch<LocalStore>();
     final sync = context.watch<SyncService>();
     final auth = context.watch<AuthRepository>();
+    final subscription = context.watch<SubscriptionRepository>();
     final colors = Theme.of(context).colorScheme;
+    final isOwner = auth.user?.role == 'owner';
+    final days = subscription.daysLeft;
 
     Widget line(IconData icon, String text, Color color, {Widget? action}) =>
         Material(
           color: color,
-          child: ListTile(
-            dense: true,
-            leading: Icon(icon),
-            title: Text(text),
-            trailing: action ?? const Icon(Icons.chevron_right),
+          child: InkWell(
             onTap: action == null ? () => context.push(Routes.queue) : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Icon(icon),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(text)),
+                  action ?? const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
           ),
         );
+
+    Widget payAction() => TextButton(
+      onPressed: () => context.push(Routes.subscription),
+      child: const Text(S.demoPay),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (store.demo)
+          line(
+            Icons.science_outlined,
+            S.demoBanner,
+            colors.secondaryContainer,
+            action: isOwner ? payAction() : null,
+          )
+        else if (subscription.isRestricted)
+          line(
+            Icons.lock_outline,
+            isOwner ? S.bannerRestricted : S.bannerRestrictedWorker,
+            colors.errorContainer,
+            action: isOwner ? payAction() : null,
+          )
+        else if (subscription.state == SubscriptionState.grace)
+          line(
+            Icons.hourglass_bottom,
+            S.bannerGrace(
+              formatDateTime(subscription.restrictedFrom ?? DateTime.now()),
+            ),
+            colors.tertiaryContainer,
+            action: isOwner ? payAction() : null,
+          )
+        else if (isOwner &&
+            subscription.state == SubscriptionState.active &&
+            days != null &&
+            days <= 7)
+          line(
+            Icons.event_available_outlined,
+            S.bannerSubscriptionEnds(days),
+            colors.tertiaryContainer,
+            action: payAction(),
+          ),
         if (auth.sessionExpiringSoon)
           line(
             Icons.lock_clock_outlined,

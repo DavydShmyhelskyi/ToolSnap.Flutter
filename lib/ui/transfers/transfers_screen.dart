@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../data/models/transfer_models.dart';
 import '../../utils/json.dart';
 import '../core/app_drawer.dart';
@@ -82,7 +83,11 @@ class _TransfersScreenState extends State<TransfersScreen> {
                           child: const Text(S.reject),
                         ),
                         FilledButton.tonal(
-                          onPressed: vm.busyId == null
+                          onPressed:
+                              vm.busyId == null &&
+                                  context
+                                      .watch<SubscriptionRepository>()
+                                      .canCreate
                               ? () => _run(() => vm.accept(item))
                               : null,
                           child: const Text(S.accept),

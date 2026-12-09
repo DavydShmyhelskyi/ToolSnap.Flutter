@@ -294,6 +294,32 @@ class FakeServer {
   /// Працівника чи пристрій вимкнено: токени більше не діють.
   bool disabled = false;
 
+  /// Стан підписки, який віддає сервер: demo, active, grace, restricted.
+  String subscriptionState = 'active';
+
+  /// Кінець оплаченого періоду, який бачить застосунок.
+  String subscriptionEnds = '2027-01-01T00:00:00Z';
+
+  /// Чи проходить оплата.
+  bool paymentWorks = true;
+
+  Map<String, Object?> get subscription => {
+    'state': subscriptionState,
+    'activeUntil': subscriptionState == 'demo' ? null : subscriptionEnds,
+    'restrictedFrom': subscriptionState == 'demo'
+        ? null
+        : '2027-01-31T00:00:00Z',
+    'currency': 'UAH',
+    'plans': [
+      {'period': 'month', 'price': 300},
+      {'period': 'quarter', 'price': 800},
+      {'period': 'year', 'price': 3000},
+    ],
+    'adminPanelUrl': subscriptionState == 'demo'
+        ? null
+        : 'https://admin.example.test',
+  };
+
   /// Сесія просто закінчилась: потрібен новий вхід.
   bool expired = false;
 
@@ -464,6 +490,12 @@ class FakeServer {
             a! as Map<String, Object?>,
         ];
         return http.Response('', 204);
+      case ('GET', '/subscription'):
+        return jsonResponse(subscription);
+      case ('POST', '/subscription/pay'):
+        if (!paymentWorks) return http.Response('', 503);
+        subscriptionState = 'active';
+        return jsonResponse(subscription);
       case ('POST', '/sync'):
         return _sync(body);
       case ('POST', '/auth/login'):
@@ -540,6 +572,7 @@ class FakeServer {
       'cursor': syncs,
       'full': true,
       'results': results,
+      'subscription': subscription,
       'changed': _snapshot(),
       'deleted': const <String, Object?>{},
     });

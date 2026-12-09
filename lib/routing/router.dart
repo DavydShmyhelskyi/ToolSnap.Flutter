@@ -16,6 +16,8 @@ import '../ui/map/map_screen.dart';
 import '../ui/notifications/notifications_screen.dart';
 import '../ui/profile/profile_screen.dart';
 import '../ui/queue/queue_screen.dart';
+import '../ui/subscription/subscription_screen.dart';
+import '../ui/tour/tour_screen.dart';
 import '../ui/tools/my_tools_screen.dart';
 import '../ui/tools/my_tools_view_model.dart';
 import '../ui/tools/tool_details_screen.dart';
@@ -141,6 +143,11 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
       builder: (context, state) =>
           FuelLogScreen(item: state.extra! as MyVehicleItem),
     ),
+    GoRoute(
+      path: Routes.subscription,
+      builder: (context, state) => const SubscriptionScreen(),
+    ),
+    GoRoute(path: Routes.tour, builder: (context, state) => const TourScreen()),
     GoRoute(
       path: Routes.queue,
       builder: (context, state) => const QueueScreen(),

@@ -49,6 +49,7 @@ class ToolRepository {
   /// Фото «спереду» або `null`. Завантажується один раз і лишається на
   /// телефоні, зокрема й відповідь «фото немає».
   Future<Uint8List?> frontPhoto(String toolId) async {
+    if (_store.demo) return null;
     final key = 'tool:$toolId';
     final (known, bytes) = _store.database.photo(key);
     if (known) return bytes;

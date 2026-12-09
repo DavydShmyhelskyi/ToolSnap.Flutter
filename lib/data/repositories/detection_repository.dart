@@ -4,6 +4,7 @@ import '../../config/strings.dart';
 import '../../utils/geo.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
+import '../demo/demo_data.dart';
 import '../models/detection_models.dart';
 import '../models/tool_models.dart';
 import '../services/api_client.dart';
@@ -29,6 +30,10 @@ class DetectionRepository {
   final ApiClient _api;
   final LocalStore _store;
   final SyncService _sync;
+
+  /// Локації демо-пісочниці.
+  Future<List<Location>> demoLocations() async =>
+      parseList(_store.section(Sections.locations), Location.fromJson);
 
   /// Найближча активна локація в радіусі 50 м — з локальної бази.
   Future<Result<Location>> nearestLocation(
@@ -58,7 +63,27 @@ class DetectionRepository {
   }
 
   /// Створює фотосесію для дії [mode] у точці з цими координатами.
+  bool get demo => _store.demo;
+
   Future<Result<PhotoSession>> startSession(
+    CaptureMode mode,
+    double latitude,
+    double longitude,
+  ) async {
+    if (demo) {
+      return Ok(
+        PhotoSession(
+          id: 'demo-session',
+          latitude: latitude,
+          longitude: longitude,
+          actionTypeId: 'demo-action',
+        ),
+      );
+    }
+    return _startOnServer(mode, latitude, longitude);
+  }
+
+  Future<Result<PhotoSession>> _startOnServer(
     CaptureMode mode,
     double latitude,
     double longitude,
@@ -78,27 +103,38 @@ class DetectionRepository {
   });
 
   Future<Result<void>> uploadPhoto(String sessionId, PickedPhoto photo) =>
-      guard(
-        () => _api.postFile(
-          'photos-for-detection',
-          fields: {'PhotoSessionId': sessionId},
-          fileField: 'File',
-          fileName: photo.name,
-          bytes: photo.bytes,
-          // Сервер приймає лише JPEG і PNG.
-          contentType: MediaType.parse(photo.contentType),
-        ),
-        onApiError: S.photoUploadFailed,
-      );
+      demo ? Future.value(const Ok(null)) : _upload(sessionId, photo);
+
+  Future<Result<void>> _upload(String sessionId, PickedPhoto photo) => guard(
+    () => _api.postFile(
+      'photos-for-detection',
+      fields: {'PhotoSessionId': sessionId},
+      fileField: 'File',
+      fileName: photo.name,
+      bytes: photo.bytes,
+      // Сервер приймає лише JPEG і PNG.
+      contentType: MediaType.parse(photo.contentType),
+    ),
+    onApiError: S.photoUploadFailed,
+  );
 
   /// Запускає розпізнавання всіх фото сесії через Gemini (на сервері).
-  Future<Result<List<Detection>>> detect(String sessionId) => guard(() async {
-    final json = await _api.post(
-      'photos-for-detection/detect/$sessionId',
-      timeout: ApiClient.longTimeout,
-    ) as Map<String, Object?>;
-    return parseList(json['detections'], Detection.fromJson);
-  }, onApiError: S.detectionFailed);
+  Future<Result<List<Detection>>> detect(
+    String sessionId, {
+    CaptureMode mode = CaptureMode.take,
+  }) async {
+    if (demo) return Ok(DemoData.detections(mode));
+    return _detectOnServer(sessionId);
+  }
+
+  Future<Result<List<Detection>>> _detectOnServer(String sessionId) =>
+      guard(() async {
+        final json = await _api.post(
+          'photos-for-detection/detect/$sessionId',
+          timeout: ApiClient.longTimeout,
+        ) as Map<String, Object?>;
+        return parseList(json['detections'], Detection.fromJson);
+      }, onApiError: S.detectionFailed);
 
   /// Вільні інструменти, що підходять під тип / бренд / модель.
   Future<Result<List<Tool>>> searchAvailable({

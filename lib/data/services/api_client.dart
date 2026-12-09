@@ -49,6 +49,9 @@ class ApiClient {
   /// Сервер продовжив сесію.
   void Function()? onRefreshed;
 
+  /// Сервер відповів «потрібна оплата»: стан підписки на телефоні застарів.
+  void Function()? onPaymentRequired;
+
   // Спільне оновлення токенів: паралельні 401 чекають один і той самий запит,
   // бо refresh-токен на сервері одноразовий.
   Future<bool>? _refreshing;
@@ -141,6 +144,7 @@ class ApiClient {
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
+      if (response.statusCode == 402) onPaymentRequired?.call();
       throw ApiException(response.statusCode, response.body);
     }
     return response;

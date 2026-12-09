@@ -17,6 +17,7 @@ import 'data/repositories/liability_repository.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/notification_repository.dart';
 import 'data/repositories/settings_repository.dart';
+import 'data/repositories/subscription_repository.dart';
 import 'data/repositories/tool_repository.dart';
 import 'data/repositories/transfer_repository.dart';
 import 'data/repositories/user_repository.dart';
@@ -89,8 +90,15 @@ List<SingleChildWidget> buildProviders({
   required LocalDatabase database,
   required ConnectivityService connectivity,
 }) {
-  final store = LocalStore(database: database, auth: auth);
-  final sync = SyncService(api: api, auth: auth, store: store);
+  final store = LocalStore(real: database, auth: auth);
+  final subscription = SubscriptionRepository(api: api, prefs: prefs);
+  api.onPaymentRequired = () => unawaited(subscription.refresh());
+  final sync = SyncService(
+    api: api,
+    auth: auth,
+    store: store,
+    subscription: subscription,
+  );
   api.onSessionRevoked = sync.surrender;
   final catalog = CatalogRepository(store: store);
   final tools = ToolRepository(api: api, store: store);
@@ -124,8 +132,27 @@ List<SingleChildWidget> buildProviders({
     }
   }
 
+  // Без оплати замовник бачить лише демо на телефоні; після оплати демо зникає
+  // і застосунок працює зі справжніми даними.
+  void applyMode() {
+    final owner = auth.user?.role == 'owner';
+    if (subscription.isDemo && owner && ready()) {
+      store.enterDemo();
+    } else if (store.demo && subscription.state != SubscriptionState.unknown) {
+      store.leaveDemo();
+      unawaited(sync.sync());
+    }
+  }
+
+  subscription.addListener(applyMode);
+
   // Після входу чи розблокування: відправити чергу, забрати зміни.
   Future<void> startSync() async {
+    await subscription.refresh();
+    applyMode();
+    // У демо нічого не питаємо в сервера.
+    if (store.demo) return;
+
     // Незадовго до кінця сесії продовжуємо її, щойно є зв'язок.
     if (auth.sessionExpiringSoon) {
       try {
@@ -165,7 +192,9 @@ List<SingleChildWidget> buildProviders({
     store.clearCache();
   };
   auth.addListener(() {
-    if (auth.status == AuthStatus.signedOut) inbox.clear();
+    if (auth.status != AuthStatus.signedOut) return;
+    inbox.clear();
+    unawaited(subscription.clear());
   });
 
   // Після кожної вдалої синхронізації донесемо серверу ідентифікатор пристрою,
@@ -185,6 +214,7 @@ List<SingleChildWidget> buildProviders({
   return [
     ChangeNotifierProvider.value(value: auth),
     ChangeNotifierProvider.value(value: store),
+    ChangeNotifierProvider.value(value: subscription),
     ChangeNotifierProvider.value(value: sync),
     ChangeNotifierProvider(create: (_) => SettingsRepository(prefs)),
     ChangeNotifierProvider.value(value: transfers),

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/repositories/detection_repository.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../data/services/device_services.dart';
 import '../../utils/result.dart';
 
@@ -12,12 +13,14 @@ class CaptureViewModel extends ChangeNotifier {
     required this._geolocation,
     required this._picker,
     required this._detection,
+    required this._subscription,
   });
 
   final CaptureMode mode;
   final GeolocationService _geolocation;
   final PhotoPickerService _picker;
   final DetectionRepository _detection;
+  final SubscriptionRepository _subscription;
 
   final List<PickedPhoto> photos = [];
 
@@ -76,6 +79,17 @@ class CaptureViewModel extends ChangeNotifier {
   Future<({double latitude, double longitude, Location location})?>
   _place() async {
     _setStage(S.stageLocation);
+    // У демо користувач не стоїть на «складі» — беремо перший зі зразків.
+    if (_detection.demo) {
+      final locations = await _detection.demoLocations();
+      if (locations.isEmpty) return null;
+      final first = locations.first;
+      return (
+        latitude: first.latitude,
+        longitude: first.longitude,
+        location: first,
+      );
+    }
     final reading = await _geolocation.current();
     final latitude = reading.latitude;
     final longitude = reading.longitude;
@@ -112,6 +126,10 @@ class CaptureViewModel extends ChangeNotifier {
     final place = await _place();
     if (place == null) return null;
 
+    // Після обмеження доступу розпізнавання (Gemini) вимкнене: повернення
+    // з фото йде вибором зі списку виданого.
+    if (_subscription.isRestricted) return _manual(place);
+
     // Немає зв'язку на будь-якому кроці — фото лишаються для ручного вибору.
     DetectionResult? offline(String message) =>
         message == S.noConnection ? _manual(place) : _fail(message);
@@ -139,7 +157,7 @@ class CaptureViewModel extends ChangeNotifier {
     }
 
     _setStage(S.stageDetect);
-    switch (await _detection.detect(session.id)) {
+    switch (await _detection.detect(session.id, mode: mode)) {
       case Ok(value: final detections) when detections.isEmpty:
         return _fail(S.nothingDetected);
       case Ok(value: final detections):

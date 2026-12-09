@@ -17,7 +17,9 @@ class AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthRepository>().user;
     final pending = context.watch<TransferRepository>().pendingCount;
-    final queued = context.watch<LocalStore>().actions.length;
+    final store = context.watch<LocalStore>();
+    final queued = store.actions.length;
+    final isOwner = user?.role == 'owner';
     final current = GoRouterState.of(context).matchedLocation;
     final colors = Theme.of(context).colorScheme;
 
@@ -81,6 +83,14 @@ class AppDrawer extends StatelessWidget {
             badge: queued,
           ),
           item(Icons.person_outline, S.menuProfile, Routes.profile),
+          if (isOwner)
+            item(
+              Icons.workspace_premium_outlined,
+              S.menuSubscription,
+              Routes.subscription,
+            ),
+          if (store.demo)
+            item(Icons.lightbulb_outline, S.menuTour, Routes.tour),
         ],
       ),
     );

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
 import '../core/app_drawer.dart';
@@ -131,6 +132,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 title: const Text(S.accountStatus),
                 trailing: Text(user.isActive ? S.active : S.inactive),
               ),
+              if (user.role == 'owner' &&
+                  context.watch<SubscriptionRepository>().canCreate)
+                ExpansionTile(
+                  leading: const Icon(Icons.admin_panel_settings_outlined),
+                  title: const Text(S.adminPanel),
+                  subtitle: SelectableText(
+                    context.watch<SubscriptionRepository>().adminPanelUrl ??
+                        S.adminPanelNoUrl,
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  children: const [Text(S.adminPanelHow)],
+                ),
               const Divider(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

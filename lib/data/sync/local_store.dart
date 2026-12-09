@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../utils/result.dart';
+import '../demo/demo_data.dart';
 import '../local/local_database.dart';
 import '../repositories/auth_repository.dart';
 import 'overlay.dart';
@@ -10,12 +11,37 @@ import 'sections.dart';
 /// Єдине джерело даних для екранів: копія сервера з накладеною чергою дій.
 /// Екрани нічого не питають у сервера напряму; про зміни дізнаються звідси.
 class LocalStore extends ChangeNotifier {
-  LocalStore({required this._database, required this._auth});
+  LocalStore({required this._real, required this._auth});
 
-  final LocalDatabase _database;
+  final LocalDatabase _real;
   final AuthRepository _auth;
 
+  /// Демо-пісочниця: окрема база в пам'яті, з якої справжні дані не видно, а
+  /// демо-дані ніколи не потрапляють у справжню базу чи на сервер.
+  LocalDatabase? _demo;
+
+  bool get demo => _demo != null;
+
+  LocalDatabase get _database => _demo ?? _real;
+
   LocalDatabase get database => _database;
+
+  /// Вмикає демо для поточного користувача.
+  void enterDemo() {
+    final user = _auth.user;
+    if (user == null || _demo != null) return;
+    _demo = LocalDatabase.inMemory();
+    DemoData.seed(_demo!, me: user.id, name: user.fullName);
+    notifyListeners();
+  }
+
+  /// Після оплати демо зникає, і застосунок працює зі справжніми даними.
+  void leaveDemo() {
+    if (_demo == null) return;
+    _demo!.close();
+    _demo = null;
+    notifyListeners();
+  }
 
   /// Ключ `meta` з позначкою синхронізації.
   static const cursorKey = 'cursor';
@@ -28,7 +54,8 @@ class LocalStore extends ChangeNotifier {
 
   /// Дані цього користувача вже є на телефоні.
   bool get hasData =>
-      _database.meta(_userKey) == userId && _database.meta(cursorKey) != null;
+      demo ||
+      (_database.meta(_userKey) == userId && _database.meta(cursorKey) != null);
 
   /// Записи розділу з урахуванням невідправлених дій.
   List<Record> section(String name) =>
@@ -130,13 +157,15 @@ class LocalStore extends ChangeNotifier {
 
   /// Вихід: копія даних стирається, черга чекає наступного входу.
   void clearCache() {
-    _database.clearCache();
+    leaveDemo();
+    _real.clearCache();
     notifyListeners();
   }
 
   /// Пристрій вимкнено: стирається все.
   void wipe() {
-    _database.wipe();
+    leaveDemo();
+    _real.wipe();
     notifyListeners();
   }
 }

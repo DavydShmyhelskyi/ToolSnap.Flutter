@@ -107,7 +107,7 @@ class VehicleRepository {
 
   /// Байти фото або `null`. Завантажене лишається на телефоні.
   Future<Uint8List?> photo(String? photoId) async {
-    if (photoId == null) return null;
+    if (photoId == null || _store.demo) return null;
     final key = 'vehicle:$photoId';
     final (known, bytes) = _store.database.photo(key);
     if (known) return bytes;
