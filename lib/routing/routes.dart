@@ -15,6 +15,7 @@ abstract final class Routes {
   static const map = '/map';
   static const queue = '/queue';
   static const subscription = '/subscription';
+  static const adminLogin = '/admin-login';
   static const tour = '/tour';
   static const liability = '/liability';
   static const notifications = '/notifications';

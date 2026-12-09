@@ -421,10 +421,38 @@ abstract final class S {
   static const paymentDone = 'Оплачено';
   static const paymentDoneTitle = 'Дякуємо, підписку оплачено';
   static const adminPanel = 'Панель адміністратора';
+  // Вхід у панель
+  static const menuAdminLogin = 'Вхід у панель';
+  static const adminLoginIntro =
+      'Панель показує код. Введіть його тут, перевірте, звідки запит, і '
+      'підтвердіть: панель відкриється сама.';
+  static const adminLoginCode = 'Код із панелі';
+  static const adminLoginCodeHint = 'Код складається з шести цифр.';
+  static const adminLoginFind = 'Знайти запит';
+  static const adminLoginRequest = 'Хтось просить вхід у панель';
+  static String adminLoginBrowser(String browser) => 'Браузер: $browser';
+  static String adminLoginWhen(String date) => 'Запит надіслано: $date';
+  static const adminLoginWarning =
+      'Підтверджуйте, лише якщо це ви щойно відкрили панель.';
+  static const adminLoginApprove = 'Підтвердити вхід';
+  static const adminLoginDeny = 'Відхилити';
+  static const adminLoginApproved =
+      'Вхід підтверджено. Панель відкриється сама.';
+  static const adminLoginDenied = 'Вхід відхилено.';
+  static const adminLoginNotFound =
+      'Такого коду немає або він уже прострочений (код діє дві хвилини).';
+  static const adminLoginPayFirst =
+      'Панель відкривається після оплати підписки.';
+  static const adminLoginForbidden =
+      'Підтверджувати вхід може лише замовник чи адміністратор.';
+  static const adminLoginTooMany =
+      'Забагато спроб. Спробуйте за кілька хвилин.';
+
   static const adminPanelHow =
-      'Відкрийте цю адресу в браузері на комп\'ютері й увійдіть своєю поштою '
-      'та паролем замовника. У розділі «Люди» додавайте працівників: вони '
-      'отримають логін і тимчасовий пароль.';
+      'Відкрийте цю адресу в браузері на комп\'ютері й натисніть «Увійти '
+      'через застосунок». Тут, у меню «Вхід у панель», введіть код з екрана й '
+      'підтвердіть. У розділі «Люди» додавайте працівників: вони отримають '
+      'логін і тимчасовий пароль.';
   static const adminPanelNoUrl =
       'Адресу панелі повідомить той, хто налаштував сервер.';
   static String bannerSubscriptionEnds(int days) => days <= 0

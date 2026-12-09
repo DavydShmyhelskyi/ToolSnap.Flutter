@@ -17,6 +17,7 @@ import 'data/repositories/liability_repository.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/notification_repository.dart';
 import 'data/repositories/settings_repository.dart';
+import 'data/repositories/admin_login_repository.dart';
 import 'data/repositories/subscription_repository.dart';
 import 'data/repositories/tool_repository.dart';
 import 'data/repositories/transfer_repository.dart';
@@ -218,6 +219,7 @@ List<SingleChildWidget> buildProviders({
     ChangeNotifierProvider.value(value: sync),
     ChangeNotifierProvider(create: (_) => SettingsRepository(prefs)),
     ChangeNotifierProvider.value(value: transfers),
+    Provider(create: (_) => AdminLoginRepository(api: api)),
     Provider.value(value: catalog),
     Provider.value(value: tools),
     Provider.value(value: vehicles),

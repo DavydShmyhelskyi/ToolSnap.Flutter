@@ -16,6 +16,7 @@ import '../ui/map/map_screen.dart';
 import '../ui/notifications/notifications_screen.dart';
 import '../ui/profile/profile_screen.dart';
 import '../ui/queue/queue_screen.dart';
+import '../ui/admin_login/admin_login_screen.dart';
 import '../ui/subscription/subscription_screen.dart';
 import '../ui/tour/tour_screen.dart';
 import '../ui/tools/my_tools_screen.dart';
@@ -146,6 +147,10 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
     GoRoute(
       path: Routes.subscription,
       builder: (context, state) => const SubscriptionScreen(),
+    ),
+    GoRoute(
+      path: Routes.adminLogin,
+      builder: (context, state) => const AdminLoginScreen(),
     ),
     GoRoute(path: Routes.tour, builder: (context, state) => const TourScreen()),
     GoRoute(

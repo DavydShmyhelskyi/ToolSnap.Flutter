@@ -83,6 +83,8 @@ class AppDrawer extends StatelessWidget {
             badge: queued,
           ),
           item(Icons.person_outline, S.menuProfile, Routes.profile),
+          if ((isOwner || user?.role == 'admin') && !store.demo)
+            item(Icons.computer_outlined, S.menuAdminLogin, Routes.adminLogin),
           if (isOwner)
             item(
               Icons.workspace_premium_outlined,

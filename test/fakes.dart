@@ -297,6 +297,9 @@ class FakeServer {
   /// Стан підписки, який віддає сервер: demo, active, grace, restricted.
   String subscriptionState = 'active';
 
+  /// Рішення щодо запитів входу в панель: approve / deny.
+  final List<String> adminLoginDecisions = [];
+
   /// Кінець оплаченого періоду, який бачить застосунок.
   String subscriptionEnds = '2027-01-01T00:00:00Z';
 
@@ -489,6 +492,22 @@ class FakeServer {
           for (final a in body['actions']! as List<Object?>)
             a! as Map<String, Object?>,
         ];
+        return http.Response('', 204);
+      case ('POST', '/auth/admin-login/lookup'):
+        if (subscriptionState == 'demo') return http.Response('', 402);
+        if (body['code'] != '123456') return http.Response('', 404);
+        return jsonResponse({
+          'requestId': 'req-1',
+          'browser': 'Chrome · Windows',
+          'requestedAt': DateTime.now().toUtc().toIso8601String(),
+          'expiresAt': DateTime.now()
+              .toUtc()
+              .add(const Duration(minutes: 2))
+              .toIso8601String(),
+        });
+      case ('POST', '/auth/admin-login/req-1/approve') ||
+          ('POST', '/auth/admin-login/req-1/deny'):
+        adminLoginDecisions.add(path.split('/').last);
         return http.Response('', 204);
       case ('GET', '/subscription'):
         return jsonResponse(subscription);
