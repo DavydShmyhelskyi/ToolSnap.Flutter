@@ -1,25 +1,25 @@
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../models/detection_models.dart';
-import '../services/api_client.dart';
-import 'guard.dart';
+import '../sync/local_store.dart';
+import '../sync/sections.dart';
 
 /// Локації компанії: склади та об'єкти.
 class LocationRepository {
-  LocationRepository({required this._api});
+  LocationRepository({required this._store});
 
-  final ApiClient _api;
+  final LocalStore _store;
 
-  Future<Result<List<Location>>> all() => guard(
-    () async => parseList(await _api.get('locations'), Location.fromJson),
+  Future<Result<List<Location>>> all() => _store.read(
+    () => parseList(_store.section(Sections.locations), Location.fromJson),
   );
 
   /// Скільки інструментів зараз лежить на кожній локації (id → кількість).
   /// Інструменти на руках у працівників сюди не входять.
-  Future<Result<Map<String, int>>> toolCounts() => guard(() async {
+  Future<Result<Map<String, int>>> toolCounts() => _store.read(() {
     final counts = <String, int>{};
-    for (final entry in await _api.get('tools/placements') as List<Object?>) {
-      final locationId = (entry! as Map<String, Object?>)['locationId'];
+    for (final tool in _store.section(Sections.tools)) {
+      final locationId = tool['locationId'];
       if (locationId is String) {
         counts[locationId] = (counts[locationId] ?? 0) + 1;
       }

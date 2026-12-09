@@ -40,7 +40,7 @@ void main() {
     await tapVisible(tester, find.text(S.confirm));
 
     expect(find.text(S.damageNoteRequired), findsOneWidget);
-    expect(server.writes.where((w) => w.contains('return')), isEmpty);
+    expect(server.actions, isEmpty);
   });
 
   /// Вмикає «пошкоджено» та вписує опис.
@@ -62,18 +62,14 @@ void main() {
     expect(find.text(S.damagePhotoRetake), findsOneWidget);
     await tapVisible(tester, find.text(S.confirm));
 
-    expect(server.bodies['/tool-assignments/batch/return'], {
-      'items': [
-        {
-          'toolAssignmentId': 'as-1',
-          'locationId': 'loc-1',
-          'returnedDetectedToolId': 'detected-0',
-          'damaged': true,
-          'damageNote': 'Тріснув корпус',
-        },
-      ],
-    });
-    // Фото йде окремим запитом уже після повернення.
+    expect(server.data('tool.return'), containsPair('toolId', drillId));
+    expect(server.data('tool.return'), containsPair('damaged', true));
+    expect(
+      server.data('tool.return'),
+      containsPair('damageNote', 'Тріснув корпус'),
+    );
+    // Фото їде разом із самою дією.
+    expect(server.files('tool.return'), ['damage image/jpeg']);
     expect(server.damagePhotos, ['as-1']);
     expect(find.text(S.returnDone), findsOneWidget);
 
@@ -97,17 +93,15 @@ void main() {
     expect(find.text(S.returnDone), findsOneWidget);
   });
 
-  testWidgets('якщо фото не надіслалось, повернення все одно збережено', (
+  testWidgets('відмову сервера видно одразу, інструмент лишається', (
     tester,
   ) async {
-    server.damagePhotoFails = true;
+    server.rejections['tool.return'] = 'Інструмент уже не числиться за вами.';
     await openReturnConfirm(tester);
-    await markDamaged(tester);
-    await tapVisible(tester, find.text(S.damagePhotoAdd));
     await tapVisible(tester, find.text(S.confirm));
 
-    expect(find.text(S.damagePhotoFailed), findsOneWidget);
-    expect(find.text(S.noTools), findsOneWidget);
+    expect(find.text('Інструмент уже не числиться за вами.'), findsOneWidget);
+    expect(find.text(S.returnDone), findsNothing);
   });
 
   testWidgets('в історії видно позначку та опис пошкодження', (tester) async {
@@ -127,15 +121,8 @@ void main() {
     await openReturnConfirm(tester);
     await tapVisible(tester, find.text(S.confirm));
 
-    expect(server.bodies['/tool-assignments/batch/return'], {
-      'items': [
-        {
-          'toolAssignmentId': 'as-1',
-          'locationId': 'loc-1',
-          'returnedDetectedToolId': 'detected-0',
-        },
-      ],
-    });
+    expect(server.data('tool.return'), containsPair('damaged', false));
+    expect(server.files('tool.return'), isEmpty);
     expect(server.damagePhotos, isEmpty);
     expect(find.textContaining('Борг'), findsNothing);
   });

@@ -9,6 +9,7 @@ import '../../data/models/detection_models.dart';
 import '../../data/services/geocoding_service.dart';
 import '../../utils/result.dart';
 import '../core/app_drawer.dart';
+import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'map_view_model.dart';
@@ -168,100 +169,103 @@ class _MapScreenState extends State<MapScreen> {
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          final vm = _viewModel;
-          if (vm.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (vm.error != null) {
-            return AsyncBody(
-              loading: false,
-              error: vm.error,
-              onRefresh: vm.load,
-              child: const SizedBox.shrink(),
-            );
-          }
+      body: ReloadOnSync(
+        onChanged: _viewModel.reload,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final vm = _viewModel;
+            if (vm.loading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (vm.error != null) {
+              return AsyncBody(
+                loading: false,
+                error: vm.error,
+                onRefresh: vm.load,
+                child: const SizedBox.shrink(),
+              );
+            }
 
-          final searchField = Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _search,
-              onChanged: vm.search,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _searchAddress(),
-              decoration: InputDecoration(
-                hintText: S.mapSearchHint,
-                prefixIcon: const Icon(Icons.search),
-                isDense: true,
-                suffixIcon: vm.query.isEmpty
-                    ? null
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
+            final searchField = Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: TextField(
+                controller: _search,
+                onChanged: vm.search,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _searchAddress(),
+                decoration: InputDecoration(
+                  hintText: S.mapSearchHint,
+                  prefixIcon: const Icon(Icons.search),
+                  isDense: true,
+                  suffixIcon: vm.query.isEmpty
+                      ? null
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: S.mapSearchAddress,
+                              icon: vm.searchingAddress
+                                  ? const SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.travel_explore),
+                              onPressed: _searchAddress,
+                            ),
+                            IconButton(
+                              tooltip: S.mapClearSearch,
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _search.clear();
+                                vm.search('');
+                              },
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            );
+
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= _wideLayout;
+                final map = _buildMap(context, showListButton: !wide);
+                if (!wide) {
+                  return Column(
+                    children: [
+                      searchField,
+                      Expanded(child: map),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    SizedBox(
+                      width: 340,
+                      child: Column(
                         children: [
-                          IconButton(
-                            tooltip: S.mapSearchAddress,
-                            icon: vm.searchingAddress
-                                ? const SizedBox.square(
-                                    dimension: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.travel_explore),
-                            onPressed: _searchAddress,
-                          ),
-                          IconButton(
-                            tooltip: S.mapClearSearch,
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              _search.clear();
-                              vm.search('');
-                            },
+                          searchField,
+                          Expanded(
+                            child: _LocationList(
+                              items: vm.items,
+                              selected: vm.selected,
+                              onTap: _focus,
+                            ),
                           ),
                         ],
                       ),
-              ),
-            ),
-          );
-
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final wide = constraints.maxWidth >= _wideLayout;
-              final map = _buildMap(context, showListButton: !wide);
-              if (!wide) {
-                return Column(
-                  children: [
-                    searchField,
+                    ),
+                    const VerticalDivider(width: 1),
                     Expanded(child: map),
                   ],
                 );
-              }
-              return Row(
-                children: [
-                  SizedBox(
-                    width: 340,
-                    child: Column(
-                      children: [
-                        searchField,
-                        Expanded(
-                          child: _LocationList(
-                            items: vm.items,
-                            selected: vm.selected,
-                            onTap: _focus,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: map),
-                ],
-              );
-            },
-          );
-        },
+              },
+            );
+          },
+        ),
       ),
     );
   }
@@ -431,7 +435,7 @@ class _MapScreenState extends State<MapScreen> {
                     : Text(
                         S.mapDistance(
                           formatDistance(
-                            MapViewModel.distanceMeters(me, (
+                            distanceMeters(me, (
                               latitude: place.latitude,
                               longitude: place.longitude,
                             )),

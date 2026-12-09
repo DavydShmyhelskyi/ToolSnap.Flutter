@@ -5,6 +5,7 @@ import '../../config/strings.dart';
 import '../../routing/routes.dart';
 import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
+import '../core/sync_banner.dart';
 
 /// Головний екран-хаб: звідси починаються «взяти» та «повернути».
 class HomeScreen extends StatelessWidget {
@@ -20,6 +21,7 @@ class HomeScreen extends StatelessWidget {
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
+      bottomNavigationBar: const SafeArea(child: SyncBanner()),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

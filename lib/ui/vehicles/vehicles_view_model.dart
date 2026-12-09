@@ -10,7 +10,7 @@ import '../../data/repositories/user_repository.dart';
 import '../../data/repositories/vehicle_repository.dart';
 import '../../data/services/device_services.dart';
 import '../../utils/result.dart';
-import '../map/map_view_model.dart';
+import '../../utils/geo.dart';
 
 /// Транспорт на руках разом з усім, що потрібно для показу.
 class MyVehicleItem {
@@ -85,7 +85,7 @@ Future<Result<LocationChoice>> loadLocationChoice(
         active.sort((a, b) => a.name.compareTo(b.name));
         return Ok(LocationChoice(locations: active));
       }
-      double distance(Location l) => MapViewModel.distanceMeters(
+      double distance(Location l) => distanceMeters(
         (latitude: latitude, longitude: longitude),
         (latitude: l.latitude, longitude: l.longitude),
       );

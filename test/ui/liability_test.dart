@@ -56,15 +56,14 @@ void main() {
     await tapVisible(tester, find.text(S.camera));
     await tapVisible(tester, find.text(S.receiptSend));
     expect(find.text(S.receiptIncomplete), findsOneWidget);
-    expect(server.writes.where((w) => w.contains('claim')), isEmpty);
+    expect(server.actions, isEmpty);
 
     await tester.enterText(find.byType(TextField), 'Оплатив на картку');
     await tapVisible(tester, find.text(S.receiptSend));
 
-    expect(
-      server.writes,
-      contains('POST /tool-valuations/liabilities/li-1/claim'),
-    );
+    expect(server.actionTypes, ['liability.claim']);
+    expect(server.data('liability.claim'), containsPair('liabilityId', 'li-1'));
+    expect(server.files('liability.claim'), ['receipt image/jpeg']);
     expect(find.text(S.receiptSent), findsOneWidget);
     expect(find.text(S.liabilityPending), findsOneWidget);
     // Поки квитанція на розгляді, другу надіслати не можна.

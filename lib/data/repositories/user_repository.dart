@@ -3,16 +3,21 @@ import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../models/transfer_models.dart';
 import '../services/api_client.dart';
+import '../sync/local_store.dart';
+import '../sync/sections.dart';
 import 'guard.dart';
 
-/// Користувачі компанії та дії з власним обліковим записом.
+/// Користувачі компанії (з локальної бази) та дії з власним обліковим
+/// записом — вони потребують мережі.
 class UserRepository {
-  UserRepository({required this._api});
+  UserRepository({required this._api, required this._store});
 
   final ApiClient _api;
+  final LocalStore _store;
 
-  Future<Result<List<AppUser>>> all() =>
-      guard(() async => parseList(await _api.get('users'), AppUser.fromJson));
+  Future<Result<List<AppUser>>> all() => _store.read(
+    () => parseList(_store.section(Sections.users), AppUser.fromJson),
+  );
 
   /// Реєструє токен пристрою для push; `null` — відписати пристрій.
   Future<Result<void>> setFcmToken(String userId, String? token) => guard(

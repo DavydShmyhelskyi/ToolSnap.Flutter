@@ -43,6 +43,12 @@ class ApiClient {
   /// Викликається, коли оновити токени не вдалося і потрібен повторний вхід.
   void Function()? onSessionExpired;
 
+  /// Пристрій або самого працівника вимкнено в панелі.
+  Future<void> Function(String refreshToken)? onSessionRevoked;
+
+  /// Сервер продовжив сесію.
+  void Function()? onRefreshed;
+
   // Спільне оновлення токенів: паралельні 401 чекають один і той самий запит,
   // бо refresh-токен на сервері одноразовий.
   Future<bool>? _refreshing;
@@ -174,7 +180,18 @@ class ApiClient {
           accessToken: auth.accessToken,
           refreshToken: auth.refreshToken,
         );
+        onRefreshed?.call();
         return true;
+      }
+      if (response.statusCode == 403 && onSessionRevoked != null) {
+        await _tokens.clear();
+        await onSessionRevoked!(refreshToken);
+        onSessionExpired?.call();
+        return false;
+      }
+      // Тимчасовий збій сервера сесію не завершує.
+      if (response.statusCode != 401 && response.statusCode != 403) {
+        return false;
       }
     }
     // Refresh-токена немає або сервер його відхилив — сесію завершено.
@@ -182,4 +199,7 @@ class ApiClient {
     onSessionExpired?.call();
     return false;
   }
+
+  /// Продовжує сесію, не чекаючи, доки закінчиться токен доступу.
+  Future<bool> extendSession() => _refreshTokens();
 }

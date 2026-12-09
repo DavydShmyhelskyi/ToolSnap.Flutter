@@ -352,6 +352,38 @@ abstract final class S {
   static String reminderBody(String tool, String due) =>
       '$tool: повернути до $due.';
 
+  // Синхронізація та черга дій
+  static const menuQueue = 'Черга дій';
+  static const queueEmpty = 'Усі дії відправлено.';
+  static const queuePending = 'Чекають на відправлення';
+  static const queueFailed = 'Не пройшли';
+  static const queueSync = 'Синхронізувати';
+  static const queueDismiss = 'Прибрати';
+  static String queueSyncedAt(String date) => 'Оновлено $date';
+  static String bannerPending(int count) => 'Не відправлено дій: $count';
+  static String bannerFailed(int count) => 'Не пройшли дії: $count';
+  static const bannerOffline = 'Немає зв\'язку. Показано збережені дані.';
+  static String bannerSession(String date) =>
+      'Сесія діє до $date. Підтвердьте особу й підключіться до інтернету.';
+  static const bannerConfirmIdentity = 'Підтвердити';
+  static const sessionReminderTitle = 'Підтвердьте вхід у ToolSnap';
+  static String sessionReminderBody(String date) =>
+      'Сесія закінчиться $date. Відкрийте застосунок з інтернетом.';
+  static const logoutPendingTitle = 'Є невідправлені дії';
+  static String logoutPendingText(int count) =>
+      'Дій у черзі: $count. Вони залишаться на телефоні й відправляться '
+      'після вашого наступного входу.';
+  static const actionTake = 'Взяти';
+  static const actionReturn = 'Повернути';
+  static const actionTransfer = 'Передати';
+  static const actionReceipt = 'Квитанція про відшкодування';
+  static String actionOn(String action, String item) => '$action: $item';
+  static const chooseManually = 'Обрати вручну';
+  static const manualItem = 'Інструмент';
+  static const manualHint =
+      'Без розпізнавання: оберіть тип і конкретний інструмент.';
+  static const addAnotherTool = 'Додати ще інструмент';
+
   static String roleTitle(String role) => switch (role) {
     'owner' => 'Замовник',
     'admin' => 'Адміністратор',

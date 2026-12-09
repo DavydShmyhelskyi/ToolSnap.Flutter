@@ -10,6 +10,7 @@ import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/app_drawer.dart';
+import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'vehicles_view_model.dart';
@@ -118,87 +119,93 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           icon: const Icon(Icons.search),
           label: const Text(S.vehicleTake),
         ),
-        body: ListenableBuilder(
-          listenable: _viewModel,
-          builder: (context, _) {
-            final vm = _viewModel;
-            Widget tab(List<Widget> children) => AsyncBody(
-              loading: vm.loading,
-              error: vm.error,
-              onRefresh: vm.load,
-              child: ListView(
-                // Нижній відступ, щоб кнопка «Взяти» не закривала картки.
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                children: children,
-              ),
-            );
+        body: ReloadOnSync(
+          onChanged: _viewModel.load,
+          child: ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) {
+              final vm = _viewModel;
+              Widget tab(List<Widget> children) => AsyncBody(
+                loading: vm.loading,
+                error: vm.error,
+                onRefresh: vm.load,
+                child: ListView(
+                  // Нижній відступ, щоб кнопка «Взяти» не закривала картки.
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                  children: children,
+                ),
+              );
 
-            return TabBarView(
-              children: [
-                tab([
-                  if (vm.mine.isEmpty) const EmptyListMessage(S.noVehicles),
-                  for (final item in vm.mine)
-                    _VehicleCard(
-                      item: item,
-                      enabled: !vm.busy,
-                      onReturn: () => _return(item),
-                      onTransfer: () => _transfer(item),
-                      onFuel: () => _open(Routes.fuelLog, extra: item),
+              return TabBarView(
+                children: [
+                  tab([
+                    if (vm.mine.isEmpty) const EmptyListMessage(S.noVehicles),
+                    for (final item in vm.mine)
+                      _VehicleCard(
+                        item: item,
+                        enabled: !vm.busy,
+                        onReturn: () => _return(item),
+                        onTransfer: () => _transfer(item),
+                        onFuel: () => _open(Routes.fuelLog, extra: item),
+                      ),
+                  ]),
+                  tab([
+                    Text(
+                      S.incoming,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                ]),
-                tab([
-                  Text(
-                    S.incoming,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  if (vm.incoming.isEmpty) const EmptyListMessage(S.noIncoming),
-                  for (final item in vm.incoming)
-                    _TransferCard(
-                      item: item,
-                      userLine: S.fromUser(item.otherUserName),
-                      actions: [
-                        TextButton(
-                          onPressed: vm.busy
-                              ? null
-                              : () => _run(() => vm.reject(item)),
-                          child: const Text(S.reject),
-                        ),
-                        FilledButton.tonal(
-                          onPressed: vm.busy
-                              ? null
-                              : () => _run(() => vm.accept(item)),
-                          child: const Text(S.accept),
-                        ),
-                      ],
-                    ),
-                  const SizedBox(height: 16),
-                  Text(
-                    S.outgoing,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  if (vm.outgoing.isEmpty) const EmptyListMessage(S.noOutgoing),
-                  for (final item in vm.outgoing)
-                    _TransferCard(
-                      item: item,
-                      userLine: S.toUser(item.otherUserName),
-                      actions: [
-                        if (item.transfer.status == TransferStatus.pending)
+                    if (vm.incoming.isEmpty)
+                      const EmptyListMessage(S.noIncoming),
+                    for (final item in vm.incoming)
+                      _TransferCard(
+                        item: item,
+                        userLine: S.fromUser(item.otherUserName),
+                        actions: [
                           TextButton(
                             onPressed: vm.busy
                                 ? null
-                                : () => _run(() => vm.cancel(item)),
-                            child: const Text(S.cancelTransfer),
+                                : () => _run(() => vm.reject(item)),
+                            child: const Text(S.reject),
                           ),
-                      ],
+                          FilledButton.tonal(
+                            onPressed: vm.busy
+                                ? null
+                                : () => _run(() => vm.accept(item)),
+                            child: const Text(S.accept),
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 16),
+                    Text(
+                      S.outgoing,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                ]),
-                tab([
-                  if (vm.fuelLogs.isEmpty) const EmptyListMessage(S.noFuelLogs),
-                  for (final item in vm.fuelLogs) _FuelLogTile(item: item),
-                ]),
-              ],
-            );
-          },
+                    if (vm.outgoing.isEmpty)
+                      const EmptyListMessage(S.noOutgoing),
+                    for (final item in vm.outgoing)
+                      _TransferCard(
+                        item: item,
+                        userLine: S.toUser(item.otherUserName),
+                        actions: [
+                          if (item.transfer.status == TransferStatus.pending)
+                            TextButton(
+                              onPressed: vm.busy
+                                  ? null
+                                  : () => _run(() => vm.cancel(item)),
+                              child: const Text(S.cancelTransfer),
+                            ),
+                        ],
+                      ),
+                  ]),
+                  tab([
+                    if (vm.fuelLogs.isEmpty)
+                      const EmptyListMessage(S.noFuelLogs),
+                    for (final item in vm.fuelLogs) _FuelLogTile(item: item),
+                  ]),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

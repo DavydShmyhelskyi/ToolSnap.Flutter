@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/inbox_repository.dart';
+import '../../data/sync/sync_service.dart';
 import '../../utils/json.dart';
 import '../core/widgets.dart';
 
@@ -48,7 +49,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text(S.notifications)),
       body: RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () async {
+          await context.read<SyncService>().sync();
+          await _load();
+        },
         child: ListView(
           children: [
             if (items.isEmpty) const EmptyListMessage(S.noNotifications),

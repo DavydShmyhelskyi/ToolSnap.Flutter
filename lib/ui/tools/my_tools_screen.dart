@@ -6,6 +6,8 @@ import '../../config/strings.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../core/app_drawer.dart';
+import '../core/reload_on_sync.dart';
+import '../core/sync_banner.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'my_tools_view_model.dart';
@@ -46,32 +48,36 @@ class _MyToolsScreenState extends State<MyToolsScreen> {
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) => AsyncBody(
-          loading: _viewModel.loading,
-          error: _viewModel.error,
-          onRefresh: _viewModel.load,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _Summary(
-                count: _viewModel.items.length,
-                total: _viewModel.totalValue,
-              ),
-              const SizedBox(height: 8),
-              if (_viewModel.items.isEmpty) const EmptyListMessage(S.noTools),
-              for (final item in _viewModel.items)
-                _ToolCard(
-                  item: item,
-                  // Після повернення з деталей список міг змінитися
-                  // (наприклад, створено передачу) — оновлюємо.
-                  onTap: () async {
-                    await context.push(Routes.toolDetails, extra: item);
-                    await _viewModel.load();
-                  },
+      bottomNavigationBar: const SafeArea(child: SyncBanner()),
+      body: ReloadOnSync(
+        onChanged: _viewModel.load,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) => AsyncBody(
+            loading: _viewModel.loading,
+            error: _viewModel.error,
+            onRefresh: _viewModel.load,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _Summary(
+                  count: _viewModel.items.length,
+                  total: _viewModel.totalValue,
                 ),
-            ],
+                const SizedBox(height: 8),
+                if (_viewModel.items.isEmpty) const EmptyListMessage(S.noTools),
+                for (final item in _viewModel.items)
+                  _ToolCard(
+                    item: item,
+                    // Після повернення з деталей список міг змінитися
+                    // (наприклад, створено передачу) — оновлюємо.
+                    onTap: () async {
+                      await context.push(Routes.toolDetails, extra: item);
+                      await _viewModel.load();
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
       ),

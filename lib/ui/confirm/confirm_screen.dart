@@ -48,11 +48,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
     final router = GoRouter.of(context);
     if (!await _viewModel.confirm()) return;
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          _viewModel.notice ?? (_viewModel.isTake ? S.takeDone : S.returnDone),
-        ),
-      ),
+      SnackBar(content: Text(_viewModel.isTake ? S.takeDone : S.returnDone)),
     );
     router.go(Routes.myTools);
   }
@@ -99,6 +95,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
+              if (vm.result.manual) const Text(S.manualHint),
               if (catalog != null)
                 for (final item in vm.items)
                   _ItemCard(
@@ -110,6 +107,12 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                     viewModel: vm,
                     onPickDeadline: () => _pickDeadline(item),
                   ),
+              if (vm.result.manual && catalog != null)
+                TextButton.icon(
+                  onPressed: vm.saving ? null : vm.addItem,
+                  icon: const Icon(Icons.add),
+                  label: const Text(S.addAnotherTool),
+                ),
               if (vm.error case final error?) ...[
                 const SizedBox(height: 8),
                 Text(error, style: TextStyle(color: theme.colorScheme.error)),
@@ -188,11 +191,13 @@ class _ItemCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    [
-                      detection.toolType,
-                      ?detection.brand,
-                      ?detection.model,
-                    ].join(' · '),
+                    vm.result.manual
+                        ? S.manualItem
+                        : [
+                            detection.toolType,
+                            ?detection.brand,
+                            ?detection.model,
+                          ].join(' · '),
                     style: theme.textTheme.titleSmall,
                   ),
                 ),
@@ -203,10 +208,11 @@ class _ItemCard extends StatelessWidget {
                 ),
               ],
             ),
-            Text(
-              S.confidence((detection.confidence * 100).round()),
-              style: theme.textTheme.bodySmall,
-            ),
+            if (!vm.result.manual)
+              Text(
+                S.confidence((detection.confidence * 100).round()),
+                style: theme.textTheme.bodySmall,
+              ),
             if (detection.redFlagged)
               Text(
                 S.redFlagged,

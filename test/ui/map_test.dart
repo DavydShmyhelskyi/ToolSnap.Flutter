@@ -58,9 +58,9 @@ void main() {
     const kyiv = (latitude: 50.4501, longitude: 30.5234);
     const lviv = (latitude: 49.8397, longitude: 24.0297);
 
-    expect(MapViewModel.distanceMeters(kyiv, kyiv), 0);
+    expect(distanceMeters(kyiv, kyiv), 0);
     // Київ — Львів по прямій ≈ 468 км.
-    expect(MapViewModel.distanceMeters(kyiv, lviv) / 1000, closeTo(468, 5));
+    expect(distanceMeters(kyiv, lviv) / 1000, closeTo(468, 5));
     expect(formatDistance(42.4), '42 м');
     expect(formatDistance(3449), '3.4 км');
   });

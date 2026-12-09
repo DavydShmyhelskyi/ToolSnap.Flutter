@@ -58,6 +58,36 @@ class AuthRepository extends ChangeNotifier {
     required this._lock,
   }) {
     _api.onSessionExpired = _onSessionExpired;
+    _api.onRefreshed = _markExtended;
+  }
+
+  /// Скільки живе сесія телефона без звернень до сервера.
+  static const sessionLifetime = Duration(days: 60);
+
+  /// За скільки до кінця нагадувати.
+  static const sessionWarning = Duration(days: 7);
+
+  static const _extendedKey = 'session_extended_at';
+
+  /// Коли сесія закінчиться, якщо не буде зв'язку з сервером.
+  DateTime? get sessionEndsAt {
+    final value = _prefs.getString(_extendedKey);
+    return value == null
+        ? null
+        : DateTime.tryParse(value)?.add(sessionLifetime);
+  }
+
+  bool get sessionExpiringSoon {
+    final ends = sessionEndsAt;
+    return ends != null &&
+        ends.difference(DateTime.now().toUtc()) < sessionWarning;
+  }
+
+  void _markExtended() {
+    unawaited(
+      _prefs.setString(_extendedKey, DateTime.now().toUtc().toIso8601String()),
+    );
+    notifyListeners();
   }
 
   static const _userKey = 'current_user';
@@ -167,6 +197,7 @@ class AuthRepository extends ChangeNotifier {
       refreshToken: auth.refreshToken,
     );
     await _saveUser(auth.user);
+    _markExtended();
     // PIN попереднього користувача цьому не належить.
     await _clearQuickLogin();
     return auth.user;

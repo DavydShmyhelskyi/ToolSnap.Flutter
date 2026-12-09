@@ -140,8 +140,7 @@ class TransfersViewModel extends ChangeNotifier {
 
   Future<String> _act(
     TransferItem item,
-    Future<Result<ToolTransfer>> Function(String transferId, String userId)
-    action,
+    Future<Result<void>> Function(String transferId, String userId) action,
     String success,
   ) async {
     final userId = _auth.user?.id;

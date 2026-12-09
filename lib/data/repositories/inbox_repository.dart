@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,6 +9,7 @@ import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../models/liability_models.dart';
 import '../models/transfer_models.dart';
+import '../sync/local_store.dart';
 import 'liability_repository.dart';
 import 'transfer_repository.dart';
 import 'vehicle_repository.dart';
@@ -43,7 +46,18 @@ class InboxRepository extends ChangeNotifier {
     required this._transfers,
     required this._vehicles,
     required this._prefs,
-  });
+    required this._store,
+  }) {
+    _store.addListener(_onData);
+  }
+
+  final LocalStore _store;
+
+  void _onData() {
+    final userId = _store.userId;
+    // Без даних читати нічого: перша синхронізація сама повідомить.
+    if (userId != null && _store.hasData) unawaited(refresh(userId));
+  }
 
   final LiabilityRepository _liabilities;
   final TransferRepository _transfers;

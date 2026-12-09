@@ -15,6 +15,7 @@ import '../ui/lock/pin_setup_screen.dart';
 import '../ui/map/map_screen.dart';
 import '../ui/notifications/notifications_screen.dart';
 import '../ui/profile/profile_screen.dart';
+import '../ui/queue/queue_screen.dart';
 import '../ui/tools/my_tools_screen.dart';
 import '../ui/tools/my_tools_view_model.dart';
 import '../ui/tools/tool_details_screen.dart';
@@ -139,6 +140,10 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
       path: Routes.fuelLog,
       builder: (context, state) =>
           FuelLogScreen(item: state.extra! as MyVehicleItem),
+    ),
+    GoRoute(
+      path: Routes.queue,
+      builder: (context, state) => const QueueScreen(),
     ),
     GoRoute(path: Routes.map, builder: (context, state) => const MapScreen()),
     GoRoute(

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 
 import '../../config/strings.dart';
@@ -10,10 +8,10 @@ import '../../data/repositories/location_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../data/services/device_services.dart';
 import '../../data/services/geocoding_service.dart';
+import '../../utils/geo.dart';
 import '../../utils/result.dart';
 
-/// Точка на карті в градусах.
-typedef GeoPoint = ({double latitude, double longitude});
+export '../../utils/geo.dart' show GeoPoint, distanceMeters;
 
 /// Локація компанії разом з відстанню від користувача (якщо місце відоме).
 class LocationItem {
@@ -123,7 +121,12 @@ class MapViewModel extends ChangeNotifier {
   Future<void> load() async {
     _loading = true;
     _notify();
+    await reload();
+    await locate();
+  }
 
+  /// Перечитує дані, не чіпаючи власне місце.
+  Future<void> reload() async {
     final (locations, users, counts) = await (
       _locations.all(),
       _users.all(),
@@ -155,8 +158,6 @@ class MapViewModel extends ChangeNotifier {
     };
     _loading = false;
     _notify();
-
-    await locate();
   }
 
   /// Визначає власне місце. Відмова в дозволі карту не ламає —
@@ -211,18 +212,6 @@ class MapViewModel extends ChangeNotifier {
       _selected = null;
     }
     _notify();
-  }
-
-  /// Відстань між двома точками за формулою гаверсинуса, у метрах.
-  static double distanceMeters(GeoPoint a, GeoPoint b) {
-    const earthRadius = 6371000.0;
-    double rad(double degrees) => degrees * pi / 180;
-    final dLat = rad(b.latitude - a.latitude);
-    final dLon = rad(b.longitude - a.longitude);
-    final h =
-        pow(sin(dLat / 2), 2) +
-        cos(rad(a.latitude)) * cos(rad(b.latitude)) * pow(sin(dLon / 2), 2);
-    return 2 * earthRadius * asin(sqrt(h));
   }
 
   void _notify() {

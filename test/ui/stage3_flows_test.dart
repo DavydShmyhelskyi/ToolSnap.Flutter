@@ -31,10 +31,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Map<String, Object?> firstItem(String path) =>
-      (server.bodies[path]!['items']! as List<Object?>).single!
-          as Map<String, Object?>;
-
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({
       'access_token': 'access',
@@ -71,29 +67,25 @@ void main() {
     // Інструмент при взятті сам не обирається — без нього не пускаємо.
     await tapVisible(tester, find.text(S.confirm));
     expect(find.text(S.chooseToolForEach), findsOneWidget);
-    expect(server.bodies.containsKey('/detected-tools/batch'), isFalse);
+    expect(server.actions, isEmpty);
 
     await tapVisible(tester, find.byType(DropdownButtonFormField<Tool?>));
     await tester.tap(find.text('S/N: BSH-0099 · 5000.00 грн').last);
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text(S.confirm));
 
-    expect(firstItem('/detected-tools/batch'), {
+    expect(server.data('tool.take'), {
+      'toolId': spareDrillId,
+      'locationId': 'loc-1',
+      'dueAt': null,
       'photoSessionId': 'session-1',
-      'toolTypeId': 'type-1',
-      'brandId': 'brand-1',
-      'modelId': 'model-1',
-      'serialNumber': 'BSH-0099',
+      'latitude': 50.4501,
+      'longitude': 30.5234,
       'confidence': 0.92,
       'redFlagged': false,
     });
-    expect(firstItem('/tool-assignments/batch'), {
-      'takenDetectedToolId': 'detected-0',
-      'toolId': spareDrillId,
-      'userId': meId,
-      'locationId': 'loc-1',
-      'dueAt': null,
-    });
+    // Фото вже в сесії на сервері — удруге їх не надсилаємо.
+    expect(server.files('tool.take'), isEmpty);
     // Після запису — список «Мої інструменти».
     expect(find.text(S.totalLiability), findsOneWidget);
   });
@@ -110,12 +102,8 @@ void main() {
 
     await tapVisible(tester, find.text(S.confirm));
 
-    expect(firstItem('/tool-assignments/batch/return'), {
-      'toolAssignmentId': 'as-1',
-      'locationId': 'loc-1',
-      'returnedDetectedToolId': 'detected-0',
-    });
-    expect(server.bodies.containsKey('/tool-assignments/batch'), isFalse);
+    expect(server.actionTypes, ['tool.return']);
+    expect(server.data('tool.return'), containsPair('toolId', drillId));
   });
 
   testWidgets('далеко від локації: фото не завантажуються', (tester) async {

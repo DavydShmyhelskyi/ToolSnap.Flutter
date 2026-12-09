@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
 import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
@@ -51,6 +52,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _confirm.clear();
     }
     messenger.showSnackBar(SnackBar(content: Text(error ?? S.passwordChanged)));
+  }
+
+  Future<void> _logout() async {
+    final pending = context.read<LocalStore>().pendingCount;
+    if (pending > 0) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text(S.logoutPendingTitle),
+          content: Text(S.logoutPendingText(pending)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text(S.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text(S.signOut),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    await _viewModel.logout();
   }
 
   Widget _passwordField(
@@ -191,7 +217,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: OutlinedButton.icon(
-                  onPressed: viewModel.logout,
+                  onPressed: _logout,
                   icon: const Icon(Icons.logout),
                   label: const Text(S.signOut),
                 ),

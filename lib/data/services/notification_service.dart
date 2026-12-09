@@ -101,6 +101,37 @@ class NotificationService {
     }
   }
 
+  /// Нагадування про кінець сесії: переживає перепланування термінів.
+  (DateTime, String, String)? _session;
+  static const _sessionId = 1;
+
+  Future<void> scheduleSessionReminder(
+    DateTime at, {
+    required String title,
+    required String body,
+  }) async {
+    _session = (at.toUtc(), title, body);
+    await _scheduleSession();
+  }
+
+  Future<void> _scheduleSession() async {
+    final session = _session;
+    if (session == null || !session.$1.isAfter(DateTime.now().toUtc())) return;
+    try {
+      await _plugin.zonedSchedule(
+        id: _sessionId,
+        title: session.$2,
+        body: session.$3,
+        scheduledDate: tz.TZDateTime.from(session.$1, tz.UTC),
+        notificationDetails: _details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: '/',
+      );
+    } on Exception {
+      // Без нагадування лишається смужка в застосунку.
+    }
+  }
+
   /// Замінює всі заплановані нагадування на актуальний набір.
   Future<void> syncDeadlineReminders(
     List<DeadlineReminder> reminders, {
@@ -110,6 +141,7 @@ class NotificationService {
   }) async {
     try {
       await _plugin.cancelAllPendingNotifications();
+      await _scheduleSession();
       final now = DateTime.now();
       for (final reminder in reminders) {
         final at = reminderTime(reminder.dueAt, now);
@@ -152,6 +184,7 @@ class NotificationService {
 
   /// Прибирає всі сповіщення після виходу з акаунта.
   Future<void> clear() async {
+    _session = null;
     try {
       await _plugin.cancelAll();
     } on Exception {

@@ -5,59 +5,66 @@ import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../models/tool_models.dart';
 import '../services/api_client.dart';
-import 'guard.dart';
+import '../sync/local_store.dart';
+import '../sync/sections.dart';
 
-/// Інструменти, їх призначення та фото.
+/// Інструменти, їх призначення та фото — з локальної бази.
 class ToolRepository {
-  ToolRepository({required this._api});
+  ToolRepository({required this._api, required this._store});
 
   final ApiClient _api;
+  final LocalStore _store;
 
-  // Фото не змінюються протягом сесії; null = фото немає.
-  final Map<String, Uint8List?> _photoCache = {};
-
-  /// Скидає кеш фото після виходу з акаунта.
-  void clear() => _photoCache.clear();
+  List<Tool> _tools(bool Function(Map<String, Object?>) match) => [
+    for (final record in _store.section(Sections.tools))
+      if (match(record)) Tool.fromJson(record),
+  ];
 
   /// Інструменти, які користувач узяв і ще не повернув.
-  Future<Result<List<Tool>>> notReturned(String userId) => guard(
-    () async => parseList(
-      await _api.get('tools/not-returned/user/$userId'),
-      Tool.fromJson,
-    ),
-  );
+  Future<Result<List<Tool>>> notReturned(String userId) =>
+      _store.read(() => _tools((r) => r['holderId'] == userId));
 
-  /// Кілька інструментів одним запитом (сервер приймає до 200 id).
-  Future<Result<List<Tool>>> byIds(Iterable<String> ids) => guard(() async {
-    final unique = ids.toSet();
-    if (unique.isEmpty) return <Tool>[];
-    final query = unique.map((id) => 'ids=$id').join('&');
-    return parseList(await _api.get('tools?$query'), Tool.fromJson);
-  });
+  Future<Result<List<Tool>>> byIds(Iterable<String> ids) {
+    final wanted = ids.toSet();
+    return _store.read(() => _tools((r) => wanted.contains(r['id'])));
+  }
 
   /// Уся історія «взяв / повернув» користувача.
-  Future<Result<List<ToolAssignment>>> assignments(String userId) => guard(
-    () async => parseList(
-      await _api.get('tool-assignments/user/$userId'),
-      ToolAssignment.fromJson,
-    ),
-  );
+  Future<Result<List<ToolAssignment>>> assignments(String userId) =>
+      _store.read(() {
+        final now = DateTime.now().toUtc();
+        return [
+          for (final r in _store.section(Sections.assignments))
+            if (r['userId'] == userId)
+              // Прострочення рахуємо на телефоні: без мережі воно теж настає.
+              ToolAssignment.fromJson({
+                ...r,
+                'isOverdue':
+                    r['returnedAt'] == null &&
+                    (parseUtcOrNull(r['dueAt'])?.isBefore(now) ?? false),
+              }),
+        ];
+      });
 
-  /// Фото «спереду» або `null`, якщо його немає чи воно не завантажилось.
+  /// Фото «спереду» або `null`. Завантажується один раз і лишається на
+  /// телефоні, зокрема й відповідь «фото немає».
   Future<Uint8List?> frontPhoto(String toolId) async {
-    if (_photoCache.containsKey(toolId)) return _photoCache[toolId];
+    final key = 'tool:$toolId';
+    final (known, bytes) = _store.database.photo(key);
+    if (known) return bytes;
     try {
       final json = await _api.get(
         'tool-photos/file?toolId=$toolId&photoTypeTitle=front',
       );
       final content = (json as Map<String, Object?>)['content'] as String?;
-      final bytes = (content == null || content.isEmpty)
+      final loaded = (content == null || content.isEmpty)
           ? null
           : base64Decode(content);
-      return _photoCache[toolId] = bytes;
-    } on ApiException {
-      // 404 — у інструмента немає фото; запам'ятовуємо, щоб не питати знову.
-      return _photoCache[toolId] = null;
+      _store.database.putPhoto(key, loaded);
+      return loaded;
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) _store.database.putPhoto(key, null);
+      return null;
     } on Exception {
       return null;
     }

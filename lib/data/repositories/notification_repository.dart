@@ -57,6 +57,14 @@ class NotificationRepository {
     await _local.clear();
   }
 
+  /// Нагадати за тиждень до кінця сесії.
+  Future<void> remindSessionEnd(DateTime endsAt, Duration warning) =>
+      _local.scheduleSessionReminder(
+        endsAt.subtract(warning),
+        title: S.sessionReminderTitle,
+        body: S.sessionReminderBody(formatDateTime(endsAt)),
+      );
+
   /// Планує локальні нагадування за годину до кожного терміну.
   /// Працює і без Firebase, і без серверної розсилки.
   Future<void> syncDeadlines(List<DeadlineReminder> reminders) =>

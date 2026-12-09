@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/app_config.dart';
 import 'config/strings.dart';
+import 'data/local/local_database.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/catalog_repository.dart';
 import 'data/repositories/detection_repository.dart';
@@ -23,11 +24,14 @@ import 'data/repositories/vehicle_repository.dart';
 import 'data/services/api_client.dart';
 import 'data/services/app_lock_service.dart';
 import 'data/services/biometric_service.dart';
+import 'data/services/connectivity_service.dart';
 import 'data/services/device_services.dart';
 import 'data/services/geocoding_service.dart';
 import 'data/services/notification_service.dart';
 import 'data/services/push_service.dart';
 import 'data/services/token_storage.dart';
+import 'data/sync/local_store.dart';
+import 'data/sync/sync_service.dart';
 import 'routing/router.dart';
 import 'ui/map/map_screen.dart';
 import 'routing/routes.dart';
@@ -48,6 +52,7 @@ Future<void> main() async {
   );
   // Читає лише локальне сховище, тому не затримує перший кадр.
   await auth.restore();
+  final database = await LocalDatabase.openForApp();
 
   runApp(
     MultiProvider(
@@ -61,6 +66,8 @@ Future<void> main() async {
         push: PushService(defaultRoute: Routes.myTools),
         mapTiles: MapTileSource.openStreetMap,
         geocoding: GeocodingService(),
+        database: database,
+        connectivity: ConnectivityService(),
       ),
       child: const ToolSnapApp(),
     ),
@@ -79,18 +86,24 @@ List<SingleChildWidget> buildProviders({
   required PushService push,
   required MapTileSource mapTiles,
   required GeocodingService geocoding,
+  required LocalDatabase database,
+  required ConnectivityService connectivity,
 }) {
-  final catalog = CatalogRepository(api: api);
-  final tools = ToolRepository(api: api);
-  final transfers = TransferRepository(api: api);
-  final vehicles = VehicleRepository(api: api);
-  final users = UserRepository(api: api);
-  final liabilities = LiabilityRepository(api: api);
+  final store = LocalStore(database: database, auth: auth);
+  final sync = SyncService(api: api, auth: auth, store: store);
+  api.onSessionRevoked = sync.surrender;
+  final catalog = CatalogRepository(store: store);
+  final tools = ToolRepository(api: api, store: store);
+  final transfers = TransferRepository(store: store, sync: sync);
+  final vehicles = VehicleRepository(api: api, store: store, sync: sync);
+  final users = UserRepository(api: api, store: store);
+  final liabilities = LiabilityRepository(store: store, sync: sync);
   final inbox = InboxRepository(
     liabilities: liabilities,
     transfers: transfers,
     vehicles: vehicles,
     prefs: prefs,
+    store: store,
   );
   final notificationRepository = NotificationRepository(
     local: notifications,
@@ -110,28 +123,59 @@ List<SingleChildWidget> buildProviders({
     }
   }
 
-  unawaited(notificationRepository.init().then((_) => registerDevice()));
+  // Після входу чи розблокування: відправити чергу, забрати зміни.
+  Future<void> startSync() async {
+    // Незадовго до кінця сесії продовжуємо її, щойно є зв'язок.
+    if (auth.sessionExpiringSoon) {
+      try {
+        await api.extendSession();
+      } on Exception {
+        // Без мережі нагадування лишається.
+      }
+    }
+    await sync.sync();
+    final ends = auth.sessionEndsAt;
+    if (ends != null) {
+      await notificationRepository.remindSessionEnd(
+        ends,
+        AuthRepository.sessionWarning,
+      );
+    }
+  }
+
+  unawaited(
+    notificationRepository.init().then((_) {
+      registerDevice();
+      if (ready()) unawaited(startSync());
+    }),
+  );
   var wasReady = ready();
   auth.addListener(() {
     final isReady = ready();
-    if (isReady && !wasReady) registerDevice();
+    if (isReady && !wasReady) {
+      registerDevice();
+      unawaited(startSync());
+    }
     wasReady = isReady;
   });
-  auth.onBeforeLogout = notificationRepository.onSigningOut;
-
-  // Після виходу скидаємо кеші: наступний користувач може бути
-  // з іншої компанії.
+  // Вихід з власної волі: копію даних стираємо, черга чекає входу.
+  auth.onBeforeLogout = (userId) async {
+    await notificationRepository.onSigningOut(userId);
+    store.clearCache();
+  };
   auth.addListener(() {
-    if (auth.status != AuthStatus.signedOut) return;
-    catalog.clear();
-    tools.clear();
-    vehicles.clear();
-    transfers.clear();
-    inbox.clear();
+    if (auth.status == AuthStatus.signedOut) inbox.clear();
   });
+
+  // Мережа з'явилася — відправляємо чергу.
+  connectivity.restored.listen((_) {
+    if (ready()) unawaited(sync.sync());
+  }, onError: (Object _) {});
 
   return [
     ChangeNotifierProvider.value(value: auth),
+    ChangeNotifierProvider.value(value: store),
+    ChangeNotifierProvider.value(value: sync),
     ChangeNotifierProvider(create: (_) => SettingsRepository(prefs)),
     ChangeNotifierProvider.value(value: transfers),
     Provider.value(value: catalog),
@@ -142,8 +186,10 @@ List<SingleChildWidget> buildProviders({
     ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
     Provider.value(value: notifications),
-    Provider(create: (_) => DetectionRepository(api: api)),
-    Provider(create: (_) => LocationRepository(api: api)),
+    Provider(
+      create: (_) => DetectionRepository(api: api, store: store, sync: sync),
+    ),
+    Provider(create: (_) => LocationRepository(store: store)),
     Provider.value(value: mapTiles),
     Provider.value(value: geocoding),
     Provider.value(value: geolocation),
@@ -173,6 +219,9 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
 
   DateTime? _pausedAt;
 
+  /// Повертаючись після довгої перерви, оновлюємо дані.
+  static const _staleAfter = Duration(minutes: 5);
+
   /// Після довгої паузи у фоні знову просимо PIN-код.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -185,6 +234,11 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
         if (pausedAt != null &&
             AppLockService.shouldLock(DateTime.now().difference(pausedAt))) {
           context.read<AuthRepository>().lock();
+        }
+        final sync = context.read<SyncService>();
+        final last = sync.lastSyncAt;
+        if (last == null || DateTime.now().difference(last) > _staleAfter) {
+          unawaited(sync.sync());
         }
       case AppLifecycleState.inactive ||
           AppLifecycleState.hidden ||

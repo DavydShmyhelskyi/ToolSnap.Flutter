@@ -1,7 +1,5 @@
 import 'dart:typed_data';
 
-import '../../utils/json.dart';
-
 /// Дія, заради якої робиться фото. Назва збігається з `ActionType.title`
 /// на сервері.
 enum CaptureMode { take, return_ }
@@ -20,6 +18,10 @@ class PickedPhoto {
 
   final String name;
   final Uint8List bytes;
+
+  /// Камера й галерея віддають JPEG або PNG.
+  String get contentType =>
+      name.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
 }
 
 /// Фотосесія (`PhotoSessionDto`): координати + тип дії.
@@ -125,85 +127,82 @@ class Detection {
   };
 }
 
-/// Елемент `POST detected-tools/batch`: підтверджене користувачем розпізнавання.
-class DetectedToolRequest {
-  const DetectedToolRequest({
-    required this.photoSessionId,
-    required this.toolTypeId,
-    required this.confidence,
-    required this.redFlagged,
-    this.brandId,
-    this.modelId,
-    this.serialNumber,
+/// Що взяти. [photoSessionId] — сесія, у якій фото вже розпізнано онлайн;
+/// без неї (офлайн або вибір вручну) фото їдуть разом із дією.
+class TakeRequest {
+  const TakeRequest({
+    required this.toolId,
+    required this.locationId,
+    this.dueAt,
+    this.photoSessionId,
+    this.latitude,
+    this.longitude,
+    this.confidence,
+    this.redFlagged = false,
+    this.photos = const [],
   });
 
-  final String photoSessionId;
-  final String toolTypeId;
-  final String? brandId;
-  final String? modelId;
-  final String? serialNumber;
-  final double confidence;
+  final String toolId;
+  final String locationId;
+  final DateTime? dueAt;
+  final String? photoSessionId;
+  final double? latitude;
+  final double? longitude;
+  final double? confidence;
   final bool redFlagged;
+  final List<PickedPhoto> photos;
 
-  Map<String, Object?> toJson() => {
+  Map<String, Object?> toData() => {
+    'toolId': toolId,
+    'locationId': locationId,
+    'dueAt': dueAt?.toUtc().toIso8601String(),
     'photoSessionId': photoSessionId,
-    'toolTypeId': toolTypeId,
-    'brandId': brandId,
-    'modelId': modelId,
-    'serialNumber': serialNumber,
+    'latitude': latitude,
+    'longitude': longitude,
     'confidence': confidence,
     'redFlagged': redFlagged,
   };
 }
 
-/// Елемент `POST tool-assignments/batch`.
-class TakeRequest {
-  const TakeRequest({
-    required this.takenDetectedToolId,
-    required this.toolId,
-    required this.userId,
-    required this.locationId,
-    this.dueAt,
-  });
-
-  final String takenDetectedToolId;
-  final String toolId;
-  final String userId;
-  final String locationId;
-  final DateTime? dueAt;
-
-  Map<String, Object?> toJson() => {
-    'takenDetectedToolId': takenDetectedToolId,
-    'toolId': toolId,
-    'userId': userId,
-    'locationId': locationId,
-    'dueAt': dueAt?.toUtc().toIso8601String(),
-  };
-}
-
-/// Елемент `POST tool-assignments/batch/return`.
+/// Що повернути. Суму компенсації визначає адміністратор, тому працівник її
+/// не передає.
 class ReturnRequest {
   const ReturnRequest({
-    required this.toolAssignmentId,
+    required this.toolId,
     required this.locationId,
-    required this.returnedDetectedToolId,
     this.damageNote,
+    this.damagePhoto,
+    this.photoSessionId,
+    this.latitude,
+    this.longitude,
+    this.confidence,
+    this.redFlagged = false,
+    this.photos = const [],
   });
 
-  final String toolAssignmentId;
+  final String toolId;
   final String locationId;
-  final String returnedDetectedToolId;
 
   /// Опис пошкодження; `null` — інструмент повернено цілим.
   final String? damageNote;
+  final PickedPhoto? damagePhoto;
+  final String? photoSessionId;
+  final double? latitude;
+  final double? longitude;
+  final double? confidence;
+  final bool redFlagged;
+  final List<PickedPhoto> photos;
 
-  /// Елемент `POST tool-assignments/batch/return`. Суму компенсації
-  /// визначає адміністратор, тому працівник її не передає.
-  Map<String, Object?> toJson() => {
-    'toolAssignmentId': toolAssignmentId,
+  Map<String, Object?> toData() => {
+    'toolId': toolId,
     'locationId': locationId,
-    'returnedDetectedToolId': returnedDetectedToolId,
-    if (damageNote != null) ...{'damaged': true, 'damageNote': damageNote},
+    'damaged': damageNote != null,
+    'damageNote': damageNote,
+    'photoSessionId': photoSessionId,
+    'latitude': latitude,
+    'longitude': longitude,
+    'confidence': confidence,
+    'redFlagged': redFlagged,
   };
 }
 
@@ -211,22 +210,29 @@ class ReturnRequest {
 class DetectionResult {
   const DetectionResult({
     required this.mode,
-    required this.session,
     required this.location,
     required this.detections,
+    this.session,
+    this.photos = const [],
+    this.latitude,
+    this.longitude,
   });
 
   final CaptureMode mode;
-  final PhotoSession session;
+
+  /// Сесія розпізнавання; `null` — інструмент обирають вручну.
+  final PhotoSession? session;
 
   /// Найближча локація — тут інструмент беруть або куди повертають.
   final Location location;
+
+  /// Порожній список — вибір вручну.
   final List<Detection> detections;
+
+  /// Знімки, що ще не на сервері (коли сесії немає).
+  final List<PickedPhoto> photos;
+  final double? latitude;
+  final double? longitude;
+
+  bool get manual => session == null;
 }
-
-/// Ідентифікатор збереженого розпізнавання (`DetectedToolDto.id`).
-String detectedToolId(Map<String, Object?> json) => json['id'] as String;
-
-/// Список ідентифікаторів з відповіді `detected-tools/batch`
-/// у порядку елементів запиту.
-List<String> detectedToolIds(Object? json) => parseList(json, detectedToolId);

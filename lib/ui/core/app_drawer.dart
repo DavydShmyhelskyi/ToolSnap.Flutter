@@ -5,32 +5,19 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/transfer_repository.dart';
+import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
 
 /// Бічне меню — відповідник flyout-меню MAUI Shell.
-/// Біля «Передач» показує кількість вхідних запитів.
-class AppDrawer extends StatefulWidget {
+/// Біля «Передач» показує кількість вхідних запитів, біля черги — дій.
+class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
-
-  @override
-  State<AppDrawer> createState() => _AppDrawerState();
-}
-
-class _AppDrawerState extends State<AppDrawer> {
-  @override
-  void initState() {
-    super.initState();
-    // Меню створюється при кожному відкритті — тоді ж оновлюємо бейдж.
-    final userId = context.read<AuthRepository>().user?.id;
-    if (userId != null) {
-      context.read<TransferRepository>().pendingIncoming(userId);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthRepository>().user;
     final pending = context.watch<TransferRepository>().pendingCount;
+    final queued = context.watch<LocalStore>().actions.length;
     final current = GoRouterState.of(context).matchedLocation;
     final colors = Theme.of(context).colorScheme;
 
@@ -87,6 +74,12 @@ class _AppDrawerState extends State<AppDrawer> {
             Routes.liability,
           ),
           item(Icons.map_outlined, S.menuMap, Routes.map),
+          item(
+            Icons.cloud_upload_outlined,
+            S.menuQueue,
+            Routes.queue,
+            badge: queued,
+          ),
           item(Icons.person_outline, S.menuProfile, Routes.profile),
         ],
       ),

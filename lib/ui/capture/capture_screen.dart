@@ -38,8 +38,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
     super.dispose();
   }
 
-  Future<void> _recognize() async {
-    final result = await _viewModel.recognize();
+  Future<void> _open(Future<DetectionResult?> Function() run) async {
+    final result = await run();
     if (result == null || !mounted) return;
     // Підтвердження замінює екран зйомки: «назад» веде на головну.
     context.pushReplacement(Routes.confirm, extra: result);
@@ -124,11 +124,17 @@ class _CaptureScreenState extends State<CaptureScreen> {
                 const LinearProgressIndicator(),
                 const SizedBox(height: 8),
                 Text(stage, textAlign: TextAlign.center),
-              ] else
+              ] else ...[
                 FilledButton(
-                  onPressed: vm.canRecognize ? _recognize : null,
+                  onPressed: vm.canRecognize ? () => _open(vm.recognize) : null,
                   child: const Text(S.recognize),
                 ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => _open(vm.chooseManually),
+                  child: const Text(S.chooseManually),
+                ),
+              ],
             ],
           );
         },

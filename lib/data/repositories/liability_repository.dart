@@ -5,17 +5,20 @@ import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../models/detection_models.dart';
 import '../models/liability_models.dart';
-import '../services/api_client.dart';
-import 'guard.dart';
+import '../sync/local_store.dart';
+import '../sync/pending_action.dart';
+import '../sync/sections.dart';
+import '../sync/sync_service.dart';
 
 /// Матеріальна відповідальність: власні борги та квитанції про відшкодування.
 class LiabilityRepository {
-  LiabilityRepository({required this._api});
+  LiabilityRepository({required this._store, required this._sync});
 
   /// Більший файл сервер не прийме.
   static const maxReceiptBytes = 10 * 1024 * 1024;
 
-  final ApiClient _api;
+  final LocalStore _store;
+  final SyncService _sync;
 
   /// Тип квитанції за розширенням або `null`, якщо сервер такий не приймає.
   static MediaType? receiptType(String fileName) =>
@@ -29,27 +32,32 @@ class LiabilityRepository {
       };
 
   /// Лише те, що підтвердив адміністратор.
-  Future<Result<List<Liability>>> mine(String userId) => guard(
-    () async => parseList(
-      await _api.get('tool-valuations/worker/$userId/liabilities'),
-      Liability.fromJson,
-    ),
+  Future<Result<List<Liability>>> mine(String userId) => _store.read(
+    () => parseList(_store.section(Sections.liabilities), Liability.fromJson),
   );
 
   Future<Result<void>> sendReceipt({
     required String liabilityId,
     required String description,
     required PickedPhoto file,
-  }) => guard(
-    () => _api.postFile(
-      'tool-valuations/liabilities/$liabilityId/claim',
-      fields: {'Description': description},
-      fileField: 'File',
-      fileName: file.name,
-      bytes: file.bytes,
-      contentType:
-          receiptType(file.name) ?? MediaType('application', 'octet-stream'),
+  }) => _sync.submit(
+    _store.add(
+      ActionType.liabilityClaim,
+      {
+        'liabilityId': liabilityId,
+        'description': description,
+        'fileName': file.name,
+      },
+      label: S.actionReceipt,
+      files: [
+        ActionFile(
+          kind: ActionFile.receipt,
+          name: file.name,
+          contentType:
+              receiptType(file.name)?.mimeType ?? 'application/octet-stream',
+          bytes: file.bytes,
+        ),
+      ],
     ),
-    onApiError: S.receiptSendFailed,
   );
 }
