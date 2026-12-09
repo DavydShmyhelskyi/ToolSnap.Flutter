@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/app_icon_repository.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
@@ -172,6 +173,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       viewModel.setThemeMode(selection.first),
                 ),
               ),
+              if (context.read<AppIconRepository>().isSupported)
+                ListTile(
+                  leading: const Icon(Icons.apps_outlined),
+                  title: const Text(S.appIconTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.appIcon),
+                ),
               const Divider(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

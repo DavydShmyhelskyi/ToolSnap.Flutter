@@ -18,6 +18,8 @@ import 'data/repositories/location_repository.dart';
 import 'data/repositories/notification_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/admin_login_repository.dart';
+import 'data/repositories/app_icon_repository.dart';
+import 'data/services/app_icon_service.dart';
 import 'data/repositories/subscription_repository.dart';
 import 'data/repositories/tool_repository.dart';
 import 'data/repositories/transfer_repository.dart';
@@ -68,6 +70,7 @@ Future<void> main() async {
         push: PushService(defaultRoute: Routes.myTools),
         mapTiles: MapTileSource.openStreetMap,
         geocoding: GeocodingService(),
+        appIcons: AppIconService.platform(),
         database: database,
         connectivity: ConnectivityService(),
       ),
@@ -90,6 +93,7 @@ List<SingleChildWidget> buildProviders({
   required GeocodingService geocoding,
   required LocalDatabase database,
   required ConnectivityService connectivity,
+  required AppIconService appIcons,
 }) {
   final store = LocalStore(real: database, auth: auth);
   final subscription = SubscriptionRepository(api: api, prefs: prefs);
@@ -218,6 +222,10 @@ List<SingleChildWidget> buildProviders({
     ChangeNotifierProvider.value(value: subscription),
     ChangeNotifierProvider.value(value: sync),
     ChangeNotifierProvider(create: (_) => SettingsRepository(prefs)),
+    ChangeNotifierProvider(
+      create: (_) =>
+          AppIconRepository(service: appIcons, prefs: prefs)..restore(),
+    ),
     ChangeNotifierProvider.value(value: transfers),
     Provider(create: (_) => AdminLoginRepository(api: api)),
     Provider.value(value: catalog),

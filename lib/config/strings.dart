@@ -467,6 +467,28 @@ abstract final class S {
   static const restrictedHint =
       'Нові видачі й передачі недоступні, доки не оплачено підписку.';
 
+  // Піктограма застосунку
+  static const appIconTitle = 'Піктограма застосунку';
+  static const appIconIntro =
+      'Оберіть вигляд піктограми на екрані телефона. Вибір зберігається на '
+      'телефоні, інтернет не потрібен.';
+  static const appIconWarning =
+      'Лаунчер може оновити піктограму із затримкою, а застосунок на мить '
+      'закритися. Якщо піктограма не змінилась, зачекайте або перезапустіть '
+      'головний екран.';
+  static const appIconConfirmTitle = 'Змінити піктограму?';
+  static const appIconApply = 'Змінити';
+  static const appIconChanged = 'Піктограму змінено';
+  static const appIconFailed = 'Не вдалося змінити піктограму';
+  static const appIconUnsupported =
+      'На цьому пристрої вибір піктограми недоступний.';
+  static String appIconName(String variant) => switch (variant) {
+    'dark' => 'Темна',
+    'light' => 'Світла',
+    'mono' => 'Одноколірна',
+    _ => 'Основна',
+  };
+
   // Інструктаж
   static const tourTitle = 'Як користуватись ToolSnap';
   static const tourSkip = 'Пропустити';

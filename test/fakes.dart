@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -11,6 +12,7 @@ import 'package:toolsnap_mobile/data/local/local_database.dart';
 import 'package:toolsnap_mobile/data/models/detection_models.dart';
 import 'package:toolsnap_mobile/data/repositories/auth_repository.dart';
 import 'package:toolsnap_mobile/data/services/api_client.dart';
+import 'package:toolsnap_mobile/data/services/app_icon_service.dart';
 import 'package:toolsnap_mobile/data/services/app_lock_service.dart';
 import 'package:toolsnap_mobile/data/services/biometric_service.dart';
 import 'package:toolsnap_mobile/data/services/connectivity_service.dart';
@@ -137,6 +139,33 @@ class FakePushService extends PushService {
 }
 
 /// Мережа, поява якої керується тестом.
+/// Піктограма застосунку в пам'яті: без системи, але з тими самими правилами.
+class FakeAppIconService implements AppIconService {
+  FakeAppIconService({
+    this.supported = true,
+    this.variant = AppIconVariant.main,
+    this.fails = false,
+  });
+
+  final bool supported;
+  final bool fails;
+  AppIconVariant variant;
+  final List<AppIconVariant> selected = [];
+
+  @override
+  bool get isSupported => supported;
+
+  @override
+  Future<AppIconVariant> current() async => variant;
+
+  @override
+  Future<void> select(AppIconVariant next) async {
+    if (fails) throw PlatformException(code: 'failed');
+    selected.add(next);
+    variant = next;
+  }
+}
+
 class FakeConnectivity extends ConnectivityService {
   final _restored = StreamController<void>.broadcast();
 
@@ -823,6 +852,7 @@ Future<void> pumpApp(
   GeocodingService? geocoding,
   LocalDatabase? database,
   FakeConnectivity? connectivity,
+  AppIconService? appIcons,
   bool phoneSurface = true,
   bool autoPin = true,
 }) async {
@@ -878,6 +908,7 @@ Future<void> pumpApp(
             ),
         database: database ?? LocalDatabase.inMemory(),
         connectivity: connectivity ?? FakeConnectivity(),
+        appIcons: appIcons ?? FakeAppIconService(),
       ),
       child: const ToolSnapApp(),
     ),
