@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../config/strings.dart';
@@ -58,7 +59,11 @@ class NotificationRepository {
     // лише затримало б вхід чи вихід.
     unawaited(_registrations?.cancel());
     _registrations = _push.registrations.listen(
-      (deviceId) => unawaited(_register(userId, deviceId)),
+      (deviceId) {
+        debugPrint('Push: FCM видав ідентифікатор пристрою.');
+        unawaited(_register(userId, deviceId));
+      },
+      onError: (Object e) => debugPrint('Push: помилка реєстрації FCM: $e'),
     );
     await _push.register();
   }
@@ -78,7 +83,12 @@ class NotificationRepository {
     final deviceId = _prefs.getString(_pendingKey);
     if (deviceId == null) return;
     final result = await _users.setFcmToken(userId, deviceId);
-    if (result is Ok) await _prefs.remove(_pendingKey);
+    if (result is Ok) {
+      await _prefs.remove(_pendingKey);
+    } else if (result is Err<void>) {
+      // Ідентифікатор лишається в черзі й піде при наступній спробі.
+      debugPrint('Push: сервер не прийняв пристрій: ${result.message}');
+    }
   }
 
   /// Перед виходом, поки сесія ще дійсна: пристрій більше не має
