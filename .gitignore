@@ -56,3 +56,11 @@ app.*.map.json
 /android/app/google-services.json
 /ios/Runner/GoogleService-Info.plist
 /ios/firebase_app_id_file.json
+
+# Дампи БД і резервні копії (можуть містити персональні дані)
+*.dump
+*.bak
+backups/
+
+# Локальні налаштування Claude Code
+.claude/settings.local.json
