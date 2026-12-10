@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../core/search_picker.dart';
 import '../../data/models/transfer_models.dart';
 import '../core/widgets.dart';
 import '../tools/my_tools_view_model.dart';
@@ -76,15 +77,13 @@ class _TransferCreateScreenState extends State<TransferCreateScreen> {
               if (_viewModel.recipients.isEmpty && _viewModel.error == null)
                 const Text(S.noRecipients)
               else
-                DropdownButtonFormField<AppUser>(
-                  initialValue: _viewModel.selected,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: S.recipient),
-                  hint: const Text(S.chooseRecipient),
-                  items: [
-                    for (final user in _viewModel.recipients)
-                      DropdownMenuItem(value: user, child: Text(user.fullName)),
-                  ],
+                // Пошук за іменем: у великій компанії список довгий (В3).
+                SearchPickerField<AppUser>(
+                  label: S.recipient,
+                  hint: S.chooseRecipient,
+                  value: _viewModel.selected,
+                  options: _viewModel.recipients,
+                  title: (user) => user.fullName,
                   onChanged: _viewModel.select,
                 ),
               if (_viewModel.error case final error?) ...[

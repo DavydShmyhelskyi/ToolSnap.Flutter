@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
+import 'package:toolsnap_mobile/ui/core/search_picker.dart';
 import 'package:toolsnap_mobile/data/models/transfer_models.dart';
 
 import '../fakes.dart';
@@ -58,7 +59,8 @@ void main() {
     final send = find.widgetWithText(FilledButton, S.sendTransfer);
     expect(tester.widget<FilledButton>(send).onPressed, isNull);
 
-    await tester.tap(find.byType(DropdownButtonFormField<AppUser>));
+    // Вибір отримувача тепер з пошуком (U4), а не випадним списком.
+    await tester.tap(find.byType(SearchPickerField<AppUser>));
     await tester.pumpAndSettle();
     expect(find.text('Звільнений Працівник'), findsNothing);
     expect(find.text('Олена Коваль'), findsNothing);

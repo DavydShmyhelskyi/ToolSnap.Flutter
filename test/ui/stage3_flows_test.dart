@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
+import 'package:toolsnap_mobile/ui/core/search_picker.dart';
 import 'package:toolsnap_mobile/data/models/tool_models.dart';
 import 'package:toolsnap_mobile/data/services/device_services.dart';
 
@@ -69,7 +69,8 @@ void main() {
     expect(find.text(S.chooseToolForEach), findsOneWidget);
     expect(server.actions, isEmpty);
 
-    await tapVisible(tester, find.byType(DropdownButtonFormField<Tool?>));
+    // Інструмент тепер обирають з пошуком (U4), а не з випадного списку.
+    await tapVisible(tester, find.byType(SearchPickerField<Tool>));
     await tester.tap(find.text('S/N: BSH-0099 · 5000.00 грн').last);
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text(S.confirm));

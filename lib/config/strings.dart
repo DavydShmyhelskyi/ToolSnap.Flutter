@@ -138,6 +138,9 @@ abstract final class S {
   static const transferTitle = 'Передача інструменту';
   static const recipient = 'Отримувач';
   static const chooseRecipient = 'Оберіть отримувача';
+  static const chooseTool = 'Оберіть інструмент';
+  static const nothingFound = 'Нічого не знайдено';
+  static String searchIn(String what) => 'Пошук: ${what.toLowerCase()}';
   static const noRecipients = 'Немає інших активних працівників.';
   static const sendTransfer = 'Надіслати запит';
   static String transferSent(String name) =>

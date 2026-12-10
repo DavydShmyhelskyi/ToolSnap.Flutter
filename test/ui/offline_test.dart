@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
+import 'package:toolsnap_mobile/ui/core/search_picker.dart';
 import 'package:toolsnap_mobile/data/local/local_database.dart';
 import 'package:toolsnap_mobile/data/models/tool_models.dart';
 
@@ -143,7 +144,8 @@ void main() {
     );
     await tester.tap(find.text('перфоратор').last);
     await tester.pumpAndSettle();
-    await tapVisible(tester, find.byType(DropdownButtonFormField<Tool?>));
+    // Інструмент тепер обирають з пошуком (U4), а не з випадного списку.
+    await tapVisible(tester, find.byType(SearchPickerField<Tool>));
     await tester.tap(find.textContaining('BSH-0099').last);
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text(S.confirm));
