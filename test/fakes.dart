@@ -359,6 +359,9 @@ class FakeServer {
   /// Зміни працівника (модуль «Робочий час»).
   final List<Map<String, Object?>> workShifts = [];
 
+  /// Фотозвіти працівника (модуль «Фотозвіт»).
+  final List<Map<String, Object?>> workReports = [];
+
   /// Сесія просто закінчилась: потрібен новий вхід.
   bool expired = false;
 
@@ -767,6 +770,32 @@ class FakeServer {
           case 'break.end':
             breaks.last['endedAt'] = at;
         }
+      case 'report.create':
+        final photos = (action['files']! as List<Object?>).length;
+        if (photos == 0) return 'Додайте від 1 до 10 фото.';
+        workReports.add({
+          'id': 'wr-${workReports.length + 1}',
+          'userId': meId,
+          'locationId': data['locationId'],
+          'occurredAt': action['occurredAt'],
+          'note': data['note'],
+          'status': 'submitted',
+          'photos': [
+            for (var i = 0; i < photos; i++) {'id': 'ph-$i', 'position': i},
+          ],
+          'toolIds': data['toolIds'] ?? const <Object?>[],
+          'comments': <Map<String, Object?>>[],
+        });
+      case 'report.comment':
+        final report = workReports.firstWhere(
+          (r) => r['id'] == data['reportId'],
+        );
+        (report['comments']! as List<Map<String, Object?>>).add({
+          'id': 'c-${DateTime.now().microsecondsSinceEpoch}',
+          'authorName': 'Я',
+          'text': data['note'],
+          'createdAt': _now,
+        });
     }
     return null;
   }
@@ -873,6 +902,16 @@ class FakeServer {
       'fuelLogs': [
         for (final log in fuelLogs)
           if (log['userId'] == meId) log,
+      ],
+      'workReports': [
+        for (final report in workReports)
+          {
+            ...report,
+            'comments': [
+              for (final c in report['comments']! as List<Object?>)
+                {...c! as Map<String, Object?>},
+            ],
+          },
       ],
       'workShifts': [
         for (final shift in workShifts)

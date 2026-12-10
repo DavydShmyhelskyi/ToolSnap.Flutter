@@ -1,0 +1,434 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../config/strings.dart';
+import '../../data/models/detection_models.dart';
+import '../../data/models/work_models.dart';
+import '../../data/repositories/location_repository.dart';
+import '../../data/repositories/work_report_repository.dart';
+import '../../data/services/device_services.dart';
+import '../../routing/routes.dart';
+import '../../utils/json.dart';
+import '../../utils/result.dart';
+import '../core/app_drawer.dart';
+import '../core/notification_bell.dart';
+import '../core/reload_on_sync.dart';
+import '../core/widgets.dart';
+
+/// «Фотозвіти»: мої звіти зі статусом і коментарями адміністрації.
+class WorkReportsScreen extends StatefulWidget {
+  const WorkReportsScreen({super.key});
+
+  @override
+  State<WorkReportsScreen> createState() => _WorkReportsScreenState();
+}
+
+class _WorkReportsScreenState extends State<WorkReportsScreen> {
+  bool _loading = true;
+  String? _error;
+  List<WorkReport> _reports = const [];
+  Map<String, String> _locations = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final reports = await context.read<WorkReportRepository>().reports();
+    if (!mounted) return;
+    final locations = await context.read<LocationRepository>().all();
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      switch ((reports, locations)) {
+        case (Ok(value: final r), Ok(value: final l)):
+          _reports = r;
+          _locations = {for (final x in l) x.id: x.name};
+          _error = null;
+        case (Err(message: final m), _) || (_, Err(message: final m)):
+          _error = m;
+      }
+    });
+  }
+
+  Future<void> _answer(WorkReport report) async {
+    final text = await showDialog<String>(
+      context: context,
+      builder: (context) => const _AnswerDialog(),
+    );
+    if (text == null || text.isEmpty || !mounted) return;
+    final result = await context.read<WorkReportRepository>().comment(
+      report.id,
+      text,
+    );
+    if (!mounted) return;
+    if (result case Err(:final message)) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text(S.menuWorkReports),
+      actions: const [NotificationBell()],
+    ),
+    drawer: const AppDrawer(),
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: () async {
+        await context.push(Routes.workReportNew);
+        await _load();
+      },
+      icon: const Icon(Icons.add_a_photo_outlined),
+      label: const Text(S.reportNew),
+    ),
+    body: ReloadOnSync(
+      onChanged: _load,
+      child: AsyncBody(
+        loading: _loading,
+        error: _error,
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          children: [
+            if (_reports.isEmpty) const EmptyListMessage(S.reportsEmpty),
+            for (final report in _reports)
+              _ReportCard(
+                report: report,
+                place: _locations[report.locationId] ?? '—',
+                onAnswer: () => _answer(report),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Відповідь на «потрібні уточнення». Контролер живе разом із діалогом, тож не
+/// знищується, поки діалог ще закривається.
+class _AnswerDialog extends StatefulWidget {
+  const _AnswerDialog();
+
+  @override
+  State<_AnswerDialog> createState() => _AnswerDialogState();
+}
+
+class _AnswerDialogState extends State<_AnswerDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text(S.reportAnswer),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      maxLines: 3,
+      decoration: const InputDecoration(hintText: S.reportAnswerHint),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text(S.cancel),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, _controller.text.trim()),
+        child: const Text(S.reportAnswer),
+      ),
+    ],
+  );
+}
+
+class _ReportCard extends StatelessWidget {
+  const _ReportCard({
+    required this.report,
+    required this.place,
+    required this.onAnswer,
+  });
+
+  final WorkReport report;
+  final String place;
+  final VoidCallback onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final (label, color) = report.pending
+        ? (S.reportPending, colors.outline)
+        : switch (report.status) {
+            WorkReport.accepted => (S.reportAccepted, Colors.green.shade700),
+            WorkReport.needsInfo => (S.reportNeedsInfo, colors.tertiary),
+            _ => (S.reportSubmitted, colors.primary),
+          };
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$place · ${formatDateTime(report.occurredAt)}',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(report.note),
+            Text(
+              S.reportPhotoCount(report.photoCount),
+              style: theme.textTheme.bodySmall,
+            ),
+            for (final comment in report.comments) ...[
+              const Divider(),
+              Text(
+                '${comment.authorName} · ${formatDateTime(comment.createdAt)}',
+                style: theme.textTheme.labelSmall,
+              ),
+              Text(comment.text),
+            ],
+            if (report.status == WorkReport.needsInfo && !report.pending)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: onAnswer,
+                  icon: const Icon(Icons.reply),
+                  label: const Text(S.reportAnswer),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// «Новий звіт»: об'єкт, опис, 1–10 фото, інструмент, яким працював.
+class WorkReportCreateScreen extends StatefulWidget {
+  const WorkReportCreateScreen({super.key});
+
+  @override
+  State<WorkReportCreateScreen> createState() => _WorkReportCreateScreenState();
+}
+
+class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
+  final _note = TextEditingController();
+  final List<PickedPhoto> _photos = [];
+  final Set<String> _tools = {};
+  List<Location> _locations = const [];
+  List<({String id, String title})> _myTools = const [];
+  String? _locationId;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final locations = await context.read<LocationRepository>().all();
+    if (!mounted) return;
+    final mine = await context.read<WorkReportRepository>().myTools();
+    if (!mounted) return;
+    setState(() {
+      if (locations case Ok(:final value)) {
+        _locations = value.where((l) => l.isActive).toList();
+        _locationId ??= _locations.firstOrNull?.id;
+      }
+      _myTools = mine;
+    });
+  }
+
+  Future<void> _add(Future<List<PickedPhoto>> Function() pick) async {
+    final picked = await pick();
+    if (!mounted) return;
+    setState(() {
+      _photos.addAll(
+        picked.take(WorkReportRepository.maxPhotos - _photos.length),
+      );
+    });
+  }
+
+  Future<void> _send() async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (_photos.isEmpty) {
+      messenger.showSnackBar(const SnackBar(content: Text(S.reportNeedPhoto)));
+      return;
+    }
+    if (_note.text.trim().isEmpty) {
+      messenger.showSnackBar(const SnackBar(content: Text(S.reportNeedNote)));
+      return;
+    }
+    setState(() => _sending = true);
+    final place = _locations.firstWhere((l) => l.id == _locationId);
+    final result = await context.read<WorkReportRepository>().create(
+      locationId: place.id,
+      locationName: place.name,
+      note: _note.text.trim(),
+      photos: List.of(_photos),
+      toolIds: _tools.toList(),
+    );
+    if (!mounted) return;
+    setState(() => _sending = false);
+    switch (result) {
+      case Ok():
+        messenger.showSnackBar(const SnackBar(content: Text(S.reportSent)));
+        context.pop();
+      case Err(:final message):
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final picker = context.read<PhotoPickerService>();
+    final full = _photos.length >= WorkReportRepository.maxPhotos;
+    return Scaffold(
+      appBar: AppBar(title: const Text(S.reportNew)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            initialValue: _locationId,
+            decoration: const InputDecoration(
+              labelText: S.shiftChooseLocation,
+              border: OutlineInputBorder(),
+            ),
+            items: [
+              for (final l in _locations)
+                DropdownMenuItem(
+                  value: l.id,
+                  child: Text(l.name, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (id) => setState(() => _locationId = id),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _note,
+            maxLines: 4,
+            maxLength: 1000,
+            decoration: const InputDecoration(
+              labelText: S.reportNote,
+              hintText: S.reportNoteHint,
+              border: OutlineInputBorder(),
+            ),
+          ),
+          Text(S.reportPhotos, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (index, photo) in _photos.indexed)
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.memory(
+                        photo.bytes,
+                        width: 88,
+                        height: 88,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: IconButton.filledTonal(
+                        visualDensity: VisualDensity.compact,
+                        iconSize: 16,
+                        onPressed: () =>
+                            setState(() => _photos.removeAt(index)),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: full
+                      ? null
+                      : () => _add(() async {
+                          final photo = await picker.fromCamera();
+                          return photo == null ? const [] : [photo];
+                        }),
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: const Text(S.reportAddCamera),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: full ? null : () => _add(picker.fromGallery),
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: const Text(S.reportAddGallery),
+                ),
+              ),
+            ],
+          ),
+          if (_myTools.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(S.reportTools, style: Theme.of(context).textTheme.titleSmall),
+            for (final tool in _myTools)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _tools.contains(tool.id),
+                title: Text(tool.title),
+                onChanged: (on) => setState(
+                  () => on ?? false
+                      ? _tools.add(tool.id)
+                      : _tools.remove(tool.id),
+                ),
+              ),
+          ],
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
+            onPressed: _sending || _locationId == null ? null : _send,
+            icon: const Icon(Icons.send_outlined),
+            label: const Text(S.reportSend),
+          ),
+        ],
+      ),
+    );
+  }
+}

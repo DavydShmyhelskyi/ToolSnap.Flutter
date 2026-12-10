@@ -105,3 +105,63 @@ String formatDuration(Duration value) {
   if (hours == 0) return '$minutes хв';
   return minutes == 0 ? '$hours год' : '$hours год $minutes хв';
 }
+
+/// Коментар до фотозвіту.
+class WorkReportComment {
+  const WorkReportComment({
+    required this.authorName,
+    required this.text,
+    required this.createdAt,
+  });
+
+  factory WorkReportComment.fromJson(Map<String, Object?> json) =>
+      WorkReportComment(
+        authorName: json['authorName'] as String? ?? '—',
+        text: json['text'] as String,
+        createdAt: parseUtc(json['createdAt'] as String),
+      );
+
+  final String authorName;
+  final String text;
+  final DateTime createdAt;
+}
+
+/// Фотозвіт про роботу (`WorkReportDto`) або звіт, що ще чекає відправлення.
+class WorkReport {
+  const WorkReport({
+    required this.id,
+    required this.locationId,
+    required this.occurredAt,
+    required this.note,
+    required this.status,
+    required this.photoCount,
+    this.comments = const [],
+    this.pending = false,
+  });
+
+  factory WorkReport.fromJson(Map<String, Object?> json) => WorkReport(
+    id: json['id'] as String,
+    locationId: json['locationId'] as String,
+    occurredAt: parseUtc(json['occurredAt'] as String),
+    note: json['note'] as String,
+    status: json['status'] as String,
+    photoCount: (json['photos'] as List<Object?>? ?? const []).length,
+    comments: [
+      for (final c in json['comments'] as List<Object?>? ?? const [])
+        WorkReportComment.fromJson(c! as Map<String, Object?>),
+    ],
+  );
+
+  static const submitted = 'submitted';
+  static const accepted = 'accepted';
+  static const needsInfo = 'needs_info';
+
+  final String id;
+  final String locationId;
+  final DateTime occurredAt;
+  final String note;
+  final String status;
+  final int photoCount;
+  final List<WorkReportComment> comments;
+  final bool pending;
+}

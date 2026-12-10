@@ -20,6 +20,8 @@ abstract final class Routes {
   static const tour = '/tour';
   static const liability = '/liability';
   static const workTime = '/work-time';
+  static const workReports = '/work-reports';
+  static const workReportNew = '/work-reports/new';
   static const notifications = '/notifications';
   static const vehicles = '/vehicles';
   static const vehicleSearch = '/vehicles/search';

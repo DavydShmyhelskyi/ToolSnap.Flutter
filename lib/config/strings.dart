@@ -409,6 +409,30 @@ abstract final class S {
       'Координати записуються лише в мить позначки, якщо дозволено геолокацію.';
   static String shiftBreaks(int count) => 'перерв: $count';
 
+  // Модуль «Фотозвіт»
+  static const menuWorkReports = 'Фотозвіти';
+  static const reportNew = 'Новий звіт';
+  static const reportNote = 'Що зроблено';
+  static const reportNoteHint = 'Напр.: змонтовано 12 м кабелю';
+  static const reportPhotos = 'Фото (від 1 до 10)';
+  static const reportAddCamera = 'Камера';
+  static const reportAddGallery = 'Галерея';
+  static const reportTools = 'Інструмент, яким працювали';
+  static const reportSend = 'Надіслати звіт';
+  static const reportSent = 'Звіт збережено: він піде на сервер, щойно буде зв\'язок.';
+  static const reportNeedPhoto = 'Додайте хоча б одне фото.';
+  static const reportNeedNote = 'Опишіть виконану роботу.';
+  static const reportsEmpty = 'Звітів ще немає.';
+  static const reportSubmitted = 'Надіслано';
+  static const reportAccepted = 'Прийнято';
+  static const reportNeedsInfo = 'Потрібні уточнення';
+  static const reportPending = 'Чекає відправлення';
+  static const reportAnswer = 'Відповісти';
+  static const reportAnswerHint = 'Ваша відповідь адміністратору';
+  static String reportPhotoCount(int count) => 'фото: $count';
+  static const reportLabel = 'Фотозвіт';
+  static const reportCommentLabel = 'Коментар до звіту';
+
   // Демо, підписка, оплата
   static const menuSubscription = 'Підписка';
   static const menuTour = 'Інструктаж';

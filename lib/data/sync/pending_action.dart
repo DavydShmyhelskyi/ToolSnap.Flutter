@@ -23,6 +23,8 @@ abstract final class ActionType {
   static const shiftEnd = 'shift.end';
   static const breakStart = 'break.start';
   static const breakEnd = 'break.end';
+  static const reportCreate = 'report.create';
+  static const reportComment = 'report.comment';
 }
 
 /// Файл, що їде разом із дією: знімок, фото пошкодження або чек.

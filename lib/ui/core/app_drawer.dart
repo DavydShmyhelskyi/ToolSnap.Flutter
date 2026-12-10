@@ -81,6 +81,12 @@ class AppDrawer extends StatelessWidget {
           // Додаткові модулі — лише коли компанія їх увімкнула (у демо їх немає).
           if (modules.contains(Modules.workTime) && !store.demo)
             item(Icons.schedule_outlined, S.menuWorkTime, Routes.workTime),
+          if (modules.contains(Modules.workReport) && !store.demo)
+            item(
+              Icons.photo_library_outlined,
+              S.menuWorkReports,
+              Routes.workReports,
+            ),
           item(Icons.map_outlined, S.menuMap, Routes.map),
           item(
             Icons.cloud_upload_outlined,

@@ -29,6 +29,7 @@ import '../ui/vehicles/fuel_log_screen.dart';
 import '../ui/vehicles/vehicle_search_screen.dart';
 import '../ui/vehicles/vehicles_screen.dart';
 import '../ui/vehicles/vehicles_view_model.dart';
+import '../ui/work_reports/work_reports_screen.dart';
 import '../ui/work_time/work_time_screen.dart';
 import 'routes.dart';
 
@@ -171,6 +172,14 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
     GoRoute(
       path: Routes.workTime,
       builder: (context, state) => const WorkTimeScreen(),
+    ),
+    GoRoute(
+      path: Routes.workReports,
+      builder: (context, state) => const WorkReportsScreen(),
+    ),
+    GoRoute(
+      path: Routes.workReportNew,
+      builder: (context, state) => const WorkReportCreateScreen(),
     ),
     GoRoute(
       path: Routes.notifications,
