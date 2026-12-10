@@ -139,14 +139,43 @@ class TransferStatusChip extends StatelessWidget {
 /// Порожній стан усередині прокручуваного списку
 /// (щоб працювало оновлення потягуванням).
 class EmptyListMessage extends StatelessWidget {
-  const EmptyListMessage(this.text, {super.key});
+  const EmptyListMessage(
+    this.text, {
+    super.key,
+    this.icon = Icons.inbox_outlined,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String text;
+  final IconData icon;
+
+  /// Що можна зробити далі (наприклад, «Взяти інструмент»); без нього — лише текст.
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(24),
-    child: Text(text, textAlign: TextAlign.center),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Значок лише прикрашає: зміст несе текст.
+        ExcludeSemantics(
+          child: Icon(
+            icon,
+            size: 48,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(text, textAlign: TextAlign.center),
+        if (actionLabel case final label? when onAction != null) ...[
+          const SizedBox(height: 12),
+          OutlinedButton(onPressed: onAction, child: Text(label)),
+        ],
+      ],
+    ),
   );
 }
 

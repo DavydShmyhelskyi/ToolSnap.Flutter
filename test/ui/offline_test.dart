@@ -83,6 +83,10 @@ void main() {
     // Інструмент одразу зник зі списку, хоча сервер ще не знає.
     expect(find.text(S.noTools), findsOneWidget);
     expect(find.text(S.bannerPending(1)), findsOneWidget);
+    // Одна смужка з найважливішим станом: «не відправлено» важливіше за «немає зв'язку» (В9).
+    expect(find.text(S.bannerOffline), findsNothing);
+    // Порожній список пропонує наступну дію (U5).
+    expect(find.widgetWithText(OutlinedButton, S.takeTool), findsOneWidget);
     expect(server.actions, isEmpty);
 
     server.offline = false;

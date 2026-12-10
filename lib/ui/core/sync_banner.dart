@@ -11,7 +11,7 @@ import '../../routing/routes.dart';
 import '../../utils/json.dart';
 
 /// Смужка стану: що не відправлено чи не пройшло, чи є зв'язок і чи не час
-/// підтвердити вхід. Коли все гаразд, її немає.
+/// підтвердити вхід. Показується один, найважливіший стан; коли все гаразд, її немає.
 class SyncBanner extends StatelessWidget {
   const SyncBanner({super.key});
 
@@ -49,9 +49,9 @@ class SyncBanner extends StatelessWidget {
       child: const Text(S.demoPay),
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
+    // Лише одна смужка — з найважливішим станом (порядок нижче — за важливістю), а не до
+    // п'яти одна над одною (docs/ui-ux.md, В9). Решту видно в «Черзі».
+    final lines = <Widget>[
         if (store.demo)
           line(
             Icons.science_outlined,
@@ -113,7 +113,9 @@ class SyncBanner extends StatelessWidget {
             S.bannerOffline,
             colors.surfaceContainerHighest,
           ),
-      ],
-    );
+    ];
+    return lines.isEmpty
+        ? const SizedBox.shrink()
+        : Semantics(liveRegion: true, child: lines.first);
   }
 }
