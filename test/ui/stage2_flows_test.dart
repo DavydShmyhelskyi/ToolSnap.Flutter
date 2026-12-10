@@ -103,7 +103,8 @@ void main() {
     // Дзвіночок теж спорожнів.
     expect(
       find.descendant(
-        of: find.byTooltip(S.notifications),
+        // Підпис дзвіночка тепер називає кількість (В10): після прийняття нових немає.
+        of: find.byTooltip(S.notificationsWithCount(0)),
         matching: find.text('1'),
       ),
       findsNothing,

@@ -32,7 +32,7 @@ class _NotificationBellState extends State<NotificationBell> {
   Widget build(BuildContext context) {
     final unread = context.watch<InboxRepository>().unreadCount;
     return IconButton(
-      tooltip: S.notifications,
+      tooltip: S.notificationsWithCount(unread),
       onPressed: () => context.push(Routes.notifications),
       icon: Badge(
         isLabelVisible: unread > 0,

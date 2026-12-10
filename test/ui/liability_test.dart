@@ -31,7 +31,8 @@ void main() {
     server.liabilities.add(server.liability(id: 'li-1'));
     await start(tester);
 
-    final bell = find.byTooltip(S.notifications);
+    // Підпис дзвіночка тепер називає кількість (В10).
+    final bell = find.byTooltip(S.notificationsWithCount(1));
     expect(find.descendant(of: bell, matching: find.text('1')), findsOneWidget);
 
     await tester.tap(bell);

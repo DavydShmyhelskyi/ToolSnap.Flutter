@@ -18,6 +18,8 @@ abstract final class S {
   static const loginTitle = 'Вхід';
   static const email = 'Електронна пошта';
   static const password = 'Пароль';
+  static const showPassword = 'Показати пароль';
+  static const hidePassword = 'Сховати пароль';
   static const signIn = 'Увійти';
   static const signInWithBiometrics = 'Увійти за біометрією';
   static const forgotPin = 'Забули PIN? Увійти паролем';
@@ -285,6 +287,19 @@ abstract final class S {
 
   // Сповіщення під дзвіночком
   static const notifications = 'Сповіщення';
+
+  /// «Сповіщення: 3 нові» — підпис дзвіночка для скрінрідера (docs/ui-ux.md, В10).
+  static String notificationsWithCount(int count) {
+    if (count <= 0) return 'Сповіщення: нових немає';
+    final lastTwo = count % 100;
+    final last = count % 10;
+    final word = last == 1 && lastTwo != 11
+        ? 'нове'
+        : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)
+            ? 'нові'
+            : 'нових';
+    return 'Сповіщення: $count $word';
+  }
   static const noNotifications = 'Сповіщень немає.';
   static String noticeDebt(String amount) => 'Нараховано борг: $amount';
   static const noticeDebtHint = 'Відкрийте, щоб надіслати квитанцію.';

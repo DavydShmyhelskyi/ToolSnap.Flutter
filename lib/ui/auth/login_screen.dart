@@ -18,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   late final LoginViewModel _viewModel;
+  bool _showPassword = false;
 
   @override
   void initState() {
@@ -99,10 +100,21 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _password,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: S.password,
+                            // Показати пароль, щоб перевірити введене (docs/ui-ux.md, В11).
+                            suffixIcon: IconButton(
+                              tooltip: _showPassword
+                                  ? S.hidePassword
+                                  : S.showPassword,
+                              icon: Icon(_showPassword
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined),
+                              onPressed: () => setState(
+                                  () => _showPassword = !_showPassword),
+                            ),
                           ),
-                          obscureText: true,
+                          obscureText: !_showPassword,
                           autofillHints: const [AutofillHints.password],
                           onFieldSubmitted: (_) => _submit(),
                           validator: (value) => (value == null || value.isEmpty)
