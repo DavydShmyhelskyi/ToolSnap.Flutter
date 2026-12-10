@@ -362,6 +362,9 @@ class FakeServer {
   /// Фотозвіти працівника (модуль «Фотозвіт»).
   final List<Map<String, Object?>> workReports = [];
 
+  /// Відкриті оренди компанії (модуль «Оренда»).
+  final List<Map<String, Object?>> rentals = [];
+
   /// Сесія просто закінчилась: потрібен новий вхід.
   bool expired = false;
 
@@ -786,6 +789,20 @@ class FakeServer {
           'toolIds': data['toolIds'] ?? const <Object?>[],
           'comments': <Map<String, Object?>>[],
         });
+      case 'rental.handover' || 'rental.return':
+        final item = rentals
+            .expand((r) => r['items']! as List<Map<String, Object?>>)
+            .firstWhere((i) => i['id'] == data['rentalItemId']);
+        if (action['type'] == 'rental.handover') {
+          item['handedOverAt'] = action['occurredAt'];
+        } else {
+          if (data['damaged'] == true &&
+              ((data['damageNote'] as String?) ?? '').isEmpty) {
+            return 'Опишіть пошкодження.';
+          }
+          item['returnedAt'] = action['occurredAt'];
+          item['isDamaged'] = data['damaged'];
+        }
       case 'report.comment':
         final report = workReports.firstWhere(
           (r) => r['id'] == data['reportId'],
@@ -902,6 +919,16 @@ class FakeServer {
       'fuelLogs': [
         for (final log in fuelLogs)
           if (log['userId'] == meId) log,
+      ],
+      'rentals': [
+        for (final rental in rentals)
+          {
+            ...rental,
+            'items': [
+              for (final i in rental['items']! as List<Object?>)
+                {...i! as Map<String, Object?>},
+            ],
+          },
       ],
       'workReports': [
         for (final report in workReports)

@@ -433,6 +433,23 @@ abstract final class S {
   static const reportLabel = 'Фотозвіт';
   static const reportCommentLabel = 'Коментар до звіту';
 
+  // Модуль «Оренда»
+  static const menuRentals = 'Оренда';
+  static const rentalsEmpty = 'Відкритих оренд немає.';
+  static const rentalHandover = 'Видати клієнту';
+  static const rentalReturn = 'Прийняти';
+  static const rentalHanded = 'видано';
+  static const rentalReturned = 'повернуто';
+  static const rentalWaiting = 'чекає видачі';
+  static const rentalOverdue = 'прострочено';
+  static String rentalDue(String date) => 'повернути до $date';
+  static const rentalDamaged = 'Пошкоджено';
+  static const rentalDamageNote = 'Що пошкоджено';
+  static const rentalPhotoHint = 'Сфотографуйте стан інструменту.';
+  static const rentalTakePhoto = 'Зробити фото';
+  static const rentalRetakePhoto = 'Перезняти';
+  static const rentalNeedNote = 'Опишіть пошкодження.';
+
   // Демо, підписка, оплата
   static const menuSubscription = 'Підписка';
   static const menuTour = 'Інструктаж';

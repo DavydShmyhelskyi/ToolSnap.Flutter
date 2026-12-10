@@ -22,6 +22,7 @@ abstract final class Routes {
   static const workTime = '/work-time';
   static const workReports = '/work-reports';
   static const workReportNew = '/work-reports/new';
+  static const rentals = '/rentals';
   static const notifications = '/notifications';
   static const vehicles = '/vehicles';
   static const vehicleSearch = '/vehicles/search';

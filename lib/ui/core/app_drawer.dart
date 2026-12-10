@@ -87,6 +87,8 @@ class AppDrawer extends StatelessWidget {
               S.menuWorkReports,
               Routes.workReports,
             ),
+          if (modules.contains(Modules.toolRental) && !store.demo)
+            item(Icons.handshake_outlined, S.menuRentals, Routes.rentals),
           item(Icons.map_outlined, S.menuMap, Routes.map),
           item(
             Icons.cloud_upload_outlined,

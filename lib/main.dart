@@ -20,6 +20,7 @@ import 'data/repositories/settings_repository.dart';
 import 'data/repositories/admin_login_repository.dart';
 import 'data/repositories/app_icon_repository.dart';
 import 'data/services/app_icon_service.dart';
+import 'data/repositories/rental_repository.dart';
 import 'data/repositories/subscription_repository.dart';
 import 'data/repositories/work_report_repository.dart';
 import 'data/repositories/work_time_repository.dart';
@@ -237,6 +238,7 @@ List<SingleChildWidget> buildProviders({
     Provider.value(value: liabilities),
     Provider(create: (_) => WorkTimeRepository(store: store, sync: sync)),
     Provider(create: (_) => WorkReportRepository(store: store, sync: sync)),
+    Provider(create: (_) => RentalRepository(store: store, sync: sync)),
     ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
     Provider.value(value: notifications),

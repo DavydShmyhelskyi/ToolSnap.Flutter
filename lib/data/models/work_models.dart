@@ -73,7 +73,9 @@ class WorkShift {
     final end = endedAt ?? now;
     var total = end.difference(startedAt);
     for (final item in breaks) {
-      final from = item.startedAt.isBefore(startedAt) ? startedAt : item.startedAt;
+      final from = item.startedAt.isBefore(startedAt)
+          ? startedAt
+          : item.startedAt;
       var to = item.endedAt ?? end;
       if (to.isAfter(end)) to = end;
       if (to.isAfter(from)) total -= to.difference(from);
@@ -164,4 +166,74 @@ class WorkReport {
   final int photoCount;
   final List<WorkReportComment> comments;
   final bool pending;
+}
+
+/// Позиція оренди: інструмент, виданий клієнту.
+class RentalItem {
+  const RentalItem({
+    required this.id,
+    required this.toolId,
+    required this.title,
+    this.handedOverAt,
+    this.returnedAt,
+    this.pending = false,
+  });
+
+  factory RentalItem.fromJson(Map<String, Object?> json) => RentalItem(
+    id: json['id'] as String,
+    toolId: json['toolId'] as String,
+    title: [
+      json['serialNumber'] as String?,
+      json['toolTitle'] as String?,
+    ].nonNulls.where((x) => x.isNotEmpty).join(' · '),
+    handedOverAt: parseUtcOrNull(json['handedOverAt']),
+    returnedAt: parseUtcOrNull(json['returnedAt']),
+  );
+
+  final String id;
+  final String toolId;
+  final String title;
+  final DateTime? handedOverAt;
+  final DateTime? returnedAt;
+
+  /// Позначку ще не відправлено на сервер.
+  final bool pending;
+
+  RentalItem copyWith({DateTime? handedOverAt, DateTime? returnedAt}) =>
+      RentalItem(
+        id: id,
+        toolId: toolId,
+        title: title,
+        handedOverAt: handedOverAt ?? this.handedOverAt,
+        returnedAt: returnedAt ?? this.returnedAt,
+        pending: true,
+      );
+}
+
+/// Відкрита оренда компанії (без контактів клієнта: вони лише в панелі).
+class Rental {
+  const Rental({
+    required this.id,
+    required this.renterName,
+    required this.dueAt,
+    required this.isOverdue,
+    required this.items,
+  });
+
+  factory Rental.fromJson(Map<String, Object?> json) => Rental(
+    id: json['id'] as String,
+    renterName: json['renterName'] as String? ?? '—',
+    dueAt: parseUtc(json['dueAt'] as String),
+    isOverdue: json['isOverdue'] as bool? ?? false,
+    items: [
+      for (final item in json['items'] as List<Object?>? ?? const [])
+        RentalItem.fromJson(item! as Map<String, Object?>),
+    ],
+  );
+
+  final String id;
+  final String renterName;
+  final DateTime dueAt;
+  final bool isOverdue;
+  final List<RentalItem> items;
 }
