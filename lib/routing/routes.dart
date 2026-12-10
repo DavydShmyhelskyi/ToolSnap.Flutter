@@ -30,4 +30,7 @@ abstract final class Routes {
   static const take = '/take';
   static const returnTool = '/return';
   static const confirm = '/confirm';
+
+  /// Підтвердження результату розпізнавання з черги; `:jobId` — завдання на сервері.
+  static const detection = '/detection/:jobId';
 }

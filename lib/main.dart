@@ -10,6 +10,7 @@ import 'config/app_config.dart';
 import 'config/strings.dart';
 import 'data/local/local_database.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/detection_draft_store.dart';
 import 'data/repositories/catalog_repository.dart';
 import 'data/repositories/detection_repository.dart';
 import 'data/repositories/inbox_repository.dart';
@@ -121,6 +122,7 @@ List<SingleChildWidget> buildProviders({
     prefs: prefs,
     store: store,
   );
+  final drafts = DetectionDraftStore(prefs: prefs);
   final notificationRepository = NotificationRepository(
     local: notifications,
     push: push,
@@ -179,6 +181,7 @@ List<SingleChildWidget> buildProviders({
     }
   }
 
+  notificationRepository.hideWhileShowing = drafts.isShowing;
   unawaited(
     notificationRepository.init(onPush: () => unawaited(sync.sync())).then((_) {
       registerDevice();
@@ -241,6 +244,7 @@ List<SingleChildWidget> buildProviders({
     Provider(create: (_) => RentalRepository(store: store, sync: sync)),
     ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
+    Provider.value(value: drafts),
     Provider.value(value: notifications),
     Provider(
       create: (_) => DetectionRepository(api: api, store: store, sync: sync),

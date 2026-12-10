@@ -281,6 +281,10 @@ class AuthRepository extends ChangeNotifier {
 
   // ------------------------------------------------------- блокування
 
+  /// Екран, на який повернутися після розблокування (зйомка чи підтвердження).
+  /// Лише в пам'яті: після перезапуску застосунок відкривається з головної.
+  String? resumeLocation;
+
   /// Закриває застосунок до введення PIN (після довгої паузи у фоні).
   void lock() {
     if (_status != AuthStatus.signedIn || !_hasPin) return;
@@ -289,6 +293,7 @@ class AuthRepository extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    resumeLocation = null;
     final userId = _user?.id;
     if (userId != null) await onBeforeLogout?.call(userId);
     final refreshToken = await _tokens.readRefreshToken();

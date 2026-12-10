@@ -479,6 +479,19 @@ class FakeServer {
   /// Заголовки `Content-Type` завантажених файлів.
   final List<String> uploads = [];
 
+  /// Сервер із чергою розпізнавання: POST detect відповідає 202 з `jobId`, а статус
+  /// по черзі береться з [jobStatuses] (останній повторюється).
+  bool detectionQueue = false;
+
+  /// Денний ліміт вичерпано: POST detect відповідає 429.
+  bool detectionLimit = false;
+
+  /// Статуси `GET detection-jobs/job-1` по черзі.
+  List<String> jobStatuses = ['processing', 'succeeded'];
+
+  /// Скільки разів застосунок питав статус.
+  int jobPolls = 0;
+
   /// Правильний поточний пароль для `change-password`.
   String password = 'secret';
 
@@ -601,7 +614,21 @@ class FakeServer {
         uploads.add(RegExp(r'content-type: (image/\w+)').firstMatch(raw)![1]!);
         return jsonResponse({'id': 'photo-${uploads.length}'}, 201);
       case ('POST', '/photos-for-detection/detect/session-1'):
+        if (detectionLimit) {
+          return jsonResponse({'error': 'Денний ліміт розпізнавань вичерпано.'}, 429);
+        }
+        if (detectionQueue) {
+          return jsonResponse({'jobId': 'job-1', 'status': 'queued'}, 202);
+        }
         return jsonResponse({'detections': detections, 'detection': '{}'});
+      case ('GET', '/detection-jobs/job-1'):
+        final status = jobStatuses[jobPolls < jobStatuses.length ? jobPolls : jobStatuses.length - 1];
+        jobPolls++;
+        return jsonResponse({
+          'id': 'job-1',
+          'status': status,
+          'detections': status == 'succeeded' ? detections : null,
+        });
       case ('PATCH', '/users/$meId/fcm-token'):
         return jsonResponse(const <String, Object?>{});
       case ('PATCH', '/users/$meId/change-password'):

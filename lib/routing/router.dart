@@ -7,6 +7,7 @@ import '../ui/auth/register_screen.dart';
 import '../ui/auth/temporary_password_screen.dart';
 import '../ui/capture/capture_screen.dart';
 import '../ui/confirm/confirm_screen.dart';
+import '../ui/confirm/detection_resume_screen.dart';
 import '../ui/history/history_screen.dart';
 import '../ui/home/home_screen.dart';
 import '../ui/liability/liability_screen.dart';
@@ -36,7 +37,9 @@ import 'routes.dart';
 
 /// Маршрути застосунку. Перенаправлення залежить від стану сесії:
 /// без входу доступний лише екран логіну, із закритою сесією — екран PIN.
-GoRouter createRouter(AuthRepository auth) => GoRouter(
+GoRouter createRouter(AuthRepository auth) {
+  late final GoRouter router;
+  return router = GoRouter(
   initialLocation: Routes.home,
   refreshListenable: auth.routeChanges,
   redirect: (context, state) {
@@ -48,7 +51,14 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
             ? null
             : Routes.login;
       case AuthStatus.locked:
-        return location == Routes.lock ? null : Routes.lock;
+        if (location == Routes.lock) return null;
+        // Після PIN повертаємо на той самий екран зйомки чи підтвердження: їхній стан
+        // збережено в чернетці (docs/ui-ux.md, К1).
+        // Екрани зйомки й підтвердження відкриваються через push(), а redirect бачить
+        // лише базовий маршрут, тож верхній екран беремо з поточного стеку.
+        final top = _topLocation(router);
+        if (_resumable(top)) auth.resumeLocation = top;
+        return Routes.lock;
       case AuthStatus.signedIn:
         // Спершу тимчасовий пароль: доки він є, сервер нічого іншого не дає.
         if (auth.mustChangePassword) {
@@ -60,10 +70,14 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
         if (!auth.hasPin) {
           return location == Routes.pinSetup ? null : Routes.pinSetup;
         }
+        if (location == Routes.lock) {
+          final resume = auth.resumeLocation;
+          auth.resumeLocation = null;
+          return resume ?? Routes.home;
+        }
         if (location == Routes.login ||
             location == Routes.register ||
-            location == Routes.temporaryPassword ||
-            location == Routes.lock) {
+            location == Routes.temporaryPassword) {
           return Routes.home;
         }
     }
@@ -136,6 +150,11 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
           ConfirmScreen(result: state.extra! as DetectionResult),
     ),
     GoRoute(
+      path: Routes.detection,
+      builder: (context, state) =>
+          DetectionResumeScreen(jobId: state.pathParameters['jobId']!),
+    ),
+    GoRoute(
       path: Routes.vehicles,
       builder: (context, state) => const VehiclesScreen(),
     ),
@@ -196,3 +215,16 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
     ),
   ],
 );
+}
+
+/// Екрани, до яких повертаємось після PIN: їхній стан переживає блокування.
+bool _resumable(String location) =>
+    location == Routes.take ||
+    location == Routes.returnTool ||
+    location.startsWith('/detection/');
+
+/// Адреса верхнього екрана стеку (з урахуванням відкритих через push()).
+String _topLocation(GoRouter router) {
+  final matches = router.routerDelegate.currentConfiguration.matches;
+  return matches.isEmpty ? '' : matches.last.matchedLocation;
+}

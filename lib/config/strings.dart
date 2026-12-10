@@ -204,7 +204,23 @@ abstract final class S {
   static const detectionFailed =
       'Не вдалося розпізнати фото. Спробуйте ще раз.';
   static const nothingDetected =
-      'На фото не розпізнано жодного інструменту. Спробуйте інше фото.';
+      'На фото не розпізнано жодного інструменту. Спробуйте інше фото '
+      'або оберіть вручну.';
+  static const detectionLimitReached =
+      'Денний ліміт розпізнавань вичерпано. Оберіть інструмент вручну.';
+  static const stageDetectWaiting =
+      'Розпізнаємо… зазвичай до хвилини. Можна вийти з екрана — результат '
+      'збережеться й прийде сповіщенням.';
+  static const detectionTakesLong =
+      'Розпізнавання триває довше звичайного. Результат прийде сповіщенням, '
+      'або оберіть інструмент вручну.';
+  static const cancelDetection = 'Скасувати';
+  static const detectionCancelled =
+      'Розпізнавання скасовано. Можна зняти ще раз або обрати вручну.';
+  static const detectionDraftMissing =
+      'Результат цієї зйомки на телефоні не знайдено. Почніть зйомку ще раз.';
+  static const detectionResumeTitle = 'Результат розпізнавання';
+  static const toHome = 'На головну';
   static const cameraFailed = 'Не вдалося відкрити камеру або галерею.';
 
   // Підтвердження

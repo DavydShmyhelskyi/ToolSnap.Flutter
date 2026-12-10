@@ -216,9 +216,13 @@ class DetectionResult {
     this.photos = const [],
     this.latitude,
     this.longitude,
+    this.jobId,
   });
 
   final CaptureMode mode;
+
+  /// Завдання розпізнавання на сервері; є, коли результат з черги (чернетка).
+  final String? jobId;
 
   /// Сесія розпізнавання; `null` — інструмент обирають вручну.
   final PhotoSession? session;

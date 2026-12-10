@@ -31,6 +31,9 @@ class NotificationRepository {
 
   StreamSubscription<String>? _registrations;
 
+  /// `true` — маршрут push веде на екран, відкритий зараз: такий push не показуємо.
+  bool Function(String route)? hideWhileShowing;
+
   /// Викликається один раз при старті застосунку. [onPush] — надійшов push: у
   /// ньому сказано, що на сервері є щось нове, тож застосунок синхронізується.
   Future<void> init({void Function()? onPush}) async {
@@ -38,6 +41,9 @@ class NotificationRepository {
     await _push.init(
       onForeground: (message) {
         onPush?.call();
+        // Push про екран, який користувач уже бачить (наприклад, «результат
+        // готовий», поки екран розпізнавання відкритий), не показуємо.
+        if (hideWhileShowing?.call(message.route) ?? false) return;
         _local.show(
           title: message.title,
           body: message.body,
