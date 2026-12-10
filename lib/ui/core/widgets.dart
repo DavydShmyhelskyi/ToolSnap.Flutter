@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
 import '../../data/models/transfer_models.dart';
+import '../../data/sync/sync_service.dart';
 
 /// Тіло екрана зі списком: індикатор, помилка з повтором або вміст
 /// з оновленням потягуванням.
@@ -18,11 +20,19 @@ class AsyncBody extends StatelessWidget {
 
   final bool loading;
   final String? error;
+
+  /// Перечитує екран; перед цим тіло саме запускає синхронізацію.
   final Future<void> Function() onRefresh;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final sync = context.read<SyncService>();
+    Future<void> refresh() async {
+      await sync.sync();
+      await onRefresh();
+    }
+
     if (loading) return const Center(child: CircularProgressIndicator());
     if (error case final message?) {
       return Center(
@@ -33,13 +43,13 @@ class AsyncBody extends StatelessWidget {
             children: [
               Text(message, textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              OutlinedButton(onPressed: onRefresh, child: const Text(S.retry)),
+              OutlinedButton(onPressed: refresh, child: const Text(S.retry)),
             ],
           ),
         ),
       );
     }
-    return RefreshIndicator(onRefresh: onRefresh, child: child);
+    return RefreshIndicator(onRefresh: refresh, child: child);
   }
 }
 

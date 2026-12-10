@@ -2,4 +2,8 @@
 <resources>
     <!-- Акцент ToolSnap: тло іконки та splash-екрана. -->
     <color name="brand">#E65100</color>
+    <!-- Тла варіантів піктограми (див. tool/generate_icon_variants.py). -->
+    <color name="icon_dark_background">#1C1A24</color>
+    <color name="icon_light_background">#FFFFFF</color>
+    <color name="icon_mono_background">#E8573F</color>
 </resources>

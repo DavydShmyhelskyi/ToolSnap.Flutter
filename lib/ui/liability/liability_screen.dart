@@ -8,6 +8,7 @@ import '../../data/repositories/liability_repository.dart';
 import '../../data/services/device_services.dart';
 import '../../utils/json.dart';
 import '../core/app_drawer.dart';
+import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'liability_view_model.dart';
@@ -49,33 +50,36 @@ class _LiabilityScreenState extends State<LiabilityScreen> {
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) => AsyncBody(
-          loading: _viewModel.loading,
-          error: _viewModel.error,
-          onRefresh: _viewModel.load,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (_viewModel.totalDebt > 0)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    S.debtTotal(formatPrice(_viewModel.totalDebt)),
-                    style: theme.textTheme.titleMedium,
+      body: ReloadOnSync(
+        onChanged: _viewModel.load,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) => AsyncBody(
+            loading: _viewModel.loading,
+            error: _viewModel.error,
+            onRefresh: _viewModel.load,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (_viewModel.totalDebt > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      S.debtTotal(formatPrice(_viewModel.totalDebt)),
+                      style: theme.textTheme.titleMedium,
+                    ),
                   ),
-                ),
-              if (_viewModel.items.isEmpty)
-                const EmptyListMessage(S.noLiabilities),
-              for (final item in _viewModel.items)
-                _LiabilityCard(
-                  key: ValueKey(item.liability.id),
-                  item: item,
-                  onSend: (description, file) =>
-                      _viewModel.send(item.liability, description, file),
-                ),
-            ],
+                if (_viewModel.items.isEmpty)
+                  const EmptyListMessage(S.noLiabilities),
+                for (final item in _viewModel.items)
+                  _LiabilityCard(
+                    key: ValueKey(item.liability.id),
+                    item: item,
+                    onSend: (description, file) =>
+                        _viewModel.send(item.liability, description, file),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

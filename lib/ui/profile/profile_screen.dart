@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/app_icon_repository.dart';
+import '../../data/repositories/subscription_repository.dart';
+import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
 import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
@@ -53,6 +56,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     messenger.showSnackBar(SnackBar(content: Text(error ?? S.passwordChanged)));
   }
 
+  Future<void> _logout() async {
+    final pending = context.read<LocalStore>().pendingCount;
+    if (pending > 0) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text(S.logoutPendingTitle),
+          content: Text(S.logoutPendingText(pending)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text(S.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text(S.signOut),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    await _viewModel.logout();
+  }
+
   Widget _passwordField(
     TextEditingController controller,
     String label,
@@ -90,20 +118,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               ListTile(
                 title: Text(user.fullName, style: textTheme.headlineSmall),
-                subtitle: Text(user.email),
+                subtitle: Text(user.loginName),
               ),
               ListTile(
                 title: const Text(S.role),
                 trailing: Text(S.roleTitle(user.role)),
               ),
-              ListTile(
-                title: const Text(S.emailConfirmed),
-                trailing: Text(user.emailConfirmed ? S.yes : S.no),
-              ),
+              if (user.email != null)
+                ListTile(
+                  title: const Text(S.emailConfirmed),
+                  trailing: Text(user.emailConfirmed ? S.yes : S.no),
+                ),
               ListTile(
                 title: const Text(S.accountStatus),
                 trailing: Text(user.isActive ? S.active : S.inactive),
               ),
+              if (user.role == 'owner' &&
+                  context.watch<SubscriptionRepository>().canCreate)
+                ExpansionTile(
+                  leading: const Icon(Icons.admin_panel_settings_outlined),
+                  title: const Text(S.adminPanel),
+                  subtitle: SelectableText(
+                    context.watch<SubscriptionRepository>().adminPanelUrl ??
+                        S.adminPanelNoUrl,
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  children: const [Text(S.adminPanelHow)],
+                ),
               const Divider(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -132,6 +173,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       viewModel.setThemeMode(selection.first),
                 ),
               ),
+              if (context.read<AppIconRepository>().isSupported)
+                ListTile(
+                  leading: const Icon(Icons.apps_outlined),
+                  title: const Text(S.appIconTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.appIcon),
+                ),
               const Divider(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -190,7 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: OutlinedButton.icon(
-                  onPressed: viewModel.logout,
+                  onPressed: _logout,
                   icon: const Icon(Icons.logout),
                   label: const Text(S.signOut),
                 ),

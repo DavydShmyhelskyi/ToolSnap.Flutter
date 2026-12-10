@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../core/widgets.dart';
@@ -54,14 +56,16 @@ class ToolDetailsScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: FilledButton.icon(
-              onPressed: () async {
-                final sent = await context.push<bool>(
-                  Routes.transferCreate,
-                  extra: item,
-                );
-                // Після надсилання запиту повертаємось до списку.
-                if ((sent ?? false) && context.mounted) context.pop();
-              },
+              onPressed: !context.watch<SubscriptionRepository>().canCreate
+                  ? null
+                  : () async {
+                      final sent = await context.push<bool>(
+                        Routes.transferCreate,
+                        extra: item,
+                      );
+                      // Після надсилання запиту повертаємось до списку.
+                      if ((sent ?? false) && context.mounted) context.pop();
+                    },
               icon: const Icon(Icons.swap_horiz),
               label: const Text(S.transferTool),
             ),

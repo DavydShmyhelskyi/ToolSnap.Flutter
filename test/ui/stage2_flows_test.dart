@@ -68,7 +68,7 @@ void main() {
     await tester.tap(send);
     await tester.pumpAndSettle();
 
-    expect(server.writes, ['POST /tool-transfers']);
+    expect(server.actionTypes, ['tool.transfer']);
     expect(server.transfers.single['toUserId'], ivanId);
     // Після надсилання повертаємось до списку інструментів.
     expect(find.text(S.totalLiability), findsOneWidget);
@@ -96,7 +96,8 @@ void main() {
     await tester.tap(find.text(S.accept));
     await tester.pumpAndSettle();
 
-    expect(server.writes, ['PATCH /tool-transfers/tr-1/accept']);
+    expect(server.actionTypes, ['transfer.accept']);
+    expect(server.data('transfer.accept'), {'transferId': 'tr-1'});
     expect(find.text(S.transferAccepted), findsOneWidget);
     expect(find.text(S.noIncoming), findsOneWidget);
     // Дзвіночок теж спорожнів.
@@ -118,7 +119,8 @@ void main() {
     await tester.tap(find.text(S.cancelTransfer));
     await tester.pumpAndSettle();
 
-    expect(server.writes, ['PATCH /tool-transfers/tr-2/cancel']);
+    expect(server.actionTypes, ['transfer.cancel']);
+    expect(server.data('transfer.cancel'), {'transferId': 'tr-2'});
     expect(find.text(S.statusCancelled), findsOneWidget);
     expect(find.text(S.cancelTransfer), findsNothing);
   });

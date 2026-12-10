@@ -1,6 +1,8 @@
 /// Шляхи екранів.
 abstract final class Routes {
   static const login = '/login';
+  static const register = '/register';
+  static const temporaryPassword = '/temporary-password';
   static const lock = '/lock';
   static const pinSetup = '/pin-setup';
   static const home = '/';
@@ -11,6 +13,11 @@ abstract final class Routes {
   static const transfers = '/transfers';
   static const history = '/history';
   static const map = '/map';
+  static const queue = '/queue';
+  static const subscription = '/subscription';
+  static const adminLogin = '/admin-login';
+  static const appIcon = '/app-icon';
+  static const tour = '/tour';
   static const liability = '/liability';
   static const notifications = '/notifications';
   static const vehicles = '/vehicles';

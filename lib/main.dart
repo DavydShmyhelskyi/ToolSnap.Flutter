@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/app_config.dart';
 import 'config/strings.dart';
+import 'data/local/local_database.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/catalog_repository.dart';
 import 'data/repositories/detection_repository.dart';
@@ -16,6 +17,10 @@ import 'data/repositories/liability_repository.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/notification_repository.dart';
 import 'data/repositories/settings_repository.dart';
+import 'data/repositories/admin_login_repository.dart';
+import 'data/repositories/app_icon_repository.dart';
+import 'data/services/app_icon_service.dart';
+import 'data/repositories/subscription_repository.dart';
 import 'data/repositories/tool_repository.dart';
 import 'data/repositories/transfer_repository.dart';
 import 'data/repositories/user_repository.dart';
@@ -23,10 +28,14 @@ import 'data/repositories/vehicle_repository.dart';
 import 'data/services/api_client.dart';
 import 'data/services/app_lock_service.dart';
 import 'data/services/biometric_service.dart';
+import 'data/services/connectivity_service.dart';
 import 'data/services/device_services.dart';
+import 'data/services/geocoding_service.dart';
 import 'data/services/notification_service.dart';
 import 'data/services/push_service.dart';
 import 'data/services/token_storage.dart';
+import 'data/sync/local_store.dart';
+import 'data/sync/sync_service.dart';
 import 'routing/router.dart';
 import 'ui/map/map_screen.dart';
 import 'routing/routes.dart';
@@ -47,6 +56,7 @@ Future<void> main() async {
   );
   // Читає лише локальне сховище, тому не затримує перший кадр.
   await auth.restore();
+  final database = await LocalDatabase.openForApp();
 
   runApp(
     MultiProvider(
@@ -59,6 +69,10 @@ Future<void> main() async {
         notifications: NotificationService(),
         push: PushService(defaultRoute: Routes.myTools),
         mapTiles: MapTileSource.openStreetMap,
+        geocoding: GeocodingService(),
+        appIcons: AppIconService.platform(),
+        database: database,
+        connectivity: ConnectivityService(),
       ),
       child: const ToolSnapApp(),
     ),
@@ -76,58 +90,144 @@ List<SingleChildWidget> buildProviders({
   required NotificationService notifications,
   required PushService push,
   required MapTileSource mapTiles,
+  required GeocodingService geocoding,
+  required LocalDatabase database,
+  required ConnectivityService connectivity,
+  required AppIconService appIcons,
 }) {
-  final catalog = CatalogRepository(api: api);
-  final tools = ToolRepository(api: api);
-  final transfers = TransferRepository(api: api);
-  final vehicles = VehicleRepository(api: api);
-  final users = UserRepository(api: api);
-  final liabilities = LiabilityRepository(api: api);
+  final store = LocalStore(real: database, auth: auth);
+  final subscription = SubscriptionRepository(api: api, prefs: prefs);
+  api.onPaymentRequired = () => unawaited(subscription.refresh());
+  final sync = SyncService(
+    api: api,
+    auth: auth,
+    store: store,
+    subscription: subscription,
+  );
+  api.onSessionRevoked = sync.surrender;
+  final catalog = CatalogRepository(store: store);
+  final tools = ToolRepository(api: api, store: store);
+  final transfers = TransferRepository(store: store, sync: sync);
+  final vehicles = VehicleRepository(api: api, store: store, sync: sync);
+  final users = UserRepository(api: api, store: store);
+  final liabilities = LiabilityRepository(store: store, sync: sync);
   final inbox = InboxRepository(
     liabilities: liabilities,
     transfers: transfers,
     vehicles: vehicles,
     prefs: prefs,
+    store: store,
   );
   final notificationRepository = NotificationRepository(
     local: notifications,
     push: push,
     users: users,
+    prefs: prefs,
   );
 
   // Сповіщення: ініціалізація, реєстрація пристрою після входу
   // і відписка перед виходом.
+  // З тимчасовим паролем сервер нічого, крім його зміни, не приймає.
+  bool ready() =>
+      auth.status == AuthStatus.signedIn && !auth.mustChangePassword;
   void registerDevice() {
     final userId = auth.user?.id;
-    if (auth.status == AuthStatus.signedIn && userId != null) {
+    if (ready() && userId != null) {
       unawaited(notificationRepository.onSignedIn(userId));
     }
   }
 
-  unawaited(notificationRepository.init().then((_) => registerDevice()));
-  var wasSignedIn = auth.status == AuthStatus.signedIn;
-  auth.addListener(() {
-    final signedIn = auth.status == AuthStatus.signedIn;
-    if (signedIn && !wasSignedIn) registerDevice();
-    wasSignedIn = signedIn;
-  });
-  auth.onBeforeLogout = notificationRepository.onSigningOut;
+  // Без оплати замовник бачить лише демо на телефоні; після оплати демо зникає
+  // і застосунок працює зі справжніми даними.
+  void applyMode() {
+    final owner = auth.user?.role == 'owner';
+    if (subscription.isDemo && owner && ready()) {
+      store.enterDemo();
+    } else if (store.demo && subscription.state != SubscriptionState.unknown) {
+      store.leaveDemo();
+      unawaited(sync.sync());
+    }
+  }
 
-  // Після виходу скидаємо кеші: наступний користувач може бути
-  // з іншої компанії.
+  subscription.addListener(applyMode);
+
+  // Після входу чи розблокування: відправити чергу, забрати зміни.
+  Future<void> startSync() async {
+    await subscription.refresh();
+    applyMode();
+    // У демо нічого не питаємо в сервера.
+    if (store.demo) return;
+
+    // Незадовго до кінця сесії продовжуємо її, щойно є зв'язок.
+    if (auth.sessionExpiringSoon) {
+      try {
+        await api.extendSession();
+      } on Exception {
+        // Без мережі нагадування лишається.
+      }
+    }
+    await sync.sync();
+    final ends = auth.sessionEndsAt;
+    if (ends != null) {
+      await notificationRepository.remindSessionEnd(
+        ends,
+        AuthRepository.sessionWarning,
+      );
+    }
+  }
+
+  unawaited(
+    notificationRepository.init(onPush: () => unawaited(sync.sync())).then((_) {
+      registerDevice();
+      if (ready()) unawaited(startSync());
+    }),
+  );
+  var wasReady = ready();
+  auth.addListener(() {
+    final isReady = ready();
+    if (isReady && !wasReady) {
+      registerDevice();
+      unawaited(startSync());
+    }
+    wasReady = isReady;
+  });
+  // Вихід з власної волі: копію даних стираємо, черга чекає входу.
+  auth.onBeforeLogout = (userId) async {
+    await notificationRepository.onSigningOut(userId);
+    store.clearCache();
+  };
   auth.addListener(() {
     if (auth.status != AuthStatus.signedOut) return;
-    catalog.clear();
-    tools.clear();
-    vehicles.clear();
-    transfers.clear();
     inbox.clear();
+    unawaited(subscription.clear());
   });
+
+  // Після кожної вдалої синхронізації донесемо серверу ідентифікатор пристрою,
+  // якщо раніше не було зв'язку.
+  sync.addListener(() {
+    final userId = auth.user?.id;
+    if (!sync.syncing && !sync.offline && userId != null && ready()) {
+      unawaited(notificationRepository.flush(userId));
+    }
+  });
+
+  // Мережа з'явилася — відправляємо чергу.
+  connectivity.restored.listen((_) {
+    if (ready()) unawaited(sync.sync());
+  }, onError: (Object _) {});
 
   return [
     ChangeNotifierProvider.value(value: auth),
+    ChangeNotifierProvider.value(value: store),
+    ChangeNotifierProvider.value(value: subscription),
+    ChangeNotifierProvider.value(value: sync),
     ChangeNotifierProvider(create: (_) => SettingsRepository(prefs)),
+    ChangeNotifierProvider(
+      create: (_) =>
+          AppIconRepository(service: appIcons, prefs: prefs)..restore(),
+    ),
     ChangeNotifierProvider.value(value: transfers),
+    Provider(create: (_) => AdminLoginRepository(api: api)),
     Provider.value(value: catalog),
     Provider.value(value: tools),
     Provider.value(value: vehicles),
@@ -136,9 +236,12 @@ List<SingleChildWidget> buildProviders({
     ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
     Provider.value(value: notifications),
-    Provider(create: (_) => DetectionRepository(api: api)),
-    Provider(create: (_) => LocationRepository(api: api)),
+    Provider(
+      create: (_) => DetectionRepository(api: api, store: store, sync: sync),
+    ),
+    Provider(create: (_) => LocationRepository(store: store)),
     Provider.value(value: mapTiles),
+    Provider.value(value: geocoding),
     Provider.value(value: geolocation),
     Provider.value(value: photoPicker),
   ];
@@ -166,6 +269,9 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
 
   DateTime? _pausedAt;
 
+  /// Повертаючись після довгої перерви, оновлюємо дані.
+  static const _staleAfter = Duration(minutes: 5);
+
   /// Після довгої паузи у фоні знову просимо PIN-код.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -178,6 +284,11 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
         if (pausedAt != null &&
             AppLockService.shouldLock(DateTime.now().difference(pausedAt))) {
           context.read<AuthRepository>().lock();
+        }
+        final sync = context.read<SyncService>();
+        final last = sync.lastSyncAt;
+        if (last == null || DateTime.now().difference(last) > _staleAfter) {
+          unawaited(sync.sync());
         }
       case AppLifecycleState.inactive ||
           AppLifecycleState.hidden ||

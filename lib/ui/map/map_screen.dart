@@ -6,7 +6,10 @@ import 'package:provider/provider.dart';
 import '../../config/app_config.dart';
 import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
+import '../../data/services/geocoding_service.dart';
+import '../../utils/result.dart';
 import '../core/app_drawer.dart';
+import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'map_view_model.dart';
@@ -48,6 +51,7 @@ class _MapScreenState extends State<MapScreen> {
       locations: context.read(),
       users: context.read(),
       geolocation: context.read(),
+      geocoding: context.read(),
     );
     // Спершу присвоюємо поле: load() сповіщає слухачів одразу.
     _viewModel
@@ -69,7 +73,7 @@ class _MapScreenState extends State<MapScreen> {
       return;
     }
     _centeredOnMe = true;
-    if (_viewModel.selected != null) return;
+    if (_viewModel.selected != null || _viewModel.place != null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _mapController.move(LatLng(me.latitude, me.longitude), 14);
     });
@@ -100,6 +104,47 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
+  /// Шукає введений текст як адресу й наводить карту на вибране місце.
+  Future<void> _searchAddress() async {
+    if (_viewModel.query.trim().isEmpty || _viewModel.searchingAddress) return;
+    FocusScope.of(context).unfocus();
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await _viewModel.searchAddress();
+    if (!mounted) return;
+    final List<Place> places;
+    switch (result) {
+      case Ok(:final value) when value.isNotEmpty:
+        places = value;
+      case Ok():
+        messenger.showSnackBar(
+          const SnackBar(content: Text(S.mapAddressNotFound)),
+        );
+        return;
+      case Err(:final message):
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+        return;
+    }
+    final picked = await showModalBottomSheet<Place>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final place in places)
+            ListTile(
+              leading: const Icon(Icons.place_outlined),
+              title: Text(place.label),
+              onTap: () => Navigator.pop(context, place),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _search.clear();
+    _viewModel.showPlace(picked);
+    _mapController.move(LatLng(picked.latitude, picked.longitude), 17);
+  }
+
   Future<void> _openList() async {
     final picked = await showModalBottomSheet<Location>(
       context: context,
@@ -124,81 +169,103 @@ class _MapScreenState extends State<MapScreen> {
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          final vm = _viewModel;
-          if (vm.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (vm.error != null) {
-            return AsyncBody(
-              loading: false,
-              error: vm.error,
-              onRefresh: vm.load,
-              child: const SizedBox.shrink(),
-            );
-          }
+      body: ReloadOnSync(
+        onChanged: _viewModel.reload,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final vm = _viewModel;
+            if (vm.loading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (vm.error != null) {
+              return AsyncBody(
+                loading: false,
+                error: vm.error,
+                onRefresh: vm.load,
+                child: const SizedBox.shrink(),
+              );
+            }
 
-          final searchField = Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _search,
-              onChanged: vm.search,
-              decoration: InputDecoration(
-                hintText: S.mapSearchHint,
-                prefixIcon: const Icon(Icons.search),
-                isDense: true,
-                suffixIcon: vm.query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: S.mapClearSearch,
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _search.clear();
-                          vm.search('');
-                        },
-                      ),
+            final searchField = Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: TextField(
+                controller: _search,
+                onChanged: vm.search,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _searchAddress(),
+                decoration: InputDecoration(
+                  hintText: S.mapSearchHint,
+                  prefixIcon: const Icon(Icons.search),
+                  isDense: true,
+                  suffixIcon: vm.query.isEmpty
+                      ? null
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: S.mapSearchAddress,
+                              icon: vm.searchingAddress
+                                  ? const SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.travel_explore),
+                              onPressed: _searchAddress,
+                            ),
+                            IconButton(
+                              tooltip: S.mapClearSearch,
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _search.clear();
+                                vm.search('');
+                              },
+                            ),
+                          ],
+                        ),
+                ),
               ),
-            ),
-          );
+            );
 
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final wide = constraints.maxWidth >= _wideLayout;
-              final map = _buildMap(context, showListButton: !wide);
-              if (!wide) {
-                return Column(
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= _wideLayout;
+                final map = _buildMap(context, showListButton: !wide);
+                if (!wide) {
+                  return Column(
+                    children: [
+                      searchField,
+                      Expanded(child: map),
+                    ],
+                  );
+                }
+                return Row(
                   children: [
-                    searchField,
+                    SizedBox(
+                      width: 340,
+                      child: Column(
+                        children: [
+                          searchField,
+                          Expanded(
+                            child: _LocationList(
+                              items: vm.items,
+                              selected: vm.selected,
+                              onTap: _focus,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const VerticalDivider(width: 1),
                     Expanded(child: map),
                   ],
                 );
-              }
-              return Row(
-                children: [
-                  SizedBox(
-                    width: 340,
-                    child: Column(
-                      children: [
-                        searchField,
-                        Expanded(
-                          child: _LocationList(
-                            items: vm.items,
-                            selected: vm.selected,
-                            onTap: _focus,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: map),
-                ],
-              );
-            },
-          );
-        },
+              },
+            );
+          },
+        ),
       ),
     );
   }
@@ -210,6 +277,7 @@ class _MapScreenState extends State<MapScreen> {
     final tiles = context.read<MapTileSource>().urlTemplate;
     final selected = vm.selected;
     final me = vm.myPosition;
+    final place = selected == null ? vm.place : null;
 
     return Stack(
       children: [
@@ -262,6 +330,22 @@ class _MapScreenState extends State<MapScreen> {
                       ),
                     ),
                   ),
+                if (vm.place case final found?)
+                  Marker(
+                    key: const ValueKey('found-place'),
+                    point: LatLng(found.latitude, found.longitude),
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.topCenter,
+                    child: Tooltip(
+                      message: found.label,
+                      child: Icon(
+                        Icons.place,
+                        size: 44,
+                        color: colors.secondary,
+                      ),
+                    ),
+                  ),
                 if (me != null)
                   Marker(
                     point: LatLng(me.latitude, me.longitude),
@@ -298,7 +382,7 @@ class _MapScreenState extends State<MapScreen> {
                   !vm.hasLocations
                       ? S.mapNoLocations
                       : vm.items.isEmpty
-                      ? S.mapNothingFound
+                      ? S.mapNoLocationMatch
                       : vm.positionNotice!,
                   textAlign: TextAlign.center,
                 ),
@@ -308,7 +392,7 @@ class _MapScreenState extends State<MapScreen> {
         Positioned(
           right: 12,
           // Вище за підпис авторства карти внизу.
-          bottom: selected == null ? 56 : 150,
+          bottom: selected == null && place == null ? 56 : 150,
           child: Column(
             children: [
               if (showListButton)
@@ -337,6 +421,33 @@ class _MapScreenState extends State<MapScreen> {
                 orElse: () => LocationItem(location: selected),
               ),
               onClose: () => vm.select(null),
+            ),
+          ),
+        if (place != null)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Card(
+              margin: const EdgeInsets.all(12),
+              child: ListTile(
+                title: Text(place.label),
+                subtitle: me == null
+                    ? null
+                    : Text(
+                        S.mapDistance(
+                          formatDistance(
+                            distanceMeters(me, (
+                              latitude: place.latitude,
+                              longitude: place.longitude,
+                            )),
+                          ),
+                        ),
+                      ),
+                trailing: IconButton(
+                  tooltip: S.mapCloseCard,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => vm.showPlace(null),
+                ),
+              ),
             ),
           ),
       ],

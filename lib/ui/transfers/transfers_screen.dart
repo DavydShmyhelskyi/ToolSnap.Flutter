@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../data/models/transfer_models.dart';
 import '../../utils/json.dart';
 import '../core/app_drawer.dart';
+import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'transfers_view_model.dart';
@@ -54,59 +56,66 @@ class _TransfersScreenState extends State<TransfersScreen> {
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          final vm = _viewModel;
-          return AsyncBody(
-            loading: vm.loading,
-            error: vm.error,
-            onRefresh: vm.load,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text(S.incoming, style: titleStyle),
-                if (vm.incoming.isEmpty) const EmptyListMessage(S.noIncoming),
-                for (final item in vm.incoming)
-                  _TransferCard(
-                    item: item,
-                    userLine: S.fromUser(item.otherUserName),
-                    actions: [
-                      TextButton(
-                        onPressed: vm.busyId == null
-                            ? () => _run(() => vm.reject(item))
-                            : null,
-                        child: const Text(S.reject),
-                      ),
-                      FilledButton.tonal(
-                        onPressed: vm.busyId == null
-                            ? () => _run(() => vm.accept(item))
-                            : null,
-                        child: const Text(S.accept),
-                      ),
-                    ],
-                  ),
-                const SizedBox(height: 16),
-                Text(S.outgoing, style: titleStyle),
-                if (vm.outgoing.isEmpty) const EmptyListMessage(S.noOutgoing),
-                for (final item in vm.outgoing)
-                  _TransferCard(
-                    item: item,
-                    userLine: S.toUser(item.otherUserName),
-                    actions: [
-                      if (item.transfer.status == TransferStatus.pending)
+      body: ReloadOnSync(
+        onChanged: _viewModel.load,
+        child: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final vm = _viewModel;
+            return AsyncBody(
+              loading: vm.loading,
+              error: vm.error,
+              onRefresh: vm.load,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text(S.incoming, style: titleStyle),
+                  if (vm.incoming.isEmpty) const EmptyListMessage(S.noIncoming),
+                  for (final item in vm.incoming)
+                    _TransferCard(
+                      item: item,
+                      userLine: S.fromUser(item.otherUserName),
+                      actions: [
                         TextButton(
                           onPressed: vm.busyId == null
-                              ? () => _run(() => vm.cancel(item))
+                              ? () => _run(() => vm.reject(item))
                               : null,
-                          child: const Text(S.cancelTransfer),
+                          child: const Text(S.reject),
                         ),
-                    ],
-                  ),
-              ],
-            ),
-          );
-        },
+                        FilledButton.tonal(
+                          onPressed:
+                              vm.busyId == null &&
+                                  context
+                                      .watch<SubscriptionRepository>()
+                                      .canCreate
+                              ? () => _run(() => vm.accept(item))
+                              : null,
+                          child: const Text(S.accept),
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 16),
+                  Text(S.outgoing, style: titleStyle),
+                  if (vm.outgoing.isEmpty) const EmptyListMessage(S.noOutgoing),
+                  for (final item in vm.outgoing)
+                    _TransferCard(
+                      item: item,
+                      userLine: S.toUser(item.otherUserName),
+                      actions: [
+                        if (item.transfer.status == TransferStatus.pending)
+                          TextButton(
+                            onPressed: vm.busyId == null
+                                ? () => _run(() => vm.cancel(item))
+                                : null,
+                            child: const Text(S.cancelTransfer),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

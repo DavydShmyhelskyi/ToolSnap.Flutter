@@ -77,8 +77,8 @@ class GeolocationService {
   );
 }
 
-/// Камера та галерея. Фото зменшуємо ще на пристрої: сервер однаково
-/// стискає їх перед відправкою в Gemini, а вивантаження стає швидшим.
+/// Камера та галерея. Фото зменшуємо на пристрої: сервер зображень не обробляє, а лише
+/// перевіряє формат (JPEG, PNG, WebP) і розмір (до 10 МБ).
 class PhotoPickerService {
   PhotoPickerService([ImagePicker? picker]) : _picker = picker ?? ImagePicker();
 

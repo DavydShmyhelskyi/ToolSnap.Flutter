@@ -1,18 +1,23 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:toolsnap_mobile/data/local/local_database.dart';
 import 'package:toolsnap_mobile/data/models/detection_models.dart';
 import 'package:toolsnap_mobile/data/repositories/auth_repository.dart';
 import 'package:toolsnap_mobile/data/services/api_client.dart';
+import 'package:toolsnap_mobile/data/services/app_icon_service.dart';
 import 'package:toolsnap_mobile/data/services/app_lock_service.dart';
 import 'package:toolsnap_mobile/data/services/biometric_service.dart';
+import 'package:toolsnap_mobile/data/services/connectivity_service.dart';
 import 'package:toolsnap_mobile/data/services/device_services.dart';
+import 'package:toolsnap_mobile/data/services/geocoding_service.dart';
 import 'package:toolsnap_mobile/data/services/notification_service.dart';
 import 'package:toolsnap_mobile/data/services/push_service.dart';
 import 'package:toolsnap_mobile/data/services/token_storage.dart';
@@ -83,6 +88,15 @@ class FakeNotificationService extends NotificationService {
     required String Function(DeadlineReminder) body,
   }) async => scheduled = reminders;
 
+  DateTime? sessionReminderAt;
+
+  @override
+  Future<void> scheduleSessionReminder(
+    DateTime at, {
+    required String title,
+    required String body,
+  }) async => sessionReminderAt = at;
+
   @override
   Future<void> show({
     required String title,
@@ -122,6 +136,44 @@ class FakePushService extends PushService {
   Future<void> register() async {
     if (configured) _registrations.add('device-1');
   }
+}
+
+/// Мережа, поява якої керується тестом.
+/// Піктограма застосунку в пам'яті: без системи, але з тими самими правилами.
+class FakeAppIconService implements AppIconService {
+  FakeAppIconService({
+    this.supported = true,
+    this.variant = AppIconVariant.main,
+    this.fails = false,
+  });
+
+  final bool supported;
+  final bool fails;
+  AppIconVariant variant;
+  final List<AppIconVariant> selected = [];
+
+  @override
+  bool get isSupported => supported;
+
+  @override
+  Future<AppIconVariant> current() async => variant;
+
+  @override
+  Future<void> select(AppIconVariant next) async {
+    if (fails) throw PlatformException(code: 'failed');
+    selected.add(next);
+    variant = next;
+  }
+}
+
+class FakeConnectivity extends ConnectivityService {
+  final _restored = StreamController<void>.broadcast();
+
+  /// Імітація «інтернет з'явився».
+  void restore() => _restored.add(null);
+
+  @override
+  Stream<void> get restored => _restored.stream;
 }
 
 /// Геолокація з наперед заданим результатом.
@@ -237,143 +289,81 @@ class FakeServer {
 
   /// Призначення, до яких надійшло фото пошкодження.
   final List<String> damagePhotos = [];
-  bool damagePhotoFails = false;
+
+  /// Дії, які телефон надіслав синхронізацією.
+  final List<Map<String, Object?>> actions = [];
+
+  /// Типи надісланих дій по порядку.
+  List<String> get actionTypes => [
+    for (final a in actions) a['type']! as String,
+  ];
+
+  /// Параметри останньої дії такого типу.
+  Map<String, Object?> data(String type) =>
+      actions.lastWhere((a) => a['type'] == type)['data']!
+          as Map<String, Object?>;
+
+  /// Файли останньої дії такого типу: `receipt image/jpeg`.
+  List<String> files(String type) => [
+    for (final f
+        in actions.lastWhere((a) => a['type'] == type)['files']!
+            as List<Object?>)
+      '${(f! as Map)['kind']} ${(f as Map)['contentType']}',
+  ];
+
+  /// Немає мережі: кожен запит падає, як при вимкненому інтернеті.
+  bool offline = false;
+
+  /// Тип дії → причина, з якою сервер її відхиляє.
+  final Map<String, String> rejections = {};
+
+  /// Скільки разів телефон синхронізувався.
+  int syncs = 0;
+
+  /// Працівника чи пристрій вимкнено: токени більше не діють.
+  bool disabled = false;
+
+  /// Стан підписки, який віддає сервер: demo, active, grace, restricted.
+  String subscriptionState = 'active';
+
+  /// Рішення щодо запитів входу в панель: approve / deny.
+  final List<String> adminLoginDecisions = [];
+
+  /// Кінець оплаченого періоду, який бачить застосунок.
+  String subscriptionEnds = '2027-01-01T00:00:00Z';
+
+  /// Чи проходить оплата.
+  bool paymentWorks = true;
+
+  Map<String, Object?> get subscription => {
+    'state': subscriptionState,
+    'activeUntil': subscriptionState == 'demo' ? null : subscriptionEnds,
+    'restrictedFrom': subscriptionState == 'demo'
+        ? null
+        : '2027-01-31T00:00:00Z',
+    'currency': 'UAH',
+    'plans': [
+      {'period': 'month', 'price': 300},
+      {'period': 'quarter', 'price': 800},
+      {'period': 'year', 'price': 3000},
+    ],
+    'adminPanelUrl': subscriptionState == 'demo'
+        ? null
+        : 'https://admin.example.test',
+  };
+
+  /// Сесія просто закінчилась: потрібен новий вхід.
+  bool expired = false;
+
+  /// Що телефон віддав на перегляд замість виконання.
+  List<Map<String, Object?>> reviewed = [];
 
   final List<Map<String, Object?>> vehicleTransfers = [];
   final List<Map<String, Object?>> fuelLogs = [];
 
-  /// Текстові поля останнього multipart-запису про заправку.
-  Map<String, String> fuelForm = {};
-
   bool _vehicleBusy(String vehicleId) => vehicleAssignments.any(
     (a) => a['vehicleId'] == vehicleId && a['returnedAt'] == null,
   );
-
-  http.Response? _fleet(
-    http.Request request,
-    String path,
-    Map<String, Object?> body,
-  ) {
-    final parts = path.split('/');
-    switch ((request.method, parts)) {
-      case ('GET', ['', 'vehicle-models']):
-        return jsonResponse([
-          {
-            'id': 'vm-1',
-            'title': 'man tgs',
-            'vehicleBrandId': 'vb-1',
-            'vehicleCategoryId': 'vc-1',
-            'isGeneric': false,
-          },
-        ]);
-      case ('GET', ['', 'vehicle-brands']):
-        return jsonResponse([
-          {'id': 'vb-1', 'title': 'man'},
-        ]);
-      case ('GET', ['', 'vehicle-categories']):
-        return jsonResponse([
-          {'id': 'vc-1', 'title': 'самоскид', 'usageUnit': 'Kilometers'},
-        ]);
-      case ('GET', ['', 'vehicles', 'search']):
-        final plate = request.url.queryParameters['plate']!.toUpperCase();
-        return jsonResponse([
-          for (final v in vehicles.values)
-            if ((v['plateNumber']! as String).contains(plate))
-              {
-                'id': v['id'],
-                'plateNumber': v['plateNumber'],
-                'vin': v['vin'],
-                'vehicleModelId': 'vm-1',
-                'photoId': null,
-              },
-        ]);
-      case ('GET', ['', 'vehicles', final id]):
-        return jsonResponse(vehicles[id]);
-      case ('GET', ['', 'vehicle-photos', 'vehicle', _]):
-        return jsonResponse(const <Object?>[]);
-      case ('GET', ['', 'vehicle-assignments', 'user', final userId]):
-        return jsonResponse([
-          for (final a in vehicleAssignments)
-            if (a['userId'] == userId) a,
-        ]);
-      case ('POST', ['', 'vehicle-assignments']):
-        final vehicleId = body['vehicleId']! as String;
-        // Як справжній сервер: зайнятий транспорт узяти не можна.
-        if (_vehicleBusy(vehicleId)) return http.Response('', 409);
-        vehicleAssignments.add({
-          'id': 'va-${vehicleAssignments.length + 1}',
-          'vehicleId': vehicleId,
-          'userId': body['userId'],
-          'takenLocationId': body['takenLocationId'],
-          'returnedLocationId': null,
-          'takenAt': '2026-11-14T08:00:00Z',
-          'returnedAt': null,
-          'dueAt': body['dueAt'],
-          'isOverdue': false,
-        });
-        return jsonResponse(vehicleAssignments.last, 201);
-      case ('PATCH', ['', 'vehicle-assignments', final id, 'return']):
-        final assignment = vehicleAssignments.firstWhere((a) => a['id'] == id);
-        assignment['returnedAt'] = '2026-11-14T09:00:00Z';
-        assignment['returnedLocationId'] = body['returnedLocationId'];
-        return jsonResponse(assignment);
-      case ('GET', ['', 'vehicle-transfers']):
-        // Як і справжній сервер: працівник отримує лише свої передачі.
-        return jsonResponse([
-          for (final t in vehicleTransfers)
-            if (t['fromUserId'] == meId || t['toUserId'] == meId) t,
-        ]);
-      case ('POST', ['', 'vehicle-transfers']):
-        vehicleTransfers.add(
-          vehicleTransfer(
-            id: 'vt-${vehicleTransfers.length + 1}',
-            vehicleId: body['vehicleId']! as String,
-            from: body['fromUserId']! as String,
-            to: body['toUserId']! as String,
-          ),
-        );
-        return jsonResponse(vehicleTransfers.last, 201);
-      case ('PATCH', ['', 'vehicle-transfers', final id, final action]):
-        final transfer = vehicleTransfers.firstWhere((t) => t['id'] == id);
-        transfer['status'] = switch (action) {
-          'accept' => 'Accepted',
-          'reject' => 'Rejected',
-          _ => 'Cancelled',
-        };
-        return jsonResponse(transfer);
-      case ('GET', ['', 'fuel-logs']):
-        return jsonResponse([
-          for (final log in fuelLogs)
-            if (log['userId'] == meId) log,
-        ]);
-      case ('POST', ['', 'fuel-logs']):
-        final raw = latin1.decode(request.bodyBytes);
-        fuelForm = {
-          for (final m in RegExp(
-            r'name="(\w+)"\r\n\r\n([^\r]*)\r\n',
-          ).allMatches(raw))
-            m[1]!: m[2]!,
-        };
-        if (!raw.contains('name="File"')) return http.Response('', 400);
-        fuelLogs.add({
-          'id': 'fl-${fuelLogs.length + 1}',
-          'vehicleId': fuelForm['VehicleId'],
-          'userId': fuelForm['UserId'],
-          'fuelKind': fuelForm['FuelKind'],
-          'liters': num.parse(fuelForm['Liters']!),
-          'amount': num.parse(fuelForm['Amount']!),
-          'usageAtEvent': int.tryParse(fuelForm['UsageAtEvent'] ?? ''),
-          'receiptFileId': 'file-1',
-          'status': 'Pending',
-          'note': fuelForm['Note'],
-          'fueledAt': '2026-11-14T10:00:00Z',
-          'approvedBy': null,
-          'approvedAt': null,
-        });
-        return jsonResponse(fuelLogs.last, 201);
-    }
-    return null;
-  }
 
   Map<String, Object?> vehicleTransfer({
     required String id,
@@ -479,6 +469,9 @@ class FakeServer {
   /// Правильний поточний пароль для `change-password`.
   String password = 'secret';
 
+  /// Працівник щойно створений: пароль тимчасовий, пошти немає.
+  bool temporaryPassword = false;
+
   Map<String, Object?> transfer({
     required String id,
     required String from,
@@ -498,6 +491,7 @@ class FakeServer {
 
   Future<http.Response> handle(http.Request request) async {
     final path = request.url.path;
+    if (offline) throw http.ClientException('offline');
     // Multipart-тіло (завантаження фото) JSON-ом не є.
     final isJson =
         request.headers['content-type']?.contains('application/json') ?? false;
@@ -505,130 +499,80 @@ class FakeServer {
         ? jsonDecode(request.body) as Map<String, Object?>
         : const <String, Object?>{};
     if (isJson) bodies[path] = body;
-    if (request.method != 'GET' && !path.startsWith('/auth/')) {
+    if (request.method != 'GET' &&
+        !path.startsWith('/auth/') &&
+        path != '/sync') {
       writes.add('${request.method} $path');
     }
 
-    final fleet = _fleet(request, path, body);
-    if (fleet != null) return fleet;
+    // Токен доступу вимкненого пристрою вже не приймається.
+    if ((disabled || expired) && path == '/sync') {
+      return http.Response('', 401);
+    }
 
     switch ((request.method, path)) {
+      case ('POST', '/auth/refresh'):
+        if (disabled) return http.Response('', 403);
+        return expired
+            ? http.Response('', 401)
+            : jsonResponse(authJson(access: 'refreshed'));
+      case ('POST', '/sync/review'):
+        reviewed = [
+          for (final a in body['actions']! as List<Object?>)
+            a! as Map<String, Object?>,
+        ];
+        return http.Response('', 204);
+      case ('POST', '/auth/admin-login/lookup'):
+        if (subscriptionState == 'demo') return http.Response('', 402);
+        if (body['code'] != '123456') return http.Response('', 404);
+        return jsonResponse({
+          'requestId': 'req-1',
+          'browser': 'Chrome · Windows',
+          'requestedAt': DateTime.now().toUtc().toIso8601String(),
+          'expiresAt': DateTime.now()
+              .toUtc()
+              .add(const Duration(minutes: 2))
+              .toIso8601String(),
+        });
+      case ('POST', '/auth/admin-login/req-1/approve') ||
+          ('POST', '/auth/admin-login/req-1/deny'):
+        adminLoginDecisions.add(path.split('/').last);
+        return http.Response('', 204);
+      case ('GET', '/subscription'):
+        return jsonResponse(subscription);
+      case ('POST', '/subscription/pay'):
+        if (!paymentWorks) return http.Response('', 503);
+        subscriptionState = 'active';
+        return jsonResponse(subscription);
+      case ('POST', '/sync'):
+        return _sync(body);
       case ('POST', '/auth/login'):
-        return body['password'] == password
-            ? jsonResponse(authJson())
-            : http.Response('', 401);
+        if (body['password'] != password) return http.Response('', 401);
+        return jsonResponse(
+          temporaryPassword
+              ? {
+                  ...authJson(),
+                  'email': null,
+                  'username': 'olena.k',
+                  'mustChangePassword': true,
+                }
+              : authJson(),
+        );
+      case ('POST', '/auth/register'):
+        if (body['email'] == 'taken@example.com') return http.Response('', 409);
+        return jsonResponse({
+          ...authJson(),
+          'fullName': body['fullName'],
+          'email': body['email'],
+          'role': 'owner',
+        }, 201);
       case ('POST', '/auth/revoke'):
         return http.Response('', 200);
-      case ('GET', '/tool-types'):
-        return jsonResponse([
-          {'id': 'type-1', 'title': 'перфоратор'},
-        ]);
-      case ('GET', '/brands'):
-        return jsonResponse([
-          {'id': 'brand-1', 'title': 'bosch'},
-        ]);
-      case ('GET', '/models'):
-        return jsonResponse([
-          {
-            'id': 'model-1',
-            'title': 'bosch gbh 180',
-            'brandId': 'brand-1',
-            'toolTypeId': 'type-1',
-            'toolSubtypeId': null,
-            'isGeneric': false,
-          },
-        ]);
-      case ('GET', '/users'):
-        return jsonResponse([
-          for (final (id, name, active) in [
-            (meId, 'Олена Коваль', true),
-            (ivanId, 'Іван Петренко', true),
-            (
-              '44444444-4444-4444-4444-444444444444',
-              'Звільнений Працівник',
-              false,
-            ),
-          ])
-            {
-              'id': id,
-              'fullName': name,
-              'email': '$id@example.com',
-              'confirmedEmail': false,
-              'roleId': 'role-1',
-              'isActive': active,
-              'createdAt': '2026-09-12T17:39:47.666699Z',
-              'longitude': null,
-              'latitude': null,
-            },
-        ]);
-      case ('GET', '/tools'):
-        return jsonResponse(_tools.values.toList());
-      case ('GET', '/tools/not-returned/user/$meId'):
-        return jsonResponse([for (final id in held) _tools[id]]);
-      case ('GET', '/tool-assignments/user/$meId'):
-        return jsonResponse([
-          for (final a in assignments)
-            // Термін перфоратора тести змінюють через [drillDueAt].
-            a['id'] == 'as-1'
-                ? {
-                    ...a,
-                    'dueAt': drillDueAt,
-                    'isOverdue': drillDueAt == '2026-09-12T11:50:21.143352Z',
-                  }
-                : a,
-        ]);
-      case ('GET', '/tool-valuations/worker/$meId/liabilities'):
-        return jsonResponse(liabilities);
       case ('GET', '/tool-photos/file'):
         return http.Response('', 404);
-      case ('GET', '/tool-transfers/pending/to/$meId'):
-        return jsonResponse([
-          for (final t in transfers)
-            if (t['toUserId'] == meId && t['status'] == 'Pending') t,
-        ]);
-      case ('GET', '/tool-transfers/initiated-by/$meId'):
-        return jsonResponse([
-          for (final t in transfers)
-            if (t['fromUserId'] == meId) t,
-        ]);
-      case ('GET', '/tool-transfers/received-by/$meId'):
-        return jsonResponse([
-          for (final t in transfers)
-            if (t['toUserId'] == meId) t,
-        ]);
-      case ('POST', '/tool-transfers'):
-        final created = transfer(
-          id: 'tr-new',
-          from: body['fromUserId']! as String,
-          to: body['toUserId']! as String,
-          toolId: body['toolId']! as String,
-        );
-        transfers.add(created);
-        return jsonResponse(created, 201);
       case ('GET', '/action-types/by-title/take') ||
           ('GET', '/action-types/by-title/return'):
         return jsonResponse({'id': 'action-1', 'title': path.split('/').last});
-      case ('GET', '/tools/placements'):
-        return jsonResponse([
-          {'toolId': 'tool-9', 'locationId': 'loc-1', 'userId': null},
-          {'toolId': 'tool-8', 'locationId': 'loc-1', 'userId': null},
-          {'toolId': 'tool-1', 'locationId': null, 'userId': meId},
-        ]);
-      case ('GET', '/locations'):
-        return failLocations ? http.Response('', 500) : jsonResponse(locations);
-      case ('GET', '/locations/nearest'):
-        return locationNearby
-            ? jsonResponse({
-                'id': 'loc-1',
-                'name': 'Головний склад',
-                'locationTypeId': 'lt-1',
-                'address': null,
-                'latitude': 50.4501,
-                'longitude': 30.5234,
-                'isActive': true,
-                'createdAt': '2026-09-12T17:39:47.71986Z',
-              })
-            : http.Response('', 404);
       case ('POST', '/photo-sessions'):
         return jsonResponse({
           'id': 'session-1',
@@ -645,45 +589,6 @@ class FakeServer {
         return jsonResponse({'id': 'photo-${uploads.length}'}, 201);
       case ('POST', '/photos-for-detection/detect/session-1'):
         return jsonResponse({'detections': detections, 'detection': '{}'});
-      case ('POST', '/detected-tools/batch'):
-        final items = body['items']! as List<Object?>;
-        return jsonResponse([
-          for (var i = 0; i < items.length; i++) {'id': 'detected-$i'},
-        ], 201);
-      case ('GET', '/tools/search-available'):
-        return jsonResponse([
-          for (final tool in _tools.values)
-            if (!held.contains(tool['id'])) tool,
-        ]);
-      case ('POST', '/tool-assignments/batch'):
-        for (final item in body['items']! as List<Object?>) {
-          final take = item! as Map<String, Object?>;
-          final toolId = take['toolId']! as String;
-          held.add(toolId);
-          assignments.add({
-            'id': 'as-${assignments.length + 1}',
-            'toolId': toolId,
-            'userId': meId,
-            'takenAt': '2026-11-14T08:00:00Z',
-            'returnedAt': null,
-            'dueAt': take['dueAt'],
-            'isOverdue': false,
-          });
-        }
-        return jsonResponse(const <Object?>[], 201);
-      case ('POST', '/tool-assignments/batch/return'):
-        for (final item in body['items']! as List<Object?>) {
-          final entry = item! as Map<String, Object?>;
-          final id = entry['toolAssignmentId'];
-          final assignment = assignments.firstWhere((a) => a['id'] == id);
-          assignment['returnedAt'] = '2026-11-14T09:00:00Z';
-          held.remove(assignment['toolId']);
-          if (entry['damaged'] == true) {
-            assignment['isDamaged'] = true;
-            assignment['damageNote'] = entry['damageNote'];
-          }
-        }
-        return jsonResponse(const <Object?>[], 201);
       case ('PATCH', '/users/$meId/fcm-token'):
         return jsonResponse(const <String, Object?>{});
       case ('PATCH', '/users/$meId/change-password'):
@@ -691,53 +596,248 @@ class FakeServer {
         password = body['newPassword']! as String;
         return jsonResponse(const <String, Object?>{});
     }
-
-    // POST /tool-assignments/{id}/damage-photo — фото до пошкодженого повернення
-    if (path.split('/') case [
-      '',
-      'tool-assignments',
-      final id,
-      'damage-photo',
-    ]) {
-      final assignment = assignments.firstWhere((a) => a['id'] == id);
-      if (assignment['isDamaged'] != true || damagePhotoFails) {
-        return http.Response('', 400);
-      }
-      damagePhotos.add(id);
-      return jsonResponse(assignment);
-    }
-
-    // POST /tool-valuations/liabilities/{id}/claim — квитанція
-    if (path.split('/') case [
-      '',
-      'tool-valuations',
-      'liabilities',
-      final id,
-      'claim',
-    ]) {
-      final target = liabilities.firstWhere((l) => l['id'] == id);
-      target['claim'] = {
-        'id': 'claim-1',
-        'status': 'Pending',
-        'description': 'Оплатив на картку',
-        'submittedAt': '2026-11-15T09:00:00Z',
-        'resolutionNote': null,
-        'fileName': 'camera.jpg',
-      };
-      return jsonResponse(target);
-    }
-
-    // PATCH /tool-transfers/{id}/accept|reject|cancel
-    if (path.split('/') case ['', 'tool-transfers', final id, final action]) {
-      final target = transfers.firstWhere((t) => t['id'] == id);
-      target['status'] = switch (action) {
-        'accept' => 'Accepted',
-        'reject' => 'Rejected',
-        _ => 'Cancelled',
-      };
-      return jsonResponse(target);
-    }
     return http.Response('unexpected ${request.method} $path', 500);
+  }
+
+  // ------------------------------------------------------- синхронізація
+
+  http.Response _sync(Map<String, Object?> body) {
+    if (failLocations) return http.Response('', 500);
+    syncs++;
+    final results = <Map<String, Object?>>[];
+    for (final entry in body['actions']! as List<Object?>) {
+      final action = entry! as Map<String, Object?>;
+      actions.add(action);
+      final type = action['type']! as String;
+      final error = rejections[type] ?? _apply(action);
+      results.add({
+        'id': action['id'],
+        'status': error == null ? 'applied' : 'rejected',
+        'error': error,
+      });
+    }
+    return jsonResponse({
+      'cursor': syncs,
+      'full': true,
+      'results': results,
+      'subscription': subscription,
+      'changed': _snapshot(),
+      'deleted': const <String, Object?>{},
+    });
+  }
+
+  static const _now = '2026-11-14T09:00:00Z';
+
+  /// Виконує дію над станом; повертає причину відмови або `null`.
+  String? _apply(Map<String, Object?> action) {
+    final data = action['data']! as Map<String, Object?>;
+    final id = action['id']! as String;
+    final toolId = data['toolId'] as String?;
+    final vehicleId = data['vehicleId'] as String?;
+    switch (action['type']) {
+      case 'tool.take':
+        held.add(toolId!);
+        assignments.add({
+          'id': 'as-${assignments.length + 1}',
+          'toolId': toolId,
+          'userId': meId,
+          'takenAt': _now,
+          'returnedAt': null,
+          'dueAt': data['dueAt'],
+          'isOverdue': false,
+        });
+      case 'tool.return':
+        final assignment = assignments.lastWhere(
+          (a) => a['toolId'] == toolId && a['returnedAt'] == null,
+        );
+        assignment['returnedAt'] = _now;
+        held.remove(toolId);
+        if (data['damaged'] == true) {
+          assignment['isDamaged'] = true;
+          assignment['damageNote'] = data['damageNote'];
+          final files = action['files']! as List<Object?>;
+          if (files.any((f) => (f! as Map)['kind'] == 'damage')) {
+            damagePhotos.add(assignment['id']! as String);
+          }
+        }
+      case 'tool.transfer':
+        transfers.add(
+          transfer(
+            id: id,
+            from: meId,
+            to: data['toUserId']! as String,
+            toolId: toolId!,
+          ),
+        );
+      case 'transfer.accept' || 'transfer.reject' || 'transfer.cancel':
+        final target = transfers.firstWhere(
+          (t) => t['id'] == (data['transferId'] ?? action['dependsOn']),
+        );
+        target['status'] = _status(action['type']! as String);
+      case 'vehicle.take':
+        // Як справжній сервер: зайнятий транспорт узяти не можна.
+        if (_vehicleBusy(vehicleId!)) return 'Техніку вже взято.';
+        vehicleAssignments.add({
+          'id': 'va-${vehicleAssignments.length + 1}',
+          'vehicleId': vehicleId,
+          'userId': meId,
+          'takenAt': _now,
+          'returnedAt': null,
+          'dueAt': data['dueAt'],
+          'isOverdue': false,
+        });
+      case 'vehicle.return':
+        vehicleAssignments.lastWhere(
+          (a) => a['vehicleId'] == vehicleId && a['returnedAt'] == null,
+        )['returnedAt'] = _now;
+      case 'vehicle.transfer':
+        vehicleTransfers.add(
+          vehicleTransfer(
+            id: id,
+            vehicleId: vehicleId!,
+            from: meId,
+            to: data['toUserId']! as String,
+          ),
+        );
+      case 'vehicleTransfer.accept' ||
+          'vehicleTransfer.reject' ||
+          'vehicleTransfer.cancel':
+        final target = vehicleTransfers.firstWhere(
+          (t) => t['id'] == (data['transferId'] ?? action['dependsOn']),
+        );
+        target['status'] = _status(action['type']! as String);
+      case 'fuel.add':
+        fuelLogs.add({
+          'id': 'fl-${fuelLogs.length + 1}',
+          'vehicleId': vehicleId,
+          'userId': meId,
+          'fuelKind': data['fuelKind'],
+          'liters': data['liters'],
+          'amount': data['amount'],
+          'usageAtEvent': data['usage'],
+          'status': 'Pending',
+          'note': data['note'],
+          'fueledAt': _now,
+        });
+      case 'liability.claim':
+        liabilities.firstWhere(
+          (l) => l['id'] == data['liabilityId'],
+        )['claim'] = {
+          'id': 'claim-1',
+          'status': 'Pending',
+          'description': data['description'],
+          'submittedAt': '2026-11-15T09:00:00Z',
+          'resolutionNote': null,
+          'fileName': data['fileName'],
+        };
+    }
+    return null;
+  }
+
+  static String _status(String type) => switch (type.split('.').last) {
+    'accept' => 'Accepted',
+    'reject' => 'Rejected',
+    _ => 'Cancelled',
+  };
+
+  Map<String, Object?> _snapshot() {
+    bool mine(Map<String, Object?> t) =>
+        t['fromUserId'] == meId || t['toUserId'] == meId;
+    return {
+      'toolTypes': [
+        {'id': 'type-1', 'title': 'перфоратор'},
+      ],
+      'brands': [
+        {'id': 'brand-1', 'title': 'bosch'},
+      ],
+      'models': [
+        {
+          'id': 'model-1',
+          'title': 'bosch gbh 180',
+          'brandId': 'brand-1',
+          'toolTypeId': 'type-1',
+          'isGeneric': false,
+        },
+      ],
+      'vehicleBrands': [
+        {'id': 'vb-1', 'title': 'man'},
+      ],
+      'vehicleCategories': [
+        {'id': 'vc-1', 'title': 'самоскид', 'usageUnit': 'Kilometers'},
+      ],
+      'vehicleModels': [
+        {
+          'id': 'vm-1',
+          'title': 'man tgs',
+          'vehicleBrandId': 'vb-1',
+          'vehicleCategoryId': 'vc-1',
+          'isGeneric': false,
+        },
+      ],
+      'locations': [
+        for (final l in locations)
+          // «Поруч нічого немає» — усі локації далеко.
+          locationNearby ? l : {...l, 'latitude': 10.0},
+      ],
+      'users': [
+        for (final (id, name, active) in [
+          (meId, 'Олена Коваль', true),
+          (ivanId, 'Іван Петренко', true),
+          (
+            '44444444-4444-4444-4444-444444444444',
+            'Звільнений Працівник',
+            false,
+          ),
+        ])
+          {'id': id, 'fullName': name, 'isActive': active},
+      ],
+      'tools': [
+        for (final tool in _tools.values)
+          {...tool, 'holderId': held.contains(tool['id']) ? meId : null},
+        // Два інструменти іншого типу лежать на головному складі.
+        for (final id in ['tool-9', 'tool-8'])
+          {
+            ..._tool(id, id, 100),
+            'toolTypeId': 'type-other',
+            'holderId': null,
+            'locationId': 'loc-1',
+          },
+      ],
+      'assignments': [
+        for (final a in assignments)
+          // Термін перфоратора тести змінюють через [drillDueAt].
+          a['id'] == 'as-1' ? {...a, 'dueAt': drillDueAt} : a,
+      ],
+      'transfers': [
+        for (final t in transfers)
+          if (mine(t)) t,
+      ],
+      'liabilities': liabilities,
+      'vehicles': [
+        for (final v in vehicles.values)
+          {
+            ...v,
+            'holderId': vehicleAssignments
+                .where(
+                  (a) => a['vehicleId'] == v['id'] && a['returnedAt'] == null,
+                )
+                .firstOrNull?['userId'],
+            'photoId': null,
+          },
+      ],
+      'vehicleAssignments': [
+        for (final a in vehicleAssignments)
+          if (a['userId'] == meId) a,
+      ],
+      'vehicleTransfers': [
+        for (final t in vehicleTransfers)
+          if (mine(t)) t,
+      ],
+      'fuelLogs': [
+        for (final log in fuelLogs)
+          if (log['userId'] == meId) log,
+      ],
+    };
   }
 }
 
@@ -749,6 +849,10 @@ Future<void> pumpApp(
   GeolocationService? geolocation,
   NotificationService? notifications,
   PushService? push,
+  GeocodingService? geocoding,
+  LocalDatabase? database,
+  FakeConnectivity? connectivity,
+  AppIconService? appIcons,
   bool phoneSurface = true,
   bool autoPin = true,
 }) async {
@@ -797,6 +901,14 @@ Future<void> pumpApp(
         notifications: notifications ?? FakeNotificationService(),
         push: push ?? FakePushService(),
         mapTiles: const MapTileSource(null),
+        geocoding:
+            geocoding ??
+            GeocodingService(
+              client: MockClient((_) async => http.Response('[]', 200)),
+            ),
+        database: database ?? LocalDatabase.inMemory(),
+        connectivity: connectivity ?? FakeConnectivity(),
+        appIcons: appIcons ?? FakeAppIconService(),
       ),
       child: const ToolSnapApp(),
     ),

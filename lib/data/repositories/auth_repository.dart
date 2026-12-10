@@ -58,6 +58,36 @@ class AuthRepository extends ChangeNotifier {
     required this._lock,
   }) {
     _api.onSessionExpired = _onSessionExpired;
+    _api.onRefreshed = _markExtended;
+  }
+
+  /// Скільки живе сесія телефона без звернень до сервера.
+  static const sessionLifetime = Duration(days: 60);
+
+  /// За скільки до кінця нагадувати.
+  static const sessionWarning = Duration(days: 7);
+
+  static const _extendedKey = 'session_extended_at';
+
+  /// Коли сесія закінчиться, якщо не буде зв'язку з сервером.
+  DateTime? get sessionEndsAt {
+    final value = _prefs.getString(_extendedKey);
+    return value == null
+        ? null
+        : DateTime.tryParse(value)?.add(sessionLifetime);
+  }
+
+  bool get sessionExpiringSoon {
+    final ends = sessionEndsAt;
+    return ends != null &&
+        ends.difference(DateTime.now().toUtc()) < sessionWarning;
+  }
+
+  void _markExtended() {
+    unawaited(
+      _prefs.setString(_extendedKey, DateTime.now().toUtc().toIso8601String()),
+    );
+    notifyListeners();
   }
 
   static const _userKey = 'current_user';
@@ -71,15 +101,20 @@ class AuthRepository extends ChangeNotifier {
   AuthStatus _status = AuthStatus.signedOut;
   AuthStatus get status => _status;
 
-  /// Сповіщає лише про зміну [status]. На нього підписаний маршрутизатор:
-  /// інші зміни (PIN, біометрія) не повинні перебудовувати навігацію.
-  final ValueNotifier<AuthStatus> statusChanges = ValueNotifier(
+  /// Сповіщає лише про те, від чого залежить маршрут: [status] і тимчасовий
+  /// пароль. Інші зміни (PIN, біометрія) не повинні перебудовувати навігацію.
+  final ValueNotifier<(AuthStatus, bool)> routeChanges = ValueNotifier((
     AuthStatus.signedOut,
-  );
+    false,
+  ));
+
+  (AuthStatus, bool) get _routeState => (_status, mustChangePassword);
+
+  bool get mustChangePassword => _user?.mustChangePassword ?? false;
 
   @override
   void notifyListeners() {
-    statusChanges.value = _status;
+    routeChanges.value = _routeState;
     super.notifyListeners();
   }
 
@@ -115,36 +150,70 @@ class AuthRepository extends ChangeNotifier {
     // Без PIN (сесія зі старої версії) пускаємо далі — маршрутизатор
     // одразу відправить на обов'язкове створення PIN-коду.
     _status = _hasPin ? AuthStatus.locked : AuthStatus.signedIn;
-    statusChanges.value = _status;
+    routeChanges.value = _routeState;
   }
 
-  /// Перевіряє пошту й пароль і зберігає сесію.
+  /// Перевіряє логін і пароль та зберігає сесію.
   ///
   /// Статус при цьому не змінюється: екран входу спершу може запропонувати
   /// швидкий вхід, а потім викликає [enterApp].
-  Future<Result<SessionUser>> login(String email, String password) async {
+  Future<Result<SessionUser>> login(String login, String password) async {
     try {
       final json = await _api.post(
         'auth/login',
-        body: LoginRequest(email: email, password: password).toJson(),
+        body: LoginRequest(login: login, password: password).toJson(),
         authorized: false,
       );
-      final auth = AuthResponse.fromJson(json as Map<String, Object?>);
-      await _tokens.save(
-        accessToken: auth.accessToken,
-        refreshToken: auth.refreshToken,
-      );
-      await _prefs.setString(_userKey, jsonEncode(auth.user.toJson()));
-      _user = auth.user;
-      // PIN попереднього користувача цьому не належить.
-      await _clearQuickLogin();
-      return Ok(auth.user);
+      return Ok(await _startSession(json));
     } on ApiException catch (e) {
       final wrongCredentials = e.statusCode == 400 || e.statusCode == 401;
       return Err(wrongCredentials ? S.loginWrongCredentials : S.loginFailed);
     } on Exception {
       return const Err(S.noConnection);
     }
+  }
+
+  /// Самостійна реєстрація: нова компанія, а той, хто реєструється, — замовник.
+  /// Далі так само, як після [login].
+  Future<Result<SessionUser>> register(RegisterRequest request) async {
+    try {
+      final json = await _api.post(
+        'auth/register',
+        body: request.toJson(),
+        authorized: false,
+      );
+      return Ok(await _startSession(json));
+    } on ApiException catch (e) {
+      return Err(e.statusCode == 409 ? S.registerEmailTaken : S.registerFailed);
+    } on Exception {
+      return const Err(S.noConnection);
+    }
+  }
+
+  Future<SessionUser> _startSession(Object? json) async {
+    final auth = AuthResponse.fromJson(json as Map<String, Object?>);
+    await _tokens.save(
+      accessToken: auth.accessToken,
+      refreshToken: auth.refreshToken,
+    );
+    await _saveUser(auth.user);
+    _markExtended();
+    // PIN попереднього користувача цьому не належить.
+    await _clearQuickLogin();
+    return auth.user;
+  }
+
+  Future<void> _saveUser(SessionUser user) async {
+    await _prefs.setString(_userKey, jsonEncode(user.toJson()));
+    _user = user;
+  }
+
+  /// Тимчасовий пароль змінено — застосунок відкривається повністю.
+  Future<void> markPasswordChanged() async {
+    final user = _user;
+    if (user == null) return;
+    await _saveUser(user.withPasswordChanged());
+    notifyListeners();
   }
 
   /// Пускає користувача в застосунок після успішного [login].

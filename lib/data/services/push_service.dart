@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 
 /// Push-повідомлення, готове до показу.
 class PushMessage {
@@ -41,9 +42,11 @@ class PushService {
     try {
       await Firebase.initializeApp();
       _ready = true;
-    } catch (_) {
+    } catch (e) {
       // Конфігурації Firebase немає: плагін кидає і винятки, і помилки
-      // платформи, тому ловимо все.
+      // платформи, тому ловимо все. Причину пишемо в журнал, щоб збій
+      // не лишався непомітним.
+      debugPrint('Push: Firebase не ініціалізовано: $e');
       return;
     }
 
@@ -75,12 +78,18 @@ class PushService {
 
   /// Просить дозвіл на сповіщення й реєструє пристрій у FCM.
   Future<void> register() async {
-    if (!_ready) return;
+    if (!_ready) {
+      debugPrint('Push: Firebase не готовий, пристрій не реєструємо.');
+      return;
+    }
     try {
-      await FirebaseMessaging.instance.requestPermission();
+      final settings = await FirebaseMessaging.instance.requestPermission();
+      debugPrint('Push: дозвіл на сповіщення: ${settings.authorizationStatus}');
       await FirebaseMessaging.instance.register();
-    } on Exception {
+      debugPrint('Push: запит реєстрації у FCM виконано.');
+    } catch (e) {
       // Немає мережі чи сервісів Google — спробуємо при наступному вході.
+      debugPrint('Push: реєстрація в FCM не вдалася: $e');
     }
   }
 

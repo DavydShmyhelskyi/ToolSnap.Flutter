@@ -1,77 +1,92 @@
 import 'package:flutter/foundation.dart';
 
 import '../../config/strings.dart';
-import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../models/transfer_models.dart';
-import '../services/api_client.dart';
-import 'guard.dart';
+import '../sync/labels.dart';
+import '../sync/local_store.dart';
+import '../sync/pending_action.dart';
+import '../sync/sections.dart';
+import '../sync/sync_service.dart';
 
 /// Передачі інструменту. Сповіщає слухачів про зміну кількості
 /// вхідних запитів — від неї залежить бейдж у меню.
 class TransferRepository extends ChangeNotifier {
-  TransferRepository({required this._api});
+  TransferRepository({required this._store, required this._sync}) {
+    _store.addListener(_count);
+    _count();
+  }
 
-  final ApiClient _api;
+  final LocalStore _store;
+  final SyncService _sync;
 
   int _pendingCount = 0;
 
   /// Скільки передач чекає на відповідь поточного користувача.
   int get pendingCount => _pendingCount;
 
-  Future<Result<List<ToolTransfer>>> pendingIncoming(String userId) async {
-    final result = await _list('tool-transfers/pending/to/$userId');
-    if (result case Ok(:final value)) _setPendingCount(value.length);
-    return result;
-  }
+  Future<Result<List<ToolTransfer>>> pendingIncoming(String userId) =>
+      _list((t) => t.toUserId == userId && t.status == TransferStatus.pending);
 
   Future<Result<List<ToolTransfer>>> initiatedBy(String userId) =>
-      _list('tool-transfers/initiated-by/$userId');
+      _list((t) => t.fromUserId == userId);
 
   Future<Result<List<ToolTransfer>>> receivedBy(String userId) =>
-      _list('tool-transfers/received-by/$userId');
+      _list((t) => t.toUserId == userId);
 
-  Future<Result<ToolTransfer>> initiate(InitiateTransferRequest request) =>
-      _one(
-        () => _api.post('tool-transfers', body: request.toJson()),
-        S.transferCreateFailed,
+  Future<Result<void>> initiate(InitiateTransferRequest request) =>
+      _sync.submit(
+        _store.add(ActionType.toolTransfer, {
+          'toolId': request.toolId,
+          'toUserId': request.toUserId,
+        }, label: _store.toolLabel(S.actionTransfer, request.toolId)),
       );
 
-  Future<Result<ToolTransfer>> accept(String transferId, String userId) =>
-      _respond(transferId, 'accept', {'responderUserId': userId});
+  Future<Result<void>> accept(String transferId, String userId) =>
+      _respond(ActionType.transferAccept, S.accept, transferId);
 
-  Future<Result<ToolTransfer>> reject(String transferId, String userId) =>
-      _respond(transferId, 'reject', {'responderUserId': userId});
+  Future<Result<void>> reject(String transferId, String userId) =>
+      _respond(ActionType.transferReject, S.reject, transferId);
 
-  Future<Result<ToolTransfer>> cancel(String transferId, String userId) =>
-      _respond(transferId, 'cancel', {'initiatorUserId': userId});
+  Future<Result<void>> cancel(String transferId, String userId) =>
+      _respond(ActionType.transferCancel, S.cancelTransfer, transferId);
 
-  /// Скидає бейдж після виходу з акаунта.
-  void clear() => _setPendingCount(0);
+  Future<Result<void>> _respond(String type, String title, String transferId) =>
+      _sync.submit(
+        _store.add(
+          type,
+          {'transferId': transferId},
+          label: _store.toolLabel(
+            title,
+            _store.find(Sections.transfers, transferId)?['toolId'],
+          ),
+        ),
+      );
 
-  Future<Result<ToolTransfer>> _respond(
-    String transferId,
-    String action,
-    Map<String, Object?> body,
-  ) => _one(
-    () => _api.patch('tool-transfers/$transferId/$action', body: body),
-    S.transferActionFailed,
-  );
+  Future<Result<List<ToolTransfer>>> _list(bool Function(ToolTransfer) match) =>
+      _store.read(() => _all().where(match).toList());
 
-  Future<Result<ToolTransfer>> _one(
-    Future<Object?> Function() request,
-    String onApiError,
-  ) => guard(
-    () async => ToolTransfer.fromJson(await request() as Map<String, Object?>),
-    onApiError: onApiError,
-  );
+  Iterable<ToolTransfer> _all() =>
+      _store.section(Sections.transfers).map(ToolTransfer.fromJson);
 
-  Future<Result<List<ToolTransfer>>> _list(String path) =>
-      guard(() async => parseList(await _api.get(path), ToolTransfer.fromJson));
-
-  void _setPendingCount(int value) {
+  void _count() {
+    final userId = _store.userId;
+    final value = userId == null
+        ? 0
+        : _all()
+              .where(
+                (t) =>
+                    t.toUserId == userId && t.status == TransferStatus.pending,
+              )
+              .length;
     if (_pendingCount == value) return;
     _pendingCount = value;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _store.removeListener(_count);
+    super.dispose();
   }
 }

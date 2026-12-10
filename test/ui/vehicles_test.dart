@@ -71,10 +71,9 @@ void main() {
     expect(find.text('Головний склад'), findsOneWidget);
     await tapAndSettle(tester, find.text(S.vehicleTakeConfirm));
 
-    expect(server.bodies['/vehicle-assignments'], {
+    expect(server.data('vehicle.take'), {
       'vehicleId': 'v-2',
-      'userId': meId,
-      'takenLocationId': 'loc-1',
+      'locationId': 'loc-1',
       'dueAt': null,
     });
     // Повернулись до списку — тепер там два транспорти.
@@ -92,7 +91,7 @@ void main() {
     await tapAndSettle(tester, find.text('BC0001AA'));
     await tapAndSettle(tester, find.text(S.vehicleTakeConfirm));
 
-    expect(find.text(S.vehicleTakeFailed), findsOneWidget);
+    expect(find.textContaining('Техніку вже взято.'), findsOneWidget);
   });
 
   testWidgets('пошук без збігів показує порожній стан', (tester) async {
@@ -110,8 +109,9 @@ void main() {
 
     await tapAndSettle(tester, find.text('Головний склад ${S.nearestMark}'));
 
-    expect(server.bodies['/vehicle-assignments/va-1/return'], {
-      'returnedLocationId': 'loc-1',
+    expect(server.data('vehicle.return'), {
+      'vehicleId': 'v-1',
+      'locationId': 'loc-1',
     });
     expect(find.text(S.vehicleReturned), findsOneWidget);
     expect(find.text(S.noVehicles), findsOneWidget);
@@ -123,9 +123,8 @@ void main() {
     expect(find.text('Звільнений Працівник'), findsNothing);
     await tapAndSettle(tester, find.text('Іван Петренко'));
 
-    expect(server.bodies['/vehicle-transfers'], {
+    expect(server.data('vehicle.transfer'), {
       'vehicleId': 'v-1',
-      'fromUserId': meId,
       'toUserId': ivanId,
     });
 
@@ -190,14 +189,15 @@ void main() {
     await tapVisible(tester, find.text(S.camera));
     await tapVisible(tester, find.text(S.fuelSubmit));
 
-    expect(server.fuelForm, {
-      'VehicleId': 'v-1',
-      'UserId': meId,
-      'FuelKind': 'Diesel',
-      'Liters': '45.5',
-      'Amount': '2500',
-      'UsageAtEvent': '120500',
+    expect(server.data('fuel.add'), {
+      'vehicleId': 'v-1',
+      'fuelKind': 'Diesel',
+      'liters': 45.5,
+      'amount': 2500,
+      'usage': 120500,
+      'note': null,
     });
+    expect(server.files('fuel.add'), ['receipt image/jpeg']);
 
     // Повернулись до транспорту; запис є у вкладці заправок.
     await tapAndSettle(tester, find.widgetWithText(Tab, S.fuelLogs));
@@ -217,9 +217,8 @@ void main() {
     await tapVisible(tester, find.text(S.camera));
     await tapVisible(tester, find.text(S.fuelSubmit));
 
-    expect(server.fuelForm['Liters'], '45.5');
     expect(server.fuelLogs.single['liters'], 45.5);
-    expect(server.writes.where((w) => w.contains('fuel-logs')), hasLength(1));
+    expect(server.actionTypes, ['fuel.add']);
     expect(find.text(S.fuelSaved), findsOneWidget);
   });
 }

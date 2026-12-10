@@ -1,7 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:http_parser/http_parser.dart';
-
 import '../../config/strings.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
@@ -9,7 +7,11 @@ import '../models/detection_models.dart';
 import '../models/tool_models.dart';
 import '../models/vehicle_models.dart';
 import '../services/api_client.dart';
-import 'guard.dart';
+import '../sync/labels.dart';
+import '../sync/local_store.dart';
+import '../sync/pending_action.dart';
+import '../sync/sections.dart';
+import '../sync/sync_service.dart';
 
 /// Довідники транспорту для підписів: моделі, бренди, категорії.
 class VehicleCatalog {
@@ -51,124 +53,127 @@ class VehicleCatalog {
 /// Модуль транспорту: пошук, призначення, передачі, заправки.
 /// Окремий від інструментів — спільні лише користувачі й локації.
 class VehicleRepository {
-  VehicleRepository({required this._api});
+  VehicleRepository({
+    required this._api,
+    required this._store,
+    required this._sync,
+  });
 
   final ApiClient _api;
+  final LocalStore _store;
+  final SyncService _sync;
 
-  VehicleCatalog? _catalog;
-  final Map<String, Uint8List?> _photoCache = {};
-
-  /// Скидає кеші після виходу з акаунта.
-  void clear() {
-    _catalog = null;
-    _photoCache.clear();
-  }
-
-  Future<Result<VehicleCatalog>> catalog() async {
-    if (_catalog case final cached?) return Ok(cached);
-    return guard(() async {
-      final (models, brands, categories) = await (
-        _api.get('vehicle-models'),
-        _api.get('vehicle-brands'),
-        _api.get('vehicle-categories'),
-      ).wait;
-      return _catalog = VehicleCatalog(
-        models: parseList(models, VehicleModel.fromJson),
-        brands: parseList(brands, TitledItem.fromJson),
-        categories: parseList(categories, TitledItem.fromJson),
-      );
-    });
-  }
-
-  /// Пошук за фрагментом номерного знака або VIN.
-  Future<Result<List<VehicleCard>>> search(String plate) => guard(
-    () async => parseList(
-      await _api.get(
-        'vehicles/search?plate=${Uri.encodeQueryComponent(plate)}',
+  Future<Result<VehicleCatalog>> catalog() => _store.read(
+    () => VehicleCatalog(
+      models: parseList(
+        _store.section(Sections.vehicleModels),
+        VehicleModel.fromJson,
       ),
-      VehicleCard.fromJson,
+      brands: parseList(
+        _store.section(Sections.vehicleBrands),
+        TitledItem.fromJson,
+      ),
+      categories: parseList(
+        _store.section(Sections.vehicleCategories),
+        TitledItem.fromJson,
+      ),
     ),
   );
 
-  Future<Result<Vehicle>> byId(String id) => guard(
-    () async => Vehicle.fromJson(
-      await _api.get('vehicles/$id') as Map<String, Object?>,
-    ),
-  );
+  static String _plain(Object? value) =>
+      (value as String? ?? '').replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
 
-  /// Байти фото або `null`, якщо його немає чи воно не завантажилось.
+  /// Пошук за фрагментом номерного знака або VIN — без мережі.
+  Future<Result<List<VehicleCard>>> search(String plate) {
+    final needle = _plain(plate);
+    return _store.read(
+      () => [
+        for (final v in _store.section(Sections.vehicles))
+          if (_plain(v['plateNumber']).contains(needle) ||
+              _plain(v['vin']).contains(needle))
+            VehicleCard.fromJson(v),
+      ],
+    );
+  }
+
+  Future<Result<Vehicle>> byId(String id) async {
+    final result = await _store.read(() => _store.find(Sections.vehicles, id));
+    return switch (result) {
+      Ok(value: final record?) => Ok(Vehicle.fromJson(record)),
+      Ok() => const Err(S.unknownVehicle),
+      Err(:final message) => Err(message),
+    };
+  }
+
+  /// Байти фото або `null`. Завантажене лишається на телефоні.
   Future<Uint8List?> photo(String? photoId) async {
-    if (photoId == null) return null;
-    if (_photoCache.containsKey(photoId)) return _photoCache[photoId];
+    if (photoId == null || _store.demo) return null;
+    final key = 'vehicle:$photoId';
+    final (known, bytes) = _store.database.photo(key);
+    if (known) return bytes;
     try {
-      return _photoCache[photoId] = await _api.getBytes(
-        'vehicle-photos/$photoId/file',
-      );
-    } on ApiException {
-      return _photoCache[photoId] = null;
+      final loaded = await _api.getBytes('vehicle-photos/$photoId/file');
+      _store.database.putPhoto(key, loaded);
+      return loaded;
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) _store.database.putPhoto(key, null);
+      return null;
     } on Exception {
       return null;
     }
   }
 
   /// Ідентифікатор першого фото транспорту (для «Мого транспорту»).
-  Future<String?> firstPhotoId(String vehicleId) async {
-    try {
-      final photos =
-          await _api.get('vehicle-photos/vehicle/$vehicleId') as List<Object?>;
-      if (photos.isEmpty) return null;
-      return (photos.first! as Map<String, Object?>)['id'] as String?;
-    } on Exception {
-      return null;
-    }
-  }
+  Future<String?> firstPhotoId(String vehicleId) async =>
+      _store.find(Sections.vehicles, vehicleId)?['photoId'] as String?;
 
   // ------------------------------------------------------- призначення
 
   /// Уся історія «взяв / повернув» користувача.
-  Future<Result<List<VehicleAssignment>>> assignments(String userId) => guard(
-    () async => parseList(
-      await _api.get('vehicle-assignments/user/$userId'),
-      VehicleAssignment.fromJson,
-    ),
-  );
+  Future<Result<List<VehicleAssignment>>> assignments(String userId) =>
+      _store.read(
+        () => [
+          for (final r in _store.section(Sections.vehicleAssignments))
+            if (r['userId'] == userId) VehicleAssignment.fromJson(r),
+        ],
+      );
 
   Future<Result<void>> take({
     required String vehicleId,
     required String userId,
     required String locationId,
     DateTime? dueAt,
-  }) => guard(
-    () => _api.post(
-      'vehicle-assignments',
-      body: {
-        'vehicleId': vehicleId,
-        'userId': userId,
-        'takenLocationId': locationId,
-        'dueAt': dueAt?.toUtc().toIso8601String(),
-      },
-    ),
-    onApiError: S.vehicleTakeFailed,
+  }) => _sync.submit(
+    _store.add(ActionType.vehicleTake, {
+      'vehicleId': vehicleId,
+      'locationId': locationId,
+      'dueAt': dueAt?.toUtc().toIso8601String(),
+    }, label: _store.vehicleLabel(S.vehicleTake, vehicleId)),
   );
 
   Future<Result<void>> returnVehicle({
     required String assignmentId,
     required String locationId,
-  }) => guard(
-    () => _api.patch(
-      'vehicle-assignments/$assignmentId/return',
-      body: {'returnedLocationId': locationId},
-    ),
-    onApiError: S.vehicleReturnFailed,
-  );
+  }) async {
+    final vehicleId = _store.find(
+      Sections.vehicleAssignments,
+      assignmentId,
+    )?['vehicleId'];
+    if (vehicleId == null) return const Err(S.vehicleReturnFailed);
+    return _sync.submit(
+      _store.add(ActionType.vehicleReturn, {
+        'vehicleId': vehicleId,
+        'locationId': locationId,
+      }, label: _store.vehicleLabel(S.vehicleReturn, vehicleId)),
+    );
+  }
 
   // ------------------------------------------------------------ передачі
 
   /// Передачі, де користувач — відправник або отримувач.
-  /// Чужих сервер працівникові не віддає.
-  Future<Result<List<VehicleTransfer>>> transfers() => guard(
-    () async => parseList(
-      await _api.get('vehicle-transfers'),
+  Future<Result<List<VehicleTransfer>>> transfers() => _store.read(
+    () => parseList(
+      _store.section(Sections.vehicleTransfers),
       VehicleTransfer.fromJson,
     ),
   );
@@ -177,45 +182,44 @@ class VehicleRepository {
     required String vehicleId,
     required String fromUserId,
     required String toUserId,
-  }) => guard(
-    () => _api.post(
-      'vehicle-transfers',
-      body: {
-        'vehicleId': vehicleId,
-        'fromUserId': fromUserId,
-        'toUserId': toUserId,
-      },
-    ),
-    onApiError: S.transferCreateFailed,
+  }) => _sync.submit(
+    _store.add(ActionType.vehicleTransfer, {
+      'vehicleId': vehicleId,
+      'toUserId': toUserId,
+    }, label: _store.vehicleLabel(S.actionTransfer, vehicleId)),
   );
 
   Future<Result<void>> acceptTransfer(String id, String userId) =>
-      _respond(id, 'accept', {'responderUserId': userId});
+      _respond(ActionType.vehicleTransferAccept, S.accept, id);
 
   Future<Result<void>> rejectTransfer(String id, String userId) =>
-      _respond(id, 'reject', {'responderUserId': userId});
+      _respond(ActionType.vehicleTransferReject, S.reject, id);
 
   Future<Result<void>> cancelTransfer(String id, String userId) =>
-      _respond(id, 'cancel', {'initiatorUserId': userId});
+      _respond(ActionType.vehicleTransferCancel, S.cancelTransfer, id);
 
-  Future<Result<void>> _respond(
-    String id,
-    String action,
-    Map<String, Object?> body,
-  ) => guard(
-    () => _api.patch('vehicle-transfers/$id/$action', body: body),
-    onApiError: S.transferActionFailed,
-  );
+  Future<Result<void>> _respond(String type, String title, String id) =>
+      _sync.submit(
+        _store.add(
+          type,
+          {'transferId': id},
+          label: _store.vehicleLabel(
+            title,
+            _store.find(Sections.vehicleTransfers, id)?['vehicleId'],
+          ),
+        ),
+      );
 
   // ------------------------------------------------------------ заправки
 
-  /// Власні заправки користувача — від найновішої (так їх віддає сервер).
-  Future<Result<List<FuelLog>>> fuelLogs() => guard(
-    () async => parseList(await _api.get('fuel-logs'), FuelLog.fromJson),
+  /// Власні заправки користувача — від найновішої.
+  Future<Result<List<FuelLog>>> fuelLogs() => _store.read(
+    () =>
+        parseList(_store.section(Sections.fuelLogs), FuelLog.fromJson)
+          ..sort((a, b) => b.fueledAt.compareTo(a.fueledAt)),
   );
 
   /// Запис про заправку. Фото чека обов'язкове — без нього сервер відмовить.
-  /// Числа йдуть з крапкою: сервер розбирає їх незалежно від локалі.
   Future<Result<void>> addFuelLog({
     required String vehicleId,
     required String userId,
@@ -225,25 +229,26 @@ class VehicleRepository {
     required PickedPhoto receipt,
     int? usage,
     String? note,
-  }) => guard(
-    () => _api.postFile(
-      'fuel-logs',
-      fields: {
-        'VehicleId': vehicleId,
-        'UserId': userId,
-        'FuelKind': kind.apiName,
-        'Liters': '$liters',
-        'Amount': '$amount',
-        'UsageAtEvent': ?usage?.toString(),
-        if (note != null && note.isNotEmpty) 'Note': note,
+  }) => _sync.submit(
+    _store.add(
+      ActionType.fuelAdd,
+      {
+        'vehicleId': vehicleId,
+        'fuelKind': kind.apiName,
+        'liters': liters,
+        'amount': amount,
+        'usage': usage,
+        'note': (note?.isEmpty ?? true) ? null : note,
       },
-      fileField: 'File',
-      fileName: receipt.name,
-      bytes: receipt.bytes,
-      contentType: receipt.name.toLowerCase().endsWith('.png')
-          ? MediaType('image', 'png')
-          : MediaType('image', 'jpeg'),
+      label: _store.vehicleLabel(S.fuelAdd, vehicleId),
+      files: [
+        ActionFile(
+          kind: ActionFile.receipt,
+          name: receipt.name,
+          contentType: receipt.contentType,
+          bytes: receipt.bytes,
+        ),
+      ],
     ),
-    onApiError: S.fuelLogFailed,
   );
 }

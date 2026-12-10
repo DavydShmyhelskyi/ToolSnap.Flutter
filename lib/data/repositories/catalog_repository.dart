@@ -2,8 +2,8 @@ import '../../config/strings.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../models/tool_models.dart';
-import '../services/api_client.dart';
-import 'guard.dart';
+import '../sync/local_store.dart';
+import '../sync/sections.dart';
 
 /// Довідники для підписів: типи, бренди, моделі.
 class Catalog {
@@ -54,29 +54,20 @@ class Catalog {
   }
 }
 
-/// Довідники змінюються рідко, тому вантажимо їх один раз на сесію.
+/// Довідники з локальної бази.
 class CatalogRepository {
-  CatalogRepository({required this._api});
+  CatalogRepository({required this._store});
 
-  final ApiClient _api;
-  Catalog? _cache;
+  final LocalStore _store;
 
-  Future<Result<Catalog>> load() async {
-    if (_cache case final cached?) return Ok(cached);
-    return guard(() async {
-      final (types, brands, models) = await (
-        _api.get('tool-types'),
-        _api.get('brands'),
-        _api.get('models'),
-      ).wait;
-      return _cache = Catalog(
-        toolTypes: parseList(types, TitledItem.fromJson),
-        brands: parseList(brands, TitledItem.fromJson),
-        models: parseList(models, ToolModel.fromJson),
-      );
-    });
-  }
-
-  /// Після виходу інший користувач може належати іншій компанії.
-  void clear() => _cache = null;
+  Future<Result<Catalog>> load() => _store.read(
+    () => Catalog(
+      toolTypes: parseList(
+        _store.section(Sections.toolTypes),
+        TitledItem.fromJson,
+      ),
+      brands: parseList(_store.section(Sections.brands), TitledItem.fromJson),
+      models: parseList(_store.section(Sections.models), ToolModel.fromJson),
+    ),
+  );
 }

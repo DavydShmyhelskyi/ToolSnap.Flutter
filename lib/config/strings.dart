@@ -1,4 +1,5 @@
 import '../data/models/vehicle_models.dart';
+import '../utils/json.dart' show formatNumber;
 
 /// Усі рядки інтерфейсу. Мова застосунку одна — українська.
 abstract final class S {
@@ -19,12 +20,34 @@ abstract final class S {
   static const password = 'Пароль';
   static const signIn = 'Увійти';
   static const signInWithBiometrics = 'Увійти за біометрією';
-  static const forgotPin = 'Забули PIN? Увійти поштою';
+  static const forgotPin = 'Забули PIN? Увійти паролем';
   static const emailRequired = 'Вкажіть електронну пошту';
+  static const loginField = 'Пошта, телефон або логін';
+  static const loginRequired = 'Вкажіть пошту, телефон або логін';
   static const passwordRequired = 'Вкажіть пароль';
-  static const loginWrongCredentials = 'Невірна пошта або пароль.';
+  static const loginWrongCredentials = 'Невірний логін або пароль.';
   static const loginFailed = 'Не вдалося увійти. Спробуйте ще раз.';
   static String welcomeBack(String name) => 'З поверненням, $name!';
+
+  // Реєстрація замовника та тимчасовий пароль
+  static const registerCompany = 'Зареєструвати компанію';
+  static const registerTitle = 'Реєстрація замовника';
+  static const registerHint =
+      'Буде створено окрему компанію. Працівникам реєструватися не треба: '
+      'логін і пароль їм видає замовник.';
+  static const registerAction = 'Зареєструватися';
+  static const registerEmailTaken = 'Така пошта вже зареєстрована.';
+  static const registerFailed =
+      'Не вдалося зареєструватися. Перевірте дані та спробуйте ще раз.';
+  static const fullName = 'Ім\'я та прізвище';
+  static const companyName = 'Назва компанії (необов\'язково)';
+  static const repeatPassword = 'Повторіть пароль';
+  static const temporaryPasswordTitle = 'Новий пароль';
+  static const temporaryPasswordHint =
+      'Ви увійшли з тимчасовим паролем. Задайте власний, щоб продовжити.';
+  static const temporaryPassword = 'Тимчасовий пароль';
+  static const passwordSameAsTemporary = 'Придумайте інший пароль';
+  static const savePassword = 'Зберегти пароль';
 
   // Швидкий вхід (PIN)
   static const quickLogin = 'Швидкий вхід';
@@ -206,7 +229,13 @@ abstract final class S {
 
   // Карта
   static const menuMap = 'Карта';
-  static const mapSearchHint = 'Пошук локації';
+  static const mapSearchHint = 'Локація або адреса';
+  static const mapSearchAddress = 'Шукати за адресою';
+  static const mapNoLocationMatch =
+      'Серед локацій немає. Натисніть пошук, щоб знайти за адресою.';
+  static const mapAddressNotFound =
+      'Адресу не знайдено. Уточніть місто або вулицю.';
+  static const mapAddressFailed = 'Не вдалося знайти адресу. Спробуйте ще раз.';
   static const mapClearSearch = 'Очистити пошук';
   static const mapList = 'Список локацій';
   static const mapMyPosition = 'Моє місце';
@@ -324,8 +353,191 @@ abstract final class S {
   static String reminderBody(String tool, String due) =>
       '$tool: повернути до $due.';
 
+  // Синхронізація та черга дій
+  static const menuQueue = 'Черга дій';
+  static const queueEmpty = 'Усі дії відправлено.';
+  static const queuePending = 'Чекають на відправлення';
+  static const queueFailed = 'Не пройшли';
+  static const queueSync = 'Синхронізувати';
+  static const queueDismiss = 'Прибрати';
+  static String queueSyncedAt(String date) => 'Оновлено $date';
+  static String bannerPending(int count) => 'Не відправлено дій: $count';
+  static String bannerFailed(int count) => 'Не пройшли дії: $count';
+  static const bannerOffline = 'Немає зв\'язку. Показано збережені дані.';
+  static String bannerSession(String date) =>
+      'Сесія діє до $date. Підтвердьте особу й підключіться до інтернету.';
+  static const bannerConfirmIdentity = 'Підтвердити';
+  static const sessionReminderTitle = 'Підтвердьте вхід у ToolSnap';
+  static String sessionReminderBody(String date) =>
+      'Сесія закінчиться $date. Відкрийте застосунок з інтернетом.';
+  static const logoutPendingTitle = 'Є невідправлені дії';
+  static String logoutPendingText(int count) =>
+      'Дій у черзі: $count. Вони залишаться на телефоні й відправляться '
+      'після вашого наступного входу.';
+  static const actionTake = 'Взяти';
+  static const actionReturn = 'Повернути';
+  static const actionTransfer = 'Передати';
+  static const actionReceipt = 'Квитанція про відшкодування';
+  static String actionOn(String action, String item) => '$action: $item';
+  static const chooseManually = 'Обрати вручну';
+  static const manualItem = 'Інструмент';
+  static const manualHint =
+      'Без розпізнавання: оберіть тип і конкретний інструмент.';
+  static const addAnotherTool = 'Додати ще інструмент';
+
+  // Демо, підписка, оплата
+  static const menuSubscription = 'Підписка';
+  static const menuTour = 'Інструктаж';
+  static const demoBanner =
+      'Демо-режим: приклади даних, усе лише на цьому телефоні.';
+  static const demoPay = 'Оплатити';
+  static const demoPayHint = 'Після оплати з\'являться ваші справжні дані.';
+  static const subscriptionTitle = 'Підписка';
+  static const subscriptionDemo =
+      'Ви користуєтесь демо: приклади даних лише на телефоні. Оплатіть '
+      'підписку, щоб вести справжній облік, додавати працівників і '
+      'відкрити панель адміністратора.';
+  static String subscriptionActive(String date) => 'Оплачено до $date.';
+  static String subscriptionGrace(String date) =>
+      'Період закінчився. Ще до $date усе працює повністю, потім доступ '
+      'буде обмежено.';
+  static const subscriptionRestricted =
+      'Доступ обмежено: можна переглядати дані й повертати інструмент. '
+      'Нові видачі, передачі та зміни в панелі — після оплати. Ваші дані '
+      'збережено.';
+  static const subscriptionWorkerHint =
+      'Підписку оплачує замовник. Зверніться до нього.';
+  static String planName(String period) => switch (period) {
+    'month' => 'Місяць',
+    'quarter' => 'Квартал',
+    'year' => 'Рік',
+    _ => period,
+  };
+  static String planPrice(num price, String currency) =>
+      '${formatNumber(price)} $currency';
+  static const pay = 'Оплатити';
+  static const paymentFailed =
+      'Оплата не пройшла або недоступна. Гроші не списано.';
+  static const paymentDone = 'Оплачено';
+  static const paymentDoneTitle = 'Дякуємо, підписку оплачено';
+  static const adminPanel = 'Панель адміністратора';
+  // Вхід у панель
+  static const menuAdminLogin = 'Вхід у панель';
+  static const adminLoginIntro =
+      'Панель показує код. Введіть його тут, перевірте, звідки запит, і '
+      'підтвердіть: панель відкриється сама.';
+  static const adminLoginCode = 'Код із панелі';
+  static const adminLoginCodeHint = 'Код складається з шести цифр.';
+  static const adminLoginFind = 'Знайти запит';
+  static const adminLoginRequest = 'Хтось просить вхід у панель';
+  static String adminLoginBrowser(String browser) => 'Браузер: $browser';
+  static String adminLoginWhen(String date) => 'Запит надіслано: $date';
+  static const adminLoginWarning =
+      'Підтверджуйте, лише якщо це ви щойно відкрили панель.';
+  static const adminLoginApprove = 'Підтвердити вхід';
+  static const adminLoginDeny = 'Відхилити';
+  static const adminLoginApproved =
+      'Вхід підтверджено. Панель відкриється сама.';
+  static const adminLoginDenied = 'Вхід відхилено.';
+  static const adminLoginNotFound =
+      'Такого коду немає або він уже прострочений (код діє дві хвилини).';
+  static const adminLoginPayFirst =
+      'Панель відкривається після оплати підписки.';
+  static const adminLoginForbidden =
+      'Підтверджувати вхід може лише замовник чи адміністратор.';
+  static const adminLoginTooMany =
+      'Забагато спроб. Спробуйте за кілька хвилин.';
+
+  static const adminPanelHow =
+      'Відкрийте цю адресу в браузері на комп\'ютері й натисніть «Увійти '
+      'через застосунок». Тут, у меню «Вхід у панель», введіть код з екрана й '
+      'підтвердіть. У розділі «Люди» додавайте працівників: вони отримають '
+      'логін і тимчасовий пароль.';
+  static const adminPanelNoUrl =
+      'Адресу панелі повідомить той, хто налаштував сервер.';
+  static String bannerSubscriptionEnds(int days) => days <= 0
+      ? 'Підписка закінчується сьогодні. Продовжіть її.'
+      : 'Підписка закінчується через $days дн. Продовжіть її.';
+  static String bannerGrace(String date) =>
+      'Підписка закінчилась. Усе працює до $date, далі доступ буде обмежено.';
+  static const bannerRestricted =
+      'Доступ обмежено: перегляд і повернення. Оплатіть, щоб продовжити.';
+  static const bannerRestrictedWorker =
+      'Доступ обмежено: перегляд і повернення. Підписку оплачує замовник.';
+  static const restrictedHint =
+      'Нові видачі й передачі недоступні, доки не оплачено підписку.';
+
+  // Піктограма застосунку
+  static const appIconTitle = 'Піктограма застосунку';
+  static const appIconIntro =
+      'Оберіть вигляд піктограми на екрані телефона. Вибір зберігається на '
+      'телефоні, інтернет не потрібен.';
+  static const appIconWarning =
+      'Лаунчер може оновити піктограму із затримкою, а застосунок на мить '
+      'закритися. Якщо піктограма не змінилась, зачекайте або перезапустіть '
+      'головний екран.';
+  static const appIconConfirmTitle = 'Змінити піктограму?';
+  static const appIconApply = 'Змінити';
+  static const appIconChanged = 'Піктограму змінено';
+  static const appIconFailed = 'Не вдалося змінити піктограму';
+  static const appIconUnsupported =
+      'На цьому пристрої вибір піктограми недоступний.';
+  static String appIconName(String variant) => switch (variant) {
+    'dark' => 'Темна',
+    'light' => 'Світла',
+    'mono' => 'Одноколірна',
+    _ => 'Основна',
+  };
+
+  // Інструктаж
+  static const tourTitle = 'Як користуватись ToolSnap';
+  static const tourSkip = 'Пропустити';
+  static const tourNext = 'Далі';
+  static const tourDone = 'Зрозуміло';
+  static const tourSteps = <(String, String)>[
+    (
+      'Це демо',
+      'Ви бачите приклади: інструменти, транспорт, борги. Усе, що ви тут '
+          'робите, лишається на телефоні й нікуди не надсилається.',
+    ),
+    (
+      'Взяти інструмент',
+      'Натисніть «Взяти інструмент», сфотографуйте його. Застосунок '
+          'розпізнає тип і модель, а ви оберете конкретний екземпляр і за '
+          'потреби термін повернення. У демо розпізнавання — готовий приклад.',
+    ),
+    (
+      'Повернути інструмент',
+      'Натисніть «Повернути інструмент» і сфотографуйте. Якщо інструмент '
+          'пошкоджено, увімкніть позначку й опишіть, що сталося — рішення '
+          'ухвалить адміністратор.',
+    ),
+    (
+      'Передати колезі',
+      'Відкрийте «Мої інструменти», оберіть інструмент і «Передати». Колега '
+          'побачить запит у «Передачах» і прийме його або відхилить.',
+    ),
+    (
+      'Транспорт і заправки',
+      'У «Транспорті» беріть техніку за номером, повертайте її та вносьте '
+          'заправки з фото чека.',
+    ),
+    (
+      'Без інтернету',
+      'Усе, що ви робите без зв\'язку, зберігається й відправляється, щойно '
+          'інтернет з\'явиться. Подивитись або прибрати невдалі дії можна в '
+          '«Черзі дій».',
+    ),
+    (
+      'Далі — справжній облік',
+      'Коли будете готові, оплатіть підписку в розділі «Підписка». Демо '
+          'зміниться вашими даними, а в профілі з\'явиться адреса панелі '
+          'адміністратора. Цей інструктаж можна відкрити знову в меню.',
+    ),
+  ];
+
   static String roleTitle(String role) => switch (role) {
-    'owner' => 'Власник',
+    'owner' => 'Замовник',
     'admin' => 'Адміністратор',
     'worker' => 'Працівник',
     _ => role,

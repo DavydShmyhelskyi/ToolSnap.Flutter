@@ -62,9 +62,6 @@ class ConfirmViewModel extends ChangeNotifier {
 
   String? error;
 
-  /// Зауваження після успішного збереження (наприклад, фото не надіслалось).
-  String? notice;
-
   Catalog? _catalog;
   Catalog? get catalog => _catalog;
 
@@ -105,10 +102,25 @@ class ConfirmViewModel extends ChangeNotifier {
 
     final catalog = _catalog;
     if (catalog != null && error == null) {
-      items = [for (final d in result.detections) _preselect(d, catalog)];
+      items = result.manual
+          ? [ConfirmItem(_manual)]
+          : [for (final d in result.detections) _preselect(d, catalog)];
       await Future.wait(items.map(_refreshTools));
     }
     _loading = false;
+    _notify();
+  }
+
+  static const _manual = Detection(
+    toolType: '',
+    confidence: 0,
+    redFlagged: false,
+  );
+
+  /// Ще один інструмент при ручному виборі.
+  void addItem() {
+    items.add(ConfirmItem(_manual));
+    error = null;
     _notify();
   }
 
@@ -246,7 +258,8 @@ class ConfirmViewModel extends ChangeNotifier {
     _notify();
   }
 
-  /// Зберігає вибір. Повертає `true`, якщо все записано на сервері.
+  /// Зберігає вибір у чергу й пробує відправити. Повертає `true`, якщо все
+  /// прийнято або чекає на мережу.
   Future<bool> confirm() async {
     final userId = _auth.user?.id;
     if (userId == null || items.isEmpty) return false;
@@ -266,68 +279,57 @@ class ConfirmViewModel extends ChangeNotifier {
     error = null;
     _notify();
 
-    final saved = await _detection.saveDetectedTools([
-      for (final item in items)
-        DetectedToolRequest(
-          photoSessionId: result.session.id,
-          toolTypeId: item.type!.id,
-          brandId: item.brand?.id,
-          modelId: item.model?.id,
-          serialNumber: item.tool?.serialNumber,
-          confidence: item.detection.confidence,
-          redFlagged: item.detection.redFlagged,
-        ),
-    ]);
-
-    final Result<void> outcome;
-    switch (saved) {
-      case Err(:final message):
-        outcome = Err(message);
-      case Ok(value: final detectedIds) when isTake:
-        outcome = await _detection.take([
-          for (final (index, item) in items.indexed)
-            TakeRequest(
-              takenDetectedToolId: detectedIds[index],
-              toolId: item.tool!.id,
-              userId: userId,
-              locationId: result.location.id,
-              dueAt: item.hasDeadline ? item.deadline : null,
-            ),
-        ]);
-      case Ok(value: final detectedIds):
-        outcome = await _returnAll(detectedIds);
+    final accepted = <ConfirmItem>[];
+    String? rejection;
+    for (final (index, item) in items.indexed) {
+      // Знімки без сесії їдуть один раз — із першою дією.
+      final photos = result.manual && index == 0
+          ? result.photos
+          : const <PickedPhoto>[];
+      final confidence = result.manual ? null : item.detection.confidence;
+      final outcome = isTake
+          ? await _detection.take(
+              TakeRequest(
+                toolId: item.tool!.id,
+                locationId: result.location.id,
+                dueAt: item.hasDeadline ? item.deadline : null,
+                photoSessionId: result.session?.id,
+                latitude: result.latitude,
+                longitude: result.longitude,
+                confidence: confidence,
+                redFlagged: item.detection.redFlagged,
+                photos: photos,
+              ),
+            )
+          : await _detection.returnTool(
+              ReturnRequest(
+                toolId: item.tool!.id,
+                locationId: result.location.id,
+                damageNote: item.damaged ? item.damageNote.trim() : null,
+                damagePhoto: item.damaged ? item.damagePhoto : null,
+                photoSessionId: result.session?.id,
+                latitude: result.latitude,
+                longitude: result.longitude,
+                confidence: confidence,
+                redFlagged: item.detection.redFlagged,
+                photos: photos,
+              ),
+            );
+      if (outcome case Err(:final message)) {
+        rejection = message;
+      } else {
+        accepted.add(item);
+      }
     }
 
     _saving = false;
-    if (outcome case Err(:final message)) error = message;
-    _notify();
-    return outcome is Ok;
-  }
-
-  /// Повертає все одним пакетом, потім досилає фото пошкоджень.
-  /// Невдале фото повернення не скасовує — лише лишає зауваження.
-  Future<Result<void>> _returnAll(List<String> detectedIds) async {
-    final returned = await _detection.returnTools([
-      for (final (index, item) in items.indexed)
-        ReturnRequest(
-          toolAssignmentId: _active[item.tool!.id]!.id,
-          locationId: result.location.id,
-          returnedDetectedToolId: detectedIds[index],
-          damageNote: item.damaged ? item.damageNote.trim() : null,
-        ),
-    ]);
-    if (returned is Err) return returned;
-
-    for (final item in items) {
-      final photo = item.damagePhoto;
-      if (!item.damaged || photo == null) continue;
-      final sent = await _detection.uploadDamagePhoto(
-        _active[item.tool!.id]!.id,
-        photo,
-      );
-      if (sent case Err(:final message)) notice = message;
+    // Прийняте прибираємо, щоб повторне підтвердження його не дублювало.
+    if (rejection != null) {
+      error = rejection;
+      items.removeWhere(accepted.contains);
     }
-    return const Ok(null);
+    _notify();
+    return rejection == null;
   }
 
   bool _fail(String message) {

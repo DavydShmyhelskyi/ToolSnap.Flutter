@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/transfer_models.dart';
 import '../../data/models/vehicle_models.dart';
@@ -10,6 +11,7 @@ import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/app_drawer.dart';
+import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'vehicles_view_model.dart';
@@ -114,91 +116,103 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         ),
         drawer: const AppDrawer(),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => _open(Routes.vehicleSearch),
+          onPressed: context.watch<SubscriptionRepository>().canCreate
+              ? () => _open(Routes.vehicleSearch)
+              : null,
           icon: const Icon(Icons.search),
           label: const Text(S.vehicleTake),
         ),
-        body: ListenableBuilder(
-          listenable: _viewModel,
-          builder: (context, _) {
-            final vm = _viewModel;
-            Widget tab(List<Widget> children) => AsyncBody(
-              loading: vm.loading,
-              error: vm.error,
-              onRefresh: vm.load,
-              child: ListView(
-                // Нижній відступ, щоб кнопка «Взяти» не закривала картки.
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                children: children,
-              ),
-            );
+        body: ReloadOnSync(
+          onChanged: _viewModel.load,
+          child: ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) {
+              final vm = _viewModel;
+              final canCreate = context
+                  .watch<SubscriptionRepository>()
+                  .canCreate;
+              Widget tab(List<Widget> children) => AsyncBody(
+                loading: vm.loading,
+                error: vm.error,
+                onRefresh: vm.load,
+                child: ListView(
+                  // Нижній відступ, щоб кнопка «Взяти» не закривала картки.
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                  children: children,
+                ),
+              );
 
-            return TabBarView(
-              children: [
-                tab([
-                  if (vm.mine.isEmpty) const EmptyListMessage(S.noVehicles),
-                  for (final item in vm.mine)
-                    _VehicleCard(
-                      item: item,
-                      enabled: !vm.busy,
-                      onReturn: () => _return(item),
-                      onTransfer: () => _transfer(item),
-                      onFuel: () => _open(Routes.fuelLog, extra: item),
+              return TabBarView(
+                children: [
+                  tab([
+                    if (vm.mine.isEmpty) const EmptyListMessage(S.noVehicles),
+                    for (final item in vm.mine)
+                      _VehicleCard(
+                        item: item,
+                        enabled: !vm.busy,
+                        canTransfer: canCreate,
+                        onReturn: () => _return(item),
+                        onTransfer: () => _transfer(item),
+                        onFuel: () => _open(Routes.fuelLog, extra: item),
+                      ),
+                  ]),
+                  tab([
+                    Text(
+                      S.incoming,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                ]),
-                tab([
-                  Text(
-                    S.incoming,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  if (vm.incoming.isEmpty) const EmptyListMessage(S.noIncoming),
-                  for (final item in vm.incoming)
-                    _TransferCard(
-                      item: item,
-                      userLine: S.fromUser(item.otherUserName),
-                      actions: [
-                        TextButton(
-                          onPressed: vm.busy
-                              ? null
-                              : () => _run(() => vm.reject(item)),
-                          child: const Text(S.reject),
-                        ),
-                        FilledButton.tonal(
-                          onPressed: vm.busy
-                              ? null
-                              : () => _run(() => vm.accept(item)),
-                          child: const Text(S.accept),
-                        ),
-                      ],
-                    ),
-                  const SizedBox(height: 16),
-                  Text(
-                    S.outgoing,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  if (vm.outgoing.isEmpty) const EmptyListMessage(S.noOutgoing),
-                  for (final item in vm.outgoing)
-                    _TransferCard(
-                      item: item,
-                      userLine: S.toUser(item.otherUserName),
-                      actions: [
-                        if (item.transfer.status == TransferStatus.pending)
+                    if (vm.incoming.isEmpty)
+                      const EmptyListMessage(S.noIncoming),
+                    for (final item in vm.incoming)
+                      _TransferCard(
+                        item: item,
+                        userLine: S.fromUser(item.otherUserName),
+                        actions: [
                           TextButton(
                             onPressed: vm.busy
                                 ? null
-                                : () => _run(() => vm.cancel(item)),
-                            child: const Text(S.cancelTransfer),
+                                : () => _run(() => vm.reject(item)),
+                            child: const Text(S.reject),
                           ),
-                      ],
+                          FilledButton.tonal(
+                            onPressed: vm.busy || !canCreate
+                                ? null
+                                : () => _run(() => vm.accept(item)),
+                            child: const Text(S.accept),
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 16),
+                    Text(
+                      S.outgoing,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                ]),
-                tab([
-                  if (vm.fuelLogs.isEmpty) const EmptyListMessage(S.noFuelLogs),
-                  for (final item in vm.fuelLogs) _FuelLogTile(item: item),
-                ]),
-              ],
-            );
-          },
+                    if (vm.outgoing.isEmpty)
+                      const EmptyListMessage(S.noOutgoing),
+                    for (final item in vm.outgoing)
+                      _TransferCard(
+                        item: item,
+                        userLine: S.toUser(item.otherUserName),
+                        actions: [
+                          if (item.transfer.status == TransferStatus.pending)
+                            TextButton(
+                              onPressed: vm.busy
+                                  ? null
+                                  : () => _run(() => vm.cancel(item)),
+                              child: const Text(S.cancelTransfer),
+                            ),
+                        ],
+                      ),
+                  ]),
+                  tab([
+                    if (vm.fuelLogs.isEmpty)
+                      const EmptyListMessage(S.noFuelLogs),
+                    for (final item in vm.fuelLogs) _FuelLogTile(item: item),
+                  ]),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -209,6 +223,7 @@ class _VehicleCard extends StatelessWidget {
   const _VehicleCard({
     required this.item,
     required this.enabled,
+    required this.canTransfer,
     required this.onReturn,
     required this.onTransfer,
     required this.onFuel,
@@ -216,6 +231,7 @@ class _VehicleCard extends StatelessWidget {
 
   final MyVehicleItem item;
   final bool enabled;
+  final bool canTransfer;
   final VoidCallback onReturn;
   final VoidCallback onTransfer;
   final VoidCallback onFuel;
@@ -273,7 +289,7 @@ class _VehicleCard extends StatelessWidget {
                   label: const Text(S.fuelAdd),
                 ),
                 TextButton.icon(
-                  onPressed: enabled ? onTransfer : null,
+                  onPressed: enabled && canTransfer ? onTransfer : null,
                   icon: const Icon(Icons.swap_horiz),
                   label: const Text(S.transferTool),
                 ),

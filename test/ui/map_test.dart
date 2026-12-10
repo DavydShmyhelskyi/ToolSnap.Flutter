@@ -2,10 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:toolsnap_mobile/data/services/device_services.dart';
+import 'package:toolsnap_mobile/data/services/geocoding_service.dart';
 import 'package:toolsnap_mobile/ui/map/map_screen.dart';
 import 'package:toolsnap_mobile/ui/map/map_view_model.dart';
 
@@ -15,6 +18,10 @@ void main() {
   late FakeServer server;
   late FakeGeolocationService geolocation;
 
+  /// Запити пошуку адрес і відповідь на них.
+  final addressQueries = <Uri>[];
+  var addressResponse = http.Response('[]', 200);
+
   /// Запускає застосунок із сесією Олени й відкриває карту.
   Future<void> openMap(WidgetTester tester) async {
     await pumpApp(
@@ -22,6 +29,12 @@ void main() {
       server: server,
       biometrics: FakeBiometricService(),
       geolocation: geolocation,
+      geocoding: GeocodingService(
+        client: MockClient((request) async {
+          addressQueries.add(request.url);
+          return addressResponse;
+        }),
+      ),
     );
     await openFromDrawer(tester, S.menuMap);
   }
@@ -37,15 +50,17 @@ void main() {
     server = FakeServer();
     // Користувач стоїть на «Головному складі».
     geolocation = FakeGeolocationService();
+    addressQueries.clear();
+    addressResponse = http.Response('[]', 200);
   });
 
   test('відстань: гаверсинус і зрозумілий формат', () {
     const kyiv = (latitude: 50.4501, longitude: 30.5234);
     const lviv = (latitude: 49.8397, longitude: 24.0297);
 
-    expect(MapViewModel.distanceMeters(kyiv, kyiv), 0);
+    expect(distanceMeters(kyiv, kyiv), 0);
     // Київ — Львів по прямій ≈ 468 км.
-    expect(MapViewModel.distanceMeters(kyiv, lviv) / 1000, closeTo(468, 5));
+    expect(distanceMeters(kyiv, lviv) / 1000, closeTo(468, 5));
     expect(formatDistance(42.4), '42 м');
     expect(formatDistance(3449), '3.4 км');
   });
@@ -95,11 +110,67 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'немає такої');
     await tester.pumpAndSettle();
-    expect(find.text(S.mapNothingFound), findsOneWidget);
+    // Це ще не пошук адреси — підказуємо, як його запустити.
+    expect(find.text(S.mapNoLocationMatch), findsOneWidget);
 
     await tester.tap(find.byTooltip(S.mapClearSearch));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('location-loc-1')), findsOneWidget);
+  });
+
+  testWidgets('адреса: пошук лише за дією, вибір ставить позначку', (
+    tester,
+  ) async {
+    addressResponse = http.Response.bytes(
+      utf8.encode(
+        jsonEncode([
+          {
+            'display_name': 'Хрещатик, 22, Київ',
+            'lat': '50.4505',
+            'lon': '30.5238',
+          },
+        ]),
+      ),
+      200,
+    );
+    await openMap(tester);
+
+    await tester.enterText(find.byType(TextField), 'Хрещатик 22');
+    await tester.pumpAndSettle();
+    expect(addressQueries, isEmpty);
+
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(addressQueries.single.queryParameters['q'], 'Хрещатик 22');
+
+    await tester.tap(find.text('Хрещатик, 22, Київ'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.place), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Хрещатик, 22, Київ'), findsOneWidget);
+    // Фільтр скинуто: локації компанії знову на карті.
+    expect(find.byKey(const ValueKey('location-loc-1')), findsOneWidget);
+
+    await tester.tap(find.byTooltip(S.mapCloseCard));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.place), findsNothing);
+  });
+
+  testWidgets('адреса: нічого не знайдено та помилка сервісу', (tester) async {
+    await openMap(tester);
+
+    await tester.enterText(find.byType(TextField), 'немає такої');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(S.mapSearchAddress));
+    await tester.pumpAndSettle();
+    expect(find.text(S.mapAddressNotFound), findsOneWidget);
+
+    ScaffoldMessenger.of(tester.element(find.byType(TextField)))
+        .removeCurrentSnackBar();
+    addressResponse = http.Response('', 429);
+    await tester.tap(find.byTooltip(S.mapSearchAddress));
+    await tester.pumpAndSettle();
+    expect(find.text(S.mapAddressFailed), findsOneWidget);
   });
 
   testWidgets('без дозволу на геолокацію карта працює, але без відстаней', (

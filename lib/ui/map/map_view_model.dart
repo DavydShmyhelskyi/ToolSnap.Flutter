@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 
 import '../../config/strings.dart';
@@ -9,10 +7,11 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/location_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../data/services/device_services.dart';
+import '../../data/services/geocoding_service.dart';
+import '../../utils/geo.dart';
 import '../../utils/result.dart';
 
-/// Точка на карті в градусах.
-typedef GeoPoint = ({double latitude, double longitude});
+export '../../utils/geo.dart' show GeoPoint, distanceMeters;
 
 /// Локація компанії разом з відстанню від користувача (якщо місце відоме).
 class LocationItem {
@@ -35,6 +34,7 @@ class MapViewModel extends ChangeNotifier {
     required this._locations,
     required this._users,
     required this._geolocation,
+    required this._geocoding,
   });
 
   /// Центр карти, доки невідомо ні місця користувача, ні локацій (Київ).
@@ -44,6 +44,7 @@ class MapViewModel extends ChangeNotifier {
   final LocationRepository _locations;
   final UserRepository _users;
   final GeolocationService _geolocation;
+  final GeocodingService _geocoding;
 
   bool _loading = true;
   bool get loading => _loading;
@@ -68,6 +69,13 @@ class MapViewModel extends ChangeNotifier {
 
   Location? _selected;
   Location? get selected => _selected;
+
+  /// Місце, знайдене за адресою й показане на карті.
+  Place? _place;
+  Place? get place => _place;
+
+  bool _searchingAddress = false;
+  bool get searchingAddress => _searchingAddress;
 
   bool _disposed = false;
 
@@ -113,7 +121,12 @@ class MapViewModel extends ChangeNotifier {
   Future<void> load() async {
     _loading = true;
     _notify();
+    await reload();
+    await locate();
+  }
 
+  /// Перечитує дані, не чіпаючи власне місце.
+  Future<void> reload() async {
     final (locations, users, counts) = await (
       _locations.all(),
       _users.all(),
@@ -145,8 +158,6 @@ class MapViewModel extends ChangeNotifier {
     };
     _loading = false;
     _notify();
-
-    await locate();
   }
 
   /// Визначає власне місце. Відмова в дозволі карту не ламає —
@@ -178,16 +189,29 @@ class MapViewModel extends ChangeNotifier {
     _notify();
   }
 
-  /// Відстань між двома точками за формулою гаверсинуса, у метрах.
-  static double distanceMeters(GeoPoint a, GeoPoint b) {
-    const earthRadius = 6371000.0;
-    double rad(double degrees) => degrees * pi / 180;
-    final dLat = rad(b.latitude - a.latitude);
-    final dLon = rad(b.longitude - a.longitude);
-    final h =
-        pow(sin(dLat / 2), 2) +
-        cos(rad(a.latitude)) * cos(rad(b.latitude)) * pow(sin(dLon / 2), 2);
-    return 2 * earthRadius * asin(sqrt(h));
+  /// Шукає введений текст як адресу: спершу поблизу користувача.
+  Future<Result<List<Place>>> searchAddress() async {
+    _searchingAddress = true;
+    _notify();
+    final near = initialCenter;
+    final result = await _geocoding.search(
+      _query.trim(),
+      latitude: near.latitude,
+      longitude: near.longitude,
+    );
+    _searchingAddress = false;
+    _notify();
+    return result;
+  }
+
+  /// Показує знайдене місце; фільтр локацій скидається, щоб вони не зникли.
+  void showPlace(Place? place) {
+    _place = place;
+    if (place != null) {
+      _query = '';
+      _selected = null;
+    }
+    _notify();
   }
 
   void _notify() {

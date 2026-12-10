@@ -52,6 +52,9 @@ dependencies:
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
   file_selector: ^1.1.0
+  sqlite3: ^3.9.3
+  path_provider: ^2.1.6
+  connectivity_plus: ^7.3.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -89,6 +92,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Попередній перегляд варіантів піктограми застосунку.
+  assets:
+    - assets/icon/variants/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
@@ -119,3 +126,9 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Локальна база шифрується: SQLite3 Multiple Ciphers замість звичайного SQLite.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

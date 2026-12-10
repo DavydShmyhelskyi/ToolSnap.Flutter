@@ -1,39 +1,89 @@
 import 'package:http_parser/http_parser.dart';
 
 import '../../config/strings.dart';
+import '../../utils/geo.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
+import '../demo/demo_data.dart';
 import '../models/detection_models.dart';
 import '../models/tool_models.dart';
 import '../services/api_client.dart';
+import '../sync/labels.dart';
+import '../sync/local_store.dart';
+import '../sync/pending_action.dart';
+import '../sync/sections.dart';
+import '../sync/sync_service.dart';
 import 'guard.dart';
 
 /// Ланцюжок «фото → розпізнавання → підтвердження → взяти / повернути».
-/// Ті самі ендпоінти й той самий порядок, що в MAUI-версії.
+/// Мережа потрібна лише для розпізнавання; решта працює без неї.
 class DetectionRepository {
-  DetectionRepository({required this._api});
+  DetectionRepository({
+    required this._api,
+    required this._store,
+    required this._sync,
+  });
+
+  /// Локація вважається «поруч» у такому радіусі — як на сервері.
+  static const nearbyMeters = 50.0;
 
   final ApiClient _api;
+  final LocalStore _store;
+  final SyncService _sync;
 
-  /// Найближча локація в радіусі 50 м. Сервер відповідає 404, якщо її немає.
+  /// Локації демо-пісочниці.
+  Future<List<Location>> demoLocations() async =>
+      parseList(_store.section(Sections.locations), Location.fromJson);
+
+  /// Найближча активна локація в радіусі 50 м — з локальної бази.
   Future<Result<Location>> nearestLocation(
     double latitude,
     double longitude,
   ) async {
-    try {
-      final json = await _api.get(
-        'locations/nearest?latitude=$latitude&longitude=$longitude',
-      );
-      return Ok(Location.fromJson(json as Map<String, Object?>));
-    } on ApiException catch (e) {
-      return Err(e.statusCode == 404 ? S.noLocationNearby : S.requestFailed);
-    } on Exception {
-      return const Err(S.noConnection);
+    final result = await _store.read(
+      () => parseList(_store.section(Sections.locations), Location.fromJson),
+    );
+    switch (result) {
+      case Err(:final message):
+        return Err(message);
+      case Ok(:final value):
+        double distance(Location l) => distanceMeters(
+          (latitude: latitude, longitude: longitude),
+          (latitude: l.latitude, longitude: l.longitude),
+        );
+        Location? best;
+        for (final location in value.where((l) => l.isActive)) {
+          if (distance(location) <= nearbyMeters &&
+              (best == null || distance(location) < distance(best))) {
+            best = location;
+          }
+        }
+        return best == null ? const Err(S.noLocationNearby) : Ok(best);
     }
   }
 
   /// Створює фотосесію для дії [mode] у точці з цими координатами.
+  bool get demo => _store.demo;
+
   Future<Result<PhotoSession>> startSession(
+    CaptureMode mode,
+    double latitude,
+    double longitude,
+  ) async {
+    if (demo) {
+      return Ok(
+        PhotoSession(
+          id: 'demo-session',
+          latitude: latitude,
+          longitude: longitude,
+          actionTypeId: 'demo-action',
+        ),
+      );
+    }
+    return _startOnServer(mode, latitude, longitude);
+  }
+
+  Future<Result<PhotoSession>> _startOnServer(
     CaptureMode mode,
     double latitude,
     double longitude,
@@ -53,103 +103,83 @@ class DetectionRepository {
   });
 
   Future<Result<void>> uploadPhoto(String sessionId, PickedPhoto photo) =>
-      guard(
-        () => _api.postFile(
-          'photos-for-detection',
-          fields: {'PhotoSessionId': sessionId},
-          fileField: 'File',
-          fileName: photo.name,
-          bytes: photo.bytes,
-          // Сервер приймає лише JPEG і PNG.
-          contentType: photo.name.toLowerCase().endsWith('.png')
-              ? MediaType('image', 'png')
-              : MediaType('image', 'jpeg'),
-        ),
-        onApiError: S.photoUploadFailed,
-      );
+      demo ? Future.value(const Ok(null)) : _upload(sessionId, photo);
+
+  Future<Result<void>> _upload(String sessionId, PickedPhoto photo) => guard(
+    () => _api.postFile(
+      'photos-for-detection',
+      fields: {'PhotoSessionId': sessionId},
+      fileField: 'File',
+      fileName: photo.name,
+      bytes: photo.bytes,
+      // Сервер приймає лише JPEG і PNG.
+      contentType: MediaType.parse(photo.contentType),
+    ),
+    onApiError: S.photoUploadFailed,
+  );
 
   /// Запускає розпізнавання всіх фото сесії через Gemini (на сервері).
-  Future<Result<List<Detection>>> detect(String sessionId) => guard(() async {
-    final json = await _api.post(
-      'photos-for-detection/detect/$sessionId',
-      timeout: ApiClient.longTimeout,
-    ) as Map<String, Object?>;
-    return parseList(json['detections'], Detection.fromJson);
-  }, onApiError: S.detectionFailed);
+  Future<Result<List<Detection>>> detect(
+    String sessionId, {
+    CaptureMode mode = CaptureMode.take,
+  }) async {
+    if (demo) return Ok(DemoData.detections(mode));
+    return _detectOnServer(sessionId);
+  }
 
-  /// Зберігає підтверджені розпізнавання; повертає їх id у порядку запиту.
-  Future<Result<List<String>>> saveDetectedTools(
-    List<DetectedToolRequest> items,
-  ) => guard(() async {
-    final ids = detectedToolIds(
-      await _api.post(
-        'detected-tools/batch',
-        body: {
-          'items': [for (final item in items) item.toJson()],
-        },
-      ),
-    );
-    // Відповідність «запит ↔ відповідь» тримається на порядку елементів.
-    if (ids.length != items.length) {
-      throw const ApiException(500, 'detected-tools/batch: count mismatch');
-    }
-    return ids;
-  }, onApiError: S.confirmFailed);
+  Future<Result<List<Detection>>> _detectOnServer(String sessionId) =>
+      guard(() async {
+        final json = await _api.post(
+          'photos-for-detection/detect/$sessionId',
+          timeout: ApiClient.longTimeout,
+        ) as Map<String, Object?>;
+        return parseList(json['detections'], Detection.fromJson);
+      }, onApiError: S.detectionFailed);
 
   /// Вільні інструменти, що підходять під тип / бренд / модель.
   Future<Result<List<Tool>>> searchAvailable({
     required String toolTypeId,
     String? brandId,
     String? modelId,
-  }) => guard(() async {
-    final query = [
-      'toolTypeId=$toolTypeId',
-      if (brandId != null) 'brandId=$brandId',
-      if (modelId != null) 'modelId=$modelId',
-    ].join('&');
-    return parseList(
-      await _api.get('tools/search-available?$query'),
-      Tool.fromJson,
-    );
-  });
-
-  Future<Result<void>> take(List<TakeRequest> items) => guard(
-    () => _api.post(
-      'tool-assignments/batch',
-      body: {
-        'items': [for (final item in items) item.toJson()],
-      },
-    ),
-    onApiError: S.confirmFailed,
+  }) => _store.read(
+    () => [
+      for (final r in _store.section(Sections.tools))
+        if (r['holderId'] == null &&
+            r['toolTypeId'] == toolTypeId &&
+            (brandId == null || r['brandId'] == brandId) &&
+            (modelId == null || r['modelId'] == modelId))
+          Tool.fromJson(r),
+    ],
   );
 
-  /// Додає фото до повернення, оформленого як пошкоджене.
-  Future<Result<void>> uploadDamagePhoto(
-    String toolAssignmentId,
-    PickedPhoto photo,
-  ) => guard(
-    () => _api.postFile(
-      'tool-assignments/$toolAssignmentId/damage-photo',
-      fields: const {},
-      fileField: 'File',
-      fileName: photo.name,
-      bytes: photo.bytes,
-      contentType: photo.name.toLowerCase().endsWith('.png')
-          ? MediaType('image', 'png')
-          : MediaType('image', 'jpeg'),
+  /// Взяти інструмент. Фото додаємо лише коли немає сесії розпізнавання.
+  Future<Result<void>> take(TakeRequest item) => _sync.submit(
+    _store.add(
+      ActionType.toolTake,
+      item.toData(),
+      label: _store.toolLabel(S.actionTake, item.toolId),
+      files: [for (final p in item.photos) _file(ActionFile.photo, p)],
     ),
-    onApiError: S.damagePhotoFailed,
   );
 
-  /// Повертає інструменти одним пакетом. Для пошкодженого призначення
-  /// закривається, а матеріальна відповідальність лишається відкритим боргом.
-  Future<Result<void>> returnTools(List<ReturnRequest> items) => guard(
-    () => _api.post(
-      'tool-assignments/batch/return',
-      body: {
-        'items': [for (final item in items) item.toJson()],
-      },
+  /// Повернути інструмент. Для пошкодженого призначення закривається,
+  /// а матеріальна відповідальність лишається відкритим боргом.
+  Future<Result<void>> returnTool(ReturnRequest item) => _sync.submit(
+    _store.add(
+      ActionType.toolReturn,
+      item.toData(),
+      label: _store.toolLabel(S.actionReturn, item.toolId),
+      files: [
+        if (item.damagePhoto case final photo?) _file(ActionFile.damage, photo),
+        for (final p in item.photos) _file(ActionFile.photo, p),
+      ],
     ),
-    onApiError: S.confirmFailed,
+  );
+
+  static ActionFile _file(String kind, PickedPhoto photo) => ActionFile(
+    kind: kind,
+    name: photo.name,
+    contentType: photo.contentType,
+    bytes: photo.bytes,
   );
 }
