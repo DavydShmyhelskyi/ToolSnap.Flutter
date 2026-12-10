@@ -29,6 +29,7 @@ import '../ui/vehicles/fuel_log_screen.dart';
 import '../ui/vehicles/vehicle_search_screen.dart';
 import '../ui/vehicles/vehicles_screen.dart';
 import '../ui/vehicles/vehicles_view_model.dart';
+import '../ui/work_time/work_time_screen.dart';
 import 'routes.dart';
 
 /// Маршрути застосунку. Перенаправлення залежить від стану сесії:
@@ -166,6 +167,10 @@ GoRouter createRouter(AuthRepository auth) => GoRouter(
     GoRoute(
       path: Routes.liability,
       builder: (context, state) => const LiabilityScreen(),
+    ),
+    GoRoute(
+      path: Routes.workTime,
+      builder: (context, state) => const WorkTimeScreen(),
     ),
     GoRoute(
       path: Routes.notifications,

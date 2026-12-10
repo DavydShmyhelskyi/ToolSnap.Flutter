@@ -19,6 +19,10 @@ abstract final class ActionType {
   static const vehicleTransferCancel = 'vehicleTransfer.cancel';
   static const fuelAdd = 'fuel.add';
   static const liabilityClaim = 'liability.claim';
+  static const shiftStart = 'shift.start';
+  static const shiftEnd = 'shift.end';
+  static const breakStart = 'break.start';
+  static const breakEnd = 'break.end';
 }
 
 /// Файл, що їде разом із дією: знімок, фото пошкодження або чек.

@@ -350,7 +350,14 @@ class FakeServer {
     'adminPanelUrl': subscriptionState == 'demo'
         ? null
         : 'https://admin.example.test',
+    'modules': subscriptionState == 'demo' ? const <String>[] : modules,
   };
+
+  /// Увімкнені модулі компанії.
+  List<String> modules = [];
+
+  /// Зміни працівника (модуль «Робочий час»).
+  final List<Map<String, Object?>> workShifts = [];
 
   /// Сесія просто закінчилась: потрібен новий вхід.
   bool expired = false;
@@ -730,6 +737,36 @@ class FakeServer {
           'resolutionNote': null,
           'fileName': data['fileName'],
         };
+      case 'shift.start':
+        if (workShifts.any((s) => s['endedAt'] == null)) {
+          return 'Зміна вже відкрита.';
+        }
+        workShifts.add({
+          'id': 'ws-${workShifts.length + 1}',
+          'userId': meId,
+          'locationId': data['locationId'],
+          'startedAt': action['occurredAt'],
+          'endedAt': null,
+          'breaks': <Map<String, Object?>>[],
+          'workedMinutes': 0,
+          'needsReview': false,
+        });
+      case 'shift.end' || 'break.start' || 'break.end':
+        final open = workShifts.where((s) => s['endedAt'] == null).firstOrNull;
+        if (open == null) return 'Відкритої зміни немає.';
+        final breaks = open['breaks']! as List<Map<String, Object?>>;
+        final at = action['occurredAt'];
+        switch (action['type']) {
+          case 'shift.end':
+            open['endedAt'] = at;
+            for (final b in breaks) {
+              b['endedAt'] ??= at;
+            }
+          case 'break.start':
+            breaks.add({'startedAt': at, 'endedAt': null});
+          case 'break.end':
+            breaks.last['endedAt'] = at;
+        }
     }
     return null;
   }
@@ -836,6 +873,17 @@ class FakeServer {
       'fuelLogs': [
         for (final log in fuelLogs)
           if (log['userId'] == meId) log,
+      ],
+      'workShifts': [
+        for (final shift in workShifts)
+          // Копія: телефон не повинен бачити наступних змін списку перерв.
+          {
+            ...shift,
+            'breaks': [
+              for (final b in shift['breaks']! as List<Object?>)
+                {...b! as Map<String, Object?>},
+            ],
+          },
       ],
     };
   }

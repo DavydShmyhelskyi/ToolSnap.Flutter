@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/work_models.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../data/repositories/transfer_repository.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
@@ -19,6 +21,7 @@ class AppDrawer extends StatelessWidget {
     final pending = context.watch<TransferRepository>().pendingCount;
     final store = context.watch<LocalStore>();
     final queued = store.actions.length;
+    final modules = context.watch<SubscriptionRepository>().modules;
     final isOwner = user?.role == 'owner';
     final current = GoRouterState.of(context).matchedLocation;
     final colors = Theme.of(context).colorScheme;
@@ -75,6 +78,9 @@ class AppDrawer extends StatelessWidget {
             S.menuLiability,
             Routes.liability,
           ),
+          // Додаткові модулі — лише коли компанія їх увімкнула (у демо їх немає).
+          if (modules.contains(Modules.workTime) && !store.demo)
+            item(Icons.schedule_outlined, S.menuWorkTime, Routes.workTime),
           item(Icons.map_outlined, S.menuMap, Routes.map),
           item(
             Icons.cloud_upload_outlined,

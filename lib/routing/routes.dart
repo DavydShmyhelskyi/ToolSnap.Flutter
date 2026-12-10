@@ -19,6 +19,7 @@ abstract final class Routes {
   static const appIcon = '/app-icon';
   static const tour = '/tour';
   static const liability = '/liability';
+  static const workTime = '/work-time';
   static const notifications = '/notifications';
   static const vehicles = '/vehicles';
   static const vehicleSearch = '/vehicles/search';

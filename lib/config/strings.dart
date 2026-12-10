@@ -385,6 +385,30 @@ abstract final class S {
       'Без розпізнавання: оберіть тип і конкретний інструмент.';
   static const addAnotherTool = 'Додати ще інструмент';
 
+  // Модуль «Робочий час»
+  static const menuWorkTime = 'Робочий час';
+  static const shiftStart = 'Почати зміну';
+  static const shiftEnd = 'Закінчити зміну';
+  static const breakStart = 'Почати перерву';
+  static const breakEnd = 'Закінчити перерву';
+  static const shiftNotStarted = 'Зміну не розпочато';
+  static const shiftOnBreak = 'Перерва';
+  static String shiftSince(String time, String place) => 'На зміні з $time · $place';
+  static const shiftChooseLocation = 'Об\'єкт';
+  static const shiftNoLocations = 'У компанії ще немає об\'єктів.';
+  static const shiftEndConfirm =
+      'Закінчити зміну? Час кінця запишеться зараз; виправити його зможе лише адміністратор.';
+  static const shiftWorked = 'Відпрацьовано';
+  static const shiftMonthTotal = 'За цей місяць';
+  static const shiftsEmpty = 'Змін ще не було.';
+  static const shiftPending = 'чекає відправлення';
+  static const shiftForgotten = 'забута — адміністратор закриє';
+  static const shiftOpen = 'триває';
+  static const myTimesheet = 'Мій табель';
+  static const shiftLocationHint =
+      'Координати записуються лише в мить позначки, якщо дозволено геолокацію.';
+  static String shiftBreaks(int count) => 'перерв: $count';
+
   // Демо, підписка, оплата
   static const menuSubscription = 'Підписка';
   static const menuTour = 'Інструктаж';

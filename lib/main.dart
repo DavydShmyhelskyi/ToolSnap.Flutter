@@ -21,6 +21,7 @@ import 'data/repositories/admin_login_repository.dart';
 import 'data/repositories/app_icon_repository.dart';
 import 'data/services/app_icon_service.dart';
 import 'data/repositories/subscription_repository.dart';
+import 'data/repositories/work_time_repository.dart';
 import 'data/repositories/tool_repository.dart';
 import 'data/repositories/transfer_repository.dart';
 import 'data/repositories/user_repository.dart';
@@ -233,6 +234,7 @@ List<SingleChildWidget> buildProviders({
     Provider.value(value: vehicles),
     Provider.value(value: users),
     Provider.value(value: liabilities),
+    Provider(create: (_) => WorkTimeRepository(store: store, sync: sync)),
     ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
     Provider.value(value: notifications),

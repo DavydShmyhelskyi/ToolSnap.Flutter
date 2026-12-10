@@ -16,6 +16,7 @@ abstract final class Sections {
   static const vehicleAssignments = 'vehicleAssignments';
   static const vehicleTransfers = 'vehicleTransfers';
   static const fuelLogs = 'fuelLogs';
+  static const workShifts = 'workShifts';
 
   static const all = [
     toolTypes,
@@ -34,5 +35,6 @@ abstract final class Sections {
     vehicleAssignments,
     vehicleTransfers,
     fuelLogs,
+    workShifts,
   ];
 }
