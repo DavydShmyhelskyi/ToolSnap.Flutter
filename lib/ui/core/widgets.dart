@@ -68,10 +68,12 @@ class ToolThumbnail extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: switch (photo) {
+          // Декодуємо лише до розміру плитки, а не повне фото 1600 px (В5).
           final bytes? => Image.memory(
             bytes,
             fit: BoxFit.cover,
             gaplessPlayback: true,
+            cacheWidth: decodeWidth(context, size),
           ),
           null => ColoredBox(
             color: colors.surfaceContainerHighest,
@@ -147,3 +149,8 @@ class EmptyListMessage extends StatelessWidget {
     child: Text(text, textAlign: TextAlign.center),
   );
 }
+
+/// Ширина декодування фото для показу в [logicalWidth] логічних пікселів (з урахуванням
+/// щільності екрана): мініатюра не тримає в пам'яті повне фото (docs/ui-ux.md, В5).
+int decodeWidth(BuildContext context, double logicalWidth) =>
+    (logicalWidth * MediaQuery.devicePixelRatioOf(context)).ceil();

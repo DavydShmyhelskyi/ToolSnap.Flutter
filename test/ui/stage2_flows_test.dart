@@ -141,6 +141,47 @@ void main() {
     expect(find.textContaining('Перфоратор · S/N: BSH-0013'), findsNWidgets(2));
   });
 
+  testWidgets('історія: дні заголовками й довантаження порціями (U6)', (
+    tester,
+  ) async {
+    // 150 повернених видач за різні дні: на екрані спершу 100 записів.
+    for (var i = 0; i < 150; i++) {
+      final day = (i % 28 + 1).toString().padLeft(2, '0');
+      server.assignments.add({
+        'id': 'as-h$i',
+        'toolId': drillId,
+        'userId': meId,
+        'takenAt': '2026-10-${day}T08:00:00Z',
+        'returnedAt': '2026-10-${day}T09:00:00Z',
+        'dueAt': null,
+        'isOverdue': false,
+      });
+    }
+    await start(tester);
+    await openFromDrawer(tester, S.menuHistory);
+
+    expect(find.text('07.09.2026'), findsNothing);
+    await tester.scrollUntilVisible(find.textContaining('Показати ще'), 2000);
+    final more = find.textContaining('Показати ще');
+    expect(more, findsOneWidget);
+    final before = tester.widget<Text>(more).data!;
+    // Записів більше за одну порцію (100): лишок > 0.
+    final left = int.parse(RegExp(r'\d+').firstMatch(before)![0]!);
+    expect(left, greaterThan(0));
+
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    // Кнопка тепер нижче, після нової порції (рядки будуються лише видимі).
+    if (left > 100) {
+      await tester.scrollUntilVisible(find.textContaining('Показати ще'), 2000);
+    }
+    final after = find.textContaining('Показати ще');
+    final remaining = after.evaluate().isEmpty
+        ? 0
+        : int.parse(RegExp(r'\d+').firstMatch(tester.widget<Text>(after).data!)![0]!);
+    expect(remaining, left > 100 ? left - 100 : 0);
+  });
+
   testWidgets('зміна пароля: перевірка полів, помилка сервера, успіх', (
     tester,
   ) async {

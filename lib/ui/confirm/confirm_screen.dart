@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
 import '../core/search_picker.dart';
+import '../core/widgets.dart' show decodeWidth;
 import '../../data/models/detection_models.dart';
 import '../../data/models/tool_models.dart';
 import '../../data/repositories/catalog_repository.dart';
@@ -296,6 +297,7 @@ class _ItemCard extends StatelessWidget {
                           width: 72,
                           height: 72,
                           fit: BoxFit.cover,
+                          cacheWidth: decodeWidth(context, 72),
                         ),
                       ),
                       const SizedBox(width: 8),

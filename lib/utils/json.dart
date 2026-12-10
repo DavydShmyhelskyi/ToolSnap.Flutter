@@ -33,6 +33,13 @@ String formatDateTime(DateTime value) {
       '${two(local.hour)}:${two(local.minute)}';
 }
 
+/// Лише дата в місцевому поясі: `13.11.2026`.
+String formatDate(DateTime value) {
+  final local = value.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(local.day)}.${two(local.month)}.${local.year}';
+}
+
 /// Число без зайвого дробу: `320`, але `45.5`.
 String formatNumber(num value) =>
     value == value.roundToDouble() ? '${value.round()}' : '$value';

@@ -6,6 +6,7 @@ import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../routing/routes.dart';
+import '../core/widgets.dart';
 import 'capture_view_model.dart';
 
 /// Зйомка або вибір фото й запуск розпізнавання.
@@ -127,7 +128,15 @@ class _CaptureScreenState extends State<CaptureScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.memory(photo.bytes, fit: BoxFit.cover),
+                            // Плитка — третина ширини екрана (В5).
+                            child: Image.memory(
+                              photo.bytes,
+                              fit: BoxFit.cover,
+                              cacheWidth: decodeWidth(
+                                context,
+                                MediaQuery.sizeOf(context).width / 3,
+                              ),
+                            ),
                           ),
                           if (!vm.busy)
                             Align(

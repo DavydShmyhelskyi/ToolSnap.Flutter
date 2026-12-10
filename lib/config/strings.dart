@@ -171,6 +171,7 @@ abstract final class S {
   // Історія
   static const menuHistory = 'Історія дій';
   static const noHistory = 'Історія порожня.';
+  static String historyShowMore(int left) => 'Показати ще (лишилось $left)';
   static const historyTook = 'Взято інструмент';
   static const historyReturned = 'Повернено інструмент';
   static const historySent = 'Надіслано передачу';
