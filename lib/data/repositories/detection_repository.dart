@@ -63,6 +63,31 @@ class DetectionRepository {
     }
   }
 
+  /// Найближча активна локація будь-де і відстань до неї в метрах — щоб пояснити, чому
+  /// «поруч немає локації» (docs/ui-ux.md, В1). `null` — активних локацій немає.
+  Future<({Location location, double meters})?> nearestAnywhere(
+    double latitude,
+    double longitude,
+  ) async {
+    final result = await _store.read(
+      () => parseList(_store.section(Sections.locations), Location.fromJson),
+    );
+    if (result case Ok(:final value)) {
+      ({Location location, double meters})? best;
+      for (final location in value.where((l) => l.isActive)) {
+        final meters = distanceMeters(
+          (latitude: latitude, longitude: longitude),
+          (latitude: location.latitude, longitude: location.longitude),
+        );
+        if (best == null || meters < best.meters) {
+          best = (location: location, meters: meters);
+        }
+      }
+      return best;
+    }
+    return null;
+  }
+
   /// Створює фотосесію для дії [mode] у точці з цими координатами.
   bool get demo => _store.demo;
 

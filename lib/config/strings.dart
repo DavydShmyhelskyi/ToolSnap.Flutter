@@ -204,6 +204,14 @@ abstract final class S {
       'Не вдалося визначити місце. Спробуйте ще раз.';
   static const noLocationNearby =
       'Поруч немає жодної локації компанії (у радіусі 50 м).';
+  static String nearestLocationDistance(String name, int meters) =>
+      'Найближча локація — «$name», за $meters м від вас.';
+  static String gpsAccuracy(int meters) => 'Точність геопозиції: ±$meters м.';
+  static const gpsAccuracyUnknown = 'Точність геопозиції невідома.';
+  static const noActiveLocations = 'У компанії немає жодної активної локації.';
+  static const refreshLocation = 'Оновити геопозицію';
+  static String locationFoundNearby(String name) =>
+      'Тепер ви поруч із локацією «$name». Можна продовжувати.';
   static const photoUploadFailed = 'Не вдалося завантажити фото.';
   static const detectionFailed =
       'Не вдалося розпізнати фото. Спробуйте ще раз.';

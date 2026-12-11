@@ -90,6 +90,21 @@ class _CaptureScreenState extends State<CaptureScreen> {
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
                 ),
+                // Далеко від локації: відстань, точність GPS і нове вимірювання (В1).
+                if (vm.far case final far?) ...[
+                  const SizedBox(height: 8),
+                  Text(far.text),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: vm.busy ? null : vm.refreshLocation,
+                    icon: const Icon(Icons.my_location),
+                    label: const Text(S.refreshLocation),
+                  ),
+                ],
+                const SizedBox(height: 16),
+              ],
+              if (vm.info case final info?) ...[
+                Semantics(liveRegion: true, child: Text(info)),
                 const SizedBox(height: 16),
               ],
               const Text(S.captureHint),

@@ -54,6 +54,13 @@ class CaptureViewModel extends ChangeNotifier {
 
   String? error;
 
+  /// Чому «поруч немає локації»: найближча локація, відстань і точність GPS (В1).
+  /// `null` — проблеми з відстанню немає.
+  FarFromLocation? far;
+
+  /// Повідомлення після «Оновити геопозицію», коли локація знайшлась поруч.
+  String? info;
+
   bool get busy => stage != null;
   bool get canRecognize => photos.isNotEmpty && !busy;
 
@@ -93,6 +100,8 @@ class CaptureViewModel extends ChangeNotifier {
     Future<DetectionResult?> Function() run,
   ) async {
     error = null;
+    far = null;
+    info = null;
     final result = await run();
     if (_disposed) return null;
     stage = null;
@@ -132,9 +141,59 @@ class CaptureViewModel extends ChangeNotifier {
       case Ok(:final value):
         return (latitude: latitude, longitude: longitude, location: value);
       case Err(:final message):
+        if (message == S.noLocationNearby) {
+          far = await _farState(latitude, longitude, reading.accuracy);
+        }
         _fail(message);
         return null;
     }
+  }
+
+  Future<FarFromLocation> _farState(
+    double latitude,
+    double longitude,
+    double? accuracy,
+  ) async {
+    final nearest = await _detection.nearestAnywhere(latitude, longitude);
+    return FarFromLocation(
+      nearestName: nearest?.location.name,
+      meters: nearest?.meters,
+      accuracy: accuracy,
+    );
+  }
+
+  /// «Оновити геопозицію»: нове вимірювання й перерахунок. Вибору локації без GPS немає —
+  /// лише нові координати: поруч — можна продовжувати, ні — оновлені відстань і точність.
+  Future<void> refreshLocation() async {
+    if (busy) return;
+    _setStage(S.stageLocation);
+    final reading = await _geolocation.current();
+    final latitude = reading.latitude;
+    final longitude = reading.longitude;
+    info = null;
+    if (latitude == null || longitude == null) {
+      far = null;
+      error = switch (reading.failure) {
+        LocationFailure.serviceDisabled => S.locationServiceOff,
+        LocationFailure.permissionDenied => S.locationDenied,
+        _ => S.locationUnavailable,
+      };
+    } else {
+      switch (await _detection.nearestLocation(latitude, longitude)) {
+        case Ok(:final value):
+          far = null;
+          error = null;
+          info = S.locationFoundNearby(value.name);
+        case Err(:final message):
+          error = message;
+          far = message == S.noLocationNearby
+              ? await _farState(latitude, longitude, reading.accuracy)
+              : null;
+      }
+    }
+    if (_disposed) return;
+    stage = null;
+    notifyListeners();
   }
 
   DetectionResult _manual(
@@ -336,5 +395,30 @@ class CaptureViewModel extends ChangeNotifier {
   DetectionResult? _fail(String message) {
     error = message;
     return null;
+  }
+}
+
+/// Найближча локація далі за 50 м: що показати користувачу (docs/ui-ux.md, В1).
+class FarFromLocation {
+  const FarFromLocation({this.nearestName, this.meters, this.accuracy});
+
+  /// `null` — активних локацій у компанії немає.
+  final String? nearestName;
+  final double? meters;
+
+  /// Точність GPS у метрах; `null` — невідома.
+  final double? accuracy;
+
+  String get text {
+    final name = nearestName;
+    final distance = meters;
+    final place = name == null || distance == null
+        ? S.noActiveLocations
+        : S.nearestLocationDistance(name, distance.round());
+    final gps = switch (accuracy) {
+      final value? => S.gpsAccuracy(value.round()),
+      null => S.gpsAccuracyUnknown,
+    };
+    return '$place $gps';
   }
 }
