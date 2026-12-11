@@ -123,6 +123,7 @@ List<SingleChildWidget> buildProviders({
     store: store,
   );
   final drafts = DetectionDraftStore(prefs: prefs);
+  final detection = DetectionRepository(api: api, store: store, sync: sync);
   final notificationRepository = NotificationRepository(
     local: notifications,
     push: push,
@@ -214,6 +215,8 @@ List<SingleChildWidget> buildProviders({
     final userId = auth.user?.id;
     if (!sync.syncing && !sync.offline && userId != null && ready()) {
       unawaited(notificationRepository.flush(userId));
+      // Скасування розпізнавання, натиснуті без мережі.
+      unawaited(drafts.flushCancels(detection.cancelJob));
     }
   });
 
@@ -246,9 +249,7 @@ List<SingleChildWidget> buildProviders({
     Provider.value(value: notificationRepository),
     Provider.value(value: drafts),
     Provider.value(value: notifications),
-    Provider(
-      create: (_) => DetectionRepository(api: api, store: store, sync: sync),
-    ),
+    Provider.value(value: detection),
     Provider(create: (_) => LocationRepository(store: store)),
     Provider.value(value: mapTiles),
     Provider.value(value: geocoding),

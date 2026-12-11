@@ -130,9 +130,52 @@ void main() {
     expect(find.text(S.detectionCancelled), findsOneWidget);
     expect(find.text(S.chooseManually), findsOneWidget);
     expect(drafts(tester).load(), isNull);
+    // Скасування дійшло до сервера: Gemini не працюватиме далі, push не прийде.
+    expect(server.cancelledJobs, ['job-1']);
+    expect(drafts(tester).pendingCancels, isEmpty);
     final polls = server.jobPolls;
     await tester.pump(const Duration(seconds: 20));
     expect(server.jobPolls, polls);
+  });
+
+  testWidgets('«Скасувати» без мережі: екран закривається, скасування піде пізніше', (
+    tester,
+  ) async {
+    final connectivity = FakeConnectivity();
+    server.jobStatuses = ['processing'];
+    await pumpApp(
+      tester,
+      server: server,
+      biometrics: FakeBiometricService(),
+      connectivity: connectivity,
+    );
+    await tester.tap(find.text(S.takeTool));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.camera));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.recognize));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    server.offline = true;
+    await tester.tap(find.text(S.cancelDetection));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text(S.detectionCancelled), findsOneWidget);
+    expect(drafts(tester).load(), isNull);
+    expect(drafts(tester).pendingCancels, ['job-1']);
+    expect(server.cancelledJobs, isEmpty);
+
+    // Мережа з'явилася: після синхронізації скасування відправляється.
+    server.offline = false;
+    connectivity.restore();
+    await tester.pumpAndSettle();
+
+    expect(server.cancelledJobs, ['job-1']);
+    expect(drafts(tester).pendingCancels, isEmpty);
+    // Перерване опитування завершується саме (його таймер).
+    await tester.pump(const Duration(seconds: 10));
   });
 
   testWidgets('вийшли з екрана — push відкриває підтвердження за адресою завдання', (

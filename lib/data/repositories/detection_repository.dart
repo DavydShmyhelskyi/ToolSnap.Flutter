@@ -166,12 +166,21 @@ class DetectionRepository {
     return _status(json);
   }, onApiError: S.detectionFailed);
 
+  /// Скасувати завдання на сервері (`PATCH detection-jobs/{id}/cancel`): Gemini не
+  /// працюватиме далі, і push «результат готовий» не прийде. Повтор безпечний.
+  Future<Result<void>> cancelJob(String jobId) async {
+    if (demo) return const Ok(null);
+    return guard(() async {
+      await _api.patch('detection-jobs/$jobId/cancel');
+    }, onApiError: S.detectionFailed);
+  }
+
   static DetectionJobStatus _status(Map<String, Object?> json) {
     final jobId = (json['jobId'] ?? json['id']) as String?;
     final detections = json['detections'];
     final state = switch (json['status'] as String?) {
       'queued' || 'processing' => DetectionJobState.pending,
-      'failed' || 'dead' => DetectionJobState.failed,
+      'failed' || 'dead' || 'cancelled' => DetectionJobState.failed,
       // Старий сервер і відповідь 200 статусу не мають — лише результат.
       _ when detections is List => DetectionJobState.ready,
       'succeeded' => DetectionJobState.ready,

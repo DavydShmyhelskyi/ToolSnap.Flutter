@@ -241,9 +241,12 @@ class CaptureViewModel extends ChangeNotifier {
     return result;
   }
 
-  /// Перестає чекати; завдання на сервері не скасовується, але чернетку забуваємо.
+  /// Перестає чекати, забуває чернетку й скасовує завдання на сервері (тоді Gemini не працює
+  /// далі, а push «результат готовий» не прийде). Без мережі екран закривається одразу, а
+  /// скасування піде на сервер після наступної вдалої синхронізації.
   Future<void> cancel() async {
-    if (_waitingJob == null) return;
+    final jobId = _waitingJob;
+    if (jobId == null) return;
     _cancelled = true;
     _drafts.activeJobId = null;
     await _drafts.clear();
@@ -251,6 +254,10 @@ class CaptureViewModel extends ChangeNotifier {
     stage = null;
     _waitingJob = null;
     notifyListeners();
+    if (await _detection.cancelJob(jobId) case Err(:final message)
+        when message == S.noConnection) {
+      await _drafts.queueCancel(jobId);
+    }
   }
 
   Future<DetectionResult?> _wait(

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../config/strings.dart';
+import '../../utils/result.dart';
 import '../models/detection_draft.dart';
 
 /// Одна чернетка розпізнавання на телефоні (остання зйомка). Зберігається локально,
@@ -36,6 +38,29 @@ class DetectionDraftStore {
   Future<void> save(DetectionDraft draft) => _prefs.setString(_key, jsonEncode(draft.toJson()));
 
   Future<void> clear() => _prefs.remove(_key);
+
+  static const _cancelKey = 'detection_cancel_pending';
+
+  /// Скасування, які не дійшли до сервера (не було мережі).
+  List<String> get pendingCancels => _prefs.getStringList(_cancelKey) ?? const [];
+
+  Future<void> queueCancel(String jobId) => _prefs.setStringList(
+    _cancelKey,
+    {...pendingCancels, jobId}.toList(),
+  );
+
+  /// Відправляє відкладені скасування; знову без мережі — лишає на наступний раз. Відповідь
+  /// сервера з помилкою (завдання вже немає) теж прибирає запис: повторювати нема чого.
+  Future<void> flushCancels(Future<Result<void>> Function(String jobId) cancel) async {
+    for (final jobId in pendingCancels) {
+      final result = await cancel(jobId);
+      if (result case Err(:final message) when message == S.noConnection) continue;
+      await _prefs.setStringList(
+        _cancelKey,
+        pendingCancels.where((id) => id != jobId).toList(),
+      );
+    }
+  }
 
   /// Чи цей маршрут push веде на екран, який користувач уже бачить.
   bool isShowing(String route) {

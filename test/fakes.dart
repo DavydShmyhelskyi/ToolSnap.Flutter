@@ -492,6 +492,9 @@ class FakeServer {
   /// Скільки разів застосунок питав статус.
   int jobPolls = 0;
 
+  /// Завдання, які застосунок скасував на сервері.
+  final List<String> cancelledJobs = [];
+
   /// Правильний поточний пароль для `change-password`.
   String password = 'secret';
 
@@ -621,6 +624,9 @@ class FakeServer {
           return jsonResponse({'jobId': 'job-1', 'status': 'queued'}, 202);
         }
         return jsonResponse({'detections': detections, 'detection': '{}'});
+      case ('PATCH', '/detection-jobs/job-1/cancel'):
+        cancelledJobs.add('job-1');
+        return jsonResponse({'id': 'job-1', 'status': 'cancelled', 'cancelled': true});
       case ('GET', '/detection-jobs/job-1'):
         final status = jobStatuses[jobPolls < jobStatuses.length ? jobPolls : jobStatuses.length - 1];
         jobPolls++;
