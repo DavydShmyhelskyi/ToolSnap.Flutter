@@ -97,7 +97,10 @@ class AppDrawer extends StatelessWidget {
             badge: queued,
           ),
           item(Icons.person_outline, S.menuProfile, Routes.profile),
-          if ((isOwner || user?.role == 'admin') && !store.demo)
+          // Розробник застосунку теж входить у панель (лише «Ліміт розпізнавань»), а на
+          // хостингу — тільки кодом, підтвердженим тут.
+          if ((isOwner || user?.role == 'admin' || user?.role == 'appdeveloper') &&
+              !store.demo)
             item(Icons.computer_outlined, S.menuAdminLogin, Routes.adminLogin),
           if (isOwner)
             item(

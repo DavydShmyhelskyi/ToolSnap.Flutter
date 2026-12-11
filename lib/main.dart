@@ -159,6 +159,9 @@ List<SingleChildWidget> buildProviders({
 
   // Після входу чи розблокування: відправити чергу, забрати зміни.
   Future<void> startSync() async {
+    // Розробнику застосунку дані компаній закриті (сервер — 403): він лише підтверджує вхід
+    // у панель, підписку й синхронізацію не запитуємо.
+    if (auth.user?.role == 'appdeveloper') return;
     await subscription.refresh();
     applyMode();
     // У демо нічого не питаємо в сервера.
