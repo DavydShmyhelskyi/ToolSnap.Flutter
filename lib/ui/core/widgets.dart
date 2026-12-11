@@ -33,21 +33,10 @@ class AsyncBody extends StatelessWidget {
       await onRefresh();
     }
 
-    if (loading) return const Center(child: CircularProgressIndicator());
+    // Плейсхолдери на місці рядків, а не кружечок: видно, що буде список (U5).
+    if (loading) return const ListSkeleton();
     if (error case final message?) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(message, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              OutlinedButton(onPressed: refresh, child: const Text(S.retry)),
-            ],
-          ),
-        ),
-      );
+      return ErrorMessage(message, onRetry: refresh);
     }
     return RefreshIndicator(onRefresh: refresh, child: child);
   }
@@ -183,3 +172,98 @@ class EmptyListMessage extends StatelessWidget {
 /// щільності екрана): мініатюра не тримає в пам'яті повне фото (docs/ui-ux.md, В5).
 int decodeWidth(BuildContext context, double logicalWidth) =>
     (logicalWidth * MediaQuery.devicePixelRatioOf(context)).ceil();
+
+/// Плейсхолдери рядків списку під час завантаження (docs/ui-ux.md, U5). Для скрінрідера —
+/// одне «Завантаження…», а не порожні рядки.
+class ListSkeleton extends StatelessWidget {
+  const ListSkeleton({super.key, this.rows = 6});
+
+  final int rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
+    Widget bar(double widthFactor, double height) => FractionallySizedBox(
+      alignment: Alignment.centerLeft,
+      widthFactor: widthFactor,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+    );
+
+    return Semantics(
+      label: S.loading,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: ListView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: rows,
+          itemBuilder: (context, index) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      bar(index.isEven ? 0.7 : 0.55, 14),
+                      const SizedBox(height: 8),
+                      bar(index.isEven ? 0.4 : 0.5, 12),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Спільний стан помилки: що сталося й «Повторити» (docs/ui-ux.md, правило 2).
+class ErrorMessage extends StatelessWidget {
+  const ErrorMessage(this.message, {super.key, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(
+            child: Icon(
+              Icons.cloud_off_outlined,
+              size: 48,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Semantics(
+            liveRegion: true,
+            child: Text(message, textAlign: TextAlign.center),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton(onPressed: onRetry, child: const Text(S.retry)),
+        ],
+      ),
+    ),
+  );
+}

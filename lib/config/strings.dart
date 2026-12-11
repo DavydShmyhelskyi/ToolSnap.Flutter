@@ -12,6 +12,7 @@ abstract final class S {
 
   static const requestFailed = 'Не вдалося виконати запит. Спробуйте ще раз.';
   static const retry = 'Повторити';
+  static const loading = 'Завантаження…';
   static const cancel = 'Скасувати';
 
   // Вхід
