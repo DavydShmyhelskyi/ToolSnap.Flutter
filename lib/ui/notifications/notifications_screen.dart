@@ -47,7 +47,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.notifications)),
+      appBar: AppBar(title: FieldLabel(S.notifications)),
       body: RefreshIndicator(
         onRefresh: () async {
           await context.read<SyncService>().sync();

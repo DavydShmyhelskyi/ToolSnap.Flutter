@@ -56,7 +56,7 @@ class _TransferCreateScreenState extends State<TransferCreateScreen> {
     final item = widget.item;
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.transferTitle)),
+      appBar: AppBar(title: FieldLabel(S.transferTitle)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {

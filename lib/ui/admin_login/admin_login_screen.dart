@@ -84,7 +84,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     final request = _request;
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.menuAdminLogin)),
+      appBar: AppBar(title: FieldLabel(S.menuAdminLogin)),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),

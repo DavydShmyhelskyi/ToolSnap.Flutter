@@ -6,6 +6,7 @@ import '../../config/strings.dart';
 import '../../routing/routes.dart';
 import '../core/pin_pad.dart';
 import 'lock_view_model.dart';
+import '../core/widgets.dart';
 
 /// Створення або зміна PIN-коду.
 ///
@@ -82,7 +83,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
       canPop: _viewModel.changing,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(S.quickLogin),
+          title: FieldLabel(S.quickLogin),
           automaticallyImplyLeading: _viewModel.changing,
         ),
         body: SafeArea(

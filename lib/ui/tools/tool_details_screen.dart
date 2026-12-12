@@ -31,7 +31,7 @@ class ToolDetailsScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.toolDetails)),
+      appBar: AppBar(title: FieldLabel(S.toolDetails)),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         children: [

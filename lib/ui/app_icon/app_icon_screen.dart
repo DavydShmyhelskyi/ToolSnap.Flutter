@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/repositories/app_icon_repository.dart';
 import '../../data/services/app_icon_service.dart';
+import '../core/widgets.dart';
 
 /// Вибір піктограми застосунку з попереднім переглядом.
 class AppIconScreen extends StatelessWidget {
@@ -44,7 +45,7 @@ class AppIconScreen extends StatelessWidget {
     final repository = context.watch<AppIconRepository>();
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.appIconTitle)),
+      appBar: AppBar(title: FieldLabel(S.appIconTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

@@ -174,7 +174,7 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(widget.shift == null ? S.addShift : S.editShift),
+      title: FieldLabel(widget.shift == null ? S.addShift : S.editShift),
     ),
     body: ListView(
       padding: const EdgeInsets.all(16),
@@ -257,7 +257,7 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(S.editReport)),
+    appBar: AppBar(title: FieldLabel(S.editReport)),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [

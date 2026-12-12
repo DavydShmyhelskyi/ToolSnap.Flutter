@@ -77,7 +77,7 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(S.menuWorkReports),
+      title: FieldLabel(S.menuWorkReports),
       actions: const [NotificationBell()],
         bottom: const SectionTabs(current: Routes.workReports),
     ),
@@ -333,7 +333,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
     final picker = context.read<PhotoPickerService>();
     final full = _photos.length >= WorkReportRepository.maxPhotos;
     return Scaffold(
-      appBar: AppBar(title: Text(S.reportNew)),
+      appBar: AppBar(title: FieldLabel(S.reportNew)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

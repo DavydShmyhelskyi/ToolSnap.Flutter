@@ -127,7 +127,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(S.reportDamage)),
+    appBar: AppBar(title: FieldLabel(S.reportDamage)),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [

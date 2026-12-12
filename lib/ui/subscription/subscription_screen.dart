@@ -9,6 +9,7 @@ import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/app_drawer.dart';
+import '../core/widgets.dart';
 
 /// Стан підписки й оплата. Оплачує лише замовник; сума й результат — від сервера.
 class SubscriptionScreen extends StatefulWidget {
@@ -70,7 +71,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.subscriptionTitle)),
+      appBar: AppBar(title: FieldLabel(S.subscriptionTitle)),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),

@@ -14,6 +14,7 @@ import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
 import '../core/sync_banner.dart';
 import '../tour/tour_screen.dart';
+import '../core/widgets.dart';
 
 /// Головний екран-хаб: звідси починаються «взяти» та «повернути».
 class HomeScreen extends StatefulWidget {
@@ -58,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.appName),
+        title: FieldLabel(S.appName),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),

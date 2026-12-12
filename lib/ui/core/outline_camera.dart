@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
+import 'widgets.dart';
 
 /// Шлях `M L C Z` з абсолютними координатами в полі 100×60 (контури сервера).
 Path outlinePath(String data) {
@@ -136,7 +137,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen> {
     final camera = _camera;
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(title: Text(widget.label)),
+      appBar: AppBar(title: FieldLabel(widget.label)),
       body: camera == null
           ? const Center(child: CircularProgressIndicator())
           : Center(

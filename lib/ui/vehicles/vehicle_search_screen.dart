@@ -193,7 +193,7 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(S.vehicleTake)),
+      appBar: AppBar(title: FieldLabel(S.vehicleTake)),
       body: Column(
         children: [
           Padding(

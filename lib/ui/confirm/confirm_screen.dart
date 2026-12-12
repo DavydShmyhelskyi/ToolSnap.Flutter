@@ -92,7 +92,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.confirmTitle)),
+      appBar: AppBar(title: FieldLabel(S.confirmTitle)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {

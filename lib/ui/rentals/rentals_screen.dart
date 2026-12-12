@@ -75,7 +75,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(S.menuRentals),
+      title: FieldLabel(S.menuRentals),
       actions: const [NotificationBell()],
     ),
     drawer: const AppDrawer(),

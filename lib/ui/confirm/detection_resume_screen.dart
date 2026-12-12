@@ -12,6 +12,7 @@ import '../../data/repositories/detection_repository.dart';
 import '../../routing/routes.dart';
 import '../../utils/result.dart';
 import 'confirm_screen.dart';
+import '../core/widgets.dart';
 
 /// Підтвердження результату розпізнавання за адресою `/detection/<jobId>`.
 /// Відкривається після зйомки, з push «результат готовий» і після блокування PIN:
@@ -104,7 +105,7 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
     if (_draft case final draft?) return ConfirmScreen(result: draft.toResult());
 
     return Scaffold(
-      appBar: AppBar(title: Text(S.detectionResumeTitle)),
+      appBar: AppBar(title: FieldLabel(S.detectionResumeTitle)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: _error == null
