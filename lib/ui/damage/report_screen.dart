@@ -65,7 +65,17 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
 
   Future<void> _shoot() async {
     try {
-      final result = await _gate.shoot(context.read<PhotoPickerService>());
+      final picker = context.read<PhotoPickerService>();
+      final toolId = widget.target.toolId;
+      final outline = toolId == null
+          ? null
+          : context.read<DamageRepository>().toolOutline(toolId);
+      final result = await _gate.shoot(
+        picker,
+        camera: outline == null
+            ? null
+            : () => picker.withOutline(context, outline, widget.target.title),
+      );
       if (!mounted) return;
       setState(() {
         _message = result.message;

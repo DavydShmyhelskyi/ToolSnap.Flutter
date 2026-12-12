@@ -66,6 +66,13 @@ class DamageRepository {
     );
   }
 
+  /// Контур типу інструмента, якщо компанія його вибрала.
+  String? toolOutline(String toolId) {
+    final modelId = _store.find(Sections.tools, toolId)?['modelId'];
+    final typeId = _store.find(Sections.models, modelId)?['toolTypeId'];
+    return contours.tool(typeId as String?)?.path;
+  }
+
   Future<Result<void>> report({
     required String stage,
     required String severity,
