@@ -9,6 +9,7 @@ import '../../data/services/device_services.dart';
 import '../../data/sync/pending_action.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
+import '../core/widgets.dart';
 
 /// Показує, чим закінчилось збереження: надіслано, чернетка чи відмова.
 Future<bool> saveEdit(BuildContext context, EditDraft draft) async {
@@ -182,7 +183,7 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             initialValue: _location,
-            decoration: InputDecoration(labelText: S.shiftChooseLocation),
+            decoration: InputDecoration(label: FieldLabel(S.shiftChooseLocation)),
             items: [
               for (final MapEntry(:key, :value) in widget.locations.entries)
                 DropdownMenuItem(value: key, child: Text(value)),
@@ -196,7 +197,7 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
         TextField(
           controller: _reason,
           maxLength: 500,
-          decoration: InputDecoration(labelText: S.editReason),
+          decoration: InputDecoration(label: FieldLabel(S.editReason)),
         ),
         if (_error case final error?)
           Text(
@@ -265,7 +266,7 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
           minLines: 3,
           maxLines: 8,
           maxLength: 2000,
-          decoration: InputDecoration(labelText: S.reportNote),
+          decoration: InputDecoration(label: FieldLabel(S.reportNote)),
         ),
         for (final (index, id) in widget.report.photoIds.indexed)
           CheckboxListTile(

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../damage/report_screen.dart';
 import '../core/search_picker.dart';
-import '../core/widgets.dart' show decodeWidth;
+import '../core/widgets.dart' show decodeWidth, FieldLabel;
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/tool_models.dart';
@@ -193,7 +193,7 @@ class _ItemCard extends StatelessWidget {
       key: ValueKey((label, value, options.length)),
       initialValue: value,
       isExpanded: true,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(label: FieldLabel(label)),
       items: [
         if (optional) DropdownMenuItem(child: Text(S.any)),
         for (final option in options)
@@ -309,7 +309,7 @@ class _ItemCard extends StatelessWidget {
                   initialValue: item.damageNote,
                   maxLines: 2,
                   decoration: InputDecoration(
-                    labelText: S.damageNote,
+                    label: FieldLabel(S.damageNote),
                     helperText: S.damageHint,
                     helperMaxLines: 2,
                   ),

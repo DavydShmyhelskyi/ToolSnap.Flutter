@@ -10,6 +10,7 @@ import '../../data/repositories/vehicle_repository.dart';
 import '../../data/services/device_services.dart';
 import '../../utils/result.dart';
 import 'vehicles_view_model.dart';
+import '../core/widgets.dart';
 
 class FuelLogViewModel extends ChangeNotifier {
   FuelLogViewModel({
@@ -173,7 +174,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 const SizedBox(height: 16),
                 DropdownButtonFormField<FuelKind>(
                   initialValue: vm.kind,
-                  decoration: InputDecoration(labelText: S.fuelKindLabel),
+                  decoration: InputDecoration(label: FieldLabel(S.fuelKindLabel)),
                   items: [
                     for (final kind in FuelKind.values)
                       DropdownMenuItem(
@@ -187,21 +188,21 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 TextFormField(
                   controller: _liters,
                   keyboardType: decimal,
-                  decoration: InputDecoration(labelText: S.fuelLiters),
+                  decoration: InputDecoration(label: FieldLabel(S.fuelLiters)),
                   validator: _positive,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _amount,
                   keyboardType: decimal,
-                  decoration: InputDecoration(labelText: S.fuelAmount),
+                  decoration: InputDecoration(label: FieldLabel(S.fuelAmount)),
                   validator: _positive,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _usage,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: S.fuelUsage),
+                  decoration: InputDecoration(label: FieldLabel(S.fuelUsage)),
                   validator: (value) => (value == null || value.trim().isEmpty)
                       ? null
                       : int.tryParse(value.trim()) == null
@@ -211,7 +212,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _note,
-                  decoration: InputDecoration(labelText: S.note),
+                  decoration: InputDecoration(label: FieldLabel(S.note)),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 16),

@@ -7,6 +7,7 @@ import '../../data/models/detection_models.dart';
 import '../../data/models/evidence.dart';
 import '../../data/services/device_services.dart';
 import '../../data/services/photo_quality.dart';
+import 'widgets.dart';
 
 /// Три невдалі спроби поспіль телефон просить перезняти, далі приймає знімок
 /// з позначкою «низька якість фото»: працівник не повинен простоювати.
@@ -192,7 +193,7 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
             TextField(
               controller: _usage,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: S.usageLabel),
+              decoration: InputDecoration(label: FieldLabel(S.usageLabel)),
             ),
           if (_message case final message?)
             Padding(

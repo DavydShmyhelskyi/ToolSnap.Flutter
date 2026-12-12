@@ -12,6 +12,7 @@ import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
 import '../../utils/result.dart';
 import '../core/evidence.dart';
+import '../core/widgets.dart';
 
 /// Про що репорт і на якому кроці його подають.
 class DamageTarget {
@@ -138,7 +139,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
         if (_vehicle) ...[
           DropdownButtonFormField<String>(
             initialValue: _type,
-            decoration: InputDecoration(labelText: S.damageType),
+            decoration: InputDecoration(label: FieldLabel(S.damageType)),
             items: [
               for (final type in _types)
                 DropdownMenuItem(
@@ -169,18 +170,18 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           minLines: 2,
           maxLines: 5,
           maxLength: 2000,
-          decoration: InputDecoration(labelText: S.damageNote),
+          decoration: InputDecoration(label: FieldLabel(S.damageNote)),
         ),
         if (_vehicle) ...[
           TextField(
             controller: _place,
-            decoration: InputDecoration(labelText: S.damagePlace),
+            decoration: InputDecoration(label: FieldLabel(S.damagePlace)),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _usage,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: S.usageLabel),
+            decoration: InputDecoration(label: FieldLabel(S.usageLabel)),
           ),
           const SizedBox(height: 12),
         ],

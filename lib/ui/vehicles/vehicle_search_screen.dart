@@ -203,7 +203,7 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
               textCapitalization: TextCapitalization.characters,
               onChanged: _viewModel.search,
               decoration: InputDecoration(
-                labelText: S.plateSearch,
+                label: FieldLabel(S.plateSearch),
                 hintText: S.plateSearchHint,
                 prefixIcon: Icon(Icons.search),
               ),
@@ -374,7 +374,7 @@ class _TakeSheetState extends State<_TakeSheet> {
             DropdownButtonFormField<Location>(
               initialValue: _location,
               isExpanded: true,
-              decoration: InputDecoration(labelText: S.vehicleTakeWhere),
+              decoration: InputDecoration(label: FieldLabel(S.vehicleTakeWhere)),
               items: [
                 for (final location in locations)
                   DropdownMenuItem(value: location, child: Text(location.name)),

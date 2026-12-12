@@ -239,7 +239,7 @@ class _LiabilityCardState extends State<_LiabilityCard> {
               minLines: 2,
               maxLines: 4,
               decoration: InputDecoration(
-                labelText: S.receiptDescription,
+                label: FieldLabel(S.receiptDescription),
                 border: OutlineInputBorder(),
               ),
             ),

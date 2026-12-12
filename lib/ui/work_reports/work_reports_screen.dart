@@ -341,7 +341,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
             isExpanded: true,
             initialValue: _locationId,
             decoration: InputDecoration(
-              labelText: S.shiftChooseLocation,
+              label: FieldLabel(S.shiftChooseLocation),
               border: OutlineInputBorder(),
             ),
             items: [
@@ -359,7 +359,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
             maxLines: 4,
             maxLength: 1000,
             decoration: InputDecoration(
-              labelText: S.reportNote,
+              label: FieldLabel(S.reportNote),
               hintText: S.reportNoteHint,
               border: OutlineInputBorder(),
             ),

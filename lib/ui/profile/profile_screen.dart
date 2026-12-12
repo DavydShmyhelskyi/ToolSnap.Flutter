@@ -14,6 +14,7 @@ import '../../routing/routes.dart';
 import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
 import 'profile_view_model.dart';
+import '../core/widgets.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -97,7 +98,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       controller: controller,
       obscureText: true,
       autofillHints: [hint],
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(label: FieldLabel(label)),
       validator: (value) =>
           (value == null || value.isEmpty) ? S.fieldRequired : validate(value),
     ),

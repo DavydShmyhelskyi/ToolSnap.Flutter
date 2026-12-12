@@ -192,7 +192,7 @@ class _StatusCard extends StatelessWidget {
                   isExpanded: true,
                   initialValue: viewModel.selectedLocationId,
                   decoration: InputDecoration(
-                    labelText: S.shiftChooseLocation,
+                    label: FieldLabel(S.shiftChooseLocation),
                     border: OutlineInputBorder(),
                   ),
                   items: [

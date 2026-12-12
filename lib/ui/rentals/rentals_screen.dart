@@ -259,7 +259,7 @@ class _ItemSheetState extends State<_ItemSheet> {
                 controller: _note,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  labelText: S.rentalDamageNote,
+                  label: FieldLabel(S.rentalDamageNote),
                   border: OutlineInputBorder(),
                 ),
               ),

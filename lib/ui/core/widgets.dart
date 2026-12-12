@@ -267,3 +267,17 @@ class ErrorMessage extends StatelessWidget {
     ),
   );
 }
+
+/// Підпис поля: з великим шрифтом зменшується, щоб не обрізатися.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(text),
+  );
+}

@@ -6,6 +6,7 @@ import '../../data/repositories/admin_login_repository.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/app_drawer.dart';
+import '../core/widgets.dart';
 
 /// Підтвердження входу в панель: замовник вводить код з екрана браузера,
 /// бачить, звідки його запитано, і підтверджує або відхиляє.
@@ -96,7 +97,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               keyboardType: TextInputType.number,
               maxLength: 6,
               enabled: !_busy,
-              decoration: InputDecoration(labelText: S.adminLoginCode),
+              decoration: InputDecoration(label: FieldLabel(S.adminLoginCode)),
               onSubmitted: (_) => _find(),
             ),
             const SizedBox(height: 8),

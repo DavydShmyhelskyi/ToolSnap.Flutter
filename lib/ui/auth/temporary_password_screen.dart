@@ -7,6 +7,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../utils/result.dart';
 import 'auth_form.dart';
+import '../core/widgets.dart';
 
 /// Перший вхід працівника: замість тимчасового пароля задається власний.
 class TemporaryPasswordScreen extends StatefulWidget {
@@ -70,7 +71,7 @@ class _TemporaryPasswordScreenState extends State<TemporaryPasswordScreen> {
     controller: controller,
     obscureText: true,
     autofillHints: [hint],
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(label: FieldLabel(label)),
     validator: (value) =>
         (value == null || value.isEmpty) ? S.fieldRequired : validate(value),
   );

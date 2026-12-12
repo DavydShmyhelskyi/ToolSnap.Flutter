@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../routing/routes.dart';
 import 'login_view_model.dart';
+import '../core/widgets.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -91,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextFormField(
                             controller: _email,
                             decoration: InputDecoration(
-                              labelText: S.loginField,
+                              label: FieldLabel(S.loginField),
                             ),
                             keyboardType: TextInputType.emailAddress,
                             autocorrect: false,
@@ -109,7 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextFormField(
                             controller: _password,
                             decoration: InputDecoration(
-                              labelText: S.password,
+                              label: FieldLabel(S.password),
                               // Показати пароль, щоб перевірити введене (docs/ui-ux.md, В11).
                               suffixIcon: IconButton(
                                 tooltip: _showPassword
