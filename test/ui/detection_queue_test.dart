@@ -129,6 +129,14 @@ void main() {
 
     expect(find.text(S.detectionCancelled), findsOneWidget);
     expect(find.text(S.chooseManually), findsOneWidget);
+    // Фото лишилось на екрані: «Розпізнати» можна натиснути ще раз.
+    expect(find.byTooltip(S.removePhoto), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, S.recognize))
+          .enabled,
+      isTrue,
+    );
     expect(drafts(tester).load(), isNull);
     // Скасування дійшло до сервера: Gemini не працюватиме далі, push не прийде.
     expect(server.cancelledJobs, ['job-1']);
@@ -197,6 +205,21 @@ void main() {
     expect(confirmedTool(tester), 'Перфоратор');
     // Опитування з покинутого екрана зйомки завершується саме (його таймер).
     await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('відкрите з push: системна «Назад» веде на головну', (
+    tester,
+  ) async {
+    await pumpApp(tester, server: server, biometrics: FakeBiometricService());
+    GoRouter.of(tester.element(find.byType(Scaffold).first))
+        .go(detectionRoute('job-unknown'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BackButton), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.takeTool), findsOneWidget);
   });
 
   testWidgets('чернетки немає — пояснення й «На головну», а не порожній екран', (

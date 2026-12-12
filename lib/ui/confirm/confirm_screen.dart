@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
 import '../damage/report_screen.dart';
+import '../core/home_back_scope.dart';
 import '../core/search_picker.dart';
 import '../core/widgets.dart' show decodeWidth, FieldLabel;
 import '../../data/models/damage_models.dart';
@@ -91,8 +92,9 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.confirmTitle)),
+    return HomeBackScope(
+      builder: (context, leading) => Scaffold(
+      appBar: AppBar(leading: leading, title: FieldLabel(S.confirmTitle)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
@@ -159,6 +161,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
           );
         },
       ),
+    ),
     );
   }
 }

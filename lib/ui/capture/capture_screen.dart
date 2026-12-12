@@ -8,6 +8,7 @@ import '../../data/models/detection_models.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
+import '../core/home_back_scope.dart';
 import '../core/widgets.dart';
 import 'capture_view_model.dart';
 
@@ -70,8 +71,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
+    return HomeBackScope(
+      builder: (context, leading) => Scaffold(
       appBar: AppBar(
+        leading: leading,
         title: FieldLabel(switch (widget.mode) {
           CaptureMode.take => S.takeTitle,
           CaptureMode.return_ => S.returnTitle,
@@ -192,6 +195,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
           );
         },
       ),
+    ),
     );
   }
 }

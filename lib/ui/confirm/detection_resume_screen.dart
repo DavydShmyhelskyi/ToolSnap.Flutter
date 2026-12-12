@@ -11,6 +11,7 @@ import '../../data/repositories/detection_draft_store.dart';
 import '../../data/repositories/detection_repository.dart';
 import '../../routing/routes.dart';
 import '../../utils/result.dart';
+import '../core/home_back_scope.dart';
 import 'confirm_screen.dart';
 import '../core/widgets.dart';
 
@@ -104,8 +105,12 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
   Widget build(BuildContext context) {
     if (_draft case final draft?) return ConfirmScreen(result: draft.toResult());
 
-    return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.detectionResumeTitle)),
+    return HomeBackScope(
+      builder: (context, leading) => Scaffold(
+      appBar: AppBar(
+        leading: leading,
+        title: FieldLabel(S.detectionResumeTitle),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: _error == null
@@ -128,6 +133,7 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
                 ],
               ),
       ),
+    ),
     );
   }
 }
