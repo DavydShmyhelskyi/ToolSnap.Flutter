@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../core/evidence.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/transfer_models.dart';
@@ -51,6 +52,18 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _acceptVehicle(
+    VehiclesViewModel vm,
+    VehicleTransferItem item,
+  ) async {
+    final evidence = await showEvidenceDialog(
+      context,
+      slots: vehicleSlots(counter: item.counter),
+      askUsage: item.counter,
+    );
+    if (evidence != null) await _run(() => vm.accept(item, evidence));
+  }
+
   /// Відкриває екран і після повернення оновлює списки.
   Future<void> _open(String route, {Object? extra}) async {
     await context.push(route, extra: extra);
@@ -77,8 +90,17 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             emptyText: S.mapNoLocations,
           ),
         );
-        if (location != null) {
-          await _run(() => _viewModel.returnVehicle(item, location));
+        if (location != null && mounted) {
+          final evidence = await showEvidenceDialog(
+            context,
+            slots: vehicleSlots(counter: item.counter),
+            askUsage: item.counter,
+          );
+          if (evidence != null) {
+            await _run(
+              () => _viewModel.returnVehicle(item, location, evidence),
+            );
+          }
         }
     }
   }
@@ -177,7 +199,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                           FilledButton.tonal(
                             onPressed: vm.busy || !canCreate
                                 ? null
-                                : () => _run(() => vm.accept(item)),
+                                : () => _acceptVehicle(vm, item),
                             child: const Text(S.accept),
                           ),
                         ],

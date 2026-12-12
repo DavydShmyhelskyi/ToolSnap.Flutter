@@ -8,6 +8,7 @@ import '../../data/repositories/detection_repository.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/services/device_services.dart';
 import '../../utils/result.dart';
+import '../core/evidence.dart';
 
 class CaptureViewModel extends ChangeNotifier {
   CaptureViewModel({
@@ -64,25 +65,24 @@ class CaptureViewModel extends ChangeNotifier {
   bool get busy => stage != null;
   bool get canRecognize => photos.isNotEmpty && !busy;
 
-  Future<void> addFromCamera() => _pick(() async {
-    final photo = await _picker.fromCamera();
-    return [?photo];
-  });
-
-  Future<void> addFromGallery() => _pick(_picker.fromGallery);
-
-  void remove(PickedPhoto photo) {
-    photos.remove(photo);
-    notifyListeners();
-  }
-
-  Future<void> _pick(Future<List<PickedPhoto>> Function() pick) async {
+  /// Для взяття й повернення — лише камера. Розмитий чи темний знімок просимо перезняти.
+  Future<void> addFromCamera() async {
     try {
-      photos.addAll(await pick());
-      error = null;
+      final result = await _gate.shoot(_picker);
+      if (result.photo case final photo?) photos.add(photo);
+      error = result.message;
     } on Exception {
       error = S.cameraFailed;
     }
+    if (!_disposed) notifyListeners();
+  }
+
+  final _gate = PhotoGate();
+
+  bool get _lowQuality => photos.any((p) => p.lowQuality);
+
+  void remove(PickedPhoto photo) {
+    photos.remove(photo);
     notifyListeners();
   }
 
@@ -92,6 +92,7 @@ class CaptureViewModel extends ChangeNotifier {
 
   /// Без розпізнавання: лише місце, а інструмент обирають зі списку.
   Future<DetectionResult?> chooseManually() => _guarded(() async {
+    if (photos.isEmpty) return _fail(S.takePhotoFirst);
     final place = await _place();
     return place == null ? null : _manual(place);
   });
@@ -111,7 +112,7 @@ class CaptureViewModel extends ChangeNotifier {
 
   /// Місце й локацію перевіряємо до завантаження фото: без локації
   /// взяти чи повернути інструмент однаково не вийде.
-  Future<({double latitude, double longitude, Location location})?>
+  Future<({double latitude, double longitude, Location location, bool mocked})?>
   _place() async {
     _setStage(S.stageLocation);
     // У демо користувач не стоїть на «складі» — беремо перший зі зразків.
@@ -123,6 +124,7 @@ class CaptureViewModel extends ChangeNotifier {
         latitude: first.latitude,
         longitude: first.longitude,
         location: first,
+        mocked: false,
       );
     }
     final reading = await _geolocation.current();
@@ -139,7 +141,12 @@ class CaptureViewModel extends ChangeNotifier {
 
     switch (await _detection.nearestLocation(latitude, longitude)) {
       case Ok(:final value):
-        return (latitude: latitude, longitude: longitude, location: value);
+        return (
+          latitude: latitude,
+          longitude: longitude,
+          location: value,
+          mocked: reading.mocked,
+        );
       case Err(:final message):
         if (message == S.noLocationNearby) {
           far = await _farState(latitude, longitude, reading.accuracy);
@@ -197,7 +204,7 @@ class CaptureViewModel extends ChangeNotifier {
   }
 
   DetectionResult _manual(
-    ({double latitude, double longitude, Location location}) place,
+    ({double latitude, double longitude, Location location, bool mocked}) place,
   ) => DetectionResult(
     mode: mode,
     location: place.location,
@@ -205,6 +212,8 @@ class CaptureViewModel extends ChangeNotifier {
     photos: [...photos],
     latitude: place.latitude,
     longitude: place.longitude,
+    mocked: place.mocked,
+    lowQuality: _lowQuality,
   );
 
   Future<DetectionResult?> _recognize() async {
@@ -255,6 +264,7 @@ class CaptureViewModel extends ChangeNotifier {
     }
 
     final jobId = started.jobId;
+    final low = _lowQuality;
     if (jobId == null) {
       // Старий сервер чи демо: результат одразу, без черги й чернетки.
       return _finish(
@@ -266,6 +276,8 @@ class CaptureViewModel extends ChangeNotifier {
           detections: detections,
           latitude: place.latitude,
           longitude: place.longitude,
+          mocked: place.mocked,
+          lowQuality: low,
         ),
       );
     }
@@ -278,6 +290,8 @@ class CaptureViewModel extends ChangeNotifier {
       latitude: place.latitude,
       longitude: place.longitude,
       createdAt: DateTime.now(),
+      mocked: place.mocked,
+      lowQuality: low,
     );
     await _drafts.save(draft);
     photos.clear();

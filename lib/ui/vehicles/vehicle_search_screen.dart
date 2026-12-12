@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/evidence.dart';
+import '../core/evidence.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/vehicle_models.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -18,7 +20,14 @@ import 'vehicles_view_model.dart';
 
 /// Результат пошуку з підписом і фото.
 class VehicleSearchItem {
-  VehicleSearchItem({required this.card, required this.title});
+  VehicleSearchItem({
+    required this.card,
+    required this.title,
+    this.counter = true,
+  });
+
+  /// Є пробіг чи мотогодини.
+  final bool counter;
 
   final VehicleCard card;
   final String title;
@@ -74,7 +83,11 @@ class VehicleSearchViewModel extends ChangeNotifier {
       case (Ok(value: final catalog), Ok(value: final cards)):
         results = [
           for (final card in cards)
-            VehicleSearchItem(card: card, title: catalog.title(card.modelId)),
+            VehicleSearchItem(
+              card: card,
+              title: catalog.title(card.modelId),
+              counter: catalog.hasCounter(card.modelId),
+            ),
         ];
         error = null;
       case (Err(:final message), _) || (_, Err(:final message)):
@@ -99,6 +112,7 @@ class VehicleSearchViewModel extends ChangeNotifier {
     VehicleSearchItem item,
     Location location,
     DateTime? dueAt,
+    Evidence evidence,
   ) async {
     final userId = _auth.user?.id;
     if (userId == null) return const Err(S.requestFailed);
@@ -107,6 +121,7 @@ class VehicleSearchViewModel extends ChangeNotifier {
       userId: userId,
       locationId: location.id,
       dueAt: dueAt,
+      evidence: evidence,
     );
   }
 
@@ -286,6 +301,13 @@ class _TakeSheetState extends State<_TakeSheet> {
   Future<void> _confirm() async {
     final location = _location;
     if (location == null) return;
+    final counter = widget.item.counter;
+    final evidence = await showEvidenceDialog(
+      context,
+      slots: vehicleSlots(counter: counter),
+      askUsage: counter,
+    );
+    if (evidence == null || !mounted) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -294,6 +316,7 @@ class _TakeSheetState extends State<_TakeSheet> {
       widget.item,
       location,
       _hasDeadline ? _deadline : null,
+      evidence,
     );
     if (!mounted) return;
     switch (result) {

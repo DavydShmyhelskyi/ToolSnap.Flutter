@@ -281,11 +281,13 @@ class ConfirmViewModel extends ChangeNotifier {
 
     final accepted = <ConfirmItem>[];
     String? rejection;
-    for (final (index, item) in items.indexed) {
-      // Знімки без сесії їдуть один раз — із першою дією.
-      final photos = result.manual && index == 0
+    for (final item in items) {
+      // Без сесії сервер вимагає фото в кожній дії.
+      final photos = result.session == null
           ? result.photos
           : const <PickedPhoto>[];
+      // Інструмент, який камера не знаходила, працівник вибрав сам.
+      final manual = item.detection.toolType.isEmpty;
       final confidence = result.manual ? null : item.detection.confidence;
       final outcome = isTake
           ? await _detection.take(
@@ -299,6 +301,9 @@ class ConfirmViewModel extends ChangeNotifier {
                 confidence: confidence,
                 redFlagged: item.detection.redFlagged,
                 photos: photos,
+                manual: manual,
+                mocked: result.mocked,
+                lowQuality: result.lowQuality,
               ),
             )
           : await _detection.returnTool(
@@ -313,6 +318,9 @@ class ConfirmViewModel extends ChangeNotifier {
                 confidence: confidence,
                 redFlagged: item.detection.redFlagged,
                 photos: photos,
+                manual: manual,
+                mocked: result.mocked,
+                lowQuality: result.lowQuality,
               ),
             );
       if (outcome case Err(:final message)) {

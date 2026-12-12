@@ -47,6 +47,7 @@ void main() {
   Future<void> returnDrill(WidgetTester tester) async {
     await openFromDrawer(tester, S.menuHome);
     await tapVisible(tester, find.text(S.returnTool));
+    await tapVisible(tester, find.text(S.camera));
     await tapVisible(tester, find.text(S.chooseManually));
     await tapVisible(
       tester,

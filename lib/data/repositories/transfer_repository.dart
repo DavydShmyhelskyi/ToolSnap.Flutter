@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../config/strings.dart';
+import '../models/evidence.dart';
 import '../../utils/result.dart';
 import '../models/transfer_models.dart';
 import '../sync/labels.dart';
@@ -42,8 +43,11 @@ class TransferRepository extends ChangeNotifier {
         }, label: _store.toolLabel(S.actionTransfer, request.toolId)),
       );
 
-  Future<Result<void>> accept(String transferId, String userId) =>
-      _respond(ActionType.transferAccept, S.accept, transferId);
+  Future<Result<void>> accept(
+    String transferId,
+    String userId, {
+    Evidence? evidence,
+  }) => _respond(ActionType.transferAccept, S.accept, transferId, evidence);
 
   Future<Result<void>> reject(String transferId, String userId) =>
       _respond(ActionType.transferReject, S.reject, transferId);
@@ -51,11 +55,17 @@ class TransferRepository extends ChangeNotifier {
   Future<Result<void>> cancel(String transferId, String userId) =>
       _respond(ActionType.transferCancel, S.cancelTransfer, transferId);
 
-  Future<Result<void>> _respond(String type, String title, String transferId) =>
+  Future<Result<void>> _respond(
+    String type,
+    String title,
+    String transferId, [
+    Evidence? evidence,
+  ]) =>
       _sync.submit(
         _store.add(
           type,
-          {'transferId': transferId},
+          {'transferId': transferId, ...?evidence?.toData()},
+          files: evidenceFiles(evidence),
           label: _store.toolLabel(
             title,
             _store.find(Sections.transfers, transferId)?['toolId'],

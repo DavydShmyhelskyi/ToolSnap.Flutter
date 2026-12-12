@@ -8,6 +8,7 @@ import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:toolsnap_mobile/ui/core/search_picker.dart';
 import 'package:toolsnap_mobile/data/models/transfer_models.dart';
 
+import '../evidence_helper.dart';
 import '../fakes.dart';
 
 void main() {
@@ -97,9 +98,12 @@ void main() {
 
     await tester.tap(find.text(S.accept));
     await tester.pumpAndSettle();
+    await passEvidence(tester);
 
     expect(server.actionTypes, ['transfer.accept']);
-    expect(server.data('transfer.accept'), {'transferId': 'tr-1'});
+    expect(server.data('transfer.accept'), containsPair('transferId', 'tr-1'));
+    // Без фото прийняти не можна: знімок їде разом із дією.
+    expect(server.files('transfer.accept'), hasLength(1));
     expect(find.text(S.transferAccepted), findsOneWidget);
     expect(find.text(S.noIncoming), findsOneWidget);
     // Дзвіночок теж спорожнів.

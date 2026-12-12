@@ -109,24 +109,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
               ],
               const Text(S.captureHint),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: vm.busy ? null : vm.addFromCamera,
-                      icon: const Icon(Icons.photo_camera_outlined),
-                      label: const Text(S.camera),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: vm.busy ? null : vm.addFromGallery,
-                      icon: const Icon(Icons.photo_library_outlined),
-                      label: const Text(S.gallery),
-                    ),
-                  ),
-                ],
+              OutlinedButton.icon(
+                onPressed: vm.busy ? null : vm.addFromCamera,
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: const Text(S.camera),
               ),
               const SizedBox(height: 16),
               if (vm.photos.isNotEmpty)

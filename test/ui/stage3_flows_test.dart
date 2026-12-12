@@ -84,6 +84,9 @@ void main() {
       'longitude': 30.5234,
       'confidence': 0.92,
       'redFlagged': false,
+      'manual': false,
+      'isMocked': false,
+      'lowQuality': false,
     });
     // Фото вже в сесії на сервері — удруге їх не надсилаємо.
     expect(server.files('tool.take'), isEmpty);
@@ -139,19 +142,22 @@ void main() {
     expect(find.byTooltip(S.removePhoto), findsOneWidget);
   });
 
-  testWidgets('галерея додає кілька фото; PNG іде як image/png', (
+  testWidgets('камера додає кілька фото; галереї для взяття немає', (
     tester,
   ) async {
     await start(tester);
     await tester.tap(find.text(S.takeTool));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(S.gallery));
+    expect(find.text(S.gallery), findsNothing);
+    await tester.tap(find.text(S.camera));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.camera));
     await tester.pumpAndSettle();
     expect(find.byTooltip(S.removePhoto), findsNWidgets(2));
 
     await tester.tap(find.text(S.recognize));
     await tester.pumpAndSettle();
 
-    expect(server.uploads, ['image/jpeg', 'image/png']);
+    expect(server.uploads, ['image/jpeg', 'image/jpeg']);
   });
 }

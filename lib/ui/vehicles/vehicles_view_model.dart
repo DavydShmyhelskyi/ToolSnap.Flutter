@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/evidence.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/transfer_models.dart';
 import '../../data/models/vehicle_models.dart';
@@ -19,7 +20,11 @@ class MyVehicleItem {
     required this.vehicle,
     required this.title,
     required this.category,
+    this.counter = true,
   });
+
+  /// Є пробіг чи мотогодини.
+  final bool counter;
 
   final VehicleAssignment assignment;
   final Vehicle vehicle;
@@ -39,7 +44,10 @@ class VehicleTransferItem {
     required this.transfer,
     required this.vehicleLabel,
     required this.otherUserName,
+    this.counter = true,
   });
+
+  final bool counter;
 
   final VehicleTransfer transfer;
   final String vehicleLabel;
@@ -201,6 +209,7 @@ class VehiclesViewModel extends ChangeNotifier {
                 vehicle: vehicle,
                 title: catalog.title(vehicle.modelId),
                 category: catalog.category(vehicle.modelId),
+                counter: catalog.hasCounter(vehicle.modelId),
               ),
         ];
         VehicleTransferItem transferItem(VehicleTransfer t, String other) =>
@@ -208,6 +217,10 @@ class VehiclesViewModel extends ChangeNotifier {
               transfer: t,
               vehicleLabel: label(t.vehicleId),
               otherUserName: names[other] ?? S.unknownUser,
+              counter: switch (byId[t.vehicleId]) {
+                final vehicle? => catalog.hasCounter(vehicle.modelId),
+                null => true,
+              },
             );
         incoming = [
           for (final t in transferList)
@@ -251,10 +264,15 @@ class VehiclesViewModel extends ChangeNotifier {
       loadLocationChoice(_locations, _geolocation);
 
   /// Кожна дія повертає текст для повідомлення користувачу.
-  Future<String> returnVehicle(MyVehicleItem item, Location location) => _act(
+  Future<String> returnVehicle(
+    MyVehicleItem item,
+    Location location, [
+    Evidence? evidence,
+  ]) => _act(
     (_) => _vehicles.returnVehicle(
       assignmentId: item.assignment.id,
       locationId: location.id,
+      evidence: evidence,
     ),
     S.vehicleReturned,
   );
@@ -268,8 +286,12 @@ class VehiclesViewModel extends ChangeNotifier {
     S.transferSent(recipient.fullName),
   );
 
-  Future<String> accept(VehicleTransferItem item) => _act(
-    (userId) => _vehicles.acceptTransfer(item.transfer.id, userId),
+  Future<String> accept(VehicleTransferItem item, [Evidence? evidence]) => _act(
+    (userId) => _vehicles.acceptTransfer(
+      item.transfer.id,
+      userId,
+      evidence: evidence,
+    ),
     S.vehicleTransferAccepted,
   );
 

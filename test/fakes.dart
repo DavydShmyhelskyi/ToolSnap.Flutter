@@ -17,6 +17,7 @@ import 'package:toolsnap_mobile/data/services/app_lock_service.dart';
 import 'package:toolsnap_mobile/data/services/biometric_service.dart';
 import 'package:toolsnap_mobile/data/services/connectivity_service.dart';
 import 'package:toolsnap_mobile/data/services/device_services.dart';
+import 'package:toolsnap_mobile/data/services/photo_quality.dart';
 import 'package:toolsnap_mobile/data/services/geocoding_service.dart';
 import 'package:toolsnap_mobile/data/services/notification_service.dart';
 import 'package:toolsnap_mobile/data/services/push_service.dart';
@@ -186,6 +187,12 @@ class FakeGeolocationService extends GeolocationService {
 
 /// Камера й галерея, що повертають прозорий PNG 1×1.
 class FakePhotoPickerService extends PhotoPickerService {
+  /// Що не так зі знімком; типово — усе гаразд (піксель 1×1 інакше був би «замалим»).
+  PhotoProblem? photoProblem;
+
+  @override
+  Future<PhotoProblem?> problem(PickedPhoto photo) async => photoProblem;
+
   static final _pixel = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAE'
     'hQGAhKmMIQAAAABJRU5ErkJggg==',

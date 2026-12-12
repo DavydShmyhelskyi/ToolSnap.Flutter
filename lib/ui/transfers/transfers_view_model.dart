@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/evidence.dart';
 import '../../data/models/tool_models.dart';
 import '../../data/models/transfer_models.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -129,8 +130,12 @@ class TransfersViewModel extends ChangeNotifier {
   }
 
   /// Кожна дія повертає текст для повідомлення користувачу.
-  Future<String> accept(TransferItem item) =>
-      _act(item, _transfers.accept, S.transferAccepted);
+  Future<String> accept(TransferItem item, [Evidence? evidence]) => _act(
+    item,
+    (transferId, userId) =>
+        _transfers.accept(transferId, userId, evidence: evidence),
+    S.transferAccepted,
+  );
 
   Future<String> reject(TransferItem item) =>
       _act(item, _transfers.reject, S.transferRejected);

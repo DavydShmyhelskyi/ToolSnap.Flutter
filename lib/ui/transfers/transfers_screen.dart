@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../core/evidence.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/models/transfer_models.dart';
 import '../../utils/json.dart';
@@ -46,6 +47,12 @@ class _TransfersScreenState extends State<TransfersScreen> {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Прийняти інструмент — лише з фото.
+  Future<void> _accept(TransfersViewModel vm, TransferItem item) async {
+    final evidence = await showEvidenceDialog(context, slots: toolSlots);
+    if (evidence != null) await _run(() => vm.accept(item, evidence));
+  }
+
   @override
   Widget build(BuildContext context) {
     final titleStyle = Theme.of(context).textTheme.titleMedium;
@@ -88,7 +95,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                                   context
                                       .watch<SubscriptionRepository>()
                                       .canCreate
-                              ? () => _run(() => vm.accept(item))
+                              ? () => _accept(vm, item)
                               : null,
                           child: const Text(S.accept),
                         ),

@@ -190,6 +190,23 @@ abstract final class S {
       'Можна додати кілька фото.';
   static const camera = 'Камера';
   static const gallery = 'Галерея';
+
+  // ---------------------------------------------------------- фото як доказ
+  static const takePhotoFirst = 'Спершу зробіть фото інструмента.';
+  static const photoTooSmall = 'Знімок замалий. Перезніміть.';
+  static const photoTooDark = 'Знімок темний. Перезніміть зі світлом.';
+  static const photoBlurry = 'Знімок розмитий. Перезніміть.';
+  static const evidenceTitle = 'Фото для підтвердження';
+  static const evidenceConfirm = 'Підтвердити';
+  static const takeAllPhotos = 'Зробіть усі потрібні фото.';
+  static const enterUsage = 'Введіть пробіг або мотогодини числом.';
+  static const usageLabel = 'Пробіг (км) або мотогодини';
+  static const photoOfTool = 'Фото інструмента';
+  static const sideFront = 'Спереду';
+  static const sideBack = 'Ззаду';
+  static const sideLeft = 'Зліва';
+  static const sideRight = 'Справа';
+  static const sideDashboard = 'Панель з пробігом';
   static const recognize = 'Розпізнати';
   static const removePhoto = 'Прибрати фото';
   static const stageLocation = 'Визначаємо місце…';

@@ -14,7 +14,14 @@ extension CaptureModeTitle on CaptureMode {
 
 /// Фото, обране користувачем і ще не надіслане.
 class PickedPhoto {
-  const PickedPhoto({required this.name, required this.bytes});
+  const PickedPhoto({
+    required this.name,
+    required this.bytes,
+    this.lowQuality = false,
+  });
+
+  /// Знімок прийнято після трьох невдалих спроб: дія піде з позначкою.
+  final bool lowQuality;
 
   final String name;
   final Uint8List bytes;
@@ -140,6 +147,9 @@ class TakeRequest {
     this.confidence,
     this.redFlagged = false,
     this.photos = const [],
+    this.manual = false,
+    this.mocked = false,
+    this.lowQuality = false,
   });
 
   final String toolId;
@@ -151,6 +161,9 @@ class TakeRequest {
   final double? confidence;
   final bool redFlagged;
   final List<PickedPhoto> photos;
+  final bool manual;
+  final bool mocked;
+  final bool lowQuality;
 
   Map<String, Object?> toData() => {
     'toolId': toolId,
@@ -161,6 +174,9 @@ class TakeRequest {
     'longitude': longitude,
     'confidence': confidence,
     'redFlagged': redFlagged,
+    'manual': manual,
+    'isMocked': mocked,
+    'lowQuality': lowQuality,
   };
 }
 
@@ -178,6 +194,9 @@ class ReturnRequest {
     this.confidence,
     this.redFlagged = false,
     this.photos = const [],
+    this.manual = false,
+    this.mocked = false,
+    this.lowQuality = false,
   });
 
   final String toolId;
@@ -192,6 +211,9 @@ class ReturnRequest {
   final double? confidence;
   final bool redFlagged;
   final List<PickedPhoto> photos;
+  final bool manual;
+  final bool mocked;
+  final bool lowQuality;
 
   Map<String, Object?> toData() => {
     'toolId': toolId,
@@ -203,6 +225,9 @@ class ReturnRequest {
     'longitude': longitude,
     'confidence': confidence,
     'redFlagged': redFlagged,
+    'manual': manual,
+    'isMocked': mocked,
+    'lowQuality': lowQuality,
   };
 }
 
@@ -217,7 +242,15 @@ class DetectionResult {
     this.latitude,
     this.longitude,
     this.jobId,
+    this.mocked = false,
+    this.lowQuality = false,
   });
+
+  /// Телефон повідомив, що геопозиція підроблена.
+  final bool mocked;
+
+  /// Серед знімків є прийнятий з низькою якістю.
+  final bool lowQuality;
 
   final CaptureMode mode;
 

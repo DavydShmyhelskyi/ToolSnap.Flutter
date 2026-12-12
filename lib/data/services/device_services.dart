@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../models/detection_models.dart';
+import 'photo_quality.dart';
 
 /// Чому не вдалося отримати координати.
 enum LocationFailure { serviceDisabled, permissionDenied, unavailable }
@@ -14,11 +15,16 @@ class LocationReading {
     double this.latitude,
     double this.longitude, {
     this.accuracy,
+    this.mocked = false,
   }) : failure = null;
   const LocationReading.failed(LocationFailure this.failure)
     : latitude = null,
       longitude = null,
-      accuracy = null;
+      accuracy = null,
+      mocked = false;
+
+  /// Android: координати підставила стороння програма.
+  final bool mocked;
 
   final double? latitude;
   final double? longitude;
@@ -48,6 +54,7 @@ class GeolocationService {
         position.latitude,
         position.longitude,
         accuracy: position.accuracy > 0 ? position.accuracy : null,
+        mocked: position.isMocked,
       );
     } on Exception {
       return const LocationReading.failed(LocationFailure.unavailable);
@@ -107,6 +114,10 @@ class PhotoPickerService {
     );
     return file == null ? null : _read(file);
   }
+
+  /// Чим знімок не годиться як доказ; `null` — годиться.
+  Future<PhotoProblem?> problem(PickedPhoto photo) =>
+      PhotoQuality.judge(photo.bytes);
 
   Future<List<PickedPhoto>> fromGallery() async {
     final files = await _picker.pickMultiImage(
