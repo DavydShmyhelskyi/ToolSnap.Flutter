@@ -111,7 +111,7 @@ class _Summary extends StatelessWidget {
             Text(S.totalLiability, style: theme.textTheme.labelLarge),
             const SizedBox(height: 4),
             Text(
-              total > 0 ? formatPrice(total) : '0.00 грн',
+              total > 0 ? formatPrice(total) : S.priceText('0.00'),
               style: theme.textTheme.headlineSmall,
             ),
             Text(S.toolCount(count)),

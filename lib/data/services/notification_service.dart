@@ -1,3 +1,4 @@
+import '../../config/strings.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -22,11 +23,11 @@ class NotificationService {
   /// За скільки до терміну нагадувати — як серверне нагадування.
   static const remindBefore = Duration(hours: 1);
 
-  static const _details = NotificationDetails(
+  static final _details = NotificationDetails(
     android: AndroidNotificationDetails(
       'deadlines',
-      'Терміни повернення',
-      channelDescription: 'Нагадування про повернення інструменту',
+      S.deadlineChannel,
+      channelDescription: S.deadlineChannelHint,
       importance: Importance.high,
       priority: Priority.high,
     ),

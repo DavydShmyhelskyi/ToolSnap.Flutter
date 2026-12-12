@@ -1,3 +1,4 @@
+import '../../config/strings.dart';
 import '../../utils/json.dart';
 
 /// Додаткові модулі компанії — ті самі назви, що повертає сервер.
@@ -104,8 +105,10 @@ class WorkShift {
 String formatDuration(Duration value) {
   final hours = value.inHours;
   final minutes = value.inMinutes % 60;
-  if (hours == 0) return '$minutes хв';
-  return minutes == 0 ? '$hours год' : '$hours год $minutes хв';
+  if (hours == 0) return S.durationMinutesText('$minutes');
+  return minutes == 0
+      ? S.durationHoursText('$hours')
+      : S.durationBothText('$hours', '$minutes');
 }
 
 /// Коментар до фотозвіту.

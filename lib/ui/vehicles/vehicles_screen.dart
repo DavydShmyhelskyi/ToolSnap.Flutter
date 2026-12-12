@@ -402,7 +402,7 @@ class _FuelLogTile extends StatelessWidget {
       child: ListTile(
         title: Text(item.vehicleLabel),
         subtitle: Text(
-          '${S.fuelKind(log.kind)} · ${formatNumber(log.liters)} л · '
+          '${S.fuelKind(log.kind)} · ${S.litresText(formatNumber(log.liters))} · '
           '${formatPrice(log.amount)}\n${formatDateTime(log.fueledAt)}',
         ),
         isThreeLine: true,

@@ -2965,6 +2965,60 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Техніку вже взято.'**
   String get errorVehicleTaken;
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In uk, this message translates to:
+  /// **'{minutes} хв'**
+  String durationMinutes(String minutes);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In uk, this message translates to:
+  /// **'{hours} год'**
+  String durationHours(String hours);
+
+  /// No description provided for @durationBoth.
+  ///
+  /// In uk, this message translates to:
+  /// **'{hours} год {minutes} хв'**
+  String durationBoth(String hours, String minutes);
+
+  /// No description provided for @meters.
+  ///
+  /// In uk, this message translates to:
+  /// **'{value} м'**
+  String meters(String value);
+
+  /// No description provided for @kilometers.
+  ///
+  /// In uk, this message translates to:
+  /// **'{value} км'**
+  String kilometers(String value);
+
+  /// No description provided for @litres.
+  ///
+  /// In uk, this message translates to:
+  /// **'{value} л'**
+  String litres(String value);
+
+  /// No description provided for @deadlineChannel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Терміни повернення'**
+  String get deadlineChannel;
+
+  /// No description provided for @deadlineChannelHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадування про повернення інструменту'**
+  String get deadlineChannelHint;
+
+  /// No description provided for @priceAmount.
+  ///
+  /// In uk, this message translates to:
+  /// **'{value} грн'**
+  String priceAmount(String value);
 }
 
 class _AppLocalizationsDelegate

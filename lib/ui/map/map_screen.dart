@@ -457,8 +457,8 @@ class _MapScreenState extends State<MapScreen> {
 
 /// Відстань для показу: «120 м» або «3.4 км».
 String formatDistance(double meters) => meters < 1000
-    ? '${meters.round()} м'
-    : '${(meters / 1000).toStringAsFixed(1)} км';
+    ? S.metersText('${meters.round()}')
+    : S.kilometersText((meters / 1000).toStringAsFixed(1));
 
 class _LocationList extends StatelessWidget {
   const _LocationList({

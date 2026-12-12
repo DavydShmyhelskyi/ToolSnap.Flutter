@@ -796,5 +796,66 @@
   "errorToolReturned": "Інструмент уже повернуто.",
   "errorTransferClosed": "Це вже повернуто: прийняти передачу не можна.",
   "errorTransferDone": "Передачу вже опрацьовано або скасовано.",
-  "errorVehicleTaken": "Техніку вже взято."
+  "errorVehicleTaken": "Техніку вже взято.",
+  "durationMinutes": "{minutes} хв",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{hours} год",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "durationBoth": "{hours} год {minutes} хв",
+  "@durationBoth": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "meters": "{value} м",
+  "@meters": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "kilometers": "{value} км",
+  "@kilometers": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "litres": "{value} л",
+  "@litres": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "deadlineChannel": "Терміни повернення",
+  "deadlineChannelHint": "Нагадування про повернення інструменту",
+  "priceAmount": "{value} грн",
+  "@priceAmount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

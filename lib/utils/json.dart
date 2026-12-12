@@ -1,3 +1,5 @@
+import '../config/strings.dart';
+
 /// Розбирає JSON-масив об'єктів у список моделей.
 List<T> parseList<T>(Object? json, T Function(Map<String, Object?>) fromJson) =>
     [
@@ -46,4 +48,4 @@ String formatNumber(num value) =>
 
 /// Сума в гривнях: `1250.00 грн`; нуль показуємо як прочерк.
 String formatPrice(num value) =>
-    value > 0 ? '${value.toStringAsFixed(2)} грн' : '—';
+    value > 0 ? S.priceText(value.toStringAsFixed(2)) : '—';

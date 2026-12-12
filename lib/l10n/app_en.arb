@@ -477,5 +477,66 @@
   "errorToolReturned": "The tool is already returned.",
   "errorTransferClosed": "Already returned: the transfer cannot be accepted.",
   "errorTransferDone": "The transfer is already processed or cancelled.",
-  "errorVehicleTaken": "The equipment is already taken."
+  "errorVehicleTaken": "The equipment is already taken.",
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "durationBoth": "{hours} h {minutes} min",
+  "@durationBoth": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "meters": "{value} m",
+  "@meters": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "kilometers": "{value} km",
+  "@kilometers": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "litres": "{value} l",
+  "@litres": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "deadlineChannel": "Return deadlines",
+  "deadlineChannelHint": "Reminders to return tools",
+  "priceAmount": "{value} UAH",
+  "@priceAmount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

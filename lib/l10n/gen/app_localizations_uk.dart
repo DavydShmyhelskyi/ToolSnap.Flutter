@@ -1592,4 +1592,45 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get errorVehicleTaken => 'Техніку вже взято.';
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes хв';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours год';
+  }
+
+  @override
+  String durationBoth(String hours, String minutes) {
+    return '$hours год $minutes хв';
+  }
+
+  @override
+  String meters(String value) {
+    return '$value м';
+  }
+
+  @override
+  String kilometers(String value) {
+    return '$value км';
+  }
+
+  @override
+  String litres(String value) {
+    return '$value л';
+  }
+
+  @override
+  String get deadlineChannel => 'Терміни повернення';
+
+  @override
+  String get deadlineChannelHint => 'Нагадування про повернення інструменту';
+
+  @override
+  String priceAmount(String value) {
+    return '$value грн';
+  }
 }

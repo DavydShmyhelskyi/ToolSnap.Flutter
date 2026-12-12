@@ -1594,4 +1594,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorVehicleTaken => 'The equipment is already taken.';
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String durationBoth(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String meters(String value) {
+    return '$value m';
+  }
+
+  @override
+  String kilometers(String value) {
+    return '$value km';
+  }
+
+  @override
+  String litres(String value) {
+    return '$value l';
+  }
+
+  @override
+  String get deadlineChannel => 'Return deadlines';
+
+  @override
+  String get deadlineChannelHint => 'Reminders to return tools';
+
+  @override
+  String priceAmount(String value) {
+    return '$value UAH';
+  }
 }

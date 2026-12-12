@@ -39,6 +39,31 @@ abstract final class S {
     _ => fallback,
   };
 
+  static String durationMinutesText(String minutes) =>
+      _t('durationMinutes', () => l.durationMinutes(minutes), {'minutes': minutes});
+
+  static String durationHoursText(String hours) =>
+      _t('durationHours', () => l.durationHours(hours), {'hours': hours});
+
+  static String durationBothText(String hours, String minutes) =>
+      _t('durationBoth', () => l.durationBoth(hours, minutes), {'hours': hours, 'minutes': minutes});
+
+  static String metersText(String value) =>
+      _t('meters', () => l.meters(value), {'value': value});
+
+  static String kilometersText(String value) =>
+      _t('kilometers', () => l.kilometers(value), {'value': value});
+
+  static String priceText(String value) =>
+      _t('priceAmount', () => l.priceAmount(value), {'value': value});
+
+  static String litresText(String value) =>
+      _t('litres', () => l.litres(value), {'value': value});
+
+  static String get deadlineChannel => _t('deadlineChannel', () => l.deadlineChannel);
+
+  static String get deadlineChannelHint => _t('deadlineChannelHint', () => l.deadlineChannelHint);
+
   static String dictName(String id, String title) => _overrides['dict.$id'] ?? title;
 
   static String _t(
