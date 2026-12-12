@@ -58,6 +58,38 @@ void main() {
     expect(find.text(S.passwordRequired), findsOneWidget);
   });
 
+  testWidgets('пароль можна показати й сховати (В11)', (tester) async {
+    await start(tester);
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret');
+
+    bool hidden() => tester
+        .widget<TextField>(find.descendant(
+          of: find.byType(TextFormField).at(1),
+          matching: find.byType(TextField),
+        ))
+        .obscureText;
+
+    final startsHidden = hidden();
+    await tester.tap(find.byTooltip(S.showPassword));
+    await tester.pump();
+    final shown = !hidden();
+    await tester.tap(find.byTooltip(S.hidePassword));
+    await tester.pump();
+
+    expect(startsHidden, isTrue);
+    expect(shown, isTrue);
+    expect(hidden(), isTrue);
+  });
+
+  test('підпис дзвіночка називає кількість (В10)', () {
+    expect(S.notificationsWithCount(0), 'Сповіщення: нових немає');
+    expect(S.notificationsWithCount(1), 'Сповіщення: 1 нове');
+    expect(S.notificationsWithCount(3), 'Сповіщення: 3 нові');
+    expect(S.notificationsWithCount(5), 'Сповіщення: 5 нових');
+    expect(S.notificationsWithCount(12), 'Сповіщення: 12 нових');
+    expect(S.notificationsWithCount(22), 'Сповіщення: 22 нові');
+  });
+
   testWidgets('невірний пароль показує помилку й лишає на логіні', (
     tester,
   ) async {

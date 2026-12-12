@@ -350,7 +350,20 @@ class FakeServer {
     'adminPanelUrl': subscriptionState == 'demo'
         ? null
         : 'https://admin.example.test',
+    'modules': subscriptionState == 'demo' ? const <String>[] : modules,
   };
+
+  /// Увімкнені модулі компанії.
+  List<String> modules = [];
+
+  /// Зміни працівника (модуль «Робочий час»).
+  final List<Map<String, Object?>> workShifts = [];
+
+  /// Фотозвіти працівника (модуль «Фотозвіт»).
+  final List<Map<String, Object?>> workReports = [];
+
+  /// Відкриті оренди компанії (модуль «Оренда»).
+  final List<Map<String, Object?>> rentals = [];
 
   /// Сесія просто закінчилась: потрібен новий вхід.
   bool expired = false;
@@ -465,6 +478,22 @@ class FakeServer {
 
   /// Заголовки `Content-Type` завантажених файлів.
   final List<String> uploads = [];
+
+  /// Сервер із чергою розпізнавання: POST detect відповідає 202 з `jobId`, а статус
+  /// по черзі береться з [jobStatuses] (останній повторюється).
+  bool detectionQueue = false;
+
+  /// Денний ліміт вичерпано: POST detect відповідає 429.
+  bool detectionLimit = false;
+
+  /// Статуси `GET detection-jobs/job-1` по черзі.
+  List<String> jobStatuses = ['processing', 'succeeded'];
+
+  /// Скільки разів застосунок питав статус.
+  int jobPolls = 0;
+
+  /// Завдання, які застосунок скасував на сервері.
+  final List<String> cancelledJobs = [];
 
   /// Правильний поточний пароль для `change-password`.
   String password = 'secret';
@@ -588,7 +617,24 @@ class FakeServer {
         uploads.add(RegExp(r'content-type: (image/\w+)').firstMatch(raw)![1]!);
         return jsonResponse({'id': 'photo-${uploads.length}'}, 201);
       case ('POST', '/photos-for-detection/detect/session-1'):
+        if (detectionLimit) {
+          return jsonResponse({'error': 'Денний ліміт розпізнавань вичерпано.'}, 429);
+        }
+        if (detectionQueue) {
+          return jsonResponse({'jobId': 'job-1', 'status': 'queued'}, 202);
+        }
         return jsonResponse({'detections': detections, 'detection': '{}'});
+      case ('PATCH', '/detection-jobs/job-1/cancel'):
+        cancelledJobs.add('job-1');
+        return jsonResponse({'id': 'job-1', 'status': 'cancelled', 'cancelled': true});
+      case ('GET', '/detection-jobs/job-1'):
+        final status = jobStatuses[jobPolls < jobStatuses.length ? jobPolls : jobStatuses.length - 1];
+        jobPolls++;
+        return jsonResponse({
+          'id': 'job-1',
+          'status': status,
+          'detections': status == 'succeeded' ? detections : null,
+        });
       case ('PATCH', '/users/$meId/fcm-token'):
         return jsonResponse(const <String, Object?>{});
       case ('PATCH', '/users/$meId/change-password'):
@@ -730,6 +776,76 @@ class FakeServer {
           'resolutionNote': null,
           'fileName': data['fileName'],
         };
+      case 'shift.start':
+        if (workShifts.any((s) => s['endedAt'] == null)) {
+          return 'Зміна вже відкрита.';
+        }
+        workShifts.add({
+          'id': 'ws-${workShifts.length + 1}',
+          'userId': meId,
+          'locationId': data['locationId'],
+          'startedAt': action['occurredAt'],
+          'endedAt': null,
+          'breaks': <Map<String, Object?>>[],
+          'workedMinutes': 0,
+          'needsReview': false,
+        });
+      case 'shift.end' || 'break.start' || 'break.end':
+        final open = workShifts.where((s) => s['endedAt'] == null).firstOrNull;
+        if (open == null) return 'Відкритої зміни немає.';
+        final breaks = open['breaks']! as List<Map<String, Object?>>;
+        final at = action['occurredAt'];
+        switch (action['type']) {
+          case 'shift.end':
+            open['endedAt'] = at;
+            for (final b in breaks) {
+              b['endedAt'] ??= at;
+            }
+          case 'break.start':
+            breaks.add({'startedAt': at, 'endedAt': null});
+          case 'break.end':
+            breaks.last['endedAt'] = at;
+        }
+      case 'report.create':
+        final photos = (action['files']! as List<Object?>).length;
+        if (photos == 0) return 'Додайте від 1 до 10 фото.';
+        workReports.add({
+          'id': 'wr-${workReports.length + 1}',
+          'userId': meId,
+          'locationId': data['locationId'],
+          'occurredAt': action['occurredAt'],
+          'note': data['note'],
+          'status': 'submitted',
+          'photos': [
+            for (var i = 0; i < photos; i++) {'id': 'ph-$i', 'position': i},
+          ],
+          'toolIds': data['toolIds'] ?? const <Object?>[],
+          'comments': <Map<String, Object?>>[],
+        });
+      case 'rental.handover' || 'rental.return':
+        final item = rentals
+            .expand((r) => r['items']! as List<Map<String, Object?>>)
+            .firstWhere((i) => i['id'] == data['rentalItemId']);
+        if (action['type'] == 'rental.handover') {
+          item['handedOverAt'] = action['occurredAt'];
+        } else {
+          if (data['damaged'] == true &&
+              ((data['damageNote'] as String?) ?? '').isEmpty) {
+            return 'Опишіть пошкодження.';
+          }
+          item['returnedAt'] = action['occurredAt'];
+          item['isDamaged'] = data['damaged'];
+        }
+      case 'report.comment':
+        final report = workReports.firstWhere(
+          (r) => r['id'] == data['reportId'],
+        );
+        (report['comments']! as List<Map<String, Object?>>).add({
+          'id': 'c-${DateTime.now().microsecondsSinceEpoch}',
+          'authorName': 'Я',
+          'text': data['note'],
+          'createdAt': _now,
+        });
     }
     return null;
   }
@@ -836,6 +952,37 @@ class FakeServer {
       'fuelLogs': [
         for (final log in fuelLogs)
           if (log['userId'] == meId) log,
+      ],
+      'rentals': [
+        for (final rental in rentals)
+          {
+            ...rental,
+            'items': [
+              for (final i in rental['items']! as List<Object?>)
+                {...i! as Map<String, Object?>},
+            ],
+          },
+      ],
+      'workReports': [
+        for (final report in workReports)
+          {
+            ...report,
+            'comments': [
+              for (final c in report['comments']! as List<Object?>)
+                {...c! as Map<String, Object?>},
+            ],
+          },
+      ],
+      'workShifts': [
+        for (final shift in workShifts)
+          // Копія: телефон не повинен бачити наступних змін списку перерв.
+          {
+            ...shift,
+            'breaks': [
+              for (final b in shift['breaks']! as List<Object?>)
+                {...b! as Map<String, Object?>},
+            ],
+          },
       ],
     };
   }

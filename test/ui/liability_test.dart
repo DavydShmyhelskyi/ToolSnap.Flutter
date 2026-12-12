@@ -31,7 +31,8 @@ void main() {
     server.liabilities.add(server.liability(id: 'li-1'));
     await start(tester);
 
-    final bell = find.byTooltip(S.notifications);
+    // Підпис дзвіночка тепер називає кількість (В10).
+    final bell = find.byTooltip(S.notificationsWithCount(1));
     expect(find.descendant(of: bell, matching: find.text('1')), findsOneWidget);
 
     await tester.tap(bell);
@@ -42,6 +43,22 @@ void main() {
     expect(find.text(S.debtTotal('740.00 грн')), findsOneWidget);
     // Прочитане більше не рахується.
     expect(find.descendant(of: bell, matching: find.text('1')), findsNothing);
+  });
+
+  testWidgets('скрінрідер чує кількість, а не лише число на значку', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    server.liabilities.add(server.liability(id: 'li-1'));
+    await start(tester);
+
+    final node = tester.getSemantics(
+      find.byTooltip(S.notificationsWithCount(1)),
+    );
+    expect(node.tooltip, S.notificationsWithCount(1));
+    // Інакше «1» зі значка стає назвою кнопки й заступає підпис.
+    expect(node.label, isEmpty);
+    semantics.dispose();
   });
 
   testWidgets('квитанція без опису не надсилається, з описом - надсилається', (

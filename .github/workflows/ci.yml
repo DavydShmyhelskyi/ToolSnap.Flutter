@@ -18,6 +18,11 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      # Правила доступності (зона дотику, підписи, контраст) поки лише попереджають:
+      # невдача видна в журналі, але збірка не падає (ToolSnap/docs/ui-ux.md, крок U0).
+      - name: Доступність, лише попередження
+        run: flutter test test_a11y
+        continue-on-error: true
 
   android:
     runs-on: ubuntu-latest

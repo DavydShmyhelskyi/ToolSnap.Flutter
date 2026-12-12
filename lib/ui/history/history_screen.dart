@@ -56,73 +56,128 @@ class _HistoryScreenState extends State<HistoryScreen> {
             loading: _viewModel.loading,
             error: _viewModel.error,
             onRefresh: _viewModel.load,
-            child: ListView(
-              children: [
-                if (_viewModel.items.isEmpty)
-                  const EmptyListMessage(S.noHistory),
-                for (final item in _viewModel.items)
-                  ListTile(
-                    leading: switch (item.kind) {
-                      _ when item.vehicle => Icon(
-                        Icons.local_shipping_outlined,
-                        color: colors.primary,
-                      ),
-                      HistoryKind.took => Icon(
-                        Icons.arrow_circle_down,
-                        color: colors.primary,
-                      ),
-                      HistoryKind.returned when item.damaged => Icon(
-                        Icons.report_problem_outlined,
-                        color: colors.error,
-                      ),
-                      HistoryKind.returned => Icon(
-                        Icons.arrow_circle_up,
-                        color: colors.secondary,
-                      ),
-                      HistoryKind.sent => Icon(
-                        Icons.call_made,
-                        color: colors.tertiary,
-                      ),
-                      HistoryKind.received => Icon(
-                        Icons.call_received,
-                        color: colors.tertiary,
-                      ),
-                    },
-                    title: Text(switch (item.kind) {
-                      HistoryKind.took when item.vehicle =>
-                        S.historyVehicleTook,
-                      HistoryKind.returned when item.vehicle =>
-                        S.historyVehicleReturned,
-                      HistoryKind.sent when item.vehicle =>
-                        S.historyVehicleSent,
-                      HistoryKind.received when item.vehicle =>
-                        S.historyVehicleReceived,
-                      HistoryKind.took => S.historyTook,
-                      HistoryKind.returned when item.damaged =>
-                        S.historyReturnedDamaged,
-                      HistoryKind.returned => S.historyReturned,
-                      HistoryKind.sent => S.historySent,
-                      HistoryKind.received => S.historyReceived,
-                    }),
-                    subtitle: Text(
-                      [
-                        item.label,
-                        if (item.damageNote case final note?)
-                          S.damageLine(note),
-                        formatDateTime(item.at),
-                      ].join('\n'),
-                    ),
-                    isThreeLine: true,
-                    trailing: switch (item.status) {
-                      final status? => TransferStatusChip(status),
-                      null => null,
-                    },
-                  ),
-              ],
-            ),
+            child: _HistoryList(items: _viewModel.items, colors: colors),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Історія днями (заголовок дати) і порціями по [pageSize]: будуються лише видимі рядки,
+/// тож і 2000 записів гортаються плавно (docs/ui-ux.md, В4).
+class _HistoryList extends StatefulWidget {
+  const _HistoryList({required this.items, required this.colors});
+
+  static const pageSize = 100;
+
+  final List<HistoryItem> items;
+  final ColorScheme colors;
+
+  @override
+  State<_HistoryList> createState() => _HistoryListState();
+}
+
+class _HistoryListState extends State<_HistoryList> {
+  int _shown = _HistoryList.pageSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.items;
+    if (items.isEmpty) {
+      return ListView(children: const [EmptyListMessage(S.noHistory)]);
+    }
+
+    final visible = items.take(_shown).toList();
+    // Рядки: заголовок дня перед першим записом цього дня, далі записи.
+    final rows = <Object>[];
+    String? day;
+    for (final item in visible) {
+      final date = formatDate(item.at);
+      if (date != day) {
+        rows.add(date);
+        day = date;
+      }
+      rows.add(item);
+    }
+    final left = items.length - visible.length;
+
+    return ListView.builder(
+      itemCount: rows.length + (left > 0 ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == rows.length) {
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: OutlinedButton(
+              onPressed: () => setState(() => _shown += _HistoryList.pageSize),
+              child: Text(S.historyShowMore(left)),
+            ),
+          );
+        }
+        return switch (rows[index]) {
+          final String date => Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Semantics(
+              header: true,
+              child: Text(date, style: Theme.of(context).textTheme.titleSmall),
+            ),
+          ),
+          final HistoryItem item => _tile(item),
+          _ => const SizedBox.shrink(),
+        };
+      },
+    );
+  }
+
+  Widget _tile(HistoryItem item) {
+    final colors = widget.colors;
+    return ListTile(
+      leading: switch (item.kind) {
+        _ when item.vehicle => Icon(
+          Icons.local_shipping_outlined,
+          color: colors.primary,
+        ),
+        HistoryKind.took => Icon(
+          Icons.arrow_circle_down,
+          color: colors.primary,
+        ),
+        HistoryKind.returned when item.damaged => Icon(
+          Icons.report_problem_outlined,
+          color: colors.error,
+        ),
+        HistoryKind.returned => Icon(
+          Icons.arrow_circle_up,
+          color: colors.secondary,
+        ),
+        HistoryKind.sent => Icon(Icons.call_made, color: colors.tertiary),
+        HistoryKind.received => Icon(
+          Icons.call_received,
+          color: colors.tertiary,
+        ),
+      },
+      title: Text(switch (item.kind) {
+        HistoryKind.took when item.vehicle => S.historyVehicleTook,
+        HistoryKind.returned when item.vehicle => S.historyVehicleReturned,
+        HistoryKind.sent when item.vehicle => S.historyVehicleSent,
+        HistoryKind.received when item.vehicle => S.historyVehicleReceived,
+        HistoryKind.took => S.historyTook,
+        HistoryKind.returned when item.damaged => S.historyReturnedDamaged,
+        HistoryKind.returned => S.historyReturned,
+        HistoryKind.sent => S.historySent,
+        HistoryKind.received => S.historyReceived,
+      }),
+      subtitle: Text(
+        [
+          item.label,
+          if (item.damageNote case final note?) S.damageLine(note),
+          formatDateTime(item.at),
+        ].join('\n'),
+      ),
+      isThreeLine: true,
+      trailing: switch (item.status) {
+        final status? => TransferStatusChip(status),
+        null => null,
+      },
     );
   }
 }

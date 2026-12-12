@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/detection_draft.dart';
 import '../../data/models/detection_models.dart';
+import '../../data/repositories/detection_draft_store.dart';
 import '../../data/repositories/detection_repository.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/services/device_services.dart';
@@ -14,13 +16,36 @@ class CaptureViewModel extends ChangeNotifier {
     required this._picker,
     required this._detection,
     required this._subscription,
-  });
+    required this._drafts,
+    Future<void> Function(Duration)? delay,
+  }) : _delay = delay ?? Future<void>.delayed;
 
   final CaptureMode mode;
   final GeolocationService _geolocation;
   final PhotoPickerService _picker;
   final DetectionRepository _detection;
   final SubscriptionRepository _subscription;
+  final DetectionDraftStore _drafts;
+  final Future<void> Function(Duration) _delay;
+
+  /// Паузи між перевірками статусу: 2, 3, 5, 8 с, далі по 8 с.
+  static const pollPauses = [
+    Duration(seconds: 2),
+    Duration(seconds: 3),
+    Duration(seconds: 5),
+    Duration(seconds: 8),
+  ];
+
+  /// Скільки чекаємо на екрані; далі результат прийде сповіщенням.
+  static const pollLimit = Duration(minutes: 3);
+
+  /// Поточне завдання, яке очікуємо на цьому екрані.
+  String? _waitingJob;
+  bool _cancelled = false;
+  bool _disposed = false;
+
+  /// Можна скасувати очікування розпізнавання.
+  bool get canCancel => _waitingJob != null;
 
   final List<PickedPhoto> photos = [];
 
@@ -28,6 +53,13 @@ class CaptureViewModel extends ChangeNotifier {
   String? stage;
 
   String? error;
+
+  /// Чому «поруч немає локації»: найближча локація, відстань і точність GPS (В1).
+  /// `null` — проблеми з відстанню немає.
+  FarFromLocation? far;
+
+  /// Повідомлення після «Оновити геопозицію», коли локація знайшлась поруч.
+  String? info;
 
   bool get busy => stage != null;
   bool get canRecognize => photos.isNotEmpty && !busy;
@@ -68,7 +100,10 @@ class CaptureViewModel extends ChangeNotifier {
     Future<DetectionResult?> Function() run,
   ) async {
     error = null;
+    far = null;
+    info = null;
     final result = await run();
+    if (_disposed) return null;
     stage = null;
     notifyListeners();
     return result;
@@ -106,9 +141,59 @@ class CaptureViewModel extends ChangeNotifier {
       case Ok(:final value):
         return (latitude: latitude, longitude: longitude, location: value);
       case Err(:final message):
+        if (message == S.noLocationNearby) {
+          far = await _farState(latitude, longitude, reading.accuracy);
+        }
         _fail(message);
         return null;
     }
+  }
+
+  Future<FarFromLocation> _farState(
+    double latitude,
+    double longitude,
+    double? accuracy,
+  ) async {
+    final nearest = await _detection.nearestAnywhere(latitude, longitude);
+    return FarFromLocation(
+      nearestName: nearest?.location.name,
+      meters: nearest?.meters,
+      accuracy: accuracy,
+    );
+  }
+
+  /// «Оновити геопозицію»: нове вимірювання й перерахунок. Вибору локації без GPS немає —
+  /// лише нові координати: поруч — можна продовжувати, ні — оновлені відстань і точність.
+  Future<void> refreshLocation() async {
+    if (busy) return;
+    _setStage(S.stageLocation);
+    final reading = await _geolocation.current();
+    final latitude = reading.latitude;
+    final longitude = reading.longitude;
+    info = null;
+    if (latitude == null || longitude == null) {
+      far = null;
+      error = switch (reading.failure) {
+        LocationFailure.serviceDisabled => S.locationServiceOff,
+        LocationFailure.permissionDenied => S.locationDenied,
+        _ => S.locationUnavailable,
+      };
+    } else {
+      switch (await _detection.nearestLocation(latitude, longitude)) {
+        case Ok(:final value):
+          far = null;
+          error = null;
+          info = S.locationFoundNearby(value.name);
+        case Err(:final message):
+          error = message;
+          far = message == S.noLocationNearby
+              ? await _farState(latitude, longitude, reading.accuracy)
+              : null;
+      }
+    }
+    if (_disposed) return;
+    stage = null;
+    notifyListeners();
   }
 
   DetectionResult _manual(
@@ -157,25 +242,152 @@ class CaptureViewModel extends ChangeNotifier {
     }
 
     _setStage(S.stageDetect);
-    switch (await _detection.detect(session.id, mode: mode)) {
-      case Ok(value: final detections) when detections.isEmpty:
-        return _fail(S.nothingDetected);
-      case Ok(value: final detections):
-        photos.clear();
-        return DetectionResult(
+    final DetectionJobStatus started;
+    switch (await _detection.startDetection(session.id, mode: mode)) {
+      case Ok(:final value):
+        started = value;
+      case Err(:final message) when message == S.detectionLimitReached:
+        // Ліміт вичерпано — як без мережі: ручний вибір, але з поясненням.
+        error = message;
+        return _manual(place);
+      case Err(:final message):
+        return offline(message);
+    }
+
+    final jobId = started.jobId;
+    if (jobId == null) {
+      // Старий сервер чи демо: результат одразу, без черги й чернетки.
+      return _finish(
+        started,
+        (detections) => DetectionResult(
           mode: mode,
           session: session,
           location: place.location,
           detections: detections,
           latitude: place.latitude,
           longitude: place.longitude,
-        );
-      case Err(:final message):
-        return offline(message);
+        ),
+      );
+    }
+
+    final draft = DetectionDraft(
+      jobId: jobId,
+      mode: mode,
+      session: session,
+      location: place.location,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      createdAt: DateTime.now(),
+    );
+    await _drafts.save(draft);
+    photos.clear();
+    return _wait(draft, started);
+  }
+
+  /// Продовжує чекати чернетку, яку не дочекалися (блокування PIN, вихід з екрана).
+  /// Готова чернетка одразу дає результат.
+  Future<DetectionResult?> resumeDraft() async {
+    final draft = _drafts.load();
+    if (draft == null || draft.mode != mode) return null;
+    if (draft.ready) return draft.toResult();
+    error = null;
+    final result = await _wait(
+      draft,
+      DetectionJobStatus(jobId: draft.jobId, state: DetectionJobState.pending),
+    );
+    stage = null;
+    notifyListeners();
+    return result;
+  }
+
+  /// Перестає чекати, забуває чернетку й скасовує завдання на сервері (тоді Gemini не працює
+  /// далі, а push «результат готовий» не прийде). Без мережі екран закривається одразу, а
+  /// скасування піде на сервер після наступної вдалої синхронізації.
+  Future<void> cancel() async {
+    final jobId = _waitingJob;
+    if (jobId == null) return;
+    _cancelled = true;
+    _drafts.activeJobId = null;
+    await _drafts.clear();
+    error = S.detectionCancelled;
+    stage = null;
+    _waitingJob = null;
+    notifyListeners();
+    if (await _detection.cancelJob(jobId) case Err(:final message)
+        when message == S.noConnection) {
+      await _drafts.queueCancel(jobId);
     }
   }
 
+  Future<DetectionResult?> _wait(
+    DetectionDraft draft,
+    DetectionJobStatus first,
+  ) async {
+    _waitingJob = draft.jobId;
+    _cancelled = false;
+    _drafts.activeJobId = draft.jobId;
+    _setStage(S.stageDetectWaiting);
+    try {
+      var status = first;
+      final started = DateTime.now();
+      var attempt = 0;
+      while (status.state == DetectionJobState.pending) {
+        if (DateTime.now().difference(started) > pollLimit) {
+          // Чернетка лишається: результат відкриє push або повторний вхід на екран.
+          return _fail(S.detectionTakesLong);
+        }
+        await _delay(pollPauses[attempt < pollPauses.length ? attempt : pollPauses.length - 1]);
+        attempt++;
+        if (_cancelled || _disposed) return null;
+        switch (await _detection.jobStatus(draft.jobId)) {
+          case Ok(:final value):
+            status = value;
+          case Err(:final message) when message == S.noConnection:
+            // Зв'язок зник — пробуємо далі, чернетка збережена.
+            continue;
+          case Err(:final message):
+            await _drafts.clear();
+            return _fail(message);
+        }
+      }
+      if (_cancelled || _disposed) return null;
+      if (status.state == DetectionJobState.failed) {
+        await _drafts.clear();
+        return _fail(S.detectionFailed);
+      }
+      if (status.detections.isEmpty) {
+        await _drafts.clear();
+        return _fail(S.nothingDetected);
+      }
+      final ready = draft.withDetections(status.detections);
+      await _drafts.save(ready);
+      return ready.toResult();
+    } finally {
+      _waitingJob = null;
+      if (_disposed && _drafts.activeJobId == draft.jobId) _drafts.activeJobId = null;
+    }
+  }
+
+  DetectionResult? _finish(
+    DetectionJobStatus status,
+    DetectionResult Function(List<Detection> detections) build,
+  ) {
+    if (status.state == DetectionJobState.failed) return _fail(S.detectionFailed);
+    if (status.detections.isEmpty) return _fail(S.nothingDetected);
+    photos.clear();
+    return build(status.detections);
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    // Екран закрито (вихід чи блокування): чернетка лишається, push покажемо.
+    if (_waitingJob != null && _drafts.activeJobId == _waitingJob) _drafts.activeJobId = null;
+    super.dispose();
+  }
+
   void _setStage(String value) {
+    if (_disposed) return;
     stage = value;
     notifyListeners();
   }
@@ -183,5 +395,30 @@ class CaptureViewModel extends ChangeNotifier {
   DetectionResult? _fail(String message) {
     error = message;
     return null;
+  }
+}
+
+/// Найближча локація далі за 50 м: що показати користувачу (docs/ui-ux.md, В1).
+class FarFromLocation {
+  const FarFromLocation({this.nearestName, this.meters, this.accuracy});
+
+  /// `null` — активних локацій у компанії немає.
+  final String? nearestName;
+  final double? meters;
+
+  /// Точність GPS у метрах; `null` — невідома.
+  final double? accuracy;
+
+  String get text {
+    final name = nearestName;
+    final distance = meters;
+    final place = name == null || distance == null
+        ? S.noActiveLocations
+        : S.nearestLocationDistance(name, distance.round());
+    final gps = switch (accuracy) {
+      final value? => S.gpsAccuracy(value.round()),
+      null => S.gpsAccuracyUnknown,
+    };
+    return '$place $gps';
   }
 }

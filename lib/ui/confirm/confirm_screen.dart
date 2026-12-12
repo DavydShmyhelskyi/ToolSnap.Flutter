@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../core/search_picker.dart';
+import '../core/widgets.dart' show decodeWidth;
 import '../../data/models/detection_models.dart';
 import '../../data/models/tool_models.dart';
 import '../../data/repositories/catalog_repository.dart';
@@ -251,14 +253,19 @@ class _ItemCard extends StatelessWidget {
                 style: TextStyle(color: theme.colorScheme.error),
               )
             else
-              _dropdown<Tool>(
-                label: S.tool,
-                value: item.tool,
-                options: item.tools,
-                title: (t) =>
-                    '${S.serial(t.serialNumber)} · ${formatPrice(t.price)}',
-                onChanged: (value) => vm.setTool(item, value),
-                optional: false,
+              // Пошук за серійним номером: однакових інструментів може бути сотні (В3).
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SearchPickerField<Tool>(
+                  key: ValueKey((S.tool, item.tools.length)),
+                  label: S.tool,
+                  hint: S.chooseTool,
+                  value: item.tool,
+                  options: item.tools,
+                  title: (t) =>
+                      '${S.serial(t.serialNumber)} · ${formatPrice(t.price)}',
+                  onChanged: (value) => vm.setTool(item, value),
+                ),
               ),
             if (!vm.isTake) ...[
               SwitchListTile(
@@ -290,6 +297,7 @@ class _ItemCard extends StatelessWidget {
                           width: 72,
                           height: 72,
                           fit: BoxFit.cover,
+                          cacheWidth: decodeWidth(context, 72),
                         ),
                       ),
                       const SizedBox(width: 8),

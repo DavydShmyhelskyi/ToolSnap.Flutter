@@ -10,14 +10,21 @@ enum LocationFailure { serviceDisabled, permissionDenied, unavailable }
 
 /// Координати пристрою або причина, з якої їх немає.
 class LocationReading {
-  const LocationReading.ok(double this.latitude, double this.longitude)
-    : failure = null;
+  const LocationReading.ok(
+    double this.latitude,
+    double this.longitude, {
+    this.accuracy,
+  }) : failure = null;
   const LocationReading.failed(LocationFailure this.failure)
     : latitude = null,
-      longitude = null;
+      longitude = null,
+      accuracy = null;
 
   final double? latitude;
   final double? longitude;
+
+  /// Точність координат у метрах (радіус); `null` — невідомо.
+  final double? accuracy;
   final LocationFailure? failure;
 }
 
@@ -37,7 +44,11 @@ class GeolocationService {
         return const LocationReading.failed(LocationFailure.permissionDenied);
       }
       final position = await _position();
-      return LocationReading.ok(position.latitude, position.longitude);
+      return LocationReading.ok(
+        position.latitude,
+        position.longitude,
+        accuracy: position.accuracy > 0 ? position.accuracy : null,
+      );
     } on Exception {
       return const LocationReading.failed(LocationFailure.unavailable);
     }

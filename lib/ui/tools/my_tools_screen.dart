@@ -65,7 +65,14 @@ class _MyToolsScreenState extends State<MyToolsScreen> {
                   total: _viewModel.totalValue,
                 ),
                 const SizedBox(height: 8),
-                if (_viewModel.items.isEmpty) const EmptyListMessage(S.noTools),
+                if (_viewModel.items.isEmpty)
+                  // Порожньо — одразу пропонуємо наступну дію (docs/ui-ux.md, U5).
+                  EmptyListMessage(
+                    S.noTools,
+                    icon: Icons.handyman_outlined,
+                    actionLabel: S.takeTool,
+                    onAction: () => context.push(Routes.take),
+                  ),
                 for (final item in _viewModel.items)
                   _ToolCard(
                     item: item,

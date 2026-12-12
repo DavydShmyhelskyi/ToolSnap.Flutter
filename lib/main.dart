@@ -10,6 +10,7 @@ import 'config/app_config.dart';
 import 'config/strings.dart';
 import 'data/local/local_database.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/detection_draft_store.dart';
 import 'data/repositories/catalog_repository.dart';
 import 'data/repositories/detection_repository.dart';
 import 'data/repositories/inbox_repository.dart';
@@ -20,7 +21,10 @@ import 'data/repositories/settings_repository.dart';
 import 'data/repositories/admin_login_repository.dart';
 import 'data/repositories/app_icon_repository.dart';
 import 'data/services/app_icon_service.dart';
+import 'data/repositories/rental_repository.dart';
 import 'data/repositories/subscription_repository.dart';
+import 'data/repositories/work_report_repository.dart';
+import 'data/repositories/work_time_repository.dart';
 import 'data/repositories/tool_repository.dart';
 import 'data/repositories/transfer_repository.dart';
 import 'data/repositories/user_repository.dart';
@@ -118,6 +122,8 @@ List<SingleChildWidget> buildProviders({
     prefs: prefs,
     store: store,
   );
+  final drafts = DetectionDraftStore(prefs: prefs);
+  final detection = DetectionRepository(api: api, store: store, sync: sync);
   final notificationRepository = NotificationRepository(
     local: notifications,
     push: push,
@@ -153,6 +159,9 @@ List<SingleChildWidget> buildProviders({
 
   // Після входу чи розблокування: відправити чергу, забрати зміни.
   Future<void> startSync() async {
+    // Розробнику застосунку дані компаній закриті (сервер — 403): він лише підтверджує вхід
+    // у панель, підписку й синхронізацію не запитуємо.
+    if (auth.user?.role == 'appdeveloper') return;
     await subscription.refresh();
     applyMode();
     // У демо нічого не питаємо в сервера.
@@ -176,6 +185,7 @@ List<SingleChildWidget> buildProviders({
     }
   }
 
+  notificationRepository.hideWhileShowing = drafts.isShowing;
   unawaited(
     notificationRepository.init(onPush: () => unawaited(sync.sync())).then((_) {
       registerDevice();
@@ -208,6 +218,8 @@ List<SingleChildWidget> buildProviders({
     final userId = auth.user?.id;
     if (!sync.syncing && !sync.offline && userId != null && ready()) {
       unawaited(notificationRepository.flush(userId));
+      // Скасування розпізнавання, натиснуті без мережі.
+      unawaited(drafts.flushCancels(detection.cancelJob));
     }
   });
 
@@ -233,12 +245,14 @@ List<SingleChildWidget> buildProviders({
     Provider.value(value: vehicles),
     Provider.value(value: users),
     Provider.value(value: liabilities),
+    Provider(create: (_) => WorkTimeRepository(store: store, sync: sync)),
+    Provider(create: (_) => WorkReportRepository(store: store, sync: sync)),
+    Provider(create: (_) => RentalRepository(store: store, sync: sync)),
     ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
+    Provider.value(value: drafts),
     Provider.value(value: notifications),
-    Provider(
-      create: (_) => DetectionRepository(api: api, store: store, sync: sync),
-    ),
+    Provider.value(value: detection),
     Provider(create: (_) => LocationRepository(store: store)),
     Provider.value(value: mapTiles),
     Provider.value(value: geocoding),

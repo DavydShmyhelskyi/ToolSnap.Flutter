@@ -70,6 +70,14 @@ class SubscriptionRepository extends ChangeNotifier {
   /// Де відкривається панель; лише для оплаченої компанії.
   String? get adminPanelUrl => _adminPanelUrl;
 
+  Set<String> _modules = const {};
+
+  /// Увімкнені додаткові модулі компанії (`work_time`, `work_report`,
+  /// `tool_rental`). Вимкнений модуль застосунок не показує.
+  Set<String> get modules => _modules;
+
+  bool hasModule(String module) => _modules.contains(module);
+
   bool get isDemo => _state == SubscriptionState.demo;
   bool get isRestricted => _state == SubscriptionState.restricted;
 
@@ -105,6 +113,10 @@ class SubscriptionRepository extends ChangeNotifier {
         ),
     ];
     _adminPanelUrl = json['adminPanelUrl'] as String?;
+    _modules = {
+      for (final module in json['modules'] as List<Object?>? ?? const [])
+        module! as String,
+    };
     if (save) unawaited(_prefs.setString(_key, jsonEncode(json)));
     notifyListeners();
   }
@@ -134,6 +146,7 @@ class SubscriptionRepository extends ChangeNotifier {
     _restrictedFrom = null;
     _plans = const [];
     _adminPanelUrl = null;
+    _modules = const {};
     notifyListeners();
   }
 }

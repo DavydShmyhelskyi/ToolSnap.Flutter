@@ -5,6 +5,7 @@ import '../../utils/geo.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../demo/demo_data.dart';
+import '../models/detection_draft.dart';
 import '../models/detection_models.dart';
 import '../models/tool_models.dart';
 import '../services/api_client.dart';
@@ -60,6 +61,31 @@ class DetectionRepository {
         }
         return best == null ? const Err(S.noLocationNearby) : Ok(best);
     }
+  }
+
+  /// Найближча активна локація будь-де і відстань до неї в метрах — щоб пояснити, чому
+  /// «поруч немає локації» (docs/ui-ux.md, В1). `null` — активних локацій немає.
+  Future<({Location location, double meters})?> nearestAnywhere(
+    double latitude,
+    double longitude,
+  ) async {
+    final result = await _store.read(
+      () => parseList(_store.section(Sections.locations), Location.fromJson),
+    );
+    if (result case Ok(:final value)) {
+      ({Location location, double meters})? best;
+      for (final location in value.where((l) => l.isActive)) {
+        final meters = distanceMeters(
+          (latitude: latitude, longitude: longitude),
+          (latitude: location.latitude, longitude: location.longitude),
+        );
+        if (best == null || meters < best.meters) {
+          best = (location: location, meters: meters);
+        }
+      }
+      return best;
+    }
+    return null;
   }
 
   /// Створює фотосесію для дії [mode] у точці з цими координатами.
@@ -125,6 +151,73 @@ class DetectionRepository {
   }) async {
     if (demo) return Ok(DemoData.detections(mode));
     return _detectOnServer(sessionId);
+  }
+
+  /// Ставить розпізнавання в чергу й коротко чекає результату (`?wait=`). Сервер повертає
+  /// або готовий результат (200), або `jobId` (202) — далі [jobStatus]. Денний ліміт
+  /// (429) — [S.detectionLimitReached]: застосунок пропонує ручний вибір.
+  Future<Result<DetectionJobStatus>> startDetection(
+    String sessionId, {
+    CaptureMode mode = CaptureMode.take,
+  }) async {
+    if (demo) {
+      return Ok(
+        DetectionJobStatus(
+          jobId: null,
+          state: DetectionJobState.ready,
+          detections: DemoData.detections(mode),
+        ),
+      );
+    }
+    try {
+      final json = await _api.post(
+        'photos-for-detection/detect/$sessionId?wait=$_shortWaitSeconds',
+        timeout: ApiClient.longTimeout,
+      ) as Map<String, Object?>;
+      return Ok(_status(json));
+    } on ApiException catch (e) {
+      return Err(e.statusCode == 429 ? S.detectionLimitReached : S.detectionFailed);
+    } on Exception {
+      return const Err(S.noConnection);
+    }
+  }
+
+  /// Скільки секунд сервер чекає, перш ніж віддати `jobId` (далі — опитування).
+  static const _shortWaitSeconds = 5;
+
+  /// Стан завдання: `GET detection-jobs/{id}`.
+  Future<Result<DetectionJobStatus>> jobStatus(String jobId) => guard(() async {
+    final json = await _api.get('detection-jobs/$jobId') as Map<String, Object?>;
+    return _status(json);
+  }, onApiError: S.detectionFailed);
+
+  /// Скасувати завдання на сервері (`PATCH detection-jobs/{id}/cancel`): Gemini не
+  /// працюватиме далі, і push «результат готовий» не прийде. Повтор безпечний.
+  Future<Result<void>> cancelJob(String jobId) async {
+    if (demo) return const Ok(null);
+    return guard(() async {
+      await _api.patch('detection-jobs/$jobId/cancel');
+    }, onApiError: S.detectionFailed);
+  }
+
+  static DetectionJobStatus _status(Map<String, Object?> json) {
+    final jobId = (json['jobId'] ?? json['id']) as String?;
+    final detections = json['detections'];
+    final state = switch (json['status'] as String?) {
+      'queued' || 'processing' => DetectionJobState.pending,
+      'failed' || 'dead' || 'cancelled' => DetectionJobState.failed,
+      // Старий сервер і відповідь 200 статусу не мають — лише результат.
+      _ when detections is List => DetectionJobState.ready,
+      'succeeded' => DetectionJobState.ready,
+      _ => DetectionJobState.pending,
+    };
+    return DetectionJobStatus(
+      jobId: jobId,
+      state: state,
+      detections: state == DetectionJobState.ready
+          ? parseList(detections, Detection.fromJson)
+          : const [],
+    );
   }
 
   Future<Result<List<Detection>>> _detectOnServer(String sessionId) =>

@@ -19,6 +19,10 @@ abstract final class Routes {
   static const appIcon = '/app-icon';
   static const tour = '/tour';
   static const liability = '/liability';
+  static const workTime = '/work-time';
+  static const workReports = '/work-reports';
+  static const workReportNew = '/work-reports/new';
+  static const rentals = '/rentals';
   static const notifications = '/notifications';
   static const vehicles = '/vehicles';
   static const vehicleSearch = '/vehicles/search';
@@ -26,4 +30,7 @@ abstract final class Routes {
   static const take = '/take';
   static const returnTool = '/return';
   static const confirm = '/confirm';
+
+  /// Підтвердження результату розпізнавання з черги; `:jobId` — завдання на сервері.
+  static const detection = '/detection/:jobId';
 }

@@ -12,12 +12,15 @@ abstract final class S {
 
   static const requestFailed = 'Не вдалося виконати запит. Спробуйте ще раз.';
   static const retry = 'Повторити';
+  static const loading = 'Завантаження…';
   static const cancel = 'Скасувати';
 
   // Вхід
   static const loginTitle = 'Вхід';
   static const email = 'Електронна пошта';
   static const password = 'Пароль';
+  static const showPassword = 'Показати пароль';
+  static const hidePassword = 'Сховати пароль';
   static const signIn = 'Увійти';
   static const signInWithBiometrics = 'Увійти за біометрією';
   static const forgotPin = 'Забули PIN? Увійти паролем';
@@ -136,6 +139,9 @@ abstract final class S {
   static const transferTitle = 'Передача інструменту';
   static const recipient = 'Отримувач';
   static const chooseRecipient = 'Оберіть отримувача';
+  static const chooseTool = 'Оберіть інструмент';
+  static const nothingFound = 'Нічого не знайдено';
+  static String searchIn(String what) => 'Пошук: ${what.toLowerCase()}';
   static const noRecipients = 'Немає інших активних працівників.';
   static const sendTransfer = 'Надіслати запит';
   static String transferSent(String name) =>
@@ -166,6 +172,7 @@ abstract final class S {
   // Історія
   static const menuHistory = 'Історія дій';
   static const noHistory = 'Історія порожня.';
+  static String historyShowMore(int left) => 'Показати ще (лишилось $left)';
   static const historyTook = 'Взято інструмент';
   static const historyReturned = 'Повернено інструмент';
   static const historySent = 'Надіслано передачу';
@@ -198,11 +205,35 @@ abstract final class S {
       'Не вдалося визначити місце. Спробуйте ще раз.';
   static const noLocationNearby =
       'Поруч немає жодної локації компанії (у радіусі 50 м).';
+  static String nearestLocationDistance(String name, int meters) =>
+      'Найближча локація — «$name», за $meters м від вас.';
+  static String gpsAccuracy(int meters) => 'Точність геопозиції: ±$meters м.';
+  static const gpsAccuracyUnknown = 'Точність геопозиції невідома.';
+  static const noActiveLocations = 'У компанії немає жодної активної локації.';
+  static const refreshLocation = 'Оновити геопозицію';
+  static String locationFoundNearby(String name) =>
+      'Тепер ви поруч із локацією «$name». Можна продовжувати.';
   static const photoUploadFailed = 'Не вдалося завантажити фото.';
   static const detectionFailed =
       'Не вдалося розпізнати фото. Спробуйте ще раз.';
   static const nothingDetected =
-      'На фото не розпізнано жодного інструменту. Спробуйте інше фото.';
+      'На фото не розпізнано жодного інструменту. Спробуйте інше фото '
+      'або оберіть вручну.';
+  static const detectionLimitReached =
+      'Денний ліміт розпізнавань вичерпано. Оберіть інструмент вручну.';
+  static const stageDetectWaiting =
+      'Розпізнаємо… зазвичай до хвилини. Можна вийти з екрана — результат '
+      'збережеться й прийде сповіщенням.';
+  static const detectionTakesLong =
+      'Розпізнавання триває довше звичайного. Результат прийде сповіщенням, '
+      'або оберіть інструмент вручну.';
+  static const cancelDetection = 'Скасувати';
+  static const detectionCancelled =
+      'Розпізнавання скасовано. Можна зняти ще раз або обрати вручну.';
+  static const detectionDraftMissing =
+      'Результат цієї зйомки на телефоні не знайдено. Почніть зйомку ще раз.';
+  static const detectionResumeTitle = 'Результат розпізнавання';
+  static const toHome = 'На головну';
   static const cameraFailed = 'Не вдалося відкрити камеру або галерею.';
 
   // Підтвердження
@@ -285,6 +316,19 @@ abstract final class S {
 
   // Сповіщення під дзвіночком
   static const notifications = 'Сповіщення';
+
+  /// «Сповіщення: 3 нові» — підпис дзвіночка для скрінрідера (docs/ui-ux.md, В10).
+  static String notificationsWithCount(int count) {
+    if (count <= 0) return 'Сповіщення: нових немає';
+    final lastTwo = count % 100;
+    final last = count % 10;
+    final word = last == 1 && lastTwo != 11
+        ? 'нове'
+        : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)
+            ? 'нові'
+            : 'нових';
+    return 'Сповіщення: $count $word';
+  }
   static const noNotifications = 'Сповіщень немає.';
   static String noticeDebt(String amount) => 'Нараховано борг: $amount';
   static const noticeDebtHint = 'Відкрийте, щоб надіслати квитанцію.';
@@ -384,6 +428,71 @@ abstract final class S {
   static const manualHint =
       'Без розпізнавання: оберіть тип і конкретний інструмент.';
   static const addAnotherTool = 'Додати ще інструмент';
+
+  // Модуль «Робочий час»
+  static const menuWorkTime = 'Робочий час';
+  static const shiftStart = 'Почати зміну';
+  static const shiftEnd = 'Закінчити зміну';
+  static const breakStart = 'Почати перерву';
+  static const breakEnd = 'Закінчити перерву';
+  static const shiftNotStarted = 'Зміну не розпочато';
+  static const shiftOnBreak = 'Перерва';
+  static String shiftSince(String time, String place) => 'На зміні з $time · $place';
+  static const shiftChooseLocation = 'Об\'єкт';
+  static const shiftNoLocations = 'У компанії ще немає об\'єктів.';
+  static const shiftEndConfirm =
+      'Закінчити зміну? Час кінця запишеться зараз; виправити його зможе лише адміністратор.';
+  static const shiftWorked = 'Відпрацьовано';
+  static const shiftMonthTotal = 'За цей місяць';
+  static const shiftsEmpty = 'Змін ще не було.';
+  static const shiftPending = 'чекає відправлення';
+  static const shiftForgotten = 'забута — адміністратор закриє';
+  static const shiftOpen = 'триває';
+  static const myTimesheet = 'Мій табель';
+  static const shiftLocationHint =
+      'Координати записуються лише в мить позначки, якщо дозволено геолокацію.';
+  static String shiftBreaks(int count) => 'перерв: $count';
+
+  // Модуль «Фотозвіт»
+  static const menuWorkReports = 'Фотозвіти';
+  static const reportNew = 'Новий звіт';
+  static const reportNote = 'Що зроблено';
+  static const reportNoteHint = 'Напр.: змонтовано 12 м кабелю';
+  static const reportPhotos = 'Фото (від 1 до 10)';
+  static const reportAddCamera = 'Камера';
+  static const reportAddGallery = 'Галерея';
+  static const reportTools = 'Інструмент, яким працювали';
+  static const reportSend = 'Надіслати звіт';
+  static const reportSent = 'Звіт збережено: він піде на сервер, щойно буде зв\'язок.';
+  static const reportNeedPhoto = 'Додайте хоча б одне фото.';
+  static const reportNeedNote = 'Опишіть виконану роботу.';
+  static const reportsEmpty = 'Звітів ще немає.';
+  static const reportSubmitted = 'Надіслано';
+  static const reportAccepted = 'Прийнято';
+  static const reportNeedsInfo = 'Потрібні уточнення';
+  static const reportPending = 'Чекає відправлення';
+  static const reportAnswer = 'Відповісти';
+  static const reportAnswerHint = 'Ваша відповідь адміністратору';
+  static String reportPhotoCount(int count) => 'фото: $count';
+  static const reportLabel = 'Фотозвіт';
+  static const reportCommentLabel = 'Коментар до звіту';
+
+  // Модуль «Оренда»
+  static const menuRentals = 'Оренда';
+  static const rentalsEmpty = 'Відкритих оренд немає.';
+  static const rentalHandover = 'Видати клієнту';
+  static const rentalReturn = 'Прийняти';
+  static const rentalHanded = 'видано';
+  static const rentalReturned = 'повернуто';
+  static const rentalWaiting = 'чекає видачі';
+  static const rentalOverdue = 'прострочено';
+  static String rentalDue(String date) => 'повернути до $date';
+  static const rentalDamaged = 'Пошкоджено';
+  static const rentalDamageNote = 'Що пошкоджено';
+  static const rentalPhotoHint = 'Сфотографуйте стан інструменту.';
+  static const rentalTakePhoto = 'Зробити фото';
+  static const rentalRetakePhoto = 'Перезняти';
+  static const rentalNeedNote = 'Опишіть пошкодження.';
 
   // Демо, підписка, оплата
   static const menuSubscription = 'Підписка';

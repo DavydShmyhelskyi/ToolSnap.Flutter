@@ -103,4 +103,17 @@ void main() {
 
     expect(find.text(S.menuAdminLogin), findsNothing);
   });
+
+  testWidgets('розробнику застосунку пункт є, і синхронізація даних компанії не запускається', (
+    tester,
+  ) async {
+    signedIn('appdeveloper');
+    await start(tester);
+    await tester.tap(find.byTooltip('Відкрити меню навігації'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.menuAdminLogin), findsOneWidget);
+    // Сервер відповів би 403: запитів даних компанії немає.
+    expect(server.bodies.containsKey('/sync'), isFalse);
+  });
 }

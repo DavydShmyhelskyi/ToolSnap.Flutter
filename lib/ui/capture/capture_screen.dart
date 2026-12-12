@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
+import '../../data/repositories/detection_draft_store.dart';
 import '../../routing/routes.dart';
+import '../core/widgets.dart';
 import 'capture_view_model.dart';
 
 /// Зйомка або вибір фото й запуск розпізнавання.
@@ -30,7 +32,12 @@ class _CaptureScreenState extends State<CaptureScreen> {
       picker: context.read(),
       detection: context.read(),
       subscription: context.read(),
+      drafts: context.read(),
     );
+    // Повернулися після блокування PIN чи виходу з екрана: чекаємо далі ту саму зйомку.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _open(_viewModel.resumeDraft);
+    });
   }
 
   @override
@@ -42,8 +49,18 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Future<void> _open(Future<DetectionResult?> Function() run) async {
     final result = await run();
     if (result == null || !mounted) return;
-    // Підтвердження замінює екран зйомки: «назад» веде на головну.
-    context.pushReplacement(Routes.confirm, extra: result);
+    // Пояснення, чому вибір ручний (наприклад, вичерпано денний ліміт).
+    if (_viewModel.error case final message?) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+    // Підтвердження замінює екран зйомки: «назад» веде на головну. Результат із черги
+    // відкривається за адресою завдання — її можна відновити після PIN і з push.
+    switch (result.jobId) {
+      case final jobId?:
+        context.pushReplacement(detectionRoute(jobId));
+      case null:
+        context.pushReplacement(Routes.confirm, extra: result);
+    }
   }
 
   @override
@@ -64,6 +81,32 @@ class _CaptureScreenState extends State<CaptureScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              // Помилка — угорі й оголошується скрінрідером (docs/ui-ux.md, В2).
+              if (vm.error case final error?) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    error,
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                ),
+                // Далеко від локації: відстань, точність GPS і нове вимірювання (В1).
+                if (vm.far case final far?) ...[
+                  const SizedBox(height: 8),
+                  Text(far.text),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: vm.busy ? null : vm.refreshLocation,
+                    icon: const Icon(Icons.my_location),
+                    label: const Text(S.refreshLocation),
+                  ),
+                ],
+                const SizedBox(height: 16),
+              ],
+              if (vm.info case final info?) ...[
+                Semantics(liveRegion: true, child: Text(info)),
+                const SizedBox(height: 16),
+              ],
               const Text(S.captureHint),
               const SizedBox(height: 16),
               Row(
@@ -100,7 +143,15 @@ class _CaptureScreenState extends State<CaptureScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.memory(photo.bytes, fit: BoxFit.cover),
+                            // Плитка — третина ширини екрана (В5).
+                            child: Image.memory(
+                              photo.bytes,
+                              fit: BoxFit.cover,
+                              cacheWidth: decodeWidth(
+                                context,
+                                MediaQuery.sizeOf(context).width / 3,
+                              ),
+                            ),
                           ),
                           if (!vm.busy)
                             Align(
@@ -116,15 +167,21 @@ class _CaptureScreenState extends State<CaptureScreen> {
                       ),
                   ],
                 ),
-              if (vm.error case final error?) ...[
-                const SizedBox(height: 16),
-                Text(error, style: TextStyle(color: theme.colorScheme.error)),
-              ],
               const SizedBox(height: 24),
               if (vm.stage case final stage?) ...[
                 const LinearProgressIndicator(),
                 const SizedBox(height: 8),
-                Text(stage, textAlign: TextAlign.center),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(stage, textAlign: TextAlign.center),
+                ),
+                if (vm.canCancel) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: vm.cancel,
+                    child: const Text(S.cancelDetection),
+                  ),
+                ],
               ] else ...[
                 FilledButton(
                   onPressed: vm.canRecognize ? () => _open(vm.recognize) : null,
