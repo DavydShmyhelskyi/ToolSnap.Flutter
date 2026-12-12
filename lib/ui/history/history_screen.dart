@@ -149,6 +149,10 @@ class _HistoryListState extends State<_HistoryList> {
           Icons.arrow_circle_up,
           color: colors.secondary,
         ),
+        HistoryKind.cancelled => Icon(
+          Icons.cancel_outlined,
+          color: colors.outline,
+        ),
         HistoryKind.sent => Icon(Icons.call_made, color: colors.tertiary),
         HistoryKind.received => Icon(
           Icons.call_received,
@@ -163,13 +167,17 @@ class _HistoryListState extends State<_HistoryList> {
         HistoryKind.took => S.historyTook,
         HistoryKind.returned when item.damaged => S.historyReturnedDamaged,
         HistoryKind.returned => S.historyReturned,
+        HistoryKind.cancelled => S.historyCancelled,
         HistoryKind.sent => S.historySent,
         HistoryKind.received => S.historyReceived,
       }),
       subtitle: Text(
         [
           item.label,
-          if (item.damageNote case final note?) S.damageLine(note),
+          if (item.damageNote case final note?)
+            item.kind == HistoryKind.cancelled
+                ? S.cancelReasonLine(note)
+                : S.damageLine(note),
           formatDateTime(item.at),
         ].join('\n'),
       ),

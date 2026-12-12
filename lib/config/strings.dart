@@ -290,6 +290,8 @@ abstract final class S {
   static const damagePhotoFailed =
       'Інструмент повернено, але фото пошкодження не надіслалось.';
   static const historyReturnedDamaged = 'Повернено з пошкодженням';
+  static const historyCancelled = 'Скасовано';
+  static String cancelReasonLine(String reason) => 'Причина: $reason';
   static String damageLine(String note) => 'Пошкодження: $note';
 
   // Матеріальна відповідальність
