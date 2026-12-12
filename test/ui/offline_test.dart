@@ -99,6 +99,19 @@ void main() {
     expect(find.text(S.noTools), findsOneWidget);
   });
 
+  testWidgets('значок черги скрінрідер називає «Черга», а не числом', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await startThenGoOffline(tester);
+    await returnDrill(tester);
+
+    final button = find.byTooltip(S.menuQueue);
+    expect(button, findsOneWidget);
+    expect(find.bySemanticsLabel('1'), findsNothing);
+    handle.dispose();
+  });
+
   testWidgets('черга переживає перезапуск застосунку', (tester) async {
     await startThenGoOffline(tester);
     await returnDrill(tester);
