@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -55,6 +56,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
 
     if (result is Ok) {
+      TextInput.finishAutofillContext();
       // PIN-коду ще немає, тож маршрутизатор одразу відкриє його створення.
       auth.enterApp();
       return;
@@ -95,6 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           controller: _email,
           decoration: InputDecoration(labelText: S.email),
           keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.username, AutofillHints.email],
           autocorrect: false,
           textInputAction: TextInputAction.next,
           validator: (value) =>
@@ -104,6 +107,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           controller: _password,
           decoration: InputDecoration(labelText: S.password),
           obscureText: true,
+          autofillHints: const [AutofillHints.newPassword],
           textInputAction: TextInputAction.next,
           validator: (value) =>
               (value ?? '').length < 6 ? S.passwordTooShort : null,
@@ -112,6 +116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           controller: _confirm,
           decoration: InputDecoration(labelText: S.repeatPassword),
           obscureText: true,
+          autofillHints: const [AutofillHints.newPassword],
           validator: (value) =>
               value != _password.text ? S.passwordsDiffer : null,
         ),

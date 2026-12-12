@@ -37,48 +37,51 @@ class AuthForm extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
-            child: Form(
-              key: formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    S.appName,
-                    style: textTheme.displaySmall,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    title,
-                    style: textTheme.titleMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 32),
-                  for (final field in fields) ...[
-                    field,
-                    const SizedBox(height: 16),
-                  ],
-                  if (error case final message?) ...[
+            child: AutofillGroup(
+              onDisposeAction: AutofillContextAction.cancel,
+              child: Form(
+                key: formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     Text(
-                      message,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+                      S.appName,
+                      style: textTheme.displaySmall,
+                      textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
+                    Text(
+                      title,
+                      style: textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 32),
+                    for (final field in fields) ...[
+                      field,
+                      const SizedBox(height: 16),
+                    ],
+                    if (error case final message?) ...[
+                      Text(
+                        message,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: busy ? null : onSubmit,
+                      child: busy
+                          ? const SizedBox.square(
+                              dimension: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(action),
+                    ),
+                    ?footer,
                   ],
-                  const SizedBox(height: 8),
-                  FilledButton(
-                    onPressed: busy ? null : onSubmit,
-                    child: busy
-                        ? const SizedBox.square(
-                            dimension: 24,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(action),
-                  ),
-                  ?footer,
-                ],
+                ),
               ),
             ),
           ),

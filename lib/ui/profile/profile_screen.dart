@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -52,6 +53,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final error = await _viewModel.changePassword(_current.text, _next.text);
     if (error == null) {
+      TextInput.finishAutofillContext();
       _current.clear();
       _next.clear();
       _confirm.clear();
@@ -87,12 +89,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _passwordField(
     TextEditingController controller,
     String label,
-    String? Function(String value) validate,
-  ) => Padding(
+    String? Function(String value) validate, [
+    String hint = AutofillHints.newPassword,
+  ]) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: TextFormField(
       controller: controller,
       obscureText: true,
+      autofillHints: [hint],
       decoration: InputDecoration(labelText: label),
       validator: (value) =>
           (value == null || value.isEmpty) ? S.fieldRequired : validate(value),
@@ -203,7 +207,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const _HeaderColors(),
               // Вхід у панель і підписка — тут, а не в боковому меню.
-              if (const ['owner', 'admin', 'appdeveloper'].contains(user.role) &&
+              if (const [
+                    'owner',
+                    'admin',
+                    'appdeveloper',
+                  ].contains(user.role) &&
                   !context.watch<LocalStore>().demo)
                 ListTile(
                   leading: const Icon(Icons.computer_outlined),
@@ -246,35 +254,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 title: Text(S.changePassword),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _passwordField(
-                          _current,
-                          S.currentPassword,
-                          (_) => null,
-                        ),
-                        _passwordField(
-                          _next,
-                          S.newPassword,
-                          (value) =>
-                              value.length < 6 ? S.passwordTooShort : null,
-                        ),
-                        _passwordField(
-                          _confirm,
-                          S.confirmPassword,
-                          (value) =>
-                              value != _next.text ? S.passwordsDiffer : null,
-                        ),
-                        FilledButton.tonal(
-                          onPressed: viewModel.changingPassword
-                              ? null
-                              : _changePassword,
-                          child: Text(S.changePassword),
-                        ),
-                      ],
+                  AutofillGroup(
+                    onDisposeAction: AutofillContextAction.cancel,
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _passwordField(
+                            _current,
+                            S.currentPassword,
+                            (_) => null,
+                            AutofillHints.password,
+                          ),
+                          _passwordField(
+                            _next,
+                            S.newPassword,
+                            (value) =>
+                                value.length < 6 ? S.passwordTooShort : null,
+                          ),
+                          _passwordField(
+                            _confirm,
+                            S.confirmPassword,
+                            (value) =>
+                                value != _next.text ? S.passwordsDiffer : null,
+                          ),
+                          FilledButton.tonal(
+                            onPressed: viewModel.changingPassword
+                                ? null
+                                : _changePassword,
+                            child: Text(S.changePassword),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
