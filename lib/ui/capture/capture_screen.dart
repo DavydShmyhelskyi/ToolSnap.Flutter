@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
@@ -25,17 +26,22 @@ class CaptureScreen extends StatefulWidget {
 
 class _CaptureScreenState extends State<CaptureScreen> {
   late final CaptureViewModel _viewModel;
+  late final DetectionDraftStore _drafts;
+  late final AuthRepository _auth;
 
   @override
   void initState() {
     super.initState();
+    // Читаємо тут: у dispose звертатися до context уже не можна.
+    _drafts = context.read();
+    _auth = context.read();
     _viewModel = CaptureViewModel(
       mode: widget.mode,
       geolocation: context.read(),
       picker: context.read(),
       detection: context.read(),
       subscription: context.read(),
-      drafts: context.read(),
+      drafts: _drafts,
     );
     // Повернулися після блокування PIN чи виходу з екрана: чекаємо далі ту саму зйомку.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -46,6 +52,13 @@ class _CaptureScreenState extends State<CaptureScreen> {
   @override
   void dispose() {
     _viewModel.dispose();
+    // Екран закрили самі — фото більше не потрібні. Лишаємо їх під час блокування PIN
+    // і поки сервер ще розпізнає (тоді їх поверне «Скасувати»).
+    final job = _drafts.load();
+    final waiting = job != null && job.mode == widget.mode && !job.ready;
+    if (_auth.status != AuthStatus.locked && !waiting) {
+      _drafts.clearPhotos(widget.mode);
+    }
     super.dispose();
   }
 

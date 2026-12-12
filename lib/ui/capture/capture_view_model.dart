@@ -19,7 +19,16 @@ class CaptureViewModel extends ChangeNotifier {
     required this._subscription,
     required this._drafts,
     Future<void> Function(Duration)? delay,
-  }) : _delay = delay ?? Future<void>.delayed;
+  }) : _delay = delay ?? Future<void>.delayed {
+    // Повернення після PIN: фото беремо зі сховища. Якщо їх уже відправлено й
+    // чекаємо результат, на екран вони повернуться лише після «Скасувати».
+    final saved = _drafts.loadPhotos(mode);
+    if (_drafts.load()?.mode == mode) {
+      _sent = saved;
+    } else {
+      photos.addAll(saved);
+    }
+  }
 
   final CaptureMode mode;
   final GeolocationService _geolocation;
@@ -77,7 +86,11 @@ class CaptureViewModel extends ChangeNotifier {
   }) async {
     try {
       final result = await _gate.shoot(_picker, camera: camera);
-      if (result.photo case final photo?) photos.add(photo);
+      if (result.photo case final photo?) {
+        photos.add(photo);
+        // Навіть якщо екран уже закрило блокування, знімок не губиться.
+        _drafts.savePhotos(mode, photos);
+      }
       error = result.message;
     } on Exception {
       error = S.cameraFailed;
@@ -91,6 +104,7 @@ class CaptureViewModel extends ChangeNotifier {
 
   void remove(PickedPhoto photo) {
     photos.remove(photo);
+    _drafts.savePhotos(mode, photos);
     notifyListeners();
   }
 
@@ -324,14 +338,13 @@ class CaptureViewModel extends ChangeNotifier {
     final draft = _drafts.load();
     if (draft == null || draft.mode != mode) return null;
     if (draft.ready) return draft.toResult();
-    error = null;
-    final result = await _wait(
-      draft,
-      DetectionJobStatus(jobId: draft.jobId, state: DetectionJobState.pending),
+    // Через _guarded: екран могли вже закрити або почати нову зйомку.
+    return _guarded(
+      () => _wait(
+        draft,
+        DetectionJobStatus(jobId: draft.jobId, state: DetectionJobState.pending),
+      ),
     );
-    stage = null;
-    notifyListeners();
-    return result;
   }
 
   /// Перестає чекати, забуває чернетку й скасовує завдання на сервері (тоді Gemini не працює
@@ -381,17 +394,17 @@ class CaptureViewModel extends ChangeNotifier {
             // Зв'язок зник — пробуємо далі, чернетка збережена.
             continue;
           case Err(:final message):
-            await _drafts.clear();
+            await _forget();
             return _fail(message);
         }
       }
       if (_waitingJob != draft.jobId || _disposed) return null;
       if (status.state == DetectionJobState.failed) {
-        await _drafts.clear();
+        await _forget();
         return _fail(S.detectionFailed);
       }
       if (status.detections.isEmpty) {
-        await _drafts.clear();
+        await _forget();
         return _fail(S.nothingDetected);
       }
       final ready = draft.withDetections(status.detections);
@@ -401,6 +414,12 @@ class CaptureViewModel extends ChangeNotifier {
       if (_waitingJob == draft.jobId) _waitingJob = null;
       if (_disposed && _drafts.activeJobId == draft.jobId) _drafts.activeJobId = null;
     }
+  }
+
+  /// Розпізнавання не вдалося: прибираємо і чернетку, і фото зйомки.
+  Future<void> _forget() async {
+    _drafts.clearPhotos(mode);
+    await _drafts.clear();
   }
 
   DetectionResult? _finish(

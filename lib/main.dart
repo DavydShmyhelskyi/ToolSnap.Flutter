@@ -136,7 +136,10 @@ List<SingleChildWidget> buildProviders({
     prefs: prefs,
     store: store,
   );
-  final drafts = DetectionDraftStore(prefs: prefs);
+  final drafts = DetectionDraftStore(
+    prefs: prefs,
+    database: () => store.database,
+  );
   final detection = DetectionRepository(api: api, store: store, sync: sync);
   final notificationRepository = NotificationRepository(
     local: notifications,

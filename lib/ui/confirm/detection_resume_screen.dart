@@ -85,8 +85,17 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
   }
 
   Future<void> _fail(String message) async {
+    if (_draft == null) _clearPhotos();
     await _drafts.clear();
     if (!_disposed) setState(() => _error = message);
+  }
+
+  /// Фото зйомки цього завдання більше не потрібні.
+  void _clearPhotos() {
+    final draft = _drafts.load();
+    if (draft != null && draft.jobId == widget.jobId) {
+      _drafts.clearPhotos(draft.mode);
+    }
   }
 
   @override
@@ -95,7 +104,10 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
     if (_drafts.activeJobId == widget.jobId) _drafts.activeJobId = null;
     // Екран закрили самі (підтвердили чи пішли назад) — чернетка більше не потрібна.
     // Під час блокування PIN її лишаємо: після розблокування відкриємо цей самий екран.
-    if (_auth.status != AuthStatus.locked) unawaited(_drafts.clear());
+    if (_auth.status != AuthStatus.locked) {
+      _clearPhotos();
+      unawaited(_drafts.clear());
+    }
     super.dispose();
   }
 
