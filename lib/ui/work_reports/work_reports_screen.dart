@@ -15,6 +15,7 @@ import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
 import '../core/reload_on_sync.dart';
 import '../core/widgets.dart';
+import '../core/section_tabs.dart';
 
 /// «Фотозвіти»: мої звіти зі статусом і коментарями адміністрації.
 class WorkReportsScreen extends StatefulWidget {
@@ -77,6 +78,7 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
     appBar: AppBar(
       title: Text(S.menuWorkReports),
       actions: const [NotificationBell()],
+        bottom: const SectionTabs(current: Routes.workReports),
     ),
     drawer: const AppDrawer(),
     floatingActionButton: FloatingActionButton.extended(

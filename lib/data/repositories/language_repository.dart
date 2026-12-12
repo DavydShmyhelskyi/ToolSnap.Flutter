@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +35,20 @@ class LanguageRepository extends ChangeNotifier {
       // Без зв'язку вибір лишається на телефоні й піде в профіль наступного разу.
     }
     await refresh();
+  }
+
+  /// Колір шапки теж живе в профілі.
+  Future<void> saveAccent(Color? color) async {
+    if (color == null) return;
+    final rgb = color.toARGB32() & 0xFFFFFF;
+    try {
+      await _api.put(
+        'auth/preferences',
+        body: {'accentColor': '#${rgb.toRadixString(16).padLeft(6, '0')}'},
+      );
+    } on Exception {
+      // Без зв'язку вибір лишається на телефоні.
+    }
   }
 
   /// Після входу: мова з профілю (або компанії) і свіжий словник.

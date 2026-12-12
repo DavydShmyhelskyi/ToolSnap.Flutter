@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../core/theme.dart';
+import '../../data/repositories/settings_repository.dart';
 import '../../data/repositories/language_repository.dart';
 import '../../data/repositories/app_icon_repository.dart';
 import '../../data/repositories/subscription_repository.dart';
@@ -195,6 +197,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       .choose(selection.first),
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text(S.headerColor, style: textTheme.titleSmall),
+              ),
+              const _HeaderColors(),
+              // Вхід у панель і підписка — тут, а не в боковому меню.
+              if (const ['owner', 'admin', 'appdeveloper'].contains(user.role) &&
+                  !context.watch<LocalStore>().demo)
+                ListTile(
+                  leading: const Icon(Icons.computer_outlined),
+                  title: Text(S.menuAdminLogin),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.adminLogin),
+                ),
+              if (user.role == 'owner')
+                ListTile(
+                  leading: const Icon(Icons.workspace_premium_outlined),
+                  title: Text(S.menuSubscription),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.subscription),
+                ),
               if (context.read<AppIconRepository>().isSupported)
                 ListTile(
                   leading: const Icon(Icons.apps_outlined),
@@ -268,6 +291,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Кружечки з готовими кольорами шапки; перший — стандартний.
+class _HeaderColors extends StatelessWidget {
+  const _HeaderColors();
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsRepository>();
+
+    Widget swatch(Color? color, String label) => Semantics(
+      button: true,
+      selected: settings.headerColor == color,
+      label: label,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () {
+          settings.setHeaderColor(color);
+          context.read<LanguageRepository>().saveAccent(color);
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: CircleAvatar(
+            radius: 16,
+            backgroundColor:
+                color ?? Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: settings.headerColor == color
+                ? Icon(
+                    Icons.check,
+                    size: 18,
+                    color: color == null ? null : Colors.white,
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Wrap(
+        children: [
+          swatch(null, S.headerColorDefault),
+          for (final (index, color) in AppTheme.headerColors.indexed)
+            swatch(color, '${S.headerColor} ${index + 1}'),
+        ],
       ),
     );
   }

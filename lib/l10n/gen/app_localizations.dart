@@ -3019,6 +3019,48 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'{value} грн'**
   String priceAmount(String value);
+
+  /// No description provided for @menuWork.
+  ///
+  /// In uk, this message translates to:
+  /// **'Робота'**
+  String get menuWork;
+
+  /// No description provided for @menuHistoryDebts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Історія та борги'**
+  String get menuHistoryDebts;
+
+  /// No description provided for @tabTools.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструменти'**
+  String get tabTools;
+
+  /// No description provided for @tabHistory.
+  ///
+  /// In uk, this message translates to:
+  /// **'Історія'**
+  String get tabHistory;
+
+  /// No description provided for @tabDebts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Борги'**
+  String get tabDebts;
+
+  /// No description provided for @headerColor.
+  ///
+  /// In uk, this message translates to:
+  /// **'Колір шапки'**
+  String get headerColor;
+
+  /// No description provided for @headerColorDefault.
+  ///
+  /// In uk, this message translates to:
+  /// **'Стандартний'**
+  String get headerColorDefault;
 }
 
 class _AppLocalizationsDelegate

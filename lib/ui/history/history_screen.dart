@@ -8,6 +8,8 @@ import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'history_view_model.dart';
+import '../core/section_tabs.dart';
+import '../../routing/routes.dart';
 
 /// Стрічка дій користувача: взяв, повернув, передав, отримав.
 class HistoryScreen extends StatefulWidget {
@@ -46,6 +48,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       appBar: AppBar(
         title: Text(S.menuHistory),
         actions: const [NotificationBell()],
+        bottom: const SectionTabs(current: Routes.history),
       ),
       drawer: const AppDrawer(),
       body: ReloadOnSync(

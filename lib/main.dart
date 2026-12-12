@@ -352,8 +352,14 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
     return MaterialApp.router(
       title: S.appName,
       routerConfig: _router,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.build(
+        Brightness.light,
+        header: context.watch<SettingsRepository>().headerColor,
+      ),
+      darkTheme: AppTheme.build(
+        Brightness.dark,
+        header: context.watch<SettingsRepository>().headerColor,
+      ),
       themeMode: context.watch<SettingsRepository>().themeMode,
       locale: Locale(context.watch<LanguageRepository>().code),
       supportedLocales: const [Locale('uk'), Locale('en')],

@@ -85,13 +85,20 @@ void main() {
 
     await tester.tap(find.byTooltip('Відкрити меню навігації'));
     await tester.pumpAndSettle();
-    final menuItem = find.widgetWithText(ListTile, S.menuTransfers);
+    final menuItem = find.widgetWithText(ListTile, S.menuMyTools);
     expect(
       find.descendant(of: menuItem, matching: find.widgetWithText(Badge, '1')),
       findsOneWidget,
     );
 
     await tester.tap(menuItem);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TabBar),
+        matching: find.text(S.menuTransfers),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Перфоратор — BSH-0013'), findsOneWidget);
     expect(find.text(S.fromUser('Іван Петренко')), findsOneWidget);

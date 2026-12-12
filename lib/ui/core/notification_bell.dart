@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/inbox_repository.dart';
+import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
 
 /// Дзвіночок у шапці кожного основного екрана.
@@ -31,7 +32,9 @@ class _NotificationBellState extends State<NotificationBell> {
   @override
   Widget build(BuildContext context) {
     final unread = context.watch<InboxRepository>().unreadCount;
-    return IconButton(
+    // Значок черги — лише коли є невідправлені дії.
+    final queued = context.watch<LocalStore>().actions.length;
+    final bell = IconButton(
       tooltip: S.notificationsWithCount(unread),
       onPressed: () => context.push(Routes.notifications),
       // Число на значку не озвучуємо окремо: інакше воно стає назвою кнопки («1»)
@@ -43,6 +46,22 @@ class _NotificationBellState extends State<NotificationBell> {
           child: const Icon(Icons.notifications_outlined),
         ),
       ),
+    );
+    if (queued == 0) return bell;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: S.menuQueue,
+          onPressed: () => context.push(Routes.queue),
+          icon: Badge(
+            label: Text('$queued'),
+            child: const Icon(Icons.cloud_upload_outlined),
+          ),
+        ),
+        bell,
+      ],
     );
   }
 }

@@ -11,6 +11,8 @@ import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'transfers_view_model.dart';
+import '../core/section_tabs.dart';
+import '../../routing/routes.dart';
 
 /// Вхідні запити на передачу та власні надіслані запити.
 class TransfersScreen extends StatefulWidget {
@@ -61,6 +63,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
       appBar: AppBar(
         title: Text(S.menuTransfers),
         actions: const [NotificationBell()],
+        bottom: const SectionTabs(current: Routes.transfers),
       ),
       drawer: const AppDrawer(),
       body: ReloadOnSync(

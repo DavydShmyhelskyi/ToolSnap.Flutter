@@ -1635,4 +1635,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String priceAmount(String value) {
     return '$value UAH';
   }
+
+  @override
+  String get menuWork => 'Work';
+
+  @override
+  String get menuHistoryDebts => 'History and debts';
+
+  @override
+  String get tabTools => 'Tools';
+
+  @override
+  String get tabHistory => 'History';
+
+  @override
+  String get tabDebts => 'Debts';
+
+  @override
+  String get headerColor => 'Header colour';
+
+  @override
+  String get headerColorDefault => 'Default';
 }

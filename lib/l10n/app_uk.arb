@@ -857,5 +857,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "menuWork": "Робота",
+  "menuHistoryDebts": "Історія та борги",
+  "tabTools": "Інструменти",
+  "tabHistory": "Історія",
+  "tabDebts": "Борги",
+  "headerColor": "Колір шапки",
+  "headerColorDefault": "Стандартний"
 }

@@ -12,6 +12,8 @@ import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'liability_view_model.dart';
+import '../core/section_tabs.dart';
+import '../../routing/routes.dart';
 
 /// Борги за пошкоджені та втрачені інструменти й квитанції по них.
 class LiabilityScreen extends StatefulWidget {
@@ -48,6 +50,7 @@ class _LiabilityScreenState extends State<LiabilityScreen> {
       appBar: AppBar(
         title: Text(S.menuLiability),
         actions: const [NotificationBell()],
+        bottom: const SectionTabs(current: Routes.liability),
       ),
       drawer: const AppDrawer(),
       body: ReloadOnSync(

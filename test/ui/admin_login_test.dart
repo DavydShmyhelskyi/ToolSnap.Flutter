@@ -87,8 +87,13 @@ void main() {
   testWidgets('працівнику пункту меню немає', (tester) async {
     signedIn('worker');
     await start(tester);
-    await tester.tap(find.byTooltip('Відкрити меню навігації'));
-    await tester.pumpAndSettle();
+    // Пункт переїхав із бокового меню в профіль: там його працівникові теж немає.
+    await openFromDrawer(tester, S.menuProfile);
+    await tester.scrollUntilVisible(
+      find.text(S.signOut),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
 
     expect(find.text(S.menuAdminLogin), findsNothing);
   });
@@ -98,8 +103,13 @@ void main() {
   ) async {
     server.subscriptionState = 'demo';
     await start(tester);
-    await tester.tap(find.byTooltip('Відкрити меню навігації'));
-    await tester.pumpAndSettle();
+    // Пункт переїхав із бокового меню в профіль: там його працівникові теж немає.
+    await openFromDrawer(tester, S.menuProfile);
+    await tester.scrollUntilVisible(
+      find.text(S.signOut),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
 
     expect(find.text(S.menuAdminLogin), findsNothing);
   });
@@ -109,8 +119,12 @@ void main() {
   ) async {
     signedIn('appdeveloper');
     await start(tester);
-    await tester.tap(find.byTooltip('Відкрити меню навігації'));
-    await tester.pumpAndSettle();
+    await openFromDrawer(tester, S.menuProfile);
+    await tester.scrollUntilVisible(
+      find.text(S.menuAdminLogin),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
 
     expect(find.text(S.menuAdminLogin), findsOneWidget);
     // Сервер відповів би 403: запитів даних компанії немає.

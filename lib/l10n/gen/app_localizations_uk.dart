@@ -1633,4 +1633,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String priceAmount(String value) {
     return '$value грн';
   }
+
+  @override
+  String get menuWork => 'Робота';
+
+  @override
+  String get menuHistoryDebts => 'Історія та борги';
+
+  @override
+  String get tabTools => 'Інструменти';
+
+  @override
+  String get tabHistory => 'Історія';
+
+  @override
+  String get tabDebts => 'Борги';
+
+  @override
+  String get headerColor => 'Колір шапки';
+
+  @override
+  String get headerColorDefault => 'Стандартний';
 }

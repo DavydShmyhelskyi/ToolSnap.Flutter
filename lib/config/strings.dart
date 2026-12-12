@@ -64,6 +64,20 @@ abstract final class S {
 
   static String get deadlineChannelHint => _t('deadlineChannelHint', () => l.deadlineChannelHint);
 
+  static String get menuWork => _t('menuWork', () => l.menuWork);
+
+  static String get menuHistoryDebts => _t('menuHistoryDebts', () => l.menuHistoryDebts);
+
+  static String get tabTools => _t('tabTools', () => l.tabTools);
+
+  static String get tabHistory => _t('tabHistory', () => l.tabHistory);
+
+  static String get tabDebts => _t('tabDebts', () => l.tabDebts);
+
+  static String get headerColor => _t('headerColor', () => l.headerColor);
+
+  static String get headerColorDefault => _t('headerColorDefault', () => l.headerColorDefault);
+
   static String dictName(String id, String title) => _overrides['dict.$id'] ?? title;
 
   static String _t(

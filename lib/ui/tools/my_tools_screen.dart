@@ -11,6 +11,7 @@ import '../core/sync_banner.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'my_tools_view_model.dart';
+import '../core/section_tabs.dart';
 
 /// Інструменти, які користувач узяв і ще не повернув.
 class MyToolsScreen extends StatefulWidget {
@@ -46,6 +47,7 @@ class _MyToolsScreenState extends State<MyToolsScreen> {
       appBar: AppBar(
         title: Text(S.menuMyTools),
         actions: const [NotificationBell()],
+        bottom: const SectionTabs(current: Routes.myTools),
       ),
       drawer: const AppDrawer(),
       bottomNavigationBar: const SafeArea(child: SyncBanner()),

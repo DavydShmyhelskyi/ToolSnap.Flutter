@@ -24,6 +24,9 @@ import 'package:toolsnap_mobile/data/services/push_service.dart';
 import 'package:toolsnap_mobile/data/services/token_storage.dart';
 import 'package:toolsnap_mobile/main.dart';
 import 'package:toolsnap_mobile/ui/map/map_screen.dart';
+import 'package:toolsnap_mobile/config/strings.dart';
+import 'package:go_router/go_router.dart';
+import 'package:toolsnap_mobile/routing/routes.dart';
 
 /// PIN-код, з яким тести входять у застосунок.
 const testPin = '1234';
@@ -1072,10 +1075,55 @@ Future<void> pumpApp(
 
 /// Відкриває бічне меню й переходить на екран [title].
 Future<void> openFromDrawer(WidgetTester tester, String title) async {
-  await tester.tap(find.byTooltip('Відкрити меню навігації'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(ListTile, title));
-  await tester.pumpAndSettle();
+  Future<void> tap(Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  // Черга — значок угорі; решта пунктів — у боковому меню, частина з них вкладками.
+  if (title == S.menuQueue) {
+    // Значка немає, коли черга порожня: тоді відкриваємо екран маршрутом.
+    final icon = find.byTooltip(S.menuQueue);
+    if (icon.evaluate().isNotEmpty) return tap(icon);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go(Routes.queue);
+    await tester.pumpAndSettle();
+    return;
+  }
+
+  await tap(find.byTooltip('Відкрити меню навігації'));
+  Future<void> item(String label) => tap(find.widgetWithText(ListTile, label));
+  Future<void> tab(String label) => tap(
+    find.descendant(of: find.byType(TabBar), matching: find.text(label)),
+  );
+
+  if (title == S.menuProfile) return tap(find.byKey(const ValueKey('profile-card')));
+  if (title == S.menuTransfers) {
+    await item(S.menuMyTools);
+    return tab(S.menuTransfers);
+  }
+  if (title == S.menuHistory) return item(S.menuHistoryDebts);
+  if (title == S.menuLiability) {
+    await item(S.menuHistoryDebts);
+    return tab(S.tabDebts);
+  }
+  if (title == S.menuWorkTime || title == S.menuWorkReports) {
+    await item(S.menuWork);
+    final inTabs = find.descendant(
+      of: find.byType(TabBar),
+      matching: find.text(title),
+    );
+    if (inTabs.evaluate().isNotEmpty) await tab(title);
+    return;
+  }
+  if (title == S.menuAdminLogin || title == S.menuSubscription) {
+    await tap(find.byKey(const ValueKey('profile-card')));
+    final target = find.widgetWithText(ListTile, title);
+    await tester.scrollUntilVisible(target, 200, scrollable: find.byType(Scrollable).first);
+    return tap(target);
+  }
+  await item(title);
 }
 
 /// Прокручує до віджета (тестове вікно низьке) і натискає його.

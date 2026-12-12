@@ -538,5 +538,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "menuWork": "Work",
+  "menuHistoryDebts": "History and debts",
+  "tabTools": "Tools",
+  "tabHistory": "History",
+  "tabDebts": "Debts",
+  "headerColor": "Header colour",
+  "headerColorDefault": "Default"
 }

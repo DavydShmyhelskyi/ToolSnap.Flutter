@@ -11,6 +11,8 @@ import '../core/notification_bell.dart';
 import '../core/reload_on_sync.dart';
 import '../core/widgets.dart';
 import 'work_time_view_model.dart';
+import '../core/section_tabs.dart';
+import '../../routing/routes.dart';
 
 /// «Робочий час»: почати й закінчити зміну, перерва, мій табель.
 class WorkTimeScreen extends StatefulWidget {
@@ -77,6 +79,7 @@ class _WorkTimeScreenState extends State<WorkTimeScreen> {
     appBar: AppBar(
       title: Text(S.menuWorkTime),
       actions: const [NotificationBell()],
+        bottom: const SectionTabs(current: Routes.workTime),
     ),
     drawer: const AppDrawer(),
     body: ReloadOnSync(
