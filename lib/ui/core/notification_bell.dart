@@ -55,9 +55,12 @@ class _NotificationBellState extends State<NotificationBell> {
         IconButton(
           tooltip: S.menuQueue,
           onPressed: () => context.push(Routes.queue),
-          icon: Badge(
-            label: Text('$queued'),
-            child: const Icon(Icons.cloud_upload_outlined),
+          // Як і дзвіночок: інакше назвою кнопки стає саме число.
+          icon: ExcludeSemantics(
+            child: Badge(
+              label: Text('$queued'),
+              child: const Icon(Icons.cloud_upload_outlined),
+            ),
           ),
         ),
         bell,
