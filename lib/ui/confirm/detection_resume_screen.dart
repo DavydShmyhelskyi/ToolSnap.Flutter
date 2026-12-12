@@ -19,11 +19,7 @@ import '../core/widgets.dart';
 /// Відкривається після зйомки, з push «результат готовий» і після блокування PIN:
 /// результат береться з чернетки на телефоні, а якщо його там ще немає — з сервера.
 class DetectionResumeScreen extends StatefulWidget {
-  const DetectionResumeScreen({
-    super.key,
-    required this.jobId,
-    this.delay,
-  });
+  const DetectionResumeScreen({super.key, required this.jobId, this.delay});
 
   final String jobId;
 
@@ -67,13 +63,15 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
     final delay = widget.delay ?? Future<void>.delayed;
     for (var attempt = 0; attempt < 40 && !_disposed; attempt++) {
       switch (await detection.jobStatus(widget.jobId)) {
-        case Ok(value: final status) when status.state == DetectionJobState.ready:
+        case Ok(value: final status)
+            when status.state == DetectionJobState.ready:
           if (status.detections.isEmpty) return _fail(S.nothingDetected);
           final ready = draft.withDetections(status.detections);
           await _drafts.save(ready);
           if (!_disposed) setState(() => _draft = ready);
           return;
-        case Ok(value: final status) when status.state == DetectionJobState.failed:
+        case Ok(value: final status)
+            when status.state == DetectionJobState.failed:
           return _fail(S.detectionFailed);
         case Ok():
           await delay(const Duration(seconds: 3));
@@ -103,37 +101,41 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_draft case final draft?) return ConfirmScreen(result: draft.toResult());
+    if (_draft case final draft?)
+      return ConfirmScreen(result: draft.toResult());
 
     return HomeBackScope(
       builder: (context, leading) => Scaffold(
-      appBar: AppBar(
-        leading: leading,
-        title: FieldLabel(S.detectionResumeTitle),
+        appBar: AppBar(
+          leading: leading,
+          title: FieldLabel(S.detectionResumeTitle),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: _error == null
+              ? Column(
+                  children: [
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 8),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(S.stageDetectWaiting),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(liveRegion: true, child: Text(_error!)),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => context.go(Routes.home),
+                      child: Text(S.toHome),
+                    ),
+                  ],
+                ),
+        ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: _error == null
-            ? Column(
-                children: [
-                  const LinearProgressIndicator(),
-                  const SizedBox(height: 8),
-                  Semantics(liveRegion: true, child: Text(S.stageDetectWaiting)),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(liveRegion: true, child: Text(_error!)),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () => context.go(Routes.home),
-                    child: Text(S.toHome),
-                  ),
-                ],
-              ),
-      ),
-    ),
     );
   }
 }

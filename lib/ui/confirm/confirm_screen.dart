@@ -94,74 +94,74 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
 
     return HomeBackScope(
       builder: (context, leading) => Scaffold(
-      appBar: AppBar(leading: leading, title: FieldLabel(S.confirmTitle)),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          final vm = _viewModel;
-          final catalog = vm.catalog;
-          if (vm.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(
-                S.atLocation(vm.result.location.name),
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              if (vm.result.manual) Text(S.manualHint),
-              if (catalog != null)
-                for (final item in vm.items)
-                  _ItemCard(
-                    // Ключ потрібен, щоб після видалення картки поля
-                    // не «переїхали» до сусідньої.
-                    key: ObjectKey(item),
-                    item: item,
-                    catalog: catalog,
-                    viewModel: vm,
-                    onPickDeadline: () => _pickDeadline(item),
-                  ),
-              for (final item in vm.items)
-                if (item.tool case final tool?)
-                  TextButton.icon(
-                    onPressed: () => openDamageReport(
-                      context,
-                      DamageTarget(
-                        title: S.toolName(tool.nickname, tool.serialNumber),
-                        stage: vm.isTake ? 'take' : 'return',
-                        toolId: tool.id,
-                      ),
-                    ),
-                    icon: const Icon(Icons.report_problem_outlined),
-                    label: Text(S.reportDamage),
-                  ),
-              if (vm.result.manual && catalog != null)
-                TextButton.icon(
-                  onPressed: vm.saving ? null : vm.addItem,
-                  icon: const Icon(Icons.add),
-                  label: Text(S.addAnotherTool),
+        appBar: AppBar(leading: leading, title: FieldLabel(S.confirmTitle)),
+        body: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final vm = _viewModel;
+            final catalog = vm.catalog;
+            if (vm.loading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  S.atLocation(vm.result.location.name),
+                  style: theme.textTheme.titleMedium,
                 ),
-              if (vm.error case final error?) ...[
                 const SizedBox(height: 8),
-                Text(error, style: TextStyle(color: theme.colorScheme.error)),
+                if (vm.result.manual) Text(S.manualHint),
+                if (catalog != null)
+                  for (final item in vm.items)
+                    _ItemCard(
+                      // Ключ потрібен, щоб після видалення картки поля
+                      // не «переїхали» до сусідньої.
+                      key: ObjectKey(item),
+                      item: item,
+                      catalog: catalog,
+                      viewModel: vm,
+                      onPickDeadline: () => _pickDeadline(item),
+                    ),
+                for (final item in vm.items)
+                  if (item.tool case final tool?)
+                    TextButton.icon(
+                      onPressed: () => openDamageReport(
+                        context,
+                        DamageTarget(
+                          title: S.toolName(tool.nickname, tool.serialNumber),
+                          stage: vm.isTake ? 'take' : 'return',
+                          toolId: tool.id,
+                        ),
+                      ),
+                      icon: const Icon(Icons.report_problem_outlined),
+                      label: Text(S.reportDamage),
+                    ),
+                if (vm.result.manual && catalog != null)
+                  TextButton.icon(
+                    onPressed: vm.saving ? null : vm.addItem,
+                    icon: const Icon(Icons.add),
+                    label: Text(S.addAnotherTool),
+                  ),
+                if (vm.error case final error?) ...[
+                  const SizedBox(height: 8),
+                  Text(error, style: TextStyle(color: theme.colorScheme.error)),
+                ],
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: vm.saving || vm.items.isEmpty ? null : _confirm,
+                  child: vm.saving
+                      ? const SizedBox.square(
+                          dimension: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(S.confirm),
+                ),
               ],
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: vm.saving || vm.items.isEmpty ? null : _confirm,
-                child: vm.saving
-                    ? const SizedBox.square(
-                        dimension: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(S.confirm),
-              ),
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
-    ),
     );
   }
 }
