@@ -101,8 +101,9 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_draft case final draft?)
+    if (_draft case final draft?) {
       return ConfirmScreen(result: draft.toResult());
+    }
 
     return HomeBackScope(
       builder: (context, leading) => Scaffold(
