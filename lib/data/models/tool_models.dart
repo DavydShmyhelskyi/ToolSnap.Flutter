@@ -63,6 +63,7 @@ class Tool {
     this.toolTypeId,
     this.brandId,
     this.serialNumber,
+    this.nickname,
   });
 
   factory Tool.fromJson(Map<String, Object?> json) => Tool(
@@ -71,6 +72,7 @@ class Tool {
     brandId: json['brandId'] as String?,
     modelId: json['modelId'] as String,
     serialNumber: json['serialNumber'] as String?,
+    nickname: json['nickname'] as String?,
     toolStatusId: json['toolStatusId'] as String,
     price: json['price'] as num,
     createdAt: parseUtc(json['createdAt'] as String),
@@ -81,6 +83,9 @@ class Tool {
   final String? brandId;
   final String modelId;
   final String? serialNumber;
+
+  /// Кличка від адміністратора, унікальна в компанії.
+  final String? nickname;
   final String toolStatusId;
   final num price;
   final DateTime createdAt;
@@ -91,6 +96,7 @@ class Tool {
     'brandId': brandId,
     'modelId': modelId,
     'serialNumber': serialNumber,
+    'nickname': nickname,
     'toolStatusId': toolStatusId,
     'price': price,
     'createdAt': createdAt.toIso8601String(),

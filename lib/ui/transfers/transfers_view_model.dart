@@ -100,6 +100,8 @@ class TransfersViewModel extends ChangeNotifier {
           if (tool == null || catalog == null) return S.unknownTool;
           final serial = tool.serialNumber;
           final type = catalog.typeTitle(tool);
+          final name = tool.nickname;
+          if (name != null) return '$name — ${S.serial(serial)}';
           return serial == null || serial.isEmpty ? type : '$type — $serial';
         }
 

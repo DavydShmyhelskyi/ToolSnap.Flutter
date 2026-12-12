@@ -71,7 +71,7 @@ class LiabilityViewModel extends ChangeNotifier {
         String label(String? toolId) {
           final tool = tools[toolId];
           if (tool == null || catalog == null) return S.unknownTool;
-          return '${catalog.typeTitle(tool)} · ${S.serial(tool.serialNumber)}';
+          return '${catalog.typeTitle(tool)} · ${S.toolName(tool.nickname, tool.serialNumber)}';
         }
 
         items = [

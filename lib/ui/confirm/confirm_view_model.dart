@@ -100,6 +100,10 @@ class ConfirmViewModel extends ChangeNotifier {
       }
     }
 
+    _company = switch (await _tools.all()) {
+      Ok(:final value) => value,
+      Err() => const [],
+    };
     final catalog = _catalog;
     if (catalog != null && error == null) {
       items = result.manual
@@ -217,6 +221,29 @@ class ConfirmViewModel extends ChangeNotifier {
     _notify();
   }
 
+  /// Усі інструменти компанії — щоб знати, чи модель у неї одна.
+  List<Tool> _company = const [];
+
+  /// Що підставити самим: впізнану кличку або єдиний у компанії інструмент цієї
+  /// моделі. Кілька без клички — поле порожнє, вибирає працівник.
+  Tool? _suggest(ConfirmItem item) {
+    final nickname = item.detection.nickname?.trim().toLowerCase();
+    if (nickname != null && nickname.isNotEmpty) {
+      for (final tool in item.tools) {
+        if (tool.nickname?.toLowerCase() == nickname) return tool;
+      }
+    }
+    final modelId = item.model?.id;
+    if (modelId != null &&
+        _company.where((t) => t.modelId == modelId).length == 1) {
+      for (final tool in item.tools) {
+        if (tool.modelId == modelId) return tool;
+      }
+    }
+    // При поверненні єдиний із виданих обираємо одразу.
+    return !isTake && item.tools.length == 1 ? item.tools.first : null;
+  }
+
   Future<void> _refreshTools(ConfirmItem item) async {
     final typeId = item.type?.id;
     final previous = item.tool?.id;
@@ -247,14 +274,12 @@ class ConfirmViewModel extends ChangeNotifier {
       ];
     }
 
-    // Зберігаємо попередній вибір, якщо він ще підходить; при поверненні
-    // єдиний варіант обираємо одразу.
+    // Зберігаємо попередній вибір, якщо він ще підходить.
     Tool? keep;
     for (final tool in item.tools) {
       if (tool.id == previous) keep = tool;
     }
-    item.tool =
-        keep ?? (!isTake && item.tools.length == 1 ? item.tools.first : null);
+    item.tool = keep ?? _suggest(item);
     _notify();
   }
 

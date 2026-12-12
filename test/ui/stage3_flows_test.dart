@@ -94,6 +94,23 @@ void main() {
     expect(find.text(S.totalLiability), findsOneWidget);
   });
 
+  testWidgets('впізнана кличка підставляє інструмент, а працівник підтверджує', (
+    tester,
+  ) async {
+    server.nickname(spareDrillId, 'Жовтий');
+    server.detections = [
+      {...server.detections.first, 'nickname': 'жовтий'},
+    ];
+    await start(tester);
+    await captureAndRecognize(tester, S.takeTool);
+
+    expect(find.text('Жовтий · S/N: BSH-0099'), findsOneWidget);
+    expect(server.actions, isEmpty);
+    await tapVisible(tester, find.text(S.confirm));
+
+    expect(server.data('tool.take'), containsPair('toolId', spareDrillId));
+  });
+
   testWidgets('повернути: єдиний інструмент на руках обирається сам', (
     tester,
   ) async {

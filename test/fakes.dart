@@ -248,6 +248,9 @@ class FakeServer {
     spareDrillId: _tool(spareDrillId, 'BSH-0099', 5000),
   };
 
+  /// Кличка, задана адміністратором.
+  void nickname(String id, String value) => _tools[id]!['nickname'] = value;
+
   /// Інструменти, які користувач зараз тримає.
   final Set<String> held = {drillId};
 

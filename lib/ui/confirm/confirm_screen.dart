@@ -125,7 +125,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                     onPressed: () => openDamageReport(
                       context,
                       DamageTarget(
-                        title: S.serial(tool.serialNumber),
+                        title: S.toolName(tool.nickname, tool.serialNumber),
                         stage: vm.isTake ? 'take' : 'return',
                         toolId: tool.id,
                       ),
@@ -286,8 +286,12 @@ class _ItemCard extends StatelessWidget {
                   hint: S.chooseTool,
                   value: item.tool,
                   options: item.tools,
-                  title: (t) =>
-                      '${S.serial(t.serialNumber)} · ${formatPrice(t.price)}',
+                  // Без клички — серійний номер і ціна; з кличкою номер поряд.
+                  title: (t) => t.nickname == null
+                      ? '${S.serial(t.serialNumber)} · ${formatPrice(t.price)}'
+                      : S.toolName(t.nickname, t.serialNumber),
+                  subtitle: (t) =>
+                      t.nickname == null ? null : formatPrice(t.price),
                   onChanged: (value) => vm.setTool(item, value),
                 ),
               ),

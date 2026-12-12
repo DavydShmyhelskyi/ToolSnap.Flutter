@@ -105,12 +105,14 @@ class Detection {
     required this.redFlagged,
     this.brand,
     this.model,
+    this.nickname,
   });
 
   factory Detection.fromJson(Map<String, Object?> json) => Detection(
     toolType: json['toolType'] as String? ?? '',
     brand: json['brand'] as String?,
     model: json['model'] as String?,
+    nickname: json['nickname'] as String?,
     confidence: (json['confidence'] as num? ?? 0).toDouble(),
     redFlagged: json['redFlagged'] as bool? ?? false,
   );
@@ -118,6 +120,9 @@ class Detection {
   final String toolType;
   final String? brand;
   final String? model;
+
+  /// Кличка, яку впізнала модель, або нічого. Працівник однаково підтверджує.
+  final String? nickname;
 
   /// Впевненість моделі від 0 до 1.
   final double confidence;
@@ -129,6 +134,7 @@ class Detection {
     'toolType': toolType,
     'brand': brand,
     'model': model,
+    'nickname': nickname,
     'confidence': confidence,
     'redFlagged': redFlagged,
   };

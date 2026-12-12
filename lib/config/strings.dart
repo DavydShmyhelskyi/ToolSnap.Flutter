@@ -192,6 +192,12 @@ abstract final class S {
     {'number': '$number'},
   );
 
+  /// Є кличка — показуємо її, серійний номер поряд.
+  static String toolName(String? nickname, String? serialNumber) =>
+      nickname == null
+      ? serial(serialNumber)
+      : '$nickname · ${serial(serialNumber)}';
+
   static String dictName(String id, String title) => _overrides['dict.$id'] ?? title;
 
   static String _t(
