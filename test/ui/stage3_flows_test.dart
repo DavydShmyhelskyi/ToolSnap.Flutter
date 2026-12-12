@@ -111,6 +111,17 @@ void main() {
     expect(server.data('tool.take'), containsPair('toolId', spareDrillId));
   });
 
+  testWidgets('єдиний у компанії інструмент моделі підставляється без клички', (
+    tester,
+  ) async {
+    server.onlyOneDrill();
+    await start(tester);
+    await captureAndRecognize(tester, S.takeTool);
+
+    expect(find.text('S/N: BSH-0013 · 7400.00 грн'), findsOneWidget);
+    expect(server.actions, isEmpty);
+  });
+
   testWidgets('повернути: єдиний інструмент на руках обирається сам', (
     tester,
   ) async {

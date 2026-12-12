@@ -248,6 +248,12 @@ class FakeServer {
     spareDrillId: _tool(spareDrillId, 'BSH-0099', 5000),
   };
 
+  /// У компанії лишається один інструмент цієї моделі, і він вільний.
+  void onlyOneDrill() {
+    _tools.removeWhere((id, _) => id != drillId);
+    held.clear();
+  }
+
   /// Кличка, задана адміністратором.
   void nickname(String id, String value) => _tools[id]!['nickname'] = value;
 
@@ -941,6 +947,7 @@ class FakeServer {
           {
             ..._tool(id, id, 100),
             'toolTypeId': 'type-other',
+            'modelId': 'model-other',
             'holderId': null,
             'locationId': 'loc-1',
           },
