@@ -238,8 +238,19 @@ List<SingleChildWidget> buildProviders({
   });
 
   // Мережа з'явилася — відправляємо чергу.
+  // Чернетки правок самі не надсилаються: лише нагадуємо їх підтвердити.
   connectivity.restored.listen((_) {
-    if (ready()) unawaited(sync.sync());
+    if (!ready()) return;
+    unawaited(sync.sync());
+    if (auth.user != null && workEdits.drafts.isNotEmpty) {
+      unawaited(
+        notifications.show(
+          title: S.confirmEdits,
+          body: S.confirmEditsHint,
+          route: Routes.workTime,
+        ),
+      );
+    }
   }, onError: (Object _) {});
 
   return [
