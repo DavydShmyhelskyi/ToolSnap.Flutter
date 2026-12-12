@@ -1559,43 +1559,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageTitle => 'Language';
 
   @override
-  String get errorPhotoRequired =>
-      'Add a photo: the action is not accepted without it.';
-
-  @override
-  String get errorPhotoForeign => 'These photos were taken by another user.';
-
-  @override
-  String get errorPhotoUsed =>
-      'These photos are already used for another action.';
-
-  @override
-  String get errorUsageRequired => 'Enter the mileage or engine hours.';
-
-  @override
-  String get errorToolAlreadyTaken => 'The tool is already taken.';
-
-  @override
-  String get errorToolRented => 'The tool is rented to a customer.';
-
-  @override
-  String get errorToolUnavailable => 'The tool is lost or in maintenance.';
-
-  @override
-  String get errorToolReturned => 'The tool is already returned.';
-
-  @override
-  String get errorTransferClosed =>
-      'Already returned: the transfer cannot be accepted.';
-
-  @override
-  String get errorTransferDone =>
-      'The transfer is already processed or cancelled.';
-
-  @override
-  String get errorVehicleTaken => 'The equipment is already taken.';
-
-  @override
   String durationMinutes(String minutes) {
     return '$minutes min';
   }
@@ -1803,4 +1766,1313 @@ class AppLocalizationsEn extends AppLocalizations {
   String removePhotoNumber(String number) {
     return 'Remove photo $number';
   }
+
+  @override
+  String get err_access_code_invalid => 'The code is wrong or no longer valid.';
+
+  @override
+  String get err_access_denied => 'Access denied';
+
+  @override
+  String get err_action_not_accepted => 'The server did not accept the action.';
+
+  @override
+  String get err_action_type_already_exists =>
+      'Action type: this record already exists.';
+
+  @override
+  String get err_action_type_not_found => 'Action type not found.';
+
+  @override
+  String get err_action_type_not_found_for_photo_session =>
+      'Action type not found.';
+
+  @override
+  String get err_action_type_required => 'ActionTypeId is required.';
+
+  @override
+  String get err_admin_login_denied => 'The sign-in was rejected in the app.';
+
+  @override
+  String get err_admin_login_expired =>
+      'The code has expired. Request a new one.';
+
+  @override
+  String get err_admin_login_forbidden =>
+      'Only the owner or an administrator can confirm a sign-in.';
+
+  @override
+  String get err_admin_login_not_found =>
+      'There is no such code or it is no longer valid.';
+
+  @override
+  String get err_admin_login_pending => 'Waiting for confirmation in the app.';
+
+  @override
+  String get err_admin_login_subscription =>
+      'The panel opens after the subscription is paid.';
+
+  @override
+  String get err_admin_panel_forbidden => 'You have no access to the panel.';
+
+  @override
+  String get err_admin_panel_role_forbidden =>
+      'The panel is only for the owner, an administrator and the application developer.';
+
+  @override
+  String get err_admin_password_login_disabled =>
+      'The panel is opened with a code from the mobile app.';
+
+  @override
+  String get err_amount_not_positive => 'The amount must be greater than zero.';
+
+  @override
+  String get err_brand_already_exists => 'Brand: this record already exists.';
+
+  @override
+  String get err_brand_id_empty =>
+      'If BrandId is set, it cannot be Guid.Empty.';
+
+  @override
+  String get err_brand_not_found => 'Brand not found.';
+
+  @override
+  String get err_brand_not_found_for_detected_tool => 'Brand not found.';
+
+  @override
+  String get err_brand_not_found_for_model => 'Brand not found.';
+
+  @override
+  String get err_brand_not_found_for_tool => 'Brand not found.';
+
+  @override
+  String get err_break_already_running => 'A break is already running.';
+
+  @override
+  String get err_break_before_shift =>
+      'The break is earlier than the shift start.';
+
+  @override
+  String get err_break_not_running => 'There is no break to finish.';
+
+  @override
+  String get err_breaks_outside_shift =>
+      'Breaks must be within the shift and must not overlap.';
+
+  @override
+  String get err_cancel_reason_required => 'Enter the reason for cancelling.';
+
+  @override
+  String get err_claim_description_required =>
+      'Add a description of the receipt.';
+
+  @override
+  String get err_claim_file_type => 'Only photos and PDF files are accepted.';
+
+  @override
+  String get err_color_invalid => 'A colour is written as #RRGGBB.';
+
+  @override
+  String get err_comment_empty => 'The comment is empty.';
+
+  @override
+  String get err_comment_too_long => 'The comment is too long.';
+
+  @override
+  String get err_contour_fields_required =>
+      'Enter the contour kind, name and side.';
+
+  @override
+  String get err_contour_not_found => 'There is no such contour.';
+
+  @override
+  String get err_contour_path_invalid =>
+      'A contour may only use M, L, C, Z commands with absolute coordinates.';
+
+  @override
+  String get err_contour_side_unknown => 'Unknown side.';
+
+  @override
+  String get err_contour_sides_required => 'Choose the required sides.';
+
+  @override
+  String get err_correction_reason_required =>
+      'Enter the reason for the correction.';
+
+  @override
+  String get err_damage_description_required => 'Describe the damage.';
+
+  @override
+  String get err_damage_photo_required => 'Add a camera photo of the damage.';
+
+  @override
+  String get err_debt_not_found => 'Debt not found.';
+
+  @override
+  String get err_default_role_not_found => 'Default role not found.';
+
+  @override
+  String get err_dependency_failed =>
+      'An earlier action that this one depends on did not go through.';
+
+  @override
+  String get err_detected_tool_not_found => 'Detected tool not found.';
+
+  @override
+  String get err_detected_tool_not_found_for_tool_assignment =>
+      'Detected tool not found.';
+
+  @override
+  String get err_detection_cancelled => 'Recognition was cancelled.';
+
+  @override
+  String get err_detection_daily_limit =>
+      'The daily recognition limit is used up. Choose the tool manually.';
+
+  @override
+  String get err_detection_failed => 'Recognition failed.';
+
+  @override
+  String err_detection_limit_range(String max) {
+    return 'The limit must be between 0 and $max.';
+  }
+
+  @override
+  String get err_detection_no_photos => 'The session has no photos.';
+
+  @override
+  String get err_detection_not_configured => 'Recognition is not configured.';
+
+  @override
+  String get err_developer_no_company_data =>
+      'Company data is not available to the application developer.';
+
+  @override
+  String get err_device_disabled_before_send =>
+      'The device was disabled before sending.';
+
+  @override
+  String get err_dictionary_duplicate =>
+      'An entry with this name already exists.';
+
+  @override
+  String get err_dictionary_protected =>
+      'The system uses this entry: it cannot be changed or deleted.';
+
+  @override
+  String get err_dictionary_system_entry =>
+      'Only the application developer can change a system entry.';
+
+  @override
+  String get err_document_type_not_found => 'Document type not found.';
+
+  @override
+  String get err_edit_deadline_passed =>
+      'The editing period is over: contact an administrator.';
+
+  @override
+  String get err_edit_policy_range =>
+      'Days: 0–366, working day: 1–15, hour: 0–23.';
+
+  @override
+  String get err_email_already_exists => 'This email is already taken.';
+
+  @override
+  String get err_email_taken => 'This email is already taken.';
+
+  @override
+  String get err_file_empty => 'The file is empty.';
+
+  @override
+  String get err_file_empty_or_too_large =>
+      'The file is empty or larger than 10 MB.';
+
+  @override
+  String get err_file_name_required => 'OriginalName is required.';
+
+  @override
+  String get err_file_name_too_long =>
+      'OriginalName cannot be longer than 255 characters.';
+
+  @override
+  String get err_file_not_image =>
+      'Only JPEG, PNG or WebP photos are accepted.';
+
+  @override
+  String get err_file_stream_required => 'FileStream is required.';
+
+  @override
+  String get err_file_stream_unreadable => 'FileStream must be readable.';
+
+  @override
+  String err_file_too_large(String max) {
+    return 'The file is larger than $max MB.';
+  }
+
+  @override
+  String get err_fuel_kind_unknown => 'Unknown fuel type.';
+
+  @override
+  String get err_fuel_log_already_reviewed =>
+      'The fuel record has already been reviewed.';
+
+  @override
+  String get err_fuel_log_not_found => 'Fuel record not found.';
+
+  @override
+  String get err_fuel_receipt_add => 'Add a photo of the receipt.';
+
+  @override
+  String get err_fuel_receipt_required => 'A photo of the receipt is required.';
+
+  @override
+  String get err_gemini_rate_limited =>
+      'Gemini has limited the request rate (429).';
+
+  @override
+  String get err_grant_duration_range =>
+      'The duration must be from one hour to 90 days.';
+
+  @override
+  String get err_import_brand_required_tool => 'A model also needs a brand.';
+
+  @override
+  String get err_import_brand_required_vehicle => 'A model also needs a make.';
+
+  @override
+  String get err_import_cost_negative => 'The cost cannot be negative.';
+
+  @override
+  String get err_import_formula =>
+      'A value cannot start with =, +, - or @: that is how Excel formulas are written.';
+
+  @override
+  String get err_import_latitude_range =>
+      'Latitude must be between -90 and 90.';
+
+  @override
+  String err_import_location_type_missing(String value) {
+    return 'There is no location type \"$value\" in the dictionary.';
+  }
+
+  @override
+  String get err_import_longitude_range =>
+      'Longitude must be between -180 and 180.';
+
+  @override
+  String get err_import_mode_invalid =>
+      'The mode must be \"skip\" or \"update\".';
+
+  @override
+  String get err_import_no_coordinates =>
+      'No coordinates: enter latitude and longitude or refine the address.';
+
+  @override
+  String get err_import_no_coordinates_required =>
+      'Enter latitude and longitude, or an address they can be found by.';
+
+  @override
+  String err_import_not_number(String column, String value) {
+    return '\"$column\": \"$value\" is not a number.';
+  }
+
+  @override
+  String get err_import_plate_or_vin => 'Enter a plate number or a VIN.';
+
+  @override
+  String get err_import_price_negative =>
+      'The purchase price cannot be negative.';
+
+  @override
+  String get err_import_record_exists => 'This record already exists.';
+
+  @override
+  String err_import_required(String column) {
+    return '\"$column\" is not filled in.';
+  }
+
+  @override
+  String err_import_role_invalid(String admin, String value, String worker) {
+    return 'Role: only \"$worker\" or \"$admin\" is allowed, not \"$value\".';
+  }
+
+  @override
+  String get err_import_role_missing => 'The role was not found.';
+
+  @override
+  String get err_import_row_failed => 'The row could not be processed.';
+
+  @override
+  String get err_import_row_invalid =>
+      'Every row must have a number and cells.';
+
+  @override
+  String get err_import_rows_duplicated => 'Row numbers are duplicated.';
+
+  @override
+  String err_import_status_missing(String value) {
+    return 'There is no status \"$value\" in the dictionary.';
+  }
+
+  @override
+  String err_import_too_many_rows(String max) {
+    return 'The file has more than $max rows. Split it into several files.';
+  }
+
+  @override
+  String err_import_unit_invalid(String value) {
+    return 'Usage unit: \"$value\" is not valid.';
+  }
+
+  @override
+  String err_import_value_too_long(String max) {
+    return 'The value is longer than $max characters.';
+  }
+
+  @override
+  String get err_import_year_invalid =>
+      'The production year must be a year, for example 2019.';
+
+  @override
+  String err_import_yes_no(String column) {
+    return '\"$column\": only \"так\" (yes) or \"ні\" (no) is allowed.';
+  }
+
+  @override
+  String get err_inactive_user => 'The user is deactivated.';
+
+  @override
+  String get err_invalid_credentials => 'Wrong login or password.';
+
+  @override
+  String get err_invalid_data => 'Invalid data.';
+
+  @override
+  String get err_invalid_password => 'Wrong password.';
+
+  @override
+  String get err_invalid_refresh_token =>
+      'The session has ended. Sign in again.';
+
+  @override
+  String get err_invalid_user_password => 'Wrong password.';
+
+  @override
+  String get err_language_unknown => 'There is no such language.';
+
+  @override
+  String get err_location_already_exists =>
+      'Location: this record already exists.';
+
+  @override
+  String get err_location_not_found => 'Location not found.';
+
+  @override
+  String get err_location_not_found_for_assignment => 'Location not found.';
+
+  @override
+  String get err_location_not_found_for_tool_assignment =>
+      'Location not found.';
+
+  @override
+  String get err_location_required => 'LocationId is required.';
+
+  @override
+  String get err_location_type_already_exists =>
+      'Location type: this record already exists.';
+
+  @override
+  String get err_location_type_not_found => 'Location type not found.';
+
+  @override
+  String get err_location_type_not_found_for_location =>
+      'Location type not found.';
+
+  @override
+  String get err_login_code_create_failed =>
+      'Could not create the sign-in code.';
+
+  @override
+  String get err_login_required => 'Enter an email, phone or username.';
+
+  @override
+  String get err_model_already_exists => 'Model: this record already exists.';
+
+  @override
+  String get err_model_brand_mismatch_for_tool =>
+      'The model belongs to a different brand.';
+
+  @override
+  String get err_model_id_empty =>
+      'If ModelId is set, it cannot be Guid.Empty.';
+
+  @override
+  String get err_model_mismatch_for_detected_tool =>
+      'The model does not match the tool type or brand.';
+
+  @override
+  String get err_model_not_found => 'Model not found.';
+
+  @override
+  String get err_model_not_found_for_detected_tool => 'Model not found.';
+
+  @override
+  String get err_model_not_found_for_tool => 'Model not found.';
+
+  @override
+  String get err_model_type_mismatch_for_tool =>
+      'The model belongs to a different tool type.';
+
+  @override
+  String get err_module_disabled => 'The module is not enabled.';
+
+  @override
+  String get err_module_unknown => 'Unknown module.';
+
+  @override
+  String get err_nickname_taken => 'A tool with this nickname already exists.';
+
+  @override
+  String err_nickname_too_long(String max, String noteMax) {
+    return 'A nickname is up to $max characters, the note up to $noteMax.';
+  }
+
+  @override
+  String get err_not_assigned_to_you => 'This is no longer assigned to you.';
+
+  @override
+  String get err_object_not_found => 'Site not found.';
+
+  @override
+  String get err_own_account_only =>
+      'This action is allowed only for your own account.';
+
+  @override
+  String get err_own_role_change_forbidden =>
+      'You cannot change your own role.';
+
+  @override
+  String get err_password_reset_forbidden =>
+      'You cannot reset this user\'s password.';
+
+  @override
+  String get err_payment_failed => 'The payment failed. No money was charged.';
+
+  @override
+  String get err_payment_kind_unknown => 'Unknown payment type.';
+
+  @override
+  String get err_payment_unavailable =>
+      'Payment is not available yet. Try again later.';
+
+  @override
+  String get err_period_invalid => 'Invalid period.';
+
+  @override
+  String get err_permission_required => 'Choose at least one item.';
+
+  @override
+  String get err_permission_unknown => 'There is no such permission.';
+
+  @override
+  String get err_phone_format =>
+      'Phone: for example +380671234567 or 0671234567.';
+
+  @override
+  String get err_phone_taken => 'This phone number is already taken.';
+
+  @override
+  String get err_photo_add_required => 'Add a photo.';
+
+  @override
+  String get err_photo_for_detection_not_found => 'Detection photo not found.';
+
+  @override
+  String get err_photo_foreign => 'These photos were taken by another user.';
+
+  @override
+  String err_photo_missing_sides(String list) {
+    return 'Missing photos: $list.';
+  }
+
+  @override
+  String get err_photo_required =>
+      'Add a photo: the action is not accepted without it.';
+
+  @override
+  String get err_photo_session_not_found => 'Photo session not found.';
+
+  @override
+  String get err_photo_session_not_found_for_detected_tool =>
+      'Photo session not found.';
+
+  @override
+  String get err_photo_session_not_found_for_photo =>
+      'Photo session not found.';
+
+  @override
+  String get err_photo_type_already_exists =>
+      'Photo type: this record already exists.';
+
+  @override
+  String get err_photo_type_not_found => 'Photo type not found.';
+
+  @override
+  String get err_photo_type_not_found_for_tool_photo => 'Photo type not found.';
+
+  @override
+  String get err_photo_type_not_found_for_vehicle_photo =>
+      'Photo type not found.';
+
+  @override
+  String get err_photo_type_required => 'PhotoTypeId is required.';
+
+  @override
+  String get err_photo_used =>
+      'These photos are already used for another action.';
+
+  @override
+  String get err_reason_required => 'Enter the reason.';
+
+  @override
+  String get err_receipt_photo_required => 'Add a photo of the invoice.';
+
+  @override
+  String get err_receipt_required => 'A photo of the receipt is required.';
+
+  @override
+  String get err_record_gone => 'The record no longer exists.';
+
+  @override
+  String get err_record_in_use =>
+      'The record is used by other data, so it cannot be deleted.';
+
+  @override
+  String get err_record_not_found => 'Record not found.';
+
+  @override
+  String get err_refresh_token_expired =>
+      'The session has ended. Sign in again.';
+
+  @override
+  String get err_rental_closed => 'The rental is already closed.';
+
+  @override
+  String get err_rental_deposit_exceeded =>
+      'You cannot refund more than the deposit paid.';
+
+  @override
+  String get err_rental_due_before_start =>
+      'The return must be after the rental starts.';
+
+  @override
+  String get err_rental_item_closed => 'This rental item is already closed.';
+
+  @override
+  String get err_rental_item_duplicated => 'A tool is repeated.';
+
+  @override
+  String get err_rental_item_returned => 'This tool has already been returned.';
+
+  @override
+  String get err_rental_items_required => 'Add at least one tool.';
+
+  @override
+  String get err_rental_not_found => 'Rental not found.';
+
+  @override
+  String get err_rental_not_returned => 'First take back all the tools.';
+
+  @override
+  String get err_rental_partially_returned =>
+      'Some tools are already returned: close the rental with a settlement.';
+
+  @override
+  String get err_rental_price_negative => 'The daily price cannot be negative.';
+
+  @override
+  String get err_rental_return_before_start =>
+      'The return is earlier than the rental start.';
+
+  @override
+  String err_rental_tool_in_rental(String serial) {
+    return 'Tool $serial is already in another rental.';
+  }
+
+  @override
+  String err_rental_tool_on_hands(String serial) {
+    return 'Tool $serial is currently checked out to a worker.';
+  }
+
+  @override
+  String err_rental_tool_unavailable(String serial) {
+    return 'Tool $serial is lost or in maintenance.';
+  }
+
+  @override
+  String get err_renter_name_required => 'Enter the customer name.';
+
+  @override
+  String get err_renter_not_found => 'Customer not found.';
+
+  @override
+  String get err_renter_required => 'Choose a customer.';
+
+  @override
+  String get err_repair_cost_negative => 'The repair cost cannot be negative.';
+
+  @override
+  String get err_report_amount_required =>
+      'Enter the amount the worker has to pay.';
+
+  @override
+  String get err_report_clarify_required =>
+      'Write what exactly needs clarification.';
+
+  @override
+  String get err_report_decision_made =>
+      'The payment decision is already made; change the debt in Liability.';
+
+  @override
+  String get err_report_last_photo =>
+      'The report must keep at least one photo.';
+
+  @override
+  String get err_report_no_responsible =>
+      'There is no worker to charge the debt to.';
+
+  @override
+  String get err_report_not_found => 'Report not found.';
+
+  @override
+  String get err_report_not_yours => 'This is not assigned to you.';
+
+  @override
+  String get err_report_object_required => 'Choose a site.';
+
+  @override
+  String get err_report_payer_unknown => 'Unknown payer.';
+
+  @override
+  String err_report_photos_range(String max) {
+    return 'Add from 1 to $max photos.';
+  }
+
+  @override
+  String get err_report_photos_too_large =>
+      'The report photos are larger than 15 MB in total.';
+
+  @override
+  String get err_report_severity_required => 'Choose the severity.';
+
+  @override
+  String get err_report_stage_unknown => 'Unknown report stage.';
+
+  @override
+  String get err_report_status_invalid =>
+      'The status is accepted or needs_info.';
+
+  @override
+  String get err_report_status_unknown => 'Unknown status.';
+
+  @override
+  String get err_report_subject_required =>
+      'Choose a tool or a piece of equipment.';
+
+  @override
+  String err_report_too_many_photos(String max) {
+    return 'No more than $max photos.';
+  }
+
+  @override
+  String get err_report_too_many_tools => 'Too many tools.';
+
+  @override
+  String get err_report_tool_not_found =>
+      'A tool from the report was not found.';
+
+  @override
+  String get err_report_type_unknown => 'Unknown report type.';
+
+  @override
+  String get err_request_file_not_image =>
+      'Only a photo or a screenshot can be attached.';
+
+  @override
+  String get err_request_text_required => 'Describe the request.';
+
+  @override
+  String get err_request_type_unknown => 'There is no such request type.';
+
+  @override
+  String get err_role_already_exists => 'Role: this record already exists.';
+
+  @override
+  String get err_role_assign_forbidden => 'You cannot assign this role.';
+
+  @override
+  String get err_role_in_use =>
+      'The role is assigned to users, so it cannot be deleted.';
+
+  @override
+  String get err_role_not_found => 'Role not found.';
+
+  @override
+  String get err_role_not_found_for_authentication => 'Role not found.';
+
+  @override
+  String get err_role_not_found_for_user => 'Role not found.';
+
+  @override
+  String get err_self_coupling => 'Equipment cannot be coupled to itself.';
+
+  @override
+  String get err_serial_too_long =>
+      'SerialNumber cannot be longer than 100 characters.';
+
+  @override
+  String get err_session_disabled => 'This device has been disabled.';
+
+  @override
+  String get err_session_ended => 'The session has ended.';
+
+  @override
+  String get err_shift_already_open => 'A shift is already open.';
+
+  @override
+  String get err_shift_end_before_start =>
+      'The shift must end after it starts.';
+
+  @override
+  String get err_shift_end_earlier => 'The shift ends before it starts.';
+
+  @override
+  String get err_shift_end_in_future => 'The shift cannot end in the future.';
+
+  @override
+  String get err_shift_not_found => 'Shift not found.';
+
+  @override
+  String get err_shift_not_open => 'There is no open shift.';
+
+  @override
+  String get err_shift_reopen_forbidden => 'A closed shift cannot be reopened.';
+
+  @override
+  String get err_shifts_overlap => 'Shifts must not overlap.';
+
+  @override
+  String get err_status_unknown => 'There is no such status.';
+
+  @override
+  String get err_subscription_expired =>
+      'The subscription has ended: new check-outs, transfers and shifts are unavailable. Pay to continue.';
+
+  @override
+  String get err_subscription_payment_required =>
+      'Company data is available after the subscription is paid. Only the demo works for now.';
+
+  @override
+  String get err_subscription_period_invalid =>
+      'The period is month, quarter or year.';
+
+  @override
+  String get err_subscription_required =>
+      'The admin panel opens after the subscription is paid.';
+
+  @override
+  String get err_sync_action_invalid =>
+      'Every action must have an identifier and a type.';
+
+  @override
+  String get err_sync_action_unknown =>
+      'The server does not know this action. Update the app.';
+
+  @override
+  String get err_sync_file_broken => 'The action file is damaged.';
+
+  @override
+  String get err_sync_key_reused =>
+      'An action with this key has already been sent.';
+
+  @override
+  String get err_sync_module_disabled =>
+      'This module is turned off in the company.';
+
+  @override
+  String get err_sync_subscription_expired =>
+      'The subscription has ended: new check-outs and transfers are unavailable. Pay to continue.';
+
+  @override
+  String get err_sync_subscription_required =>
+      'Company data is available after the subscription is paid.';
+
+  @override
+  String err_sync_too_many_actions(String max) {
+    return 'No more than $max actions in one request.';
+  }
+
+  @override
+  String get err_system_role_protected =>
+      'A system role cannot be changed or deleted.';
+
+  @override
+  String get err_temporary_password_change_required =>
+      'Change the temporary password first.';
+
+  @override
+  String get err_theme_unknown => 'There is no such theme.';
+
+  @override
+  String get err_time_in_future => 'A time in the future is not allowed.';
+
+  @override
+  String get err_too_many_attempts =>
+      'Too many attempts. Try again a bit later.';
+
+  @override
+  String get err_tool_already_exists => 'Tool: this record already exists.';
+
+  @override
+  String get err_tool_already_rented =>
+      'The tool is already in another rental.';
+
+  @override
+  String get err_tool_already_taken => 'The tool is already taken.';
+
+  @override
+  String get err_tool_assignment_already_exists =>
+      'Check-out: this record already exists.';
+
+  @override
+  String get err_tool_assignment_already_returned =>
+      'The tool is already returned.';
+
+  @override
+  String get err_tool_assignment_due_date_in_past =>
+      'The due date must be in the future.';
+
+  @override
+  String get err_tool_assignment_evidence =>
+      'The action was not accepted without evidence.';
+
+  @override
+  String get err_tool_assignment_not_damaged =>
+      'The check-out is not marked as damaged, so a damage photo cannot be attached.';
+
+  @override
+  String get err_tool_assignment_not_found => 'Check-out not found.';
+
+  @override
+  String get err_tool_assignment_not_found_for_tool_transfer =>
+      'Check-out not found.';
+
+  @override
+  String get err_tool_damage_description_required =>
+      'Describe the tool damage.';
+
+  @override
+  String get err_tool_liability_already_closed =>
+      'The liability record is already closed.';
+
+  @override
+  String get err_tool_liability_already_open =>
+      'This check-out already has an open liability record.';
+
+  @override
+  String get err_tool_liability_assignment_not_found => 'Check-out not found.';
+
+  @override
+  String get err_tool_liability_claim_already_pending =>
+      'A receipt for this debt is already under review.';
+
+  @override
+  String get err_tool_liability_no_pending_claim =>
+      'There is no claim waiting for review.';
+
+  @override
+  String get err_tool_liability_not_debt => 'This debt no longer exists.';
+
+  @override
+  String get err_tool_liability_not_editable =>
+      'This is not a debt record and cannot be changed this way.';
+
+  @override
+  String get err_tool_liability_not_found => 'Liability record not found.';
+
+  @override
+  String get err_tool_liability_not_found_for_assignment =>
+      'There is no open liability record for this check-out.';
+
+  @override
+  String get err_tool_liability_not_pending_damage =>
+      'There is no damage report waiting for review.';
+
+  @override
+  String get err_tool_not_assigned_to_user =>
+      'The tool is not assigned to this worker.';
+
+  @override
+  String get err_tool_not_assigned_to_you =>
+      'The tool is no longer assigned to you.';
+
+  @override
+  String get err_tool_not_found => 'Tool not found.';
+
+  @override
+  String get err_tool_not_found_for_tool_assignment => 'Tool not found.';
+
+  @override
+  String get err_tool_not_found_for_tool_photo => 'Tool not found.';
+
+  @override
+  String get err_tool_not_found_for_tool_transfer => 'Tool not found.';
+
+  @override
+  String get err_tool_photo_already_exists =>
+      'Tool photo: this record already exists.';
+
+  @override
+  String get err_tool_photo_not_found => 'Tool photo not found.';
+
+  @override
+  String get err_tool_rented => 'The tool is rented to a customer.';
+
+  @override
+  String get err_tool_status_already_exists =>
+      'Tool status: this record already exists.';
+
+  @override
+  String get err_tool_status_not_found => 'Tool status not found.';
+
+  @override
+  String get err_tool_status_not_found_for_tool => 'Tool status not found.';
+
+  @override
+  String get err_tool_status_required => 'ToolStatusId is required.';
+
+  @override
+  String get err_tool_transfer_assignment_closed =>
+      'It is already returned: the transfer cannot be accepted.';
+
+  @override
+  String get err_tool_transfer_evidence =>
+      'The action was not accepted without evidence.';
+
+  @override
+  String get err_tool_transfer_not_found => 'Transfer not found.';
+
+  @override
+  String get err_tool_transfer_not_pending =>
+      'The transfer is already processed or cancelled.';
+
+  @override
+  String get err_tool_transfer_pending_already_exists =>
+      'There is already a transfer request for this.';
+
+  @override
+  String get err_tool_transfer_self_transfer =>
+      'You cannot transfer a tool to yourself.';
+
+  @override
+  String get err_tool_transfer_unauthorized =>
+      'You cannot respond to this transfer.';
+
+  @override
+  String get err_tool_type_already_exists =>
+      'Tool type: this record already exists.';
+
+  @override
+  String get err_tool_type_not_found => 'Tool type not found.';
+
+  @override
+  String get err_tool_type_not_found_for_detected_tool =>
+      'Tool type not found.';
+
+  @override
+  String get err_tool_type_not_found_for_model => 'Tool type not found.';
+
+  @override
+  String get err_tool_type_not_found_for_tool => 'Tool type not found.';
+
+  @override
+  String get err_tool_type_required => 'ToolTypeId is required.';
+
+  @override
+  String get err_tool_unavailable => 'The tool is lost or in maintenance.';
+
+  @override
+  String get err_tool_unavailable_for_transfer =>
+      'The tool is lost or in maintenance.';
+
+  @override
+  String get err_transfer_not_for_you =>
+      'This transfer is not addressed to you.';
+
+  @override
+  String get err_transfer_not_found => 'Transfer not found.';
+
+  @override
+  String get err_transfer_to_self =>
+      'You cannot transfer equipment to yourself.';
+
+  @override
+  String get err_translation_fields_required => 'Enter the key and the value.';
+
+  @override
+  String get err_unexpected => 'Unexpected error. Please try again.';
+
+  @override
+  String get err_usage_negative =>
+      'Mileage and engine hours cannot be negative.';
+
+  @override
+  String get err_usage_required => 'Enter the mileage or engine hours.';
+
+  @override
+  String get err_user_action_forbidden =>
+      'You cannot perform this action on the user.';
+
+  @override
+  String get err_user_already_exists => 'User: this record already exists.';
+
+  @override
+  String get err_user_change_forbidden => 'You cannot change this user.';
+
+  @override
+  String get err_user_delete_forbidden => 'You cannot delete this user.';
+
+  @override
+  String get err_user_id_required => 'UserId is required.';
+
+  @override
+  String get err_user_in_use =>
+      'The user appears in history (check-outs, transfers, refuelling and so on), so it cannot be deleted. Deactivate the account.';
+
+  @override
+  String get err_user_not_active => 'The user is deactivated.';
+
+  @override
+  String get err_user_not_found => 'User not found.';
+
+  @override
+  String get err_user_not_found_for_assignment => 'User not found.';
+
+  @override
+  String get err_user_not_found_for_fuel_log => 'User not found.';
+
+  @override
+  String get err_user_not_found_for_photo_session => 'User not found.';
+
+  @override
+  String get err_user_not_found_for_tool_assignment => 'User not found.';
+
+  @override
+  String get err_user_not_found_for_tool_transfer => 'User not found.';
+
+  @override
+  String get err_user_not_found_for_transfer => 'User not found.';
+
+  @override
+  String get err_user_session_not_found => 'There is no such session.';
+
+  @override
+  String get err_username_format =>
+      'Username: 3–32 Latin letters, digits, dot, hyphen or underscore; starts with a letter.';
+
+  @override
+  String get err_username_taken => 'This username is already taken.';
+
+  @override
+  String get err_validation_failed => 'Check the entered data.';
+
+  @override
+  String get err_value_too_long => 'The value is too long.';
+
+  @override
+  String get err_vehicle_already_assigned => 'The equipment is already taken.';
+
+  @override
+  String get err_vehicle_already_coupled => 'The equipment is already coupled.';
+
+  @override
+  String get err_vehicle_already_exists =>
+      'Equipment: this record already exists.';
+
+  @override
+  String get err_vehicle_assignment_already_returned =>
+      'The equipment is already returned.';
+
+  @override
+  String get err_vehicle_assignment_evidence =>
+      'The action was not accepted without evidence.';
+
+  @override
+  String get err_vehicle_assignment_not_found =>
+      'Equipment assignment not found.';
+
+  @override
+  String get err_vehicle_brand_already_exists =>
+      'Equipment brand: this record already exists.';
+
+  @override
+  String get err_vehicle_brand_in_use =>
+      'The equipment brand is in use, so it cannot be deleted.';
+
+  @override
+  String get err_vehicle_brand_not_found => 'Equipment brand not found.';
+
+  @override
+  String get err_vehicle_brand_not_found_for_model =>
+      'Equipment brand not found.';
+
+  @override
+  String get err_vehicle_category_already_exists =>
+      'Equipment category: this record already exists.';
+
+  @override
+  String get err_vehicle_category_in_use =>
+      'The equipment category is in use, so it cannot be deleted.';
+
+  @override
+  String get err_vehicle_category_not_found => 'Equipment category not found.';
+
+  @override
+  String get err_vehicle_category_not_found_for_model =>
+      'Equipment category not found.';
+
+  @override
+  String get err_vehicle_coupling_already_closed =>
+      'The coupling is already closed.';
+
+  @override
+  String get err_vehicle_coupling_not_found => 'Coupling not found.';
+
+  @override
+  String get err_vehicle_document_not_found => 'Equipment document not found.';
+
+  @override
+  String get err_vehicle_document_type_already_exists =>
+      'Document type: this record already exists.';
+
+  @override
+  String get err_vehicle_document_type_in_use =>
+      'The document type is in use, so it cannot be deleted.';
+
+  @override
+  String get err_vehicle_document_type_not_found => 'Document type not found.';
+
+  @override
+  String get err_vehicle_in_use =>
+      'The equipment has related records, so it cannot be deleted.';
+
+  @override
+  String get err_vehicle_maintenance_not_found =>
+      'Maintenance record not found.';
+
+  @override
+  String get err_vehicle_model_already_exists =>
+      'Equipment model: this record already exists.';
+
+  @override
+  String get err_vehicle_model_in_use =>
+      'The model is used by equipment, so it cannot be deleted.';
+
+  @override
+  String get err_vehicle_model_mismatch =>
+      'The model belongs to another category or brand.';
+
+  @override
+  String get err_vehicle_model_not_found => 'Equipment model not found.';
+
+  @override
+  String get err_vehicle_model_not_found_for_vehicle =>
+      'Equipment model not found.';
+
+  @override
+  String get err_vehicle_not_assigned_to_user =>
+      'The equipment is not assigned to this worker.';
+
+  @override
+  String get err_vehicle_not_assigned_to_you =>
+      'The equipment is no longer assigned to you.';
+
+  @override
+  String get err_vehicle_not_found => 'Equipment not found.';
+
+  @override
+  String get err_vehicle_not_found_for_assignment => 'Equipment not found.';
+
+  @override
+  String get err_vehicle_not_found_for_coupling => 'Equipment not found.';
+
+  @override
+  String get err_vehicle_not_found_for_document => 'Equipment not found.';
+
+  @override
+  String get err_vehicle_not_found_for_fuel_log => 'Equipment not found.';
+
+  @override
+  String get err_vehicle_not_found_for_maintenance => 'Equipment not found.';
+
+  @override
+  String get err_vehicle_not_found_for_photo => 'Equipment not found.';
+
+  @override
+  String get err_vehicle_photo_not_found => 'Equipment photo not found.';
+
+  @override
+  String get err_vehicle_status_already_exists =>
+      'Equipment status: this record already exists.';
+
+  @override
+  String get err_vehicle_status_in_use =>
+      'The status is in use, so it cannot be deleted.';
+
+  @override
+  String get err_vehicle_status_not_found => 'Equipment status not found.';
+
+  @override
+  String get err_vehicle_transfer_already_pending =>
+      'There is already a transfer request for this equipment.';
+
+  @override
+  String get err_vehicle_transfer_assignment_closed =>
+      'The equipment is already returned: the transfer cannot be accepted.';
+
+  @override
+  String get err_vehicle_transfer_evidence =>
+      'The action was not accepted without evidence.';
+
+  @override
+  String get err_vehicle_transfer_not_found => 'Equipment transfer not found.';
+
+  @override
+  String get err_vehicle_transfer_not_pending =>
+      'The transfer is already processed or cancelled.';
+
+  @override
+  String get err_vehicle_transfer_unauthorized =>
+      'You cannot respond to this transfer.';
+
+  @override
+  String get err_work_note_required => 'Describe the work done.';
+
+  @override
+  String get err_work_report_not_found => 'Report not found.';
+
+  @override
+  String get errSide_front => 'front';
+
+  @override
+  String get errSide_back => 'back';
+
+  @override
+  String get errSide_left => 'left';
+
+  @override
+  String get errSide_right => 'right';
+
+  @override
+  String get errSide_dashboard => 'dashboard with mileage or engine hours';
 }

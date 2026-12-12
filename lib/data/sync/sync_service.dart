@@ -189,6 +189,7 @@ class SyncService extends ChangeNotifier {
               error: S.serverError(
                 result['code'] as String?,
                 result['error'] as String?,
+                result['params'] as Map<String, Object?>?,
               ),
               holderName: result['holderName'] as String?,
               holderSince: DateTime.tryParse(

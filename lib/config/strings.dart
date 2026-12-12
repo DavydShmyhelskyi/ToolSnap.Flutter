@@ -1,7 +1,9 @@
 // ignore_for_file: unnecessary_brace_in_string_interps, unnecessary_string_interpolations
+import 'dart:convert';
 import 'dart:ui' show Locale;
 
 import '../l10n/gen/app_localizations.dart';
+import '../l10n/server_errors.dart';
 import '../data/models/vehicle_models.dart';
 import '../utils/json.dart' show formatNumber;
 
@@ -24,20 +26,34 @@ abstract final class S {
   static String get languageTitle => _t('languageTitle', () => l.languageTitle);
 
   /// Відмова сервера за кодом; невідомий код — текст сервера.
-  static String? serverError(String? code, String? fallback) => switch (code) {
-    'photo_required' => _t('errorPhotoRequired', () => l.errorPhotoRequired),
-    'photo_foreign' => _t('errorPhotoForeign', () => l.errorPhotoForeign),
-    'photo_used' => _t('errorPhotoUsed', () => l.errorPhotoUsed),
-    'usage_required' => _t('errorUsageRequired', () => l.errorUsageRequired),
-    'tool_already_taken' => _t('errorToolAlreadyTaken', () => l.errorToolAlreadyTaken),
-    'tool_rented' => _t('errorToolRented', () => l.errorToolRented),
-    'tool_unavailable' => _t('errorToolUnavailable', () => l.errorToolUnavailable),
-    'tool_assignment_already_returned' => _t('errorToolReturned', () => l.errorToolReturned),
-    'tool_transfer_assignment_closed' => _t('errorTransferClosed', () => l.errorTransferClosed),
-    'tool_transfer_not_pending' => _t('errorTransferDone', () => l.errorTransferDone),
-    'vehicle_already_assigned' => _t('errorVehicleTaken', () => l.errorVehicleTaken),
-    _ => fallback,
-  };
+  static String? serverError(
+    String? code,
+    String? fallback, [
+    Map<String, Object?>? params,
+  ]) =>
+      serverErrorText(l, code, {
+        for (final entry in (params ?? const {}).entries)
+          entry.key: '${entry.value}',
+      }, _t) ??
+      fallback;
+
+  /// Тіло відмови API (`{code, params, message}`) — текст мовою користувача.
+  static String? serverErrorBody(String body) {
+    try {
+      final json = jsonDecode(body);
+      if (json is String) return json;
+      if (json is Map<String, Object?>) {
+        return serverError(
+          json['code'] as String?,
+          json['message'] as String?,
+          json['params'] as Map<String, Object?>?,
+        );
+      }
+    } on FormatException {
+      if (body.isNotEmpty && body.length < 300) return body;
+    }
+    return null;
+  }
 
   static String durationMinutesText(String minutes) =>
       _t('durationMinutes', () => l.durationMinutes(minutes), {'minutes': minutes});

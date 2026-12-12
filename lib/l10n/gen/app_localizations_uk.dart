@@ -1559,41 +1559,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get languageTitle => 'Мова';
 
   @override
-  String get errorPhotoRequired => 'Додайте фото: без нього дію не приймаємо.';
-
-  @override
-  String get errorPhotoForeign => 'Ці фото зробив інший користувач.';
-
-  @override
-  String get errorPhotoUsed => 'Ці фото вже використані для іншої дії.';
-
-  @override
-  String get errorUsageRequired => 'Введіть пробіг або мотогодини.';
-
-  @override
-  String get errorToolAlreadyTaken => 'Інструмент уже взято.';
-
-  @override
-  String get errorToolRented => 'Інструмент в оренді в клієнта.';
-
-  @override
-  String get errorToolUnavailable =>
-      'Інструмент втрачено або він на обслуговуванні.';
-
-  @override
-  String get errorToolReturned => 'Інструмент уже повернуто.';
-
-  @override
-  String get errorTransferClosed =>
-      'Це вже повернуто: прийняти передачу не можна.';
-
-  @override
-  String get errorTransferDone => 'Передачу вже опрацьовано або скасовано.';
-
-  @override
-  String get errorVehicleTaken => 'Техніку вже взято.';
-
-  @override
   String durationMinutes(String minutes) {
     return '$minutes хв';
   }
@@ -1801,4 +1766,1282 @@ class AppLocalizationsUk extends AppLocalizations {
   String removePhotoNumber(String number) {
     return 'Прибрати фото $number';
   }
+
+  @override
+  String get err_access_code_invalid => 'Код неправильний або вже недійсний.';
+
+  @override
+  String get err_access_denied => 'Доступ заборонено';
+
+  @override
+  String get err_action_not_accepted => 'Сервер не прийняв дію.';
+
+  @override
+  String get err_action_type_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_action_type_not_found => 'Тип дії не знайдено.';
+
+  @override
+  String get err_action_type_not_found_for_photo_session =>
+      'Тип дії не знайдено.';
+
+  @override
+  String get err_action_type_required => 'ActionTypeId є обов\'язковим.';
+
+  @override
+  String get err_admin_login_denied => 'Вхід відхилено в застосунку.';
+
+  @override
+  String get err_admin_login_expired => 'Код прострочено. Запросіть новий.';
+
+  @override
+  String get err_admin_login_forbidden =>
+      'Підтверджувати вхід може лише замовник чи адміністратор.';
+
+  @override
+  String get err_admin_login_not_found =>
+      'Такого коду немає або він уже не діє.';
+
+  @override
+  String get err_admin_login_pending => 'Очікуємо підтвердження в застосунку.';
+
+  @override
+  String get err_admin_login_subscription =>
+      'Панель відкривається після оплати підписки.';
+
+  @override
+  String get err_admin_panel_forbidden => 'Немає доступу до панелі.';
+
+  @override
+  String get err_admin_panel_role_forbidden =>
+      'Панель лише для замовника, адміністратора й розробника застосунку.';
+
+  @override
+  String get err_admin_password_login_disabled =>
+      'У панель входять за кодом із мобільного застосунку.';
+
+  @override
+  String get err_amount_not_positive => 'Сума має бути більшою за нуль.';
+
+  @override
+  String get err_brand_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_brand_id_empty =>
+      'Якщо BrandId заданий, він не може бути Guid.Empty.';
+
+  @override
+  String get err_brand_not_found => 'Бренд не знайдено.';
+
+  @override
+  String get err_brand_not_found_for_detected_tool => 'Бренд не знайдено.';
+
+  @override
+  String get err_brand_not_found_for_model => 'Бренд не знайдено.';
+
+  @override
+  String get err_brand_not_found_for_tool => 'Бренд не знайдено.';
+
+  @override
+  String get err_break_already_running => 'Перерва вже триває.';
+
+  @override
+  String get err_break_before_shift => 'Перерва раніша за початок зміни.';
+
+  @override
+  String get err_break_not_running => 'Перерви, яку можна закінчити, немає.';
+
+  @override
+  String get err_breaks_outside_shift =>
+      'Перерви мають бути в межах зміни й не перетинатися.';
+
+  @override
+  String get err_cancel_reason_required => 'Вкажіть причину скасування.';
+
+  @override
+  String get err_claim_description_required => 'Додайте опис квитанції.';
+
+  @override
+  String get err_claim_file_type => 'Підходять лише фото та PDF.';
+
+  @override
+  String get err_color_invalid => 'Колір задається як #RRGGBB.';
+
+  @override
+  String get err_comment_empty => 'Коментар порожній.';
+
+  @override
+  String get err_comment_too_long => 'Коментар задовгий.';
+
+  @override
+  String get err_contour_fields_required =>
+      'Вкажіть вид, назву й сторону контуру.';
+
+  @override
+  String get err_contour_not_found => 'Такого контуру немає.';
+
+  @override
+  String get err_contour_path_invalid =>
+      'Контур — лише команди M, L, C, Z з абсолютними координатами.';
+
+  @override
+  String get err_contour_side_unknown => 'Невідома сторона.';
+
+  @override
+  String get err_contour_sides_required => 'Виберіть обов\'язкові сторони.';
+
+  @override
+  String get err_correction_reason_required => 'Вкажіть причину виправлення.';
+
+  @override
+  String get err_damage_description_required => 'Опишіть пошкодження.';
+
+  @override
+  String get err_damage_photo_required => 'Додайте фото пошкодження з камери.';
+
+  @override
+  String get err_debt_not_found => 'Борг не знайдено.';
+
+  @override
+  String get err_default_role_not_found => 'Типову роль не знайдено.';
+
+  @override
+  String get err_dependency_failed =>
+      'Не пройшла попередня дія, від якої залежить ця.';
+
+  @override
+  String get err_detected_tool_not_found =>
+      'Розпізнаний інструмент не знайдено.';
+
+  @override
+  String get err_detected_tool_not_found_for_tool_assignment =>
+      'Розпізнаний інструмент не знайдено.';
+
+  @override
+  String get err_detection_cancelled => 'Розпізнавання скасовано.';
+
+  @override
+  String get err_detection_daily_limit =>
+      'Денний ліміт розпізнавань вичерпано. Оберіть інструмент вручну.';
+
+  @override
+  String get err_detection_failed => 'Розпізнавання не вдалося.';
+
+  @override
+  String err_detection_limit_range(String max) {
+    return 'Ліміт має бути від 0 до $max.';
+  }
+
+  @override
+  String get err_detection_no_photos => 'У сесії немає фото.';
+
+  @override
+  String get err_detection_not_configured => 'Розпізнавання не налаштовано.';
+
+  @override
+  String get err_developer_no_company_data =>
+      'Розробнику застосунку дані компаній недоступні.';
+
+  @override
+  String get err_device_disabled_before_send =>
+      'Пристрій вимкнено до відправлення.';
+
+  @override
+  String get err_dictionary_duplicate => 'Запис із такою назвою вже є.';
+
+  @override
+  String get err_dictionary_protected =>
+      'Цей запис використовується системою — змінити чи видалити його не можна.';
+
+  @override
+  String get err_dictionary_system_entry =>
+      'Системний запис може змінити лише розробник застосунку.';
+
+  @override
+  String get err_document_type_not_found => 'Тип документа не знайдено.';
+
+  @override
+  String get err_edit_deadline_passed =>
+      'Строк редагування минув: зверніться до адміністратора.';
+
+  @override
+  String get err_edit_policy_range =>
+      'Днів — 0–366, робочий день — 1–15, година — 0–23.';
+
+  @override
+  String get err_email_already_exists => 'Такий email уже зайнятий.';
+
+  @override
+  String get err_email_taken => 'Такий email уже зайнятий.';
+
+  @override
+  String get err_file_empty => 'Файл порожній.';
+
+  @override
+  String get err_file_empty_or_too_large =>
+      'Файл порожній або більший за 10 МБ.';
+
+  @override
+  String get err_file_name_required => 'OriginalName є обов\'язковим.';
+
+  @override
+  String get err_file_name_too_long =>
+      'OriginalName не може бути довшим за 255 символів.';
+
+  @override
+  String get err_file_not_image => 'Приймаються лише фото JPEG, PNG або WebP.';
+
+  @override
+  String get err_file_stream_required => 'FileStream є обов\'язковим.';
+
+  @override
+  String get err_file_stream_unreadable =>
+      'FileStream має бути доступним для читання.';
+
+  @override
+  String err_file_too_large(String max) {
+    return 'Файл більший за $max МБ.';
+  }
+
+  @override
+  String get err_fuel_kind_unknown => 'Невідомий вид пального.';
+
+  @override
+  String get err_fuel_log_already_reviewed => 'Заправку вже розглянуто.';
+
+  @override
+  String get err_fuel_log_not_found => 'Заправку не знайдено.';
+
+  @override
+  String get err_fuel_receipt_add => 'Додайте фото чека.';
+
+  @override
+  String get err_fuel_receipt_required => 'Потрібне фото чека.';
+
+  @override
+  String get err_gemini_rate_limited => 'Gemini обмежив частоту запитів (429).';
+
+  @override
+  String get err_grant_duration_range => 'Строк — від години до 90 днів.';
+
+  @override
+  String get err_import_brand_required_tool =>
+      'Для моделі потрібно вказати й бренд.';
+
+  @override
+  String get err_import_brand_required_vehicle =>
+      'Для моделі потрібно вказати й марку.';
+
+  @override
+  String get err_import_cost_negative => '«Вартість» не може бути від\'ємною.';
+
+  @override
+  String get err_import_formula =>
+      'Значення не може починатися з «=», «+», «-» чи «@»: так записують формули Excel.';
+
+  @override
+  String get err_import_latitude_range => '«Широта» має бути від -90 до 90.';
+
+  @override
+  String err_import_location_type_missing(String value) {
+    return 'Типу локації «$value» немає в довіднику.';
+  }
+
+  @override
+  String get err_import_longitude_range =>
+      '«Довгота» має бути від -180 до 180.';
+
+  @override
+  String get err_import_mode_invalid => 'Режим має бути «skip» або «update».';
+
+  @override
+  String get err_import_no_coordinates =>
+      'Координати не визначено: вкажіть широту й довготу або уточніть адресу.';
+
+  @override
+  String get err_import_no_coordinates_required =>
+      'Вкажіть широту й довготу або адресу, за якою їх можна визначити.';
+
+  @override
+  String err_import_not_number(String column, String value) {
+    return '«$column»: «$value» не є числом.';
+  }
+
+  @override
+  String get err_import_plate_or_vin => 'Вкажіть держномер або VIN.';
+
+  @override
+  String get err_import_price_negative =>
+      '«Ціна придбання» не може бути від\'ємною.';
+
+  @override
+  String get err_import_record_exists => 'Такий запис уже існує.';
+
+  @override
+  String err_import_required(String column) {
+    return 'Не заповнено «$column».';
+  }
+
+  @override
+  String err_import_role_invalid(String admin, String value, String worker) {
+    return '«Роль»: допустимо «$worker» або «$admin», а не «$value».';
+  }
+
+  @override
+  String get err_import_role_missing => '«Роль» не знайдено.';
+
+  @override
+  String get err_import_row_failed => 'Не вдалося обробити рядок.';
+
+  @override
+  String get err_import_row_invalid => 'Кожен рядок має мати номер і клітинки.';
+
+  @override
+  String get err_import_rows_duplicated => 'Номери рядків повторюються.';
+
+  @override
+  String err_import_status_missing(String value) {
+    return 'Статусу «$value» немає в довіднику.';
+  }
+
+  @override
+  String err_import_too_many_rows(String max) {
+    return 'У файлі більше $max рядків. Розділіть його на кілька.';
+  }
+
+  @override
+  String err_import_unit_invalid(String value) {
+    return '«Облік напрацювання»: «$value» не підходить.';
+  }
+
+  @override
+  String err_import_value_too_long(String max) {
+    return 'Значення довше за $max символів.';
+  }
+
+  @override
+  String get err_import_year_invalid =>
+      '«Рік випуску» має бути роком, наприклад 2019.';
+
+  @override
+  String err_import_yes_no(String column) {
+    return '«$column»: допустимо «так» або «ні».';
+  }
+
+  @override
+  String get err_inactive_user => 'Користувача вимкнено.';
+
+  @override
+  String get err_invalid_credentials => 'Неправильний логін або пароль.';
+
+  @override
+  String get err_invalid_data => 'Некоректні дані.';
+
+  @override
+  String get err_invalid_password => 'Неправильний пароль.';
+
+  @override
+  String get err_invalid_refresh_token => 'Сесію завершено. Увійдіть знову.';
+
+  @override
+  String get err_invalid_user_password => 'Неправильний пароль.';
+
+  @override
+  String get err_language_unknown => 'Такої мови немає.';
+
+  @override
+  String get err_location_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_location_not_found => 'Локацію не знайдено.';
+
+  @override
+  String get err_location_not_found_for_assignment => 'Локацію не знайдено.';
+
+  @override
+  String get err_location_not_found_for_tool_assignment =>
+      'Локацію не знайдено.';
+
+  @override
+  String get err_location_required => 'LocationId є обов\'язковим.';
+
+  @override
+  String get err_location_type_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_location_type_not_found => 'Тип локації не знайдено.';
+
+  @override
+  String get err_location_type_not_found_for_location =>
+      'Тип локації не знайдено.';
+
+  @override
+  String get err_login_code_create_failed => 'Не вдалося створити код входу.';
+
+  @override
+  String get err_login_required =>
+      'Вкажіть email, телефон або ім\'я користувача.';
+
+  @override
+  String get err_model_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_model_brand_mismatch_for_tool =>
+      'Модель належить іншому бренду.';
+
+  @override
+  String get err_model_id_empty =>
+      'Якщо ModelId заданий, він не може бути Guid.Empty.';
+
+  @override
+  String get err_model_mismatch_for_detected_tool =>
+      'Модель не відповідає типу або бренду.';
+
+  @override
+  String get err_model_not_found => 'Модель не знайдено.';
+
+  @override
+  String get err_model_not_found_for_detected_tool => 'Модель не знайдено.';
+
+  @override
+  String get err_model_not_found_for_tool => 'Модель не знайдено.';
+
+  @override
+  String get err_model_type_mismatch_for_tool =>
+      'Модель належить іншому типу інструмента.';
+
+  @override
+  String get err_module_disabled => 'Модуль не ввімкнено.';
+
+  @override
+  String get err_module_unknown => 'Невідомий модуль.';
+
+  @override
+  String get err_nickname_taken => 'Інструмент із такою кличкою вже є.';
+
+  @override
+  String err_nickname_too_long(String max, String noteMax) {
+    return 'Кличка — до $max символів, пояснення — до $noteMax.';
+  }
+
+  @override
+  String get err_not_assigned_to_you => 'Це вже не числиться за вами.';
+
+  @override
+  String get err_object_not_found => 'Об\'єкт не знайдено.';
+
+  @override
+  String get err_own_account_only =>
+      'Ця дія дозволена лише для власного облікового запису.';
+
+  @override
+  String get err_own_role_change_forbidden => 'Власну роль змінити не можна.';
+
+  @override
+  String get err_password_reset_forbidden =>
+      'Ви не можете скинути пароль цього користувача.';
+
+  @override
+  String get err_payment_failed => 'Оплата не пройшла. Гроші не списано.';
+
+  @override
+  String get err_payment_kind_unknown => 'Невідомий вид платежу.';
+
+  @override
+  String get err_payment_unavailable =>
+      'Оплата поки недоступна. Спробуйте пізніше.';
+
+  @override
+  String get err_period_invalid => 'Некоректний період.';
+
+  @override
+  String get err_permission_required => 'Виберіть хоча б один пункт.';
+
+  @override
+  String get err_permission_unknown => 'Такого дозволу немає.';
+
+  @override
+  String get err_phone_format =>
+      'Телефон: наприклад +380671234567 або 0671234567.';
+
+  @override
+  String get err_phone_taken => 'Такий телефон уже зайнятий.';
+
+  @override
+  String get err_photo_add_required => 'Додайте фото.';
+
+  @override
+  String get err_photo_for_detection_not_found =>
+      'Фото для розпізнавання не знайдено.';
+
+  @override
+  String get err_photo_foreign => 'Ці фото зробив інший користувач.';
+
+  @override
+  String err_photo_missing_sides(String list) {
+    return 'Бракує фото: $list.';
+  }
+
+  @override
+  String get err_photo_required => 'Додайте фото: без нього дію не приймаємо.';
+
+  @override
+  String get err_photo_session_not_found => 'Фотосесію не знайдено.';
+
+  @override
+  String get err_photo_session_not_found_for_detected_tool =>
+      'Фотосесію не знайдено.';
+
+  @override
+  String get err_photo_session_not_found_for_photo => 'Фотосесію не знайдено.';
+
+  @override
+  String get err_photo_type_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_photo_type_not_found => 'Тип фото не знайдено.';
+
+  @override
+  String get err_photo_type_not_found_for_tool_photo => 'Тип фото не знайдено.';
+
+  @override
+  String get err_photo_type_not_found_for_vehicle_photo =>
+      'Тип фото не знайдено.';
+
+  @override
+  String get err_photo_type_required => 'PhotoTypeId є обов\'язковим.';
+
+  @override
+  String get err_photo_used => 'Ці фото вже використані для іншої дії.';
+
+  @override
+  String get err_reason_required => 'Вкажіть причину.';
+
+  @override
+  String get err_receipt_photo_required => 'Додайте фото рахунку.';
+
+  @override
+  String get err_receipt_required => 'Потрібне фото чека.';
+
+  @override
+  String get err_record_gone => 'Запис уже не існує.';
+
+  @override
+  String get err_record_in_use =>
+      'Запис використовується в інших даних, тому видалити його не можна.';
+
+  @override
+  String get err_record_not_found => 'Запис не знайдено.';
+
+  @override
+  String get err_refresh_token_expired => 'Сесію завершено. Увійдіть знову.';
+
+  @override
+  String get err_rental_closed => 'Оренду вже закрито.';
+
+  @override
+  String get err_rental_deposit_exceeded =>
+      'Повернути можна не більше за внесену заставу.';
+
+  @override
+  String get err_rental_due_before_start =>
+      'Повернення має бути пізніше за початок оренди.';
+
+  @override
+  String get err_rental_item_closed => 'Ця позиція оренди вже закрита.';
+
+  @override
+  String get err_rental_item_duplicated => 'Інструмент повторюється.';
+
+  @override
+  String get err_rental_item_returned => 'Цей інструмент уже повернуто.';
+
+  @override
+  String get err_rental_items_required => 'Додайте хоча б один інструмент.';
+
+  @override
+  String get err_rental_not_found => 'Оренду не знайдено.';
+
+  @override
+  String get err_rental_not_returned => 'Спершу прийміть увесь інструмент.';
+
+  @override
+  String get err_rental_partially_returned =>
+      'Частину інструменту вже повернуто — закрийте оренду з розрахунком.';
+
+  @override
+  String get err_rental_price_negative =>
+      'Ціна за добу не може бути від\'ємною.';
+
+  @override
+  String get err_rental_return_before_start =>
+      'Повернення раніше за початок оренди.';
+
+  @override
+  String err_rental_tool_in_rental(String serial) {
+    return 'Інструмент $serial уже в іншій оренді.';
+  }
+
+  @override
+  String err_rental_tool_on_hands(String serial) {
+    return 'Інструмент $serial зараз на руках у працівника.';
+  }
+
+  @override
+  String err_rental_tool_unavailable(String serial) {
+    return 'Інструмент $serial втрачено або він на обслуговуванні.';
+  }
+
+  @override
+  String get err_renter_name_required => 'Вкажіть ім\'я клієнта.';
+
+  @override
+  String get err_renter_not_found => 'Клієнта не знайдено.';
+
+  @override
+  String get err_renter_required => 'Оберіть клієнта.';
+
+  @override
+  String get err_repair_cost_negative =>
+      'Вартість ремонту не може бути від\'ємною.';
+
+  @override
+  String get err_report_amount_required =>
+      'Впишіть суму, яку має сплатити працівник.';
+
+  @override
+  String get err_report_clarify_required => 'Напишіть, що саме уточнити.';
+
+  @override
+  String get err_report_decision_made =>
+      'Рішення про оплату вже ухвалене; борг змінюється в матеріальній відповідальності.';
+
+  @override
+  String get err_report_last_photo => 'У звіті має лишитися хоча б одне фото.';
+
+  @override
+  String get err_report_no_responsible =>
+      'Немає працівника, на якого записати борг.';
+
+  @override
+  String get err_report_not_found => 'Репорт не знайдено.';
+
+  @override
+  String get err_report_not_yours => 'Це не числиться за вами.';
+
+  @override
+  String get err_report_object_required => 'Оберіть об\'єкт.';
+
+  @override
+  String get err_report_payer_unknown => 'Невідомий платник.';
+
+  @override
+  String err_report_photos_range(String max) {
+    return 'Додайте від 1 до $max фото.';
+  }
+
+  @override
+  String get err_report_photos_too_large => 'Фото звіту разом більші за 15 МБ.';
+
+  @override
+  String get err_report_severity_required => 'Вкажіть критичність.';
+
+  @override
+  String get err_report_stage_unknown => 'Невідомий етап репорту.';
+
+  @override
+  String get err_report_status_invalid => 'Статус: accepted або needs_info.';
+
+  @override
+  String get err_report_status_unknown => 'Невідомий статус.';
+
+  @override
+  String get err_report_subject_required => 'Вкажіть інструмент або техніку.';
+
+  @override
+  String err_report_too_many_photos(String max) {
+    return 'Не більше $max фото.';
+  }
+
+  @override
+  String get err_report_too_many_tools => 'Забагато інструментів.';
+
+  @override
+  String get err_report_tool_not_found => 'Інструмент зі звіту не знайдено.';
+
+  @override
+  String get err_report_type_unknown => 'Невідомий тип репорту.';
+
+  @override
+  String get err_request_file_not_image =>
+      'Додати можна лише фото чи скріншот.';
+
+  @override
+  String get err_request_text_required => 'Опишіть запит.';
+
+  @override
+  String get err_request_type_unknown => 'Такого типу запиту немає.';
+
+  @override
+  String get err_role_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_role_assign_forbidden => 'Ви не можете призначити цю роль.';
+
+  @override
+  String get err_role_in_use =>
+      'Роль призначено користувачам, тому видалити її не можна.';
+
+  @override
+  String get err_role_not_found => 'Роль не знайдено.';
+
+  @override
+  String get err_role_not_found_for_authentication => 'Роль не знайдено.';
+
+  @override
+  String get err_role_not_found_for_user => 'Роль не знайдено.';
+
+  @override
+  String get err_self_coupling => 'Техніку не можна зчепити саму з собою.';
+
+  @override
+  String get err_serial_too_long =>
+      'SerialNumber не може бути довшим за 100 символів.';
+
+  @override
+  String get err_session_disabled => 'Цей пристрій вимкнено.';
+
+  @override
+  String get err_session_ended => 'Сесію завершено.';
+
+  @override
+  String get err_shift_already_open => 'Зміна вже відкрита.';
+
+  @override
+  String get err_shift_end_before_start =>
+      'Кінець зміни має бути пізнішим за початок.';
+
+  @override
+  String get err_shift_end_earlier => 'Кінець зміни раніший за її початок.';
+
+  @override
+  String get err_shift_end_in_future =>
+      'Кінець зміни не може бути в майбутньому.';
+
+  @override
+  String get err_shift_not_found => 'Зміну не знайдено.';
+
+  @override
+  String get err_shift_not_open => 'Відкритої зміни немає.';
+
+  @override
+  String get err_shift_reopen_forbidden =>
+      'Закриту зміну не можна знову відкрити.';
+
+  @override
+  String get err_shifts_overlap => 'Зміни не можуть перетинатися.';
+
+  @override
+  String get err_status_unknown => 'Такого статусу немає.';
+
+  @override
+  String get err_subscription_expired =>
+      'Підписка закінчилась: нові видачі, передачі й зміни недоступні. Оплатіть, щоб продовжити.';
+
+  @override
+  String get err_subscription_payment_required =>
+      'Дані компанії доступні після оплати підписки. Поки що працює лише демо.';
+
+  @override
+  String get err_subscription_period_invalid =>
+      'Період: month, quarter або year.';
+
+  @override
+  String get err_subscription_required =>
+      'Панель адміністратора відкривається після оплати підписки.';
+
+  @override
+  String get err_sync_action_invalid =>
+      'Кожна дія повинна мати ідентифікатор і тип.';
+
+  @override
+  String get err_sync_action_unknown =>
+      'Сервер не знає такої дії. Оновіть застосунок.';
+
+  @override
+  String get err_sync_file_broken => 'Файл дії пошкоджено.';
+
+  @override
+  String get err_sync_key_reused => 'Дію з таким ключем уже надіслано.';
+
+  @override
+  String get err_sync_module_disabled => 'Цей модуль у компанії вимкнено.';
+
+  @override
+  String get err_sync_subscription_expired =>
+      'Підписка закінчилась: нові видачі й передачі недоступні. Оплатіть, щоб продовжити.';
+
+  @override
+  String get err_sync_subscription_required =>
+      'Дані компанії доступні після оплати підписки.';
+
+  @override
+  String err_sync_too_many_actions(String max) {
+    return 'Не більше $max дій за один запит.';
+  }
+
+  @override
+  String get err_system_role_protected =>
+      'Системну роль не можна змінити чи видалити.';
+
+  @override
+  String get err_temporary_password_change_required =>
+      'Спочатку змініть тимчасовий пароль.';
+
+  @override
+  String get err_theme_unknown => 'Такої теми немає.';
+
+  @override
+  String get err_time_in_future => 'Час у майбутньому вказати не можна.';
+
+  @override
+  String get err_too_many_attempts =>
+      'Забагато спроб. Спробуйте трохи пізніше.';
+
+  @override
+  String get err_tool_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_tool_already_rented => 'Інструмент уже в іншій оренді.';
+
+  @override
+  String get err_tool_already_taken => 'Інструмент уже взято.';
+
+  @override
+  String get err_tool_assignment_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_tool_assignment_already_returned =>
+      'Інструмент уже повернуто.';
+
+  @override
+  String get err_tool_assignment_due_date_in_past =>
+      'Термін повернення має бути в майбутньому.';
+
+  @override
+  String get err_tool_assignment_evidence => 'Дію без доказів не прийнято.';
+
+  @override
+  String get err_tool_assignment_not_damaged =>
+      'Видачу не позначено як пошкоджену, фото пошкодження додати не можна.';
+
+  @override
+  String get err_tool_assignment_not_found => 'Видачу не знайдено.';
+
+  @override
+  String get err_tool_assignment_not_found_for_tool_transfer =>
+      'Видачу не знайдено.';
+
+  @override
+  String get err_tool_damage_description_required =>
+      'Опишіть пошкодження інструмента.';
+
+  @override
+  String get err_tool_liability_already_closed =>
+      'Запис відповідальності вже закрито.';
+
+  @override
+  String get err_tool_liability_already_open =>
+      'За цією видачею вже є відкритий запис відповідальності.';
+
+  @override
+  String get err_tool_liability_assignment_not_found => 'Видачу не знайдено.';
+
+  @override
+  String get err_tool_liability_claim_already_pending =>
+      'Квитанція по цьому боргу вже на розгляді.';
+
+  @override
+  String get err_tool_liability_no_pending_claim =>
+      'Немає квитанції на розгляді.';
+
+  @override
+  String get err_tool_liability_not_debt => 'Цього боргу вже немає.';
+
+  @override
+  String get err_tool_liability_not_editable =>
+      'Цей запис не є боргом, тому так змінити його не можна.';
+
+  @override
+  String get err_tool_liability_not_found =>
+      'Запис відповідальності не знайдено.';
+
+  @override
+  String get err_tool_liability_not_found_for_assignment =>
+      'За цією видачею немає відкритого запису відповідальності.';
+
+  @override
+  String get err_tool_liability_not_pending_damage =>
+      'Немає репорту про пошкодження на розгляді.';
+
+  @override
+  String get err_tool_not_assigned_to_user =>
+      'Інструмент не числиться за цим працівником.';
+
+  @override
+  String get err_tool_not_assigned_to_you =>
+      'Інструмент уже не числиться за вами.';
+
+  @override
+  String get err_tool_not_found => 'Інструмент не знайдено.';
+
+  @override
+  String get err_tool_not_found_for_tool_assignment =>
+      'Інструмент не знайдено.';
+
+  @override
+  String get err_tool_not_found_for_tool_photo => 'Інструмент не знайдено.';
+
+  @override
+  String get err_tool_not_found_for_tool_transfer => 'Інструмент не знайдено.';
+
+  @override
+  String get err_tool_photo_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_tool_photo_not_found => 'Фото інструмента не знайдено.';
+
+  @override
+  String get err_tool_rented => 'Інструмент в оренді в клієнта.';
+
+  @override
+  String get err_tool_status_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_tool_status_not_found => 'Статус інструмента не знайдено.';
+
+  @override
+  String get err_tool_status_not_found_for_tool =>
+      'Статус інструмента не знайдено.';
+
+  @override
+  String get err_tool_status_required => 'ToolStatusId є обов\'язковим.';
+
+  @override
+  String get err_tool_transfer_assignment_closed =>
+      'Це вже повернуто: прийняти передачу не можна.';
+
+  @override
+  String get err_tool_transfer_evidence => 'Дію без доказів не прийнято.';
+
+  @override
+  String get err_tool_transfer_not_found => 'Передачу не знайдено.';
+
+  @override
+  String get err_tool_transfer_not_pending =>
+      'Передачу вже опрацьовано або скасовано.';
+
+  @override
+  String get err_tool_transfer_pending_already_exists =>
+      'На це вже є запит на передачу.';
+
+  @override
+  String get err_tool_transfer_self_transfer =>
+      'Не можна передати інструмент самому собі.';
+
+  @override
+  String get err_tool_transfer_unauthorized =>
+      'Ви не можете відповісти на цю передачу.';
+
+  @override
+  String get err_tool_type_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_tool_type_not_found => 'Тип інструмента не знайдено.';
+
+  @override
+  String get err_tool_type_not_found_for_detected_tool =>
+      'Тип інструмента не знайдено.';
+
+  @override
+  String get err_tool_type_not_found_for_model =>
+      'Тип інструмента не знайдено.';
+
+  @override
+  String get err_tool_type_not_found_for_tool => 'Тип інструмента не знайдено.';
+
+  @override
+  String get err_tool_type_required => 'ToolTypeId є обов\'язковим.';
+
+  @override
+  String get err_tool_unavailable =>
+      'Інструмент втрачено або він на обслуговуванні.';
+
+  @override
+  String get err_tool_unavailable_for_transfer =>
+      'Інструмент втрачено або він на обслуговуванні.';
+
+  @override
+  String get err_transfer_not_for_you => 'Ця передача адресована не вам.';
+
+  @override
+  String get err_transfer_not_found => 'Передачу не знайдено.';
+
+  @override
+  String get err_transfer_to_self => 'Не можна передати техніку самому собі.';
+
+  @override
+  String get err_translation_fields_required => 'Вкажіть ключ і значення.';
+
+  @override
+  String get err_unexpected => 'Неочікувана помилка. Спробуйте ще раз.';
+
+  @override
+  String get err_usage_negative =>
+      'Пробіг і мотогодини не можуть бути від\'ємними.';
+
+  @override
+  String get err_usage_required => 'Введіть пробіг або мотогодини.';
+
+  @override
+  String get err_user_action_forbidden =>
+      'Ви не можете виконати цю дію з користувачем.';
+
+  @override
+  String get err_user_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_user_change_forbidden =>
+      'Ви не можете змінювати цього користувача.';
+
+  @override
+  String get err_user_delete_forbidden =>
+      'Ви не можете видалити цього користувача.';
+
+  @override
+  String get err_user_id_required => 'UserId є обов\'язковим.';
+
+  @override
+  String get err_user_in_use =>
+      'Користувач використовується в історії (видачі, передачі, заправки тощо), тому видалити його не можна. Деактивуйте його.';
+
+  @override
+  String get err_user_not_active => 'Користувача вимкнено.';
+
+  @override
+  String get err_user_not_found => 'Користувача не знайдено.';
+
+  @override
+  String get err_user_not_found_for_assignment => 'Користувача не знайдено.';
+
+  @override
+  String get err_user_not_found_for_fuel_log => 'Користувача не знайдено.';
+
+  @override
+  String get err_user_not_found_for_photo_session => 'Користувача не знайдено.';
+
+  @override
+  String get err_user_not_found_for_tool_assignment =>
+      'Користувача не знайдено.';
+
+  @override
+  String get err_user_not_found_for_tool_transfer => 'Користувача не знайдено.';
+
+  @override
+  String get err_user_not_found_for_transfer => 'Користувача не знайдено.';
+
+  @override
+  String get err_user_session_not_found => 'Такої сесії немає.';
+
+  @override
+  String get err_username_format =>
+      'Ім\'я користувача: 3–32 латинські літери, цифри, крапка, дефіс чи підкреслення; перша — літера.';
+
+  @override
+  String get err_username_taken => 'Таке ім\'я користувача вже зайняте.';
+
+  @override
+  String get err_validation_failed => 'Перевірте введені дані.';
+
+  @override
+  String get err_value_too_long => 'Занадто довге значення.';
+
+  @override
+  String get err_vehicle_already_assigned => 'Техніку вже взято.';
+
+  @override
+  String get err_vehicle_already_coupled => 'Техніку вже зчеплено.';
+
+  @override
+  String get err_vehicle_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_vehicle_assignment_already_returned =>
+      'Техніку вже повернуто.';
+
+  @override
+  String get err_vehicle_assignment_evidence => 'Дію без доказів не прийнято.';
+
+  @override
+  String get err_vehicle_assignment_not_found =>
+      'Закріплення техніки не знайдено.';
+
+  @override
+  String get err_vehicle_brand_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_vehicle_brand_in_use =>
+      'Бренд техніки використовується, тому видалити його не можна.';
+
+  @override
+  String get err_vehicle_brand_not_found => 'Марку техніки не знайдено.';
+
+  @override
+  String get err_vehicle_brand_not_found_for_model =>
+      'Марку техніки не знайдено.';
+
+  @override
+  String get err_vehicle_category_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_vehicle_category_in_use =>
+      'Категорія техніки використовується, тому видалити її не можна.';
+
+  @override
+  String get err_vehicle_category_not_found => 'Категорію техніки не знайдено.';
+
+  @override
+  String get err_vehicle_category_not_found_for_model =>
+      'Категорію техніки не знайдено.';
+
+  @override
+  String get err_vehicle_coupling_already_closed => 'Зчіпку вже закрито.';
+
+  @override
+  String get err_vehicle_coupling_not_found => 'Зчіпку не знайдено.';
+
+  @override
+  String get err_vehicle_document_not_found => 'Документ техніки не знайдено.';
+
+  @override
+  String get err_vehicle_document_type_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_vehicle_document_type_in_use =>
+      'Тип документа використовується, тому видалити його не можна.';
+
+  @override
+  String get err_vehicle_document_type_not_found =>
+      'Тип документа не знайдено.';
+
+  @override
+  String get err_vehicle_in_use =>
+      'Техніка має повʼязані записи, тому видалити її не можна.';
+
+  @override
+  String get err_vehicle_maintenance_not_found => 'Запис ТО не знайдено.';
+
+  @override
+  String get err_vehicle_model_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_vehicle_model_in_use =>
+      'Модель використовується технікою, тому видалити її не можна.';
+
+  @override
+  String get err_vehicle_model_mismatch =>
+      'Модель належить іншій категорії або марці.';
+
+  @override
+  String get err_vehicle_model_not_found => 'Модель техніки не знайдено.';
+
+  @override
+  String get err_vehicle_model_not_found_for_vehicle =>
+      'Модель техніки не знайдено.';
+
+  @override
+  String get err_vehicle_not_assigned_to_user =>
+      'Техніка не числиться за цим працівником.';
+
+  @override
+  String get err_vehicle_not_assigned_to_you =>
+      'Техніка вже не числиться за вами.';
+
+  @override
+  String get err_vehicle_not_found => 'Техніку не знайдено.';
+
+  @override
+  String get err_vehicle_not_found_for_assignment => 'Техніку не знайдено.';
+
+  @override
+  String get err_vehicle_not_found_for_coupling => 'Техніку не знайдено.';
+
+  @override
+  String get err_vehicle_not_found_for_document => 'Техніку не знайдено.';
+
+  @override
+  String get err_vehicle_not_found_for_fuel_log => 'Техніку не знайдено.';
+
+  @override
+  String get err_vehicle_not_found_for_maintenance => 'Техніку не знайдено.';
+
+  @override
+  String get err_vehicle_not_found_for_photo => 'Техніку не знайдено.';
+
+  @override
+  String get err_vehicle_photo_not_found => 'Фото техніки не знайдено.';
+
+  @override
+  String get err_vehicle_status_already_exists => 'Такий запис уже є.';
+
+  @override
+  String get err_vehicle_status_in_use =>
+      'Статус використовується, тому видалити його не можна.';
+
+  @override
+  String get err_vehicle_status_not_found => 'Статус техніки не знайдено.';
+
+  @override
+  String get err_vehicle_transfer_already_pending =>
+      'На цю техніку вже є запит на передачу.';
+
+  @override
+  String get err_vehicle_transfer_assignment_closed =>
+      'Техніку вже повернуто: прийняти передачу не можна.';
+
+  @override
+  String get err_vehicle_transfer_evidence => 'Дію без доказів не прийнято.';
+
+  @override
+  String get err_vehicle_transfer_not_found => 'Передачу техніки не знайдено.';
+
+  @override
+  String get err_vehicle_transfer_not_pending =>
+      'Передачу вже опрацьовано або скасовано.';
+
+  @override
+  String get err_vehicle_transfer_unauthorized =>
+      'Ви не можете відповісти на цю передачу.';
+
+  @override
+  String get err_work_note_required => 'Опишіть виконану роботу.';
+
+  @override
+  String get err_work_report_not_found => 'Звіт не знайдено.';
+
+  @override
+  String get errSide_front => 'спереду';
+
+  @override
+  String get errSide_back => 'ззаду';
+
+  @override
+  String get errSide_left => 'зліва';
+
+  @override
+  String get errSide_right => 'справа';
+
+  @override
+  String get errSide_dashboard => 'панель з пробігом чи мотогодинами';
 }

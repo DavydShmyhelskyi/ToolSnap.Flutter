@@ -2900,72 +2900,6 @@ abstract class AppLocalizations {
   /// **'Мова'**
   String get languageTitle;
 
-  /// No description provided for @errorPhotoRequired.
-  ///
-  /// In uk, this message translates to:
-  /// **'Додайте фото: без нього дію не приймаємо.'**
-  String get errorPhotoRequired;
-
-  /// No description provided for @errorPhotoForeign.
-  ///
-  /// In uk, this message translates to:
-  /// **'Ці фото зробив інший користувач.'**
-  String get errorPhotoForeign;
-
-  /// No description provided for @errorPhotoUsed.
-  ///
-  /// In uk, this message translates to:
-  /// **'Ці фото вже використані для іншої дії.'**
-  String get errorPhotoUsed;
-
-  /// No description provided for @errorUsageRequired.
-  ///
-  /// In uk, this message translates to:
-  /// **'Введіть пробіг або мотогодини.'**
-  String get errorUsageRequired;
-
-  /// No description provided for @errorToolAlreadyTaken.
-  ///
-  /// In uk, this message translates to:
-  /// **'Інструмент уже взято.'**
-  String get errorToolAlreadyTaken;
-
-  /// No description provided for @errorToolRented.
-  ///
-  /// In uk, this message translates to:
-  /// **'Інструмент в оренді в клієнта.'**
-  String get errorToolRented;
-
-  /// No description provided for @errorToolUnavailable.
-  ///
-  /// In uk, this message translates to:
-  /// **'Інструмент втрачено або він на обслуговуванні.'**
-  String get errorToolUnavailable;
-
-  /// No description provided for @errorToolReturned.
-  ///
-  /// In uk, this message translates to:
-  /// **'Інструмент уже повернуто.'**
-  String get errorToolReturned;
-
-  /// No description provided for @errorTransferClosed.
-  ///
-  /// In uk, this message translates to:
-  /// **'Це вже повернуто: прийняти передачу не можна.'**
-  String get errorTransferClosed;
-
-  /// No description provided for @errorTransferDone.
-  ///
-  /// In uk, this message translates to:
-  /// **'Передачу вже опрацьовано або скасовано.'**
-  String get errorTransferDone;
-
-  /// No description provided for @errorVehicleTaken.
-  ///
-  /// In uk, this message translates to:
-  /// **'Техніку вже взято.'**
-  String get errorVehicleTaken;
-
   /// No description provided for @durationMinutes.
   ///
   /// In uk, this message translates to:
@@ -3343,6 +3277,2238 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Прибрати фото {number}'**
   String removePhotoNumber(String number);
+
+  /// No description provided for @err_access_code_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Код неправильний або вже недійсний.'**
+  String get err_access_code_invalid;
+
+  /// No description provided for @err_access_denied.
+  ///
+  /// In uk, this message translates to:
+  /// **'Доступ заборонено'**
+  String get err_access_denied;
+
+  /// No description provided for @err_action_not_accepted.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сервер не прийняв дію.'**
+  String get err_action_not_accepted;
+
+  /// No description provided for @err_action_type_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_action_type_already_exists;
+
+  /// No description provided for @err_action_type_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип дії не знайдено.'**
+  String get err_action_type_not_found;
+
+  /// No description provided for @err_action_type_not_found_for_photo_session.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип дії не знайдено.'**
+  String get err_action_type_not_found_for_photo_session;
+
+  /// No description provided for @err_action_type_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'ActionTypeId є обов\'язковим.'**
+  String get err_action_type_required;
+
+  /// No description provided for @err_admin_login_denied.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вхід відхилено в застосунку.'**
+  String get err_admin_login_denied;
+
+  /// No description provided for @err_admin_login_expired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Код прострочено. Запросіть новий.'**
+  String get err_admin_login_expired;
+
+  /// No description provided for @err_admin_login_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підтверджувати вхід може лише замовник чи адміністратор.'**
+  String get err_admin_login_forbidden;
+
+  /// No description provided for @err_admin_login_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такого коду немає або він уже не діє.'**
+  String get err_admin_login_not_found;
+
+  /// No description provided for @err_admin_login_pending.
+  ///
+  /// In uk, this message translates to:
+  /// **'Очікуємо підтвердження в застосунку.'**
+  String get err_admin_login_pending;
+
+  /// No description provided for @err_admin_login_subscription.
+  ///
+  /// In uk, this message translates to:
+  /// **'Панель відкривається після оплати підписки.'**
+  String get err_admin_login_subscription;
+
+  /// No description provided for @err_admin_panel_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Немає доступу до панелі.'**
+  String get err_admin_panel_forbidden;
+
+  /// No description provided for @err_admin_panel_role_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Панель лише для замовника, адміністратора й розробника застосунку.'**
+  String get err_admin_panel_role_forbidden;
+
+  /// No description provided for @err_admin_password_login_disabled.
+  ///
+  /// In uk, this message translates to:
+  /// **'У панель входять за кодом із мобільного застосунку.'**
+  String get err_admin_password_login_disabled;
+
+  /// No description provided for @err_amount_not_positive.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума має бути більшою за нуль.'**
+  String get err_amount_not_positive;
+
+  /// No description provided for @err_brand_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_brand_already_exists;
+
+  /// No description provided for @err_brand_id_empty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Якщо BrandId заданий, він не може бути Guid.Empty.'**
+  String get err_brand_id_empty;
+
+  /// No description provided for @err_brand_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бренд не знайдено.'**
+  String get err_brand_not_found;
+
+  /// No description provided for @err_brand_not_found_for_detected_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бренд не знайдено.'**
+  String get err_brand_not_found_for_detected_tool;
+
+  /// No description provided for @err_brand_not_found_for_model.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бренд не знайдено.'**
+  String get err_brand_not_found_for_model;
+
+  /// No description provided for @err_brand_not_found_for_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бренд не знайдено.'**
+  String get err_brand_not_found_for_tool;
+
+  /// No description provided for @err_break_already_running.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перерва вже триває.'**
+  String get err_break_already_running;
+
+  /// No description provided for @err_break_before_shift.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перерва раніша за початок зміни.'**
+  String get err_break_before_shift;
+
+  /// No description provided for @err_break_not_running.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перерви, яку можна закінчити, немає.'**
+  String get err_break_not_running;
+
+  /// No description provided for @err_breaks_outside_shift.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перерви мають бути в межах зміни й не перетинатися.'**
+  String get err_breaks_outside_shift;
+
+  /// No description provided for @err_cancel_reason_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть причину скасування.'**
+  String get err_cancel_reason_required;
+
+  /// No description provided for @err_claim_description_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте опис квитанції.'**
+  String get err_claim_description_required;
+
+  /// No description provided for @err_claim_file_type.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підходять лише фото та PDF.'**
+  String get err_claim_file_type;
+
+  /// No description provided for @err_color_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Колір задається як #RRGGBB.'**
+  String get err_color_invalid;
+
+  /// No description provided for @err_comment_empty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Коментар порожній.'**
+  String get err_comment_empty;
+
+  /// No description provided for @err_comment_too_long.
+  ///
+  /// In uk, this message translates to:
+  /// **'Коментар задовгий.'**
+  String get err_comment_too_long;
+
+  /// No description provided for @err_contour_fields_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть вид, назву й сторону контуру.'**
+  String get err_contour_fields_required;
+
+  /// No description provided for @err_contour_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такого контуру немає.'**
+  String get err_contour_not_found;
+
+  /// No description provided for @err_contour_path_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Контур — лише команди M, L, C, Z з абсолютними координатами.'**
+  String get err_contour_path_invalid;
+
+  /// No description provided for @err_contour_side_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Невідома сторона.'**
+  String get err_contour_side_unknown;
+
+  /// No description provided for @err_contour_sides_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виберіть обов\'язкові сторони.'**
+  String get err_contour_sides_required;
+
+  /// No description provided for @err_correction_reason_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть причину виправлення.'**
+  String get err_correction_reason_required;
+
+  /// No description provided for @err_damage_description_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Опишіть пошкодження.'**
+  String get err_damage_description_required;
+
+  /// No description provided for @err_damage_photo_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте фото пошкодження з камери.'**
+  String get err_damage_photo_required;
+
+  /// No description provided for @err_debt_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Борг не знайдено.'**
+  String get err_debt_not_found;
+
+  /// No description provided for @err_default_role_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Типову роль не знайдено.'**
+  String get err_default_role_not_found;
+
+  /// No description provided for @err_dependency_failed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не пройшла попередня дія, від якої залежить ця.'**
+  String get err_dependency_failed;
+
+  /// No description provided for @err_detected_tool_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розпізнаний інструмент не знайдено.'**
+  String get err_detected_tool_not_found;
+
+  /// No description provided for @err_detected_tool_not_found_for_tool_assignment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розпізнаний інструмент не знайдено.'**
+  String get err_detected_tool_not_found_for_tool_assignment;
+
+  /// No description provided for @err_detection_cancelled.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розпізнавання скасовано.'**
+  String get err_detection_cancelled;
+
+  /// No description provided for @err_detection_daily_limit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Денний ліміт розпізнавань вичерпано. Оберіть інструмент вручну.'**
+  String get err_detection_daily_limit;
+
+  /// No description provided for @err_detection_failed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розпізнавання не вдалося.'**
+  String get err_detection_failed;
+
+  /// No description provided for @err_detection_limit_range.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ліміт має бути від 0 до {max}.'**
+  String err_detection_limit_range(String max);
+
+  /// No description provided for @err_detection_no_photos.
+  ///
+  /// In uk, this message translates to:
+  /// **'У сесії немає фото.'**
+  String get err_detection_no_photos;
+
+  /// No description provided for @err_detection_not_configured.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розпізнавання не налаштовано.'**
+  String get err_detection_not_configured;
+
+  /// No description provided for @err_developer_no_company_data.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розробнику застосунку дані компаній недоступні.'**
+  String get err_developer_no_company_data;
+
+  /// No description provided for @err_device_disabled_before_send.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пристрій вимкнено до відправлення.'**
+  String get err_device_disabled_before_send;
+
+  /// No description provided for @err_dictionary_duplicate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запис із такою назвою вже є.'**
+  String get err_dictionary_duplicate;
+
+  /// No description provided for @err_dictionary_protected.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей запис використовується системою — змінити чи видалити його не можна.'**
+  String get err_dictionary_protected;
+
+  /// No description provided for @err_dictionary_system_entry.
+  ///
+  /// In uk, this message translates to:
+  /// **'Системний запис може змінити лише розробник застосунку.'**
+  String get err_dictionary_system_entry;
+
+  /// No description provided for @err_document_type_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип документа не знайдено.'**
+  String get err_document_type_not_found;
+
+  /// No description provided for @err_edit_deadline_passed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Строк редагування минув: зверніться до адміністратора.'**
+  String get err_edit_deadline_passed;
+
+  /// No description provided for @err_edit_policy_range.
+  ///
+  /// In uk, this message translates to:
+  /// **'Днів — 0–366, робочий день — 1–15, година — 0–23.'**
+  String get err_edit_policy_range;
+
+  /// No description provided for @err_email_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий email уже зайнятий.'**
+  String get err_email_already_exists;
+
+  /// No description provided for @err_email_taken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий email уже зайнятий.'**
+  String get err_email_taken;
+
+  /// No description provided for @err_file_empty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Файл порожній.'**
+  String get err_file_empty;
+
+  /// No description provided for @err_file_empty_or_too_large.
+  ///
+  /// In uk, this message translates to:
+  /// **'Файл порожній або більший за 10 МБ.'**
+  String get err_file_empty_or_too_large;
+
+  /// No description provided for @err_file_name_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'OriginalName є обов\'язковим.'**
+  String get err_file_name_required;
+
+  /// No description provided for @err_file_name_too_long.
+  ///
+  /// In uk, this message translates to:
+  /// **'OriginalName не може бути довшим за 255 символів.'**
+  String get err_file_name_too_long;
+
+  /// No description provided for @err_file_not_image.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приймаються лише фото JPEG, PNG або WebP.'**
+  String get err_file_not_image;
+
+  /// No description provided for @err_file_stream_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'FileStream є обов\'язковим.'**
+  String get err_file_stream_required;
+
+  /// No description provided for @err_file_stream_unreadable.
+  ///
+  /// In uk, this message translates to:
+  /// **'FileStream має бути доступним для читання.'**
+  String get err_file_stream_unreadable;
+
+  /// No description provided for @err_file_too_large.
+  ///
+  /// In uk, this message translates to:
+  /// **'Файл більший за {max} МБ.'**
+  String err_file_too_large(String max);
+
+  /// No description provided for @err_fuel_kind_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Невідомий вид пального.'**
+  String get err_fuel_kind_unknown;
+
+  /// No description provided for @err_fuel_log_already_reviewed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заправку вже розглянуто.'**
+  String get err_fuel_log_already_reviewed;
+
+  /// No description provided for @err_fuel_log_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заправку не знайдено.'**
+  String get err_fuel_log_not_found;
+
+  /// No description provided for @err_fuel_receipt_add.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте фото чека.'**
+  String get err_fuel_receipt_add;
+
+  /// No description provided for @err_fuel_receipt_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Потрібне фото чека.'**
+  String get err_fuel_receipt_required;
+
+  /// No description provided for @err_gemini_rate_limited.
+  ///
+  /// In uk, this message translates to:
+  /// **'Gemini обмежив частоту запитів (429).'**
+  String get err_gemini_rate_limited;
+
+  /// No description provided for @err_grant_duration_range.
+  ///
+  /// In uk, this message translates to:
+  /// **'Строк — від години до 90 днів.'**
+  String get err_grant_duration_range;
+
+  /// No description provided for @err_import_brand_required_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Для моделі потрібно вказати й бренд.'**
+  String get err_import_brand_required_tool;
+
+  /// No description provided for @err_import_brand_required_vehicle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Для моделі потрібно вказати й марку.'**
+  String get err_import_brand_required_vehicle;
+
+  /// No description provided for @err_import_cost_negative.
+  ///
+  /// In uk, this message translates to:
+  /// **'«Вартість» не може бути від\'ємною.'**
+  String get err_import_cost_negative;
+
+  /// No description provided for @err_import_formula.
+  ///
+  /// In uk, this message translates to:
+  /// **'Значення не може починатися з «=», «+», «-» чи «@»: так записують формули Excel.'**
+  String get err_import_formula;
+
+  /// No description provided for @err_import_latitude_range.
+  ///
+  /// In uk, this message translates to:
+  /// **'«Широта» має бути від -90 до 90.'**
+  String get err_import_latitude_range;
+
+  /// No description provided for @err_import_location_type_missing.
+  ///
+  /// In uk, this message translates to:
+  /// **'Типу локації «{value}» немає в довіднику.'**
+  String err_import_location_type_missing(String value);
+
+  /// No description provided for @err_import_longitude_range.
+  ///
+  /// In uk, this message translates to:
+  /// **'«Довгота» має бути від -180 до 180.'**
+  String get err_import_longitude_range;
+
+  /// No description provided for @err_import_mode_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Режим має бути «skip» або «update».'**
+  String get err_import_mode_invalid;
+
+  /// No description provided for @err_import_no_coordinates.
+  ///
+  /// In uk, this message translates to:
+  /// **'Координати не визначено: вкажіть широту й довготу або уточніть адресу.'**
+  String get err_import_no_coordinates;
+
+  /// No description provided for @err_import_no_coordinates_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть широту й довготу або адресу, за якою їх можна визначити.'**
+  String get err_import_no_coordinates_required;
+
+  /// No description provided for @err_import_not_number.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{column}»: «{value}» не є числом.'**
+  String err_import_not_number(String column, String value);
+
+  /// No description provided for @err_import_plate_or_vin.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть держномер або VIN.'**
+  String get err_import_plate_or_vin;
+
+  /// No description provided for @err_import_price_negative.
+  ///
+  /// In uk, this message translates to:
+  /// **'«Ціна придбання» не може бути від\'ємною.'**
+  String get err_import_price_negative;
+
+  /// No description provided for @err_import_record_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже існує.'**
+  String get err_import_record_exists;
+
+  /// No description provided for @err_import_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не заповнено «{column}».'**
+  String err_import_required(String column);
+
+  /// No description provided for @err_import_role_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'«Роль»: допустимо «{worker}» або «{admin}», а не «{value}».'**
+  String err_import_role_invalid(String admin, String value, String worker);
+
+  /// No description provided for @err_import_role_missing.
+  ///
+  /// In uk, this message translates to:
+  /// **'«Роль» не знайдено.'**
+  String get err_import_role_missing;
+
+  /// No description provided for @err_import_row_failed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося обробити рядок.'**
+  String get err_import_row_failed;
+
+  /// No description provided for @err_import_row_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кожен рядок має мати номер і клітинки.'**
+  String get err_import_row_invalid;
+
+  /// No description provided for @err_import_rows_duplicated.
+  ///
+  /// In uk, this message translates to:
+  /// **'Номери рядків повторюються.'**
+  String get err_import_rows_duplicated;
+
+  /// No description provided for @err_import_status_missing.
+  ///
+  /// In uk, this message translates to:
+  /// **'Статусу «{value}» немає в довіднику.'**
+  String err_import_status_missing(String value);
+
+  /// No description provided for @err_import_too_many_rows.
+  ///
+  /// In uk, this message translates to:
+  /// **'У файлі більше {max} рядків. Розділіть його на кілька.'**
+  String err_import_too_many_rows(String max);
+
+  /// No description provided for @err_import_unit_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'«Облік напрацювання»: «{value}» не підходить.'**
+  String err_import_unit_invalid(String value);
+
+  /// No description provided for @err_import_value_too_long.
+  ///
+  /// In uk, this message translates to:
+  /// **'Значення довше за {max} символів.'**
+  String err_import_value_too_long(String max);
+
+  /// No description provided for @err_import_year_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'«Рік випуску» має бути роком, наприклад 2019.'**
+  String get err_import_year_invalid;
+
+  /// No description provided for @err_import_yes_no.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{column}»: допустимо «так» або «ні».'**
+  String err_import_yes_no(String column);
+
+  /// No description provided for @err_inactive_user.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувача вимкнено.'**
+  String get err_inactive_user;
+
+  /// No description provided for @err_invalid_credentials.
+  ///
+  /// In uk, this message translates to:
+  /// **'Неправильний логін або пароль.'**
+  String get err_invalid_credentials;
+
+  /// No description provided for @err_invalid_data.
+  ///
+  /// In uk, this message translates to:
+  /// **'Некоректні дані.'**
+  String get err_invalid_data;
+
+  /// No description provided for @err_invalid_password.
+  ///
+  /// In uk, this message translates to:
+  /// **'Неправильний пароль.'**
+  String get err_invalid_password;
+
+  /// No description provided for @err_invalid_refresh_token.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сесію завершено. Увійдіть знову.'**
+  String get err_invalid_refresh_token;
+
+  /// No description provided for @err_invalid_user_password.
+  ///
+  /// In uk, this message translates to:
+  /// **'Неправильний пароль.'**
+  String get err_invalid_user_password;
+
+  /// No description provided for @err_language_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такої мови немає.'**
+  String get err_language_unknown;
+
+  /// No description provided for @err_location_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_location_already_exists;
+
+  /// No description provided for @err_location_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Локацію не знайдено.'**
+  String get err_location_not_found;
+
+  /// No description provided for @err_location_not_found_for_assignment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Локацію не знайдено.'**
+  String get err_location_not_found_for_assignment;
+
+  /// No description provided for @err_location_not_found_for_tool_assignment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Локацію не знайдено.'**
+  String get err_location_not_found_for_tool_assignment;
+
+  /// No description provided for @err_location_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'LocationId є обов\'язковим.'**
+  String get err_location_required;
+
+  /// No description provided for @err_location_type_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_location_type_already_exists;
+
+  /// No description provided for @err_location_type_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип локації не знайдено.'**
+  String get err_location_type_not_found;
+
+  /// No description provided for @err_location_type_not_found_for_location.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип локації не знайдено.'**
+  String get err_location_type_not_found_for_location;
+
+  /// No description provided for @err_login_code_create_failed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося створити код входу.'**
+  String get err_login_code_create_failed;
+
+  /// No description provided for @err_login_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть email, телефон або ім\'я користувача.'**
+  String get err_login_required;
+
+  /// No description provided for @err_model_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_model_already_exists;
+
+  /// No description provided for @err_model_brand_mismatch_for_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель належить іншому бренду.'**
+  String get err_model_brand_mismatch_for_tool;
+
+  /// No description provided for @err_model_id_empty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Якщо ModelId заданий, він не може бути Guid.Empty.'**
+  String get err_model_id_empty;
+
+  /// No description provided for @err_model_mismatch_for_detected_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель не відповідає типу або бренду.'**
+  String get err_model_mismatch_for_detected_tool;
+
+  /// No description provided for @err_model_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель не знайдено.'**
+  String get err_model_not_found;
+
+  /// No description provided for @err_model_not_found_for_detected_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель не знайдено.'**
+  String get err_model_not_found_for_detected_tool;
+
+  /// No description provided for @err_model_not_found_for_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель не знайдено.'**
+  String get err_model_not_found_for_tool;
+
+  /// No description provided for @err_model_type_mismatch_for_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель належить іншому типу інструмента.'**
+  String get err_model_type_mismatch_for_tool;
+
+  /// No description provided for @err_module_disabled.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модуль не ввімкнено.'**
+  String get err_module_disabled;
+
+  /// No description provided for @err_module_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Невідомий модуль.'**
+  String get err_module_unknown;
+
+  /// No description provided for @err_nickname_taken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент із такою кличкою вже є.'**
+  String get err_nickname_taken;
+
+  /// No description provided for @err_nickname_too_long.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кличка — до {max} символів, пояснення — до {noteMax}.'**
+  String err_nickname_too_long(String max, String noteMax);
+
+  /// No description provided for @err_not_assigned_to_you.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це вже не числиться за вами.'**
+  String get err_not_assigned_to_you;
+
+  /// No description provided for @err_object_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Об\'єкт не знайдено.'**
+  String get err_object_not_found;
+
+  /// No description provided for @err_own_account_only.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ця дія дозволена лише для власного облікового запису.'**
+  String get err_own_account_only;
+
+  /// No description provided for @err_own_role_change_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Власну роль змінити не можна.'**
+  String get err_own_role_change_forbidden;
+
+  /// No description provided for @err_password_reset_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ви не можете скинути пароль цього користувача.'**
+  String get err_password_reset_forbidden;
+
+  /// No description provided for @err_payment_failed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оплата не пройшла. Гроші не списано.'**
+  String get err_payment_failed;
+
+  /// No description provided for @err_payment_kind_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Невідомий вид платежу.'**
+  String get err_payment_kind_unknown;
+
+  /// No description provided for @err_payment_unavailable.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оплата поки недоступна. Спробуйте пізніше.'**
+  String get err_payment_unavailable;
+
+  /// No description provided for @err_period_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Некоректний період.'**
+  String get err_period_invalid;
+
+  /// No description provided for @err_permission_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виберіть хоча б один пункт.'**
+  String get err_permission_required;
+
+  /// No description provided for @err_permission_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такого дозволу немає.'**
+  String get err_permission_unknown;
+
+  /// No description provided for @err_phone_format.
+  ///
+  /// In uk, this message translates to:
+  /// **'Телефон: наприклад +380671234567 або 0671234567.'**
+  String get err_phone_format;
+
+  /// No description provided for @err_phone_taken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий телефон уже зайнятий.'**
+  String get err_phone_taken;
+
+  /// No description provided for @err_photo_add_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте фото.'**
+  String get err_photo_add_required;
+
+  /// No description provided for @err_photo_for_detection_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото для розпізнавання не знайдено.'**
+  String get err_photo_for_detection_not_found;
+
+  /// No description provided for @err_photo_foreign.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ці фото зробив інший користувач.'**
+  String get err_photo_foreign;
+
+  /// No description provided for @err_photo_missing_sides.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бракує фото: {list}.'**
+  String err_photo_missing_sides(String list);
+
+  /// No description provided for @err_photo_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте фото: без нього дію не приймаємо.'**
+  String get err_photo_required;
+
+  /// No description provided for @err_photo_session_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фотосесію не знайдено.'**
+  String get err_photo_session_not_found;
+
+  /// No description provided for @err_photo_session_not_found_for_detected_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фотосесію не знайдено.'**
+  String get err_photo_session_not_found_for_detected_tool;
+
+  /// No description provided for @err_photo_session_not_found_for_photo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фотосесію не знайдено.'**
+  String get err_photo_session_not_found_for_photo;
+
+  /// No description provided for @err_photo_type_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_photo_type_already_exists;
+
+  /// No description provided for @err_photo_type_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип фото не знайдено.'**
+  String get err_photo_type_not_found;
+
+  /// No description provided for @err_photo_type_not_found_for_tool_photo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип фото не знайдено.'**
+  String get err_photo_type_not_found_for_tool_photo;
+
+  /// No description provided for @err_photo_type_not_found_for_vehicle_photo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип фото не знайдено.'**
+  String get err_photo_type_not_found_for_vehicle_photo;
+
+  /// No description provided for @err_photo_type_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'PhotoTypeId є обов\'язковим.'**
+  String get err_photo_type_required;
+
+  /// No description provided for @err_photo_used.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ці фото вже використані для іншої дії.'**
+  String get err_photo_used;
+
+  /// No description provided for @err_reason_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть причину.'**
+  String get err_reason_required;
+
+  /// No description provided for @err_receipt_photo_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте фото рахунку.'**
+  String get err_receipt_photo_required;
+
+  /// No description provided for @err_receipt_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Потрібне фото чека.'**
+  String get err_receipt_required;
+
+  /// No description provided for @err_record_gone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запис уже не існує.'**
+  String get err_record_gone;
+
+  /// No description provided for @err_record_in_use.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запис використовується в інших даних, тому видалити його не можна.'**
+  String get err_record_in_use;
+
+  /// No description provided for @err_record_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запис не знайдено.'**
+  String get err_record_not_found;
+
+  /// No description provided for @err_refresh_token_expired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сесію завершено. Увійдіть знову.'**
+  String get err_refresh_token_expired;
+
+  /// No description provided for @err_rental_closed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оренду вже закрито.'**
+  String get err_rental_closed;
+
+  /// No description provided for @err_rental_deposit_exceeded.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернути можна не більше за внесену заставу.'**
+  String get err_rental_deposit_exceeded;
+
+  /// No description provided for @err_rental_due_before_start.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернення має бути пізніше за початок оренди.'**
+  String get err_rental_due_before_start;
+
+  /// No description provided for @err_rental_item_closed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ця позиція оренди вже закрита.'**
+  String get err_rental_item_closed;
+
+  /// No description provided for @err_rental_item_duplicated.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент повторюється.'**
+  String get err_rental_item_duplicated;
+
+  /// No description provided for @err_rental_item_returned.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей інструмент уже повернуто.'**
+  String get err_rental_item_returned;
+
+  /// No description provided for @err_rental_items_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте хоча б один інструмент.'**
+  String get err_rental_items_required;
+
+  /// No description provided for @err_rental_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оренду не знайдено.'**
+  String get err_rental_not_found;
+
+  /// No description provided for @err_rental_not_returned.
+  ///
+  /// In uk, this message translates to:
+  /// **'Спершу прийміть увесь інструмент.'**
+  String get err_rental_not_returned;
+
+  /// No description provided for @err_rental_partially_returned.
+  ///
+  /// In uk, this message translates to:
+  /// **'Частину інструменту вже повернуто — закрийте оренду з розрахунком.'**
+  String get err_rental_partially_returned;
+
+  /// No description provided for @err_rental_price_negative.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціна за добу не може бути від\'ємною.'**
+  String get err_rental_price_negative;
+
+  /// No description provided for @err_rental_return_before_start.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернення раніше за початок оренди.'**
+  String get err_rental_return_before_start;
+
+  /// No description provided for @err_rental_tool_in_rental.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент {serial} уже в іншій оренді.'**
+  String err_rental_tool_in_rental(String serial);
+
+  /// No description provided for @err_rental_tool_on_hands.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент {serial} зараз на руках у працівника.'**
+  String err_rental_tool_on_hands(String serial);
+
+  /// No description provided for @err_rental_tool_unavailable.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент {serial} втрачено або він на обслуговуванні.'**
+  String err_rental_tool_unavailable(String serial);
+
+  /// No description provided for @err_renter_name_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть ім\'я клієнта.'**
+  String get err_renter_name_required;
+
+  /// No description provided for @err_renter_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Клієнта не знайдено.'**
+  String get err_renter_not_found;
+
+  /// No description provided for @err_renter_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть клієнта.'**
+  String get err_renter_required;
+
+  /// No description provided for @err_repair_cost_negative.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вартість ремонту не може бути від\'ємною.'**
+  String get err_repair_cost_negative;
+
+  /// No description provided for @err_report_amount_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Впишіть суму, яку має сплатити працівник.'**
+  String get err_report_amount_required;
+
+  /// No description provided for @err_report_clarify_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Напишіть, що саме уточнити.'**
+  String get err_report_clarify_required;
+
+  /// No description provided for @err_report_decision_made.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рішення про оплату вже ухвалене; борг змінюється в матеріальній відповідальності.'**
+  String get err_report_decision_made;
+
+  /// No description provided for @err_report_last_photo.
+  ///
+  /// In uk, this message translates to:
+  /// **'У звіті має лишитися хоча б одне фото.'**
+  String get err_report_last_photo;
+
+  /// No description provided for @err_report_no_responsible.
+  ///
+  /// In uk, this message translates to:
+  /// **'Немає працівника, на якого записати борг.'**
+  String get err_report_no_responsible;
+
+  /// No description provided for @err_report_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Репорт не знайдено.'**
+  String get err_report_not_found;
+
+  /// No description provided for @err_report_not_yours.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це не числиться за вами.'**
+  String get err_report_not_yours;
+
+  /// No description provided for @err_report_object_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть об\'єкт.'**
+  String get err_report_object_required;
+
+  /// No description provided for @err_report_payer_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Невідомий платник.'**
+  String get err_report_payer_unknown;
+
+  /// No description provided for @err_report_photos_range.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте від 1 до {max} фото.'**
+  String err_report_photos_range(String max);
+
+  /// No description provided for @err_report_photos_too_large.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото звіту разом більші за 15 МБ.'**
+  String get err_report_photos_too_large;
+
+  /// No description provided for @err_report_severity_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть критичність.'**
+  String get err_report_severity_required;
+
+  /// No description provided for @err_report_stage_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Невідомий етап репорту.'**
+  String get err_report_stage_unknown;
+
+  /// No description provided for @err_report_status_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Статус: accepted або needs_info.'**
+  String get err_report_status_invalid;
+
+  /// No description provided for @err_report_status_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Невідомий статус.'**
+  String get err_report_status_unknown;
+
+  /// No description provided for @err_report_subject_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть інструмент або техніку.'**
+  String get err_report_subject_required;
+
+  /// No description provided for @err_report_too_many_photos.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не більше {max} фото.'**
+  String err_report_too_many_photos(String max);
+
+  /// No description provided for @err_report_too_many_tools.
+  ///
+  /// In uk, this message translates to:
+  /// **'Забагато інструментів.'**
+  String get err_report_too_many_tools;
+
+  /// No description provided for @err_report_tool_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент зі звіту не знайдено.'**
+  String get err_report_tool_not_found;
+
+  /// No description provided for @err_report_type_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Невідомий тип репорту.'**
+  String get err_report_type_unknown;
+
+  /// No description provided for @err_request_file_not_image.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати можна лише фото чи скріншот.'**
+  String get err_request_file_not_image;
+
+  /// No description provided for @err_request_text_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Опишіть запит.'**
+  String get err_request_text_required;
+
+  /// No description provided for @err_request_type_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такого типу запиту немає.'**
+  String get err_request_type_unknown;
+
+  /// No description provided for @err_role_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_role_already_exists;
+
+  /// No description provided for @err_role_assign_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ви не можете призначити цю роль.'**
+  String get err_role_assign_forbidden;
+
+  /// No description provided for @err_role_in_use.
+  ///
+  /// In uk, this message translates to:
+  /// **'Роль призначено користувачам, тому видалити її не можна.'**
+  String get err_role_in_use;
+
+  /// No description provided for @err_role_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Роль не знайдено.'**
+  String get err_role_not_found;
+
+  /// No description provided for @err_role_not_found_for_authentication.
+  ///
+  /// In uk, this message translates to:
+  /// **'Роль не знайдено.'**
+  String get err_role_not_found_for_authentication;
+
+  /// No description provided for @err_role_not_found_for_user.
+  ///
+  /// In uk, this message translates to:
+  /// **'Роль не знайдено.'**
+  String get err_role_not_found_for_user;
+
+  /// No description provided for @err_self_coupling.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку не можна зчепити саму з собою.'**
+  String get err_self_coupling;
+
+  /// No description provided for @err_serial_too_long.
+  ///
+  /// In uk, this message translates to:
+  /// **'SerialNumber не може бути довшим за 100 символів.'**
+  String get err_serial_too_long;
+
+  /// No description provided for @err_session_disabled.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей пристрій вимкнено.'**
+  String get err_session_disabled;
+
+  /// No description provided for @err_session_ended.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сесію завершено.'**
+  String get err_session_ended;
+
+  /// No description provided for @err_shift_already_open.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зміна вже відкрита.'**
+  String get err_shift_already_open;
+
+  /// No description provided for @err_shift_end_before_start.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кінець зміни має бути пізнішим за початок.'**
+  String get err_shift_end_before_start;
+
+  /// No description provided for @err_shift_end_earlier.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кінець зміни раніший за її початок.'**
+  String get err_shift_end_earlier;
+
+  /// No description provided for @err_shift_end_in_future.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кінець зміни не може бути в майбутньому.'**
+  String get err_shift_end_in_future;
+
+  /// No description provided for @err_shift_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зміну не знайдено.'**
+  String get err_shift_not_found;
+
+  /// No description provided for @err_shift_not_open.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкритої зміни немає.'**
+  String get err_shift_not_open;
+
+  /// No description provided for @err_shift_reopen_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Закриту зміну не можна знову відкрити.'**
+  String get err_shift_reopen_forbidden;
+
+  /// No description provided for @err_shifts_overlap.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зміни не можуть перетинатися.'**
+  String get err_shifts_overlap;
+
+  /// No description provided for @err_status_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такого статусу немає.'**
+  String get err_status_unknown;
+
+  /// No description provided for @err_subscription_expired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підписка закінчилась: нові видачі, передачі й зміни недоступні. Оплатіть, щоб продовжити.'**
+  String get err_subscription_expired;
+
+  /// No description provided for @err_subscription_payment_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дані компанії доступні після оплати підписки. Поки що працює лише демо.'**
+  String get err_subscription_payment_required;
+
+  /// No description provided for @err_subscription_period_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Період: month, quarter або year.'**
+  String get err_subscription_period_invalid;
+
+  /// No description provided for @err_subscription_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Панель адміністратора відкривається після оплати підписки.'**
+  String get err_subscription_required;
+
+  /// No description provided for @err_sync_action_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кожна дія повинна мати ідентифікатор і тип.'**
+  String get err_sync_action_invalid;
+
+  /// No description provided for @err_sync_action_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сервер не знає такої дії. Оновіть застосунок.'**
+  String get err_sync_action_unknown;
+
+  /// No description provided for @err_sync_file_broken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Файл дії пошкоджено.'**
+  String get err_sync_file_broken;
+
+  /// No description provided for @err_sync_key_reused.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дію з таким ключем уже надіслано.'**
+  String get err_sync_key_reused;
+
+  /// No description provided for @err_sync_module_disabled.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей модуль у компанії вимкнено.'**
+  String get err_sync_module_disabled;
+
+  /// No description provided for @err_sync_subscription_expired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підписка закінчилась: нові видачі й передачі недоступні. Оплатіть, щоб продовжити.'**
+  String get err_sync_subscription_expired;
+
+  /// No description provided for @err_sync_subscription_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дані компанії доступні після оплати підписки.'**
+  String get err_sync_subscription_required;
+
+  /// No description provided for @err_sync_too_many_actions.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не більше {max} дій за один запит.'**
+  String err_sync_too_many_actions(String max);
+
+  /// No description provided for @err_system_role_protected.
+  ///
+  /// In uk, this message translates to:
+  /// **'Системну роль не можна змінити чи видалити.'**
+  String get err_system_role_protected;
+
+  /// No description provided for @err_temporary_password_change_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Спочатку змініть тимчасовий пароль.'**
+  String get err_temporary_password_change_required;
+
+  /// No description provided for @err_theme_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такої теми немає.'**
+  String get err_theme_unknown;
+
+  /// No description provided for @err_time_in_future.
+  ///
+  /// In uk, this message translates to:
+  /// **'Час у майбутньому вказати не можна.'**
+  String get err_time_in_future;
+
+  /// No description provided for @err_too_many_attempts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Забагато спроб. Спробуйте трохи пізніше.'**
+  String get err_too_many_attempts;
+
+  /// No description provided for @err_tool_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_tool_already_exists;
+
+  /// No description provided for @err_tool_already_rented.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент уже в іншій оренді.'**
+  String get err_tool_already_rented;
+
+  /// No description provided for @err_tool_already_taken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент уже взято.'**
+  String get err_tool_already_taken;
+
+  /// No description provided for @err_tool_assignment_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_tool_assignment_already_exists;
+
+  /// No description provided for @err_tool_assignment_already_returned.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент уже повернуто.'**
+  String get err_tool_assignment_already_returned;
+
+  /// No description provided for @err_tool_assignment_due_date_in_past.
+  ///
+  /// In uk, this message translates to:
+  /// **'Термін повернення має бути в майбутньому.'**
+  String get err_tool_assignment_due_date_in_past;
+
+  /// No description provided for @err_tool_assignment_evidence.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дію без доказів не прийнято.'**
+  String get err_tool_assignment_evidence;
+
+  /// No description provided for @err_tool_assignment_not_damaged.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видачу не позначено як пошкоджену, фото пошкодження додати не можна.'**
+  String get err_tool_assignment_not_damaged;
+
+  /// No description provided for @err_tool_assignment_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видачу не знайдено.'**
+  String get err_tool_assignment_not_found;
+
+  /// No description provided for @err_tool_assignment_not_found_for_tool_transfer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видачу не знайдено.'**
+  String get err_tool_assignment_not_found_for_tool_transfer;
+
+  /// No description provided for @err_tool_damage_description_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Опишіть пошкодження інструмента.'**
+  String get err_tool_damage_description_required;
+
+  /// No description provided for @err_tool_liability_already_closed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запис відповідальності вже закрито.'**
+  String get err_tool_liability_already_closed;
+
+  /// No description provided for @err_tool_liability_already_open.
+  ///
+  /// In uk, this message translates to:
+  /// **'За цією видачею вже є відкритий запис відповідальності.'**
+  String get err_tool_liability_already_open;
+
+  /// No description provided for @err_tool_liability_assignment_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видачу не знайдено.'**
+  String get err_tool_liability_assignment_not_found;
+
+  /// No description provided for @err_tool_liability_claim_already_pending.
+  ///
+  /// In uk, this message translates to:
+  /// **'Квитанція по цьому боргу вже на розгляді.'**
+  String get err_tool_liability_claim_already_pending;
+
+  /// No description provided for @err_tool_liability_no_pending_claim.
+  ///
+  /// In uk, this message translates to:
+  /// **'Немає квитанції на розгляді.'**
+  String get err_tool_liability_no_pending_claim;
+
+  /// No description provided for @err_tool_liability_not_debt.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цього боргу вже немає.'**
+  String get err_tool_liability_not_debt;
+
+  /// No description provided for @err_tool_liability_not_editable.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей запис не є боргом, тому так змінити його не можна.'**
+  String get err_tool_liability_not_editable;
+
+  /// No description provided for @err_tool_liability_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запис відповідальності не знайдено.'**
+  String get err_tool_liability_not_found;
+
+  /// No description provided for @err_tool_liability_not_found_for_assignment.
+  ///
+  /// In uk, this message translates to:
+  /// **'За цією видачею немає відкритого запису відповідальності.'**
+  String get err_tool_liability_not_found_for_assignment;
+
+  /// No description provided for @err_tool_liability_not_pending_damage.
+  ///
+  /// In uk, this message translates to:
+  /// **'Немає репорту про пошкодження на розгляді.'**
+  String get err_tool_liability_not_pending_damage;
+
+  /// No description provided for @err_tool_not_assigned_to_user.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент не числиться за цим працівником.'**
+  String get err_tool_not_assigned_to_user;
+
+  /// No description provided for @err_tool_not_assigned_to_you.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент уже не числиться за вами.'**
+  String get err_tool_not_assigned_to_you;
+
+  /// No description provided for @err_tool_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент не знайдено.'**
+  String get err_tool_not_found;
+
+  /// No description provided for @err_tool_not_found_for_tool_assignment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент не знайдено.'**
+  String get err_tool_not_found_for_tool_assignment;
+
+  /// No description provided for @err_tool_not_found_for_tool_photo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент не знайдено.'**
+  String get err_tool_not_found_for_tool_photo;
+
+  /// No description provided for @err_tool_not_found_for_tool_transfer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент не знайдено.'**
+  String get err_tool_not_found_for_tool_transfer;
+
+  /// No description provided for @err_tool_photo_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_tool_photo_already_exists;
+
+  /// No description provided for @err_tool_photo_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото інструмента не знайдено.'**
+  String get err_tool_photo_not_found;
+
+  /// No description provided for @err_tool_rented.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент в оренді в клієнта.'**
+  String get err_tool_rented;
+
+  /// No description provided for @err_tool_status_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_tool_status_already_exists;
+
+  /// No description provided for @err_tool_status_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Статус інструмента не знайдено.'**
+  String get err_tool_status_not_found;
+
+  /// No description provided for @err_tool_status_not_found_for_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Статус інструмента не знайдено.'**
+  String get err_tool_status_not_found_for_tool;
+
+  /// No description provided for @err_tool_status_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'ToolStatusId є обов\'язковим.'**
+  String get err_tool_status_required;
+
+  /// No description provided for @err_tool_transfer_assignment_closed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це вже повернуто: прийняти передачу не можна.'**
+  String get err_tool_transfer_assignment_closed;
+
+  /// No description provided for @err_tool_transfer_evidence.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дію без доказів не прийнято.'**
+  String get err_tool_transfer_evidence;
+
+  /// No description provided for @err_tool_transfer_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Передачу не знайдено.'**
+  String get err_tool_transfer_not_found;
+
+  /// No description provided for @err_tool_transfer_not_pending.
+  ///
+  /// In uk, this message translates to:
+  /// **'Передачу вже опрацьовано або скасовано.'**
+  String get err_tool_transfer_not_pending;
+
+  /// No description provided for @err_tool_transfer_pending_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'На це вже є запит на передачу.'**
+  String get err_tool_transfer_pending_already_exists;
+
+  /// No description provided for @err_tool_transfer_self_transfer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не можна передати інструмент самому собі.'**
+  String get err_tool_transfer_self_transfer;
+
+  /// No description provided for @err_tool_transfer_unauthorized.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ви не можете відповісти на цю передачу.'**
+  String get err_tool_transfer_unauthorized;
+
+  /// No description provided for @err_tool_type_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_tool_type_already_exists;
+
+  /// No description provided for @err_tool_type_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип інструмента не знайдено.'**
+  String get err_tool_type_not_found;
+
+  /// No description provided for @err_tool_type_not_found_for_detected_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип інструмента не знайдено.'**
+  String get err_tool_type_not_found_for_detected_tool;
+
+  /// No description provided for @err_tool_type_not_found_for_model.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип інструмента не знайдено.'**
+  String get err_tool_type_not_found_for_model;
+
+  /// No description provided for @err_tool_type_not_found_for_tool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип інструмента не знайдено.'**
+  String get err_tool_type_not_found_for_tool;
+
+  /// No description provided for @err_tool_type_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'ToolTypeId є обов\'язковим.'**
+  String get err_tool_type_required;
+
+  /// No description provided for @err_tool_unavailable.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент втрачено або він на обслуговуванні.'**
+  String get err_tool_unavailable;
+
+  /// No description provided for @err_tool_unavailable_for_transfer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент втрачено або він на обслуговуванні.'**
+  String get err_tool_unavailable_for_transfer;
+
+  /// No description provided for @err_transfer_not_for_you.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ця передача адресована не вам.'**
+  String get err_transfer_not_for_you;
+
+  /// No description provided for @err_transfer_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Передачу не знайдено.'**
+  String get err_transfer_not_found;
+
+  /// No description provided for @err_transfer_to_self.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не можна передати техніку самому собі.'**
+  String get err_transfer_to_self;
+
+  /// No description provided for @err_translation_fields_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть ключ і значення.'**
+  String get err_translation_fields_required;
+
+  /// No description provided for @err_unexpected.
+  ///
+  /// In uk, this message translates to:
+  /// **'Неочікувана помилка. Спробуйте ще раз.'**
+  String get err_unexpected;
+
+  /// No description provided for @err_usage_negative.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пробіг і мотогодини не можуть бути від\'ємними.'**
+  String get err_usage_negative;
+
+  /// No description provided for @err_usage_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Введіть пробіг або мотогодини.'**
+  String get err_usage_required;
+
+  /// No description provided for @err_user_action_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ви не можете виконати цю дію з користувачем.'**
+  String get err_user_action_forbidden;
+
+  /// No description provided for @err_user_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_user_already_exists;
+
+  /// No description provided for @err_user_change_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ви не можете змінювати цього користувача.'**
+  String get err_user_change_forbidden;
+
+  /// No description provided for @err_user_delete_forbidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ви не можете видалити цього користувача.'**
+  String get err_user_delete_forbidden;
+
+  /// No description provided for @err_user_id_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'UserId є обов\'язковим.'**
+  String get err_user_id_required;
+
+  /// No description provided for @err_user_in_use.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувач використовується в історії (видачі, передачі, заправки тощо), тому видалити його не можна. Деактивуйте його.'**
+  String get err_user_in_use;
+
+  /// No description provided for @err_user_not_active.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувача вимкнено.'**
+  String get err_user_not_active;
+
+  /// No description provided for @err_user_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувача не знайдено.'**
+  String get err_user_not_found;
+
+  /// No description provided for @err_user_not_found_for_assignment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувача не знайдено.'**
+  String get err_user_not_found_for_assignment;
+
+  /// No description provided for @err_user_not_found_for_fuel_log.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувача не знайдено.'**
+  String get err_user_not_found_for_fuel_log;
+
+  /// No description provided for @err_user_not_found_for_photo_session.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувача не знайдено.'**
+  String get err_user_not_found_for_photo_session;
+
+  /// No description provided for @err_user_not_found_for_tool_assignment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувача не знайдено.'**
+  String get err_user_not_found_for_tool_assignment;
+
+  /// No description provided for @err_user_not_found_for_tool_transfer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувача не знайдено.'**
+  String get err_user_not_found_for_tool_transfer;
+
+  /// No description provided for @err_user_not_found_for_transfer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Користувача не знайдено.'**
+  String get err_user_not_found_for_transfer;
+
+  /// No description provided for @err_user_session_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такої сесії немає.'**
+  String get err_user_session_not_found;
+
+  /// No description provided for @err_username_format.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ім\'я користувача: 3–32 латинські літери, цифри, крапка, дефіс чи підкреслення; перша — літера.'**
+  String get err_username_format;
+
+  /// No description provided for @err_username_taken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Таке ім\'я користувача вже зайняте.'**
+  String get err_username_taken;
+
+  /// No description provided for @err_validation_failed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перевірте введені дані.'**
+  String get err_validation_failed;
+
+  /// No description provided for @err_value_too_long.
+  ///
+  /// In uk, this message translates to:
+  /// **'Занадто довге значення.'**
+  String get err_value_too_long;
+
+  /// No description provided for @err_vehicle_already_assigned.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку вже взято.'**
+  String get err_vehicle_already_assigned;
+
+  /// No description provided for @err_vehicle_already_coupled.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку вже зчеплено.'**
+  String get err_vehicle_already_coupled;
+
+  /// No description provided for @err_vehicle_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_vehicle_already_exists;
+
+  /// No description provided for @err_vehicle_assignment_already_returned.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку вже повернуто.'**
+  String get err_vehicle_assignment_already_returned;
+
+  /// No description provided for @err_vehicle_assignment_evidence.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дію без доказів не прийнято.'**
+  String get err_vehicle_assignment_evidence;
+
+  /// No description provided for @err_vehicle_assignment_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Закріплення техніки не знайдено.'**
+  String get err_vehicle_assignment_not_found;
+
+  /// No description provided for @err_vehicle_brand_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_vehicle_brand_already_exists;
+
+  /// No description provided for @err_vehicle_brand_in_use.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бренд техніки використовується, тому видалити його не можна.'**
+  String get err_vehicle_brand_in_use;
+
+  /// No description provided for @err_vehicle_brand_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Марку техніки не знайдено.'**
+  String get err_vehicle_brand_not_found;
+
+  /// No description provided for @err_vehicle_brand_not_found_for_model.
+  ///
+  /// In uk, this message translates to:
+  /// **'Марку техніки не знайдено.'**
+  String get err_vehicle_brand_not_found_for_model;
+
+  /// No description provided for @err_vehicle_category_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_vehicle_category_already_exists;
+
+  /// No description provided for @err_vehicle_category_in_use.
+  ///
+  /// In uk, this message translates to:
+  /// **'Категорія техніки використовується, тому видалити її не можна.'**
+  String get err_vehicle_category_in_use;
+
+  /// No description provided for @err_vehicle_category_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Категорію техніки не знайдено.'**
+  String get err_vehicle_category_not_found;
+
+  /// No description provided for @err_vehicle_category_not_found_for_model.
+  ///
+  /// In uk, this message translates to:
+  /// **'Категорію техніки не знайдено.'**
+  String get err_vehicle_category_not_found_for_model;
+
+  /// No description provided for @err_vehicle_coupling_already_closed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зчіпку вже закрито.'**
+  String get err_vehicle_coupling_already_closed;
+
+  /// No description provided for @err_vehicle_coupling_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зчіпку не знайдено.'**
+  String get err_vehicle_coupling_not_found;
+
+  /// No description provided for @err_vehicle_document_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Документ техніки не знайдено.'**
+  String get err_vehicle_document_not_found;
+
+  /// No description provided for @err_vehicle_document_type_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_vehicle_document_type_already_exists;
+
+  /// No description provided for @err_vehicle_document_type_in_use.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип документа використовується, тому видалити його не можна.'**
+  String get err_vehicle_document_type_in_use;
+
+  /// No description provided for @err_vehicle_document_type_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип документа не знайдено.'**
+  String get err_vehicle_document_type_not_found;
+
+  /// No description provided for @err_vehicle_in_use.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніка має повʼязані записи, тому видалити її не можна.'**
+  String get err_vehicle_in_use;
+
+  /// No description provided for @err_vehicle_maintenance_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запис ТО не знайдено.'**
+  String get err_vehicle_maintenance_not_found;
+
+  /// No description provided for @err_vehicle_model_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_vehicle_model_already_exists;
+
+  /// No description provided for @err_vehicle_model_in_use.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель використовується технікою, тому видалити її не можна.'**
+  String get err_vehicle_model_in_use;
+
+  /// No description provided for @err_vehicle_model_mismatch.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель належить іншій категорії або марці.'**
+  String get err_vehicle_model_mismatch;
+
+  /// No description provided for @err_vehicle_model_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель техніки не знайдено.'**
+  String get err_vehicle_model_not_found;
+
+  /// No description provided for @err_vehicle_model_not_found_for_vehicle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель техніки не знайдено.'**
+  String get err_vehicle_model_not_found_for_vehicle;
+
+  /// No description provided for @err_vehicle_not_assigned_to_user.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніка не числиться за цим працівником.'**
+  String get err_vehicle_not_assigned_to_user;
+
+  /// No description provided for @err_vehicle_not_assigned_to_you.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніка вже не числиться за вами.'**
+  String get err_vehicle_not_assigned_to_you;
+
+  /// No description provided for @err_vehicle_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку не знайдено.'**
+  String get err_vehicle_not_found;
+
+  /// No description provided for @err_vehicle_not_found_for_assignment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку не знайдено.'**
+  String get err_vehicle_not_found_for_assignment;
+
+  /// No description provided for @err_vehicle_not_found_for_coupling.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку не знайдено.'**
+  String get err_vehicle_not_found_for_coupling;
+
+  /// No description provided for @err_vehicle_not_found_for_document.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку не знайдено.'**
+  String get err_vehicle_not_found_for_document;
+
+  /// No description provided for @err_vehicle_not_found_for_fuel_log.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку не знайдено.'**
+  String get err_vehicle_not_found_for_fuel_log;
+
+  /// No description provided for @err_vehicle_not_found_for_maintenance.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку не знайдено.'**
+  String get err_vehicle_not_found_for_maintenance;
+
+  /// No description provided for @err_vehicle_not_found_for_photo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку не знайдено.'**
+  String get err_vehicle_not_found_for_photo;
+
+  /// No description provided for @err_vehicle_photo_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото техніки не знайдено.'**
+  String get err_vehicle_photo_not_found;
+
+  /// No description provided for @err_vehicle_status_already_exists.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такий запис уже є.'**
+  String get err_vehicle_status_already_exists;
+
+  /// No description provided for @err_vehicle_status_in_use.
+  ///
+  /// In uk, this message translates to:
+  /// **'Статус використовується, тому видалити його не можна.'**
+  String get err_vehicle_status_in_use;
+
+  /// No description provided for @err_vehicle_status_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Статус техніки не знайдено.'**
+  String get err_vehicle_status_not_found;
+
+  /// No description provided for @err_vehicle_transfer_already_pending.
+  ///
+  /// In uk, this message translates to:
+  /// **'На цю техніку вже є запит на передачу.'**
+  String get err_vehicle_transfer_already_pending;
+
+  /// No description provided for @err_vehicle_transfer_assignment_closed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку вже повернуто: прийняти передачу не можна.'**
+  String get err_vehicle_transfer_assignment_closed;
+
+  /// No description provided for @err_vehicle_transfer_evidence.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дію без доказів не прийнято.'**
+  String get err_vehicle_transfer_evidence;
+
+  /// No description provided for @err_vehicle_transfer_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Передачу техніки не знайдено.'**
+  String get err_vehicle_transfer_not_found;
+
+  /// No description provided for @err_vehicle_transfer_not_pending.
+  ///
+  /// In uk, this message translates to:
+  /// **'Передачу вже опрацьовано або скасовано.'**
+  String get err_vehicle_transfer_not_pending;
+
+  /// No description provided for @err_vehicle_transfer_unauthorized.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ви не можете відповісти на цю передачу.'**
+  String get err_vehicle_transfer_unauthorized;
+
+  /// No description provided for @err_work_note_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Опишіть виконану роботу.'**
+  String get err_work_note_required;
+
+  /// No description provided for @err_work_report_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Звіт не знайдено.'**
+  String get err_work_report_not_found;
+
+  /// No description provided for @errSide_front.
+  ///
+  /// In uk, this message translates to:
+  /// **'спереду'**
+  String get errSide_front;
+
+  /// No description provided for @errSide_back.
+  ///
+  /// In uk, this message translates to:
+  /// **'ззаду'**
+  String get errSide_back;
+
+  /// No description provided for @errSide_left.
+  ///
+  /// In uk, this message translates to:
+  /// **'зліва'**
+  String get errSide_left;
+
+  /// No description provided for @errSide_right.
+  ///
+  /// In uk, this message translates to:
+  /// **'справа'**
+  String get errSide_right;
+
+  /// No description provided for @errSide_dashboard.
+  ///
+  /// In uk, this message translates to:
+  /// **'панель з пробігом чи мотогодинами'**
+  String get errSide_dashboard;
 }
 
 class _AppLocalizationsDelegate

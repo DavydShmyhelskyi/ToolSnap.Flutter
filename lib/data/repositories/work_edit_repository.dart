@@ -179,16 +179,8 @@ class WorkEditRepository extends ChangeNotifier {
     return const Ok(null);
   }
 
-  static String _message(String body) {
-    try {
-      final decoded = jsonDecode(body);
-      if (decoded is String) return decoded;
-      if (decoded case {'message': final String message}) return message;
-    } on FormatException {
-      if (body.isNotEmpty && body.length < 300) return body;
-    }
-    return S.requestFailed;
-  }
+  static String _message(String body) =>
+      S.serverErrorBody(body) ?? S.requestFailed;
 
   static Map<String, Object?> photoData(PickedPhoto photo) => {
     'name': photo.name,
