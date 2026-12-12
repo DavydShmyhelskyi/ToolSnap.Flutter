@@ -6,6 +6,7 @@ import '../../data/repositories/damage_repository.dart';
 import '../damage/report_screen.dart';
 import '../core/evidence.dart';
 import '../../data/repositories/subscription_repository.dart';
+import '../../data/models/damage_models.dart';
 import '../../data/models/transfer_models.dart';
 import '../../utils/json.dart';
 import '../core/app_drawer.dart';
@@ -54,7 +55,9 @@ class _TransfersScreenState extends State<TransfersScreen> {
   /// Прийняти інструмент — лише з фото.
   Future<void> _accept(TransfersViewModel vm, TransferItem item) async {
     final toolId = item.transfer.toolId;
-    if (toolId != null && !await confirmDamaged(context, toolId: toolId)) return;
+    if (toolId != null && !await confirmDamaged(context, toolId: toolId)) {
+      return;
+    }
     if (!mounted) return;
     final outline = context.read<DamageRepository>().contours.tool(
       item.toolTypeId,
@@ -62,7 +65,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
     final evidence = await showEvidenceDialog(
       context,
       slots: toolSlots,
-      outlines: {if (outline != null) 'photo': outline.path},
+      outlines: {'photo': outline?.path ?? genericToolOutline},
       report: toolId == null
           ? null
           : DamageTarget(

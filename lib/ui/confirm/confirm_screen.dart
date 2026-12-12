@@ -6,9 +6,11 @@ import '../../config/strings.dart';
 import '../damage/report_screen.dart';
 import '../core/search_picker.dart';
 import '../core/widgets.dart' show decodeWidth;
+import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/tool_models.dart';
 import '../../data/repositories/catalog_repository.dart';
+import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import 'confirm_view_model.dart';
@@ -330,7 +332,12 @@ class _ItemCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       TextButton(
-                        onPressed: () => vm.pickDamagePhoto(item),
+                        onPressed: () => vm.pickDamagePhoto(
+                          item,
+                          camera: () => context
+                              .read<PhotoPickerService>()
+                              .withOutline(context, genericToolOutline, S.tool),
+                        ),
                         child: Text(S.damagePhotoRetake),
                       ),
                       IconButton(
@@ -342,7 +349,12 @@ class _ItemCard extends StatelessWidget {
                   )
                 else
                   OutlinedButton.icon(
-                    onPressed: () => vm.pickDamagePhoto(item),
+                    onPressed: () => vm.pickDamagePhoto(
+                      item,
+                      camera: () => context
+                          .read<PhotoPickerService>()
+                          .withOutline(context, genericToolOutline, S.tool),
+                    ),
                     icon: const Icon(Icons.photo_camera_outlined),
                     label: Text(S.damagePhotoAdd),
                   ),

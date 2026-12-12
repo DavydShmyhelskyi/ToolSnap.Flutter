@@ -123,12 +123,18 @@ class PhotoPickerService {
     String outline,
     String label,
   ) async {
+    var unavailable = false;
     final photo = await Navigator.of(context).push<PickedPhoto>(
       MaterialPageRoute(
-        builder: (_) => OutlineCameraScreen(outline: outline, label: label),
+        builder: (_) => OutlineCameraScreen(
+          outline: outline,
+          label: label,
+          onUnavailable: () => unavailable = true,
+        ),
       ),
     );
-    return photo ?? await fromCamera();
+    // Користувач, що натиснув «Назад», системну камеру не просив.
+    return unavailable ? await fromCamera() : photo;
   }
 
   /// Чим знімок не годиться як доказ; `null` — годиться.

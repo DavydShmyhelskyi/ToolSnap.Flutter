@@ -66,9 +66,12 @@ class CaptureViewModel extends ChangeNotifier {
   bool get canRecognize => photos.isNotEmpty && !busy;
 
   /// Для взяття й повернення — лише камера. Розмитий чи темний знімок просимо перезняти.
-  Future<void> addFromCamera() async {
+  /// [camera] — камера з контуром; без неї системна.
+  Future<void> addFromCamera({
+    Future<PickedPhoto?> Function()? camera,
+  }) async {
     try {
-      final result = await _gate.shoot(_picker);
+      final result = await _gate.shoot(_picker, camera: camera);
       if (result.photo case final photo?) photos.add(photo);
       error = result.message;
     } on Exception {

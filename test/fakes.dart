@@ -1028,6 +1028,7 @@ Future<void> pumpApp(
   AppIconService? appIcons,
   bool phoneSurface = true,
   bool autoPin = true,
+  FakePhotoPickerService? photos,
 }) async {
   // Екран телефона (411×914 логічних пікселів) замість типових 800×600.
   if (phoneSurface) {
@@ -1070,7 +1071,7 @@ Future<void> pumpApp(
         auth: auth,
         prefs: prefs,
         geolocation: geolocation ?? FakeGeolocationService(),
-        photoPicker: FakePhotoPickerService(),
+        photoPicker: photos ?? FakePhotoPickerService(),
         notifications: notifications ?? FakeNotificationService(),
         push: push ?? FakePushService(),
         mapTiles: const MapTileSource(null),

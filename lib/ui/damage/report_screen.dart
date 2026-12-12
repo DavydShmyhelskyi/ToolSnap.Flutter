@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/repositories/damage_repository.dart';
 import '../../data/services/device_services.dart';
@@ -68,13 +69,11 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
       final picker = context.read<PhotoPickerService>();
       final toolId = widget.target.toolId;
       final outline = toolId == null
-          ? null
+          ? genericVehicleOutline
           : context.read<DamageRepository>().toolOutline(toolId);
       final result = await _gate.shoot(
         picker,
-        camera: outline == null
-            ? null
-            : () => picker.withOutline(context, outline, widget.target.title),
+        camera: () => picker.withOutline(context, outline, widget.target.title),
       );
       if (!mounted) return;
       setState(() {
@@ -112,9 +111,8 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
     if (!mounted) return;
     switch (result) {
       case Ok():
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(S.damageSent)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.damageSent)));
         context.pop();
       case Err(:final message):
         setState(() {
@@ -259,9 +257,7 @@ Future<bool> confirmDamaged(
             for (final r in reports)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  '${S.severityName(r.severity)}\n${r.description}',
-                ),
+                child: Text('${S.severityName(r.severity)}\n${r.description}'),
               ),
           ],
         ),

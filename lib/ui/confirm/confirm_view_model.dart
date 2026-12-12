@@ -198,9 +198,12 @@ class ConfirmViewModel extends ChangeNotifier {
   }
 
   /// Знімає фото пошкодження камерою.
-  Future<void> pickDamagePhoto(ConfirmItem item) async {
+  Future<void> pickDamagePhoto(
+    ConfirmItem item, {
+    Future<PickedPhoto?> Function()? camera,
+  }) async {
     try {
-      final photo = await _photos.fromCamera();
+      final photo = await (camera ?? _photos.fromCamera)();
       if (photo == null) return;
       item.damagePhoto = photo;
       error = null;

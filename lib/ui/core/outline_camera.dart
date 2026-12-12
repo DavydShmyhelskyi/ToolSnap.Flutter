@@ -70,10 +70,14 @@ class OutlineCameraScreen extends StatefulWidget {
     super.key,
     required this.outline,
     required this.label,
+    this.onUnavailable,
   });
 
   final String outline;
   final String label;
+
+  /// Камеру відкрити не вдалося.
+  final VoidCallback? onUnavailable;
 
   @override
   State<OutlineCameraScreen> createState() => _OutlineCameraScreenState();
@@ -106,6 +110,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen> {
       setState(() => _camera = controller);
     } on Object {
       // Камера недоступна: екран закривається, далі працює системна камера.
+      widget.onUnavailable?.call();
       if (mounted) Navigator.pop(context);
     }
   }

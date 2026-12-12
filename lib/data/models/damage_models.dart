@@ -60,6 +60,15 @@ class DamageReport {
 }
 
 /// Контур-підказка для камери зі спільної бібліотеки.
+/// Запасні контури на випадок, коли компанія свого не вибрала або телефон ще
+/// не синхронізувався: камера завжди з підказкою, і без мережі теж.
+const genericToolOutline =
+    'M 10 12 L 10 6 L 20 6 M 80 6 L 90 6 L 90 12 '
+    'M 90 48 L 90 54 L 80 54 M 20 54 L 10 54 L 10 48';
+const genericVehicleOutline =
+    'M 6 16 L 6 6 L 16 6 M 84 6 L 94 6 L 94 16 '
+    'M 94 44 L 94 54 L 84 54 M 16 54 L 6 54 L 6 44';
+
 class Contour {
   const Contour({
     required this.id,
@@ -118,9 +127,7 @@ class ContourSet {
   /// Контур сторони для категорії техніки.
   Contour? vehicle(String? categoryId, String side) => _byId(
     choices
-        .where(
-          (c) => c['vehicleCategoryId'] == categoryId && c['side'] == side,
-        )
+        .where((c) => c['vehicleCategoryId'] == categoryId && c['side'] == side)
         .firstOrNull?['contourId'],
   );
 

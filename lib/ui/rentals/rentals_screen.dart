@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/work_models.dart';
 import '../../data/repositories/rental_repository.dart';
@@ -201,7 +202,11 @@ class _ItemSheetState extends State<_ItemSheet> {
   }
 
   Future<void> _shoot() async {
-    final photo = await context.read<PhotoPickerService>().fromCamera();
+    final photo = await context.read<PhotoPickerService>().withOutline(
+      context,
+      genericToolOutline,
+      S.tool,
+    );
     if (photo != null && mounted) setState(() => _photo = photo);
   }
 
@@ -263,9 +268,8 @@ class _ItemSheetState extends State<_ItemSheet> {
           FilledButton(
             onPressed: () {
               if (_damaged && _note.text.trim().isEmpty) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(S.rentalNeedNote)));
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(S.rentalNeedNote)));
                 return;
               }
               Navigator.pop(
