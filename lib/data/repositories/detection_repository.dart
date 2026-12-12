@@ -59,7 +59,7 @@ class DetectionRepository {
             best = location;
           }
         }
-        return best == null ? const Err(S.noLocationNearby) : Ok(best);
+        return best == null ? Err(S.noLocationNearby) : Ok(best);
     }
   }
 
@@ -178,7 +178,7 @@ class DetectionRepository {
     } on ApiException catch (e) {
       return Err(e.statusCode == 429 ? S.detectionLimitReached : S.detectionFailed);
     } on Exception {
-      return const Err(S.noConnection);
+      return Err(S.noConnection);
     }
   }
 

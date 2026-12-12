@@ -59,7 +59,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.menuTransfers),
+        title: Text(S.menuTransfers),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
@@ -77,7 +77,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   Text(S.incoming, style: titleStyle),
-                  if (vm.incoming.isEmpty) const EmptyListMessage(S.noIncoming),
+                  if (vm.incoming.isEmpty) EmptyListMessage(S.noIncoming),
                   for (final item in vm.incoming)
                     _TransferCard(
                       item: item,
@@ -87,7 +87,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                           onPressed: vm.busyId == null
                               ? () => _run(() => vm.reject(item))
                               : null,
-                          child: const Text(S.reject),
+                          child: Text(S.reject),
                         ),
                         FilledButton.tonal(
                           onPressed:
@@ -97,13 +97,13 @@ class _TransfersScreenState extends State<TransfersScreen> {
                                       .canCreate
                               ? () => _accept(vm, item)
                               : null,
-                          child: const Text(S.accept),
+                          child: Text(S.accept),
                         ),
                       ],
                     ),
                   const SizedBox(height: 16),
                   Text(S.outgoing, style: titleStyle),
-                  if (vm.outgoing.isEmpty) const EmptyListMessage(S.noOutgoing),
+                  if (vm.outgoing.isEmpty) EmptyListMessage(S.noOutgoing),
                   for (final item in vm.outgoing)
                     _TransferCard(
                       item: item,
@@ -114,7 +114,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
                             onPressed: vm.busyId == null
                                 ? () => _run(() => vm.cancel(item))
                                 : null,
-                            child: const Text(S.cancelTransfer),
+                            child: Text(S.cancelTransfer),
                           ),
                       ],
                     ),

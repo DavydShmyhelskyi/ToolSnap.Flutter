@@ -1,673 +1,694 @@
+// ignore_for_file: unnecessary_brace_in_string_interps, unnecessary_string_interpolations
+import 'dart:ui' show Locale;
+
+import '../l10n/gen/app_localizations.dart';
 import '../data/models/vehicle_models.dart';
 import '../utils/json.dart' show formatNumber;
 
-/// Усі рядки інтерфейсу. Мова застосунку одна — українська.
+/// Усі рядки інтерфейсу. Вбудовані переклади — у `lib/l10n/app_uk.arb` та `app_en.arb`;
+/// переклад із бази сервера перекриває вбудований. Типова й запасна мова — українська.
 abstract final class S {
+  static AppLocalizations l = lookupAppLocalizations(const Locale('uk'));
+  static Map<String, String> _overrides = const {};
+
+  /// Вибрана мова інтерфейсу.
+  static String get language => l.localeName;
+
+  /// Перемикає мову; [overrides] — словник із сервера.
+  static void use(String language, [Map<String, String> overrides = const {}]) {
+    l = lookupAppLocalizations(Locale(language == 'en' ? 'en' : 'uk'));
+    _overrides = overrides;
+  }
+
+  /// Системні записи довідників перекладаються за ідентифікатором.
+  static String get languageTitle => _t('languageTitle', () => l.languageTitle);
+
+  /// Відмова сервера за кодом; невідомий код — текст сервера.
+  static String? serverError(String? code, String? fallback) => switch (code) {
+    'photo_required' => _t('errorPhotoRequired', () => l.errorPhotoRequired),
+    'photo_foreign' => _t('errorPhotoForeign', () => l.errorPhotoForeign),
+    'photo_used' => _t('errorPhotoUsed', () => l.errorPhotoUsed),
+    'usage_required' => _t('errorUsageRequired', () => l.errorUsageRequired),
+    'tool_already_taken' => _t('errorToolAlreadyTaken', () => l.errorToolAlreadyTaken),
+    'tool_rented' => _t('errorToolRented', () => l.errorToolRented),
+    'tool_unavailable' => _t('errorToolUnavailable', () => l.errorToolUnavailable),
+    'tool_assignment_already_returned' => _t('errorToolReturned', () => l.errorToolReturned),
+    'tool_transfer_assignment_closed' => _t('errorTransferClosed', () => l.errorTransferClosed),
+    'tool_transfer_not_pending' => _t('errorTransferDone', () => l.errorTransferDone),
+    'vehicle_already_assigned' => _t('errorVehicleTaken', () => l.errorVehicleTaken),
+    _ => fallback,
+  };
+
+  static String dictName(String id, String title) => _overrides['dict.$id'] ?? title;
+
+  static String _t(
+    String key,
+    String Function() builtIn, [
+    Map<String, String> values = const {},
+  ]) {
+    final override = _overrides[key];
+    if (override == null) return builtIn();
+    return values.entries.fold(
+      override,
+      (text, value) => text.replaceAll('{${value.key}}', value.value),
+    );
+  }
+
   static const appName = 'ToolSnap';
 
   // Загальні
-  static const ok = 'Гаразд';
-  static const noConnection =
-      'Немає зв\'язку з сервером. Перевірте інтернет і спробуйте ще раз.';
+  static String get ok => _t('ok', () => l.ok);
+  static String get noConnection =>
+      _t('noConnection', () => l.noConnection);
 
-  static const requestFailed = 'Не вдалося виконати запит. Спробуйте ще раз.';
-  static const retry = 'Повторити';
-  static const loading = 'Завантаження…';
-  static const cancel = 'Скасувати';
+  static String get requestFailed => _t('requestFailed', () => l.requestFailed);
+  static String get retry => _t('retry', () => l.retry);
+  static String get loading => _t('loading', () => l.loading);
+  static String get cancel => _t('cancel', () => l.cancel);
 
   // Вхід
-  static const loginTitle = 'Вхід';
-  static const email = 'Електронна пошта';
-  static const password = 'Пароль';
-  static const showPassword = 'Показати пароль';
-  static const hidePassword = 'Сховати пароль';
-  static const signIn = 'Увійти';
-  static const signInWithBiometrics = 'Увійти за біометрією';
-  static const forgotPin = 'Забули PIN? Увійти паролем';
-  static const emailRequired = 'Вкажіть електронну пошту';
-  static const loginField = 'Пошта, телефон або логін';
-  static const loginRequired = 'Вкажіть пошту, телефон або логін';
-  static const passwordRequired = 'Вкажіть пароль';
-  static const loginWrongCredentials = 'Невірний логін або пароль.';
-  static const loginFailed = 'Не вдалося увійти. Спробуйте ще раз.';
-  static String welcomeBack(String name) => 'З поверненням, $name!';
+  static String get loginTitle => _t('loginTitle', () => l.loginTitle);
+  static String get email => _t('email', () => l.email);
+  static String get password => _t('password', () => l.password);
+  static String get showPassword => _t('showPassword', () => l.showPassword);
+  static String get hidePassword => _t('hidePassword', () => l.hidePassword);
+  static String get signIn => _t('signIn', () => l.signIn);
+  static String get signInWithBiometrics => _t('signInWithBiometrics', () => l.signInWithBiometrics);
+  static String get forgotPin => _t('forgotPin', () => l.forgotPin);
+  static String get emailRequired => _t('emailRequired', () => l.emailRequired);
+  static String get loginField => _t('loginField', () => l.loginField);
+  static String get loginRequired => _t('loginRequired', () => l.loginRequired);
+  static String get passwordRequired => _t('passwordRequired', () => l.passwordRequired);
+  static String get loginWrongCredentials => _t('loginWrongCredentials', () => l.loginWrongCredentials);
+  static String get loginFailed => _t('loginFailed', () => l.loginFailed);
+  static String welcomeBack(String name) => _t('welcomeBack', () => l.welcomeBack('${name}'), {'name': '${name}'});
 
   // Реєстрація замовника та тимчасовий пароль
-  static const registerCompany = 'Зареєструвати компанію';
-  static const registerTitle = 'Реєстрація замовника';
-  static const registerHint =
-      'Буде створено окрему компанію. Працівникам реєструватися не треба: '
-      'логін і пароль їм видає замовник.';
-  static const registerAction = 'Зареєструватися';
-  static const registerEmailTaken = 'Така пошта вже зареєстрована.';
-  static const registerFailed =
-      'Не вдалося зареєструватися. Перевірте дані та спробуйте ще раз.';
-  static const fullName = 'Ім\'я та прізвище';
-  static const companyName = 'Назва компанії (необов\'язково)';
-  static const repeatPassword = 'Повторіть пароль';
-  static const temporaryPasswordTitle = 'Новий пароль';
-  static const temporaryPasswordHint =
-      'Ви увійшли з тимчасовим паролем. Задайте власний, щоб продовжити.';
-  static const temporaryPassword = 'Тимчасовий пароль';
-  static const passwordSameAsTemporary = 'Придумайте інший пароль';
-  static const savePassword = 'Зберегти пароль';
+  static String get registerCompany => _t('registerCompany', () => l.registerCompany);
+  static String get registerTitle => _t('registerTitle', () => l.registerTitle);
+  static String get registerHint =>
+      _t('registerHint', () => l.registerHint);
+  static String get registerAction => _t('registerAction', () => l.registerAction);
+  static String get registerEmailTaken => _t('registerEmailTaken', () => l.registerEmailTaken);
+  static String get registerFailed =>
+      _t('registerFailed', () => l.registerFailed);
+  static String get fullName => _t('fullName', () => l.fullName);
+  static String get companyName => _t('companyName', () => l.companyName);
+  static String get repeatPassword => _t('repeatPassword', () => l.repeatPassword);
+  static String get temporaryPasswordTitle => _t('temporaryPasswordTitle', () => l.temporaryPasswordTitle);
+  static String get temporaryPasswordHint =>
+      _t('temporaryPasswordHint', () => l.temporaryPasswordHint);
+  static String get temporaryPassword => _t('temporaryPassword', () => l.temporaryPassword);
+  static String get passwordSameAsTemporary => _t('passwordSameAsTemporary', () => l.passwordSameAsTemporary);
+  static String get savePassword => _t('savePassword', () => l.savePassword);
 
   // Швидкий вхід (PIN)
-  static const quickLogin = 'Швидкий вхід';
-  static const pinEnter = 'Введіть PIN-код';
-  static const pinCurrent = 'Введіть поточний PIN-код';
-  static const pinCreate = 'Створіть PIN-код';
-  static const pinRepeat = 'Повторіть PIN-код';
-  static const pinHint =
-      'Чотири цифри. Ними ви відкриватимете застосунок замість пароля.';
-  static const pinMismatch = 'Коди не збігаються. Спробуйте ще раз.';
-  static const pinCreated = 'PIN-код створено.';
-  static const pinChanged = 'PIN-код змінено.';
-  static const pinBackspace = 'Стерти цифру';
+  static String get quickLogin => _t('quickLogin', () => l.quickLogin);
+  static String get pinEnter => _t('pinEnter', () => l.pinEnter);
+  static String get pinCurrent => _t('pinCurrent', () => l.pinCurrent);
+  static String get pinCreate => _t('pinCreate', () => l.pinCreate);
+  static String get pinRepeat => _t('pinRepeat', () => l.pinRepeat);
+  static String get pinHint =>
+      _t('pinHint', () => l.pinHint);
+  static String get pinMismatch => _t('pinMismatch', () => l.pinMismatch);
+  static String get pinCreated => _t('pinCreated', () => l.pinCreated);
+  static String get pinChanged => _t('pinChanged', () => l.pinChanged);
+  static String get pinBackspace => _t('pinBackspace', () => l.pinBackspace);
   static String pinEntered(int entered, int total) =>
-      'Введено цифр: $entered з $total';
+      _t('pinEntered', () => l.pinEntered('${entered}', '${total}'), {'entered': '${entered}', 'total': '${total}'});
   static String pinWrong(int attemptsLeft) =>
-      'Неправильний PIN. Залишилось спроб: $attemptsLeft';
-  static const pinChangeAction = 'Змінити PIN-код';
+      _t('pinWrong', () => l.pinWrong('${attemptsLeft}'), {'attemptsLeft': '${attemptsLeft}'});
+  static String get pinChangeAction => _t('pinChangeAction', () => l.pinChangeAction);
 
   // Біометрія
-  static const biometricReason = 'Підтвердьте особу для входу в ToolSnap';
-  static const biometricOfferTitle =
-      'Використовувати відбиток / Face ID для входу?';
-  static const biometricOfferText =
-      'Замість PIN-коду можна буде входити за відбитком пальця '
-      'або Face ID.';
+  static String get biometricReason => _t('biometricReason', () => l.biometricReason);
+  static String get biometricOfferTitle =>
+      _t('biometricOfferTitle', () => l.biometricOfferTitle);
+  static String get biometricOfferText =>
+      _t('biometricOfferText', () => l.biometricOfferText);
 
   // Меню
-  static const menuHome = 'Головна';
-  static const menuProfile = 'Профіль';
+  static String get menuHome => _t('menuHome', () => l.menuHome);
+  static String get menuProfile => _t('menuProfile', () => l.menuProfile);
 
   // Головна
-  static const homeSubtitle = 'Оберіть дію';
-  static const takeTool = 'Взяти інструмент';
-  static const returnTool = 'Повернути інструмент';
+  static String get homeSubtitle => _t('homeSubtitle', () => l.homeSubtitle);
+  static String get takeTool => _t('takeTool', () => l.takeTool);
+  static String get returnTool => _t('returnTool', () => l.returnTool);
 
   // Профіль
-  static const profileTitle = 'Профіль';
-  static const role = 'Роль';
-  static const emailConfirmed = 'Пошту підтверджено';
-  static const accountStatus = 'Обліковий запис';
-  static const yes = 'Так';
-  static const no = 'Ні';
-  static const active = 'Активний';
-  static const inactive = 'Неактивний';
-  static const theme = 'Тема';
-  static const themeLight = 'Світла';
-  static const themeDark = 'Темна';
-  static const themeSystem = 'Системна';
-  static const biometricLogin = 'Вхід за біометрією';
-  static const signOut = 'Вийти';
+  static String get profileTitle => _t('profileTitle', () => l.profileTitle);
+  static String get role => _t('role', () => l.role);
+  static String get emailConfirmed => _t('emailConfirmed', () => l.emailConfirmed);
+  static String get accountStatus => _t('accountStatus', () => l.accountStatus);
+  static String get yes => _t('yes', () => l.yes);
+  static String get no => _t('no', () => l.no);
+  static String get active => _t('active', () => l.active);
+  static String get inactive => _t('inactive', () => l.inactive);
+  static String get theme => _t('theme', () => l.theme);
+  static String get themeLight => _t('themeLight', () => l.themeLight);
+  static String get themeDark => _t('themeDark', () => l.themeDark);
+  static String get themeSystem => _t('themeSystem', () => l.themeSystem);
+  static String get biometricLogin => _t('biometricLogin', () => l.biometricLogin);
+  static String get signOut => _t('signOut', () => l.signOut);
 
-  static const changePassword = 'Змінити пароль';
-  static const currentPassword = 'Поточний пароль';
-  static const newPassword = 'Новий пароль';
-  static const confirmPassword = 'Повторіть новий пароль';
-  static const fieldRequired = 'Заповніть поле';
-  static const passwordTooShort = 'Щонайменше 6 символів';
-  static const passwordsDiffer = 'Паролі не збігаються';
-  static const passwordChanged = 'Пароль змінено.';
-  static const passwordChangeFailed =
-      'Не вдалося змінити пароль. Перевірте поточний пароль.';
+  static String get changePassword => _t('changePassword', () => l.changePassword);
+  static String get currentPassword => _t('currentPassword', () => l.currentPassword);
+  static String get newPassword => _t('newPassword', () => l.newPassword);
+  static String get confirmPassword => _t('confirmPassword', () => l.confirmPassword);
+  static String get fieldRequired => _t('fieldRequired', () => l.fieldRequired);
+  static String get passwordTooShort => _t('passwordTooShort', () => l.passwordTooShort);
+  static String get passwordsDiffer => _t('passwordsDiffer', () => l.passwordsDiffer);
+  static String get passwordChanged => _t('passwordChanged', () => l.passwordChanged);
+  static String get passwordChangeFailed =>
+      _t('passwordChangeFailed', () => l.passwordChangeFailed);
 
   // Мої інструменти
-  static const menuMyTools = 'Мої інструменти';
-  static const unknownTool = 'Інструмент';
-  static const noTools = 'У вас немає взятих інструментів.';
-  static const totalLiability = 'Вартість інструментів на руках';
-  static String toolCount(int count) => 'Інструментів: $count';
+  static String get menuMyTools => _t('menuMyTools', () => l.menuMyTools);
+  static String get unknownTool => _t('unknownTool', () => l.unknownTool);
+  static String get noTools => _t('noTools', () => l.noTools);
+  static String get totalLiability => _t('totalLiability', () => l.totalLiability);
+  static String toolCount(int count) => _t('toolCount', () => l.toolCount('${count}'), {'count': '${count}'});
   static String serial(String? number) => 'S/N: ${number ?? '—'}';
-  static const overdue = 'ПРОСТРОЧЕНО';
-  static const dueSoon = 'СКОРО ТЕРМІН';
-  static String dueAt(String date) => 'Повернути до $date';
+  static String get overdue => _t('overdue', () => l.overdue);
+  static String get dueSoon => _t('dueSoon', () => l.dueSoon);
+  static String dueAt(String date) => _t('dueAt', () => l.dueAt('${date}'), {'date': '${date}'});
 
   // Деталі інструменту
-  static const toolDetails = 'Інструмент';
-  static const serialNumber = 'Серійний номер';
-  static const price = 'Вартість';
-  static const takenAt = 'Взято';
-  static const deadline = 'Повернути до';
-  static const noDeadline = 'Без терміну';
-  static const transferTool = 'Передати';
+  static String get toolDetails => _t('toolDetails', () => l.toolDetails);
+  static String get serialNumber => _t('serialNumber', () => l.serialNumber);
+  static String get price => _t('price', () => l.price);
+  static String get takenAt => _t('takenAt', () => l.takenAt);
+  static String get deadline => _t('deadline', () => l.deadline);
+  static String get noDeadline => _t('noDeadline', () => l.noDeadline);
+  static String get transferTool => _t('transferTool', () => l.transferTool);
 
   // Передачі
-  static const menuTransfers = 'Передачі';
-  static const transferTitle = 'Передача інструменту';
-  static const recipient = 'Отримувач';
-  static const chooseRecipient = 'Оберіть отримувача';
-  static const chooseTool = 'Оберіть інструмент';
-  static const nothingFound = 'Нічого не знайдено';
-  static String searchIn(String what) => 'Пошук: ${what.toLowerCase()}';
-  static const noRecipients = 'Немає інших активних працівників.';
-  static const sendTransfer = 'Надіслати запит';
+  static String get menuTransfers => _t('menuTransfers', () => l.menuTransfers);
+  static String get transferTitle => _t('transferTitle', () => l.transferTitle);
+  static String get recipient => _t('recipient', () => l.recipient);
+  static String get chooseRecipient => _t('chooseRecipient', () => l.chooseRecipient);
+  static String get chooseTool => _t('chooseTool', () => l.chooseTool);
+  static String get nothingFound => _t('nothingFound', () => l.nothingFound);
+  static String searchIn(String what) => _t('searchIn', () => l.searchIn('${what.toLowerCase()}'), {'p1': '${what.toLowerCase()}'});
+  static String get noRecipients => _t('noRecipients', () => l.noRecipients);
+  static String get sendTransfer => _t('sendTransfer', () => l.sendTransfer);
   static String transferSent(String name) =>
-      'Запит на передачу надіслано: $name.';
-  static const transferCreateFailed =
-      'Не вдалося створити передачу. Можливо, запит на цей інструмент уже є.';
-  static const transferActionFailed =
-      'Не вдалося виконати дію. Можливо, передачу вже опрацьовано.';
-  static const incoming = 'Вхідні';
-  static const outgoing = 'Мої запити';
-  static const noIncoming = 'Немає вхідних запитів.';
-  static const noOutgoing = 'Ви ще нічого не передавали.';
-  static String fromUser(String name) => 'Від: $name';
-  static String toUser(String name) => 'Кому: $name';
-  static const accept = 'Прийняти';
-  static const reject = 'Відхилити';
-  static const cancelTransfer = 'Скасувати запит';
-  static const transferAccepted = 'Передачу прийнято. Інструмент тепер ваш.';
-  static const transferRejected = 'Передачу відхилено.';
-  static const transferCancelled = 'Запит скасовано.';
-  static const unknownUser = 'Невідомий користувач';
-  static const statusPending = 'Очікує';
-  static const statusAccepted = 'Прийнято';
-  static const statusRejected = 'Відхилено';
-  static const statusCancelled = 'Скасовано';
-  static const statusUnknown = 'Невідомо';
+      _t('transferSent', () => l.transferSent('${name}'), {'name': '${name}'});
+  static String get transferCreateFailed =>
+      _t('transferCreateFailed', () => l.transferCreateFailed);
+  static String get transferActionFailed =>
+      _t('transferActionFailed', () => l.transferActionFailed);
+  static String get incoming => _t('incoming', () => l.incoming);
+  static String get outgoing => _t('outgoing', () => l.outgoing);
+  static String get noIncoming => _t('noIncoming', () => l.noIncoming);
+  static String get noOutgoing => _t('noOutgoing', () => l.noOutgoing);
+  static String fromUser(String name) => _t('fromUser', () => l.fromUser('${name}'), {'name': '${name}'});
+  static String toUser(String name) => _t('toUser', () => l.toUser('${name}'), {'name': '${name}'});
+  static String get accept => _t('accept', () => l.accept);
+  static String get reject => _t('reject', () => l.reject);
+  static String get cancelTransfer => _t('cancelTransfer', () => l.cancelTransfer);
+  static String get transferAccepted => _t('transferAccepted', () => l.transferAccepted);
+  static String get transferRejected => _t('transferRejected', () => l.transferRejected);
+  static String get transferCancelled => _t('transferCancelled', () => l.transferCancelled);
+  static String get unknownUser => _t('unknownUser', () => l.unknownUser);
+  static String get statusPending => _t('statusPending', () => l.statusPending);
+  static String get statusAccepted => _t('statusAccepted', () => l.statusAccepted);
+  static String get statusRejected => _t('statusRejected', () => l.statusRejected);
+  static String get statusCancelled => _t('statusCancelled', () => l.statusCancelled);
+  static String get statusUnknown => _t('statusUnknown', () => l.statusUnknown);
 
   // Історія
-  static const menuHistory = 'Історія дій';
-  static const noHistory = 'Історія порожня.';
-  static String historyShowMore(int left) => 'Показати ще (лишилось $left)';
-  static const historyTook = 'Взято інструмент';
-  static const historyReturned = 'Повернено інструмент';
-  static const historySent = 'Надіслано передачу';
-  static const historyReceived = 'Отримано передачу';
-  static const historyVehicleTook = 'Взято транспорт';
-  static const historyVehicleReturned = 'Повернено транспорт';
-  static const historyVehicleSent = 'Надіслано передачу транспорту';
-  static const historyVehicleReceived = 'Отримано передачу транспорту';
+  static String get menuHistory => _t('menuHistory', () => l.menuHistory);
+  static String get noHistory => _t('noHistory', () => l.noHistory);
+  static String historyShowMore(int left) => _t('historyShowMore', () => l.historyShowMore('${left}'), {'left': '${left}'});
+  static String get historyTook => _t('historyTook', () => l.historyTook);
+  static String get historyReturned => _t('historyReturned', () => l.historyReturned);
+  static String get historySent => _t('historySent', () => l.historySent);
+  static String get historyReceived => _t('historyReceived', () => l.historyReceived);
+  static String get historyVehicleTook => _t('historyVehicleTook', () => l.historyVehicleTook);
+  static String get historyVehicleReturned => _t('historyVehicleReturned', () => l.historyVehicleReturned);
+  static String get historyVehicleSent => _t('historyVehicleSent', () => l.historyVehicleSent);
+  static String get historyVehicleReceived => _t('historyVehicleReceived', () => l.historyVehicleReceived);
 
   // Зйомка
-  static const takeTitle = 'Взяти інструмент';
-  static const returnTitle = 'Повернути інструмент';
-  static const captureHint =
-      'Сфотографуйте інструмент або оберіть фото з галереї. '
-      'Можна додати кілька фото.';
-  static const camera = 'Камера';
-  static const gallery = 'Галерея';
+  static String get takeTitle => _t('takeTitle', () => l.takeTitle);
+  static String get returnTitle => _t('returnTitle', () => l.returnTitle);
+  static String get captureHint =>
+      _t('captureHint', () => l.captureHint);
+  static String get camera => _t('camera', () => l.camera);
+  static String get gallery => _t('gallery', () => l.gallery);
 
   // ---------------------------------------------------------- фото як доказ
-  static const takePhotoFirst = 'Спершу зробіть фото інструмента.';
-  static const photoTooSmall = 'Знімок замалий. Перезніміть.';
-  static const photoTooDark = 'Знімок темний. Перезніміть зі світлом.';
-  static const photoBlurry = 'Знімок розмитий. Перезніміть.';
-  static const evidenceTitle = 'Фото для підтвердження';
-  static const evidenceConfirm = 'Підтвердити';
-  static const takeAllPhotos = 'Зробіть усі потрібні фото.';
-  static const enterUsage = 'Введіть пробіг або мотогодини числом.';
-  static const usageLabel = 'Пробіг (км) або мотогодини';
-  static const photoOfTool = 'Фото інструмента';
-  static const sideFront = 'Спереду';
-  static const sideBack = 'Ззаду';
-  static const sideLeft = 'Зліва';
-  static const sideRight = 'Справа';
-  static const sideDashboard = 'Панель з пробігом';
-  static const recognize = 'Розпізнати';
-  static const removePhoto = 'Прибрати фото';
-  static const stageLocation = 'Визначаємо місце…';
-  static const stageSession = 'Готуємо сесію…';
+  static String get takePhotoFirst => _t('takePhotoFirst', () => l.takePhotoFirst);
+  static String get photoTooSmall => _t('photoTooSmall', () => l.photoTooSmall);
+  static String get photoTooDark => _t('photoTooDark', () => l.photoTooDark);
+  static String get photoBlurry => _t('photoBlurry', () => l.photoBlurry);
+  static String get evidenceTitle => _t('evidenceTitle', () => l.evidenceTitle);
+  static String get evidenceConfirm => _t('evidenceConfirm', () => l.evidenceConfirm);
+  static String get takeAllPhotos => _t('takeAllPhotos', () => l.takeAllPhotos);
+  static String get enterUsage => _t('enterUsage', () => l.enterUsage);
+  static String get usageLabel => _t('usageLabel', () => l.usageLabel);
+  static String get photoOfTool => _t('photoOfTool', () => l.photoOfTool);
+  static String get sideFront => _t('sideFront', () => l.sideFront);
+  static String get sideBack => _t('sideBack', () => l.sideBack);
+  static String get sideLeft => _t('sideLeft', () => l.sideLeft);
+  static String get sideRight => _t('sideRight', () => l.sideRight);
+  static String get sideDashboard => _t('sideDashboard', () => l.sideDashboard);
+  static String get recognize => _t('recognize', () => l.recognize);
+  static String get removePhoto => _t('removePhoto', () => l.removePhoto);
+  static String get stageLocation => _t('stageLocation', () => l.stageLocation);
+  static String get stageSession => _t('stageSession', () => l.stageSession);
   static String stageUpload(int done, int total) =>
-      'Завантажуємо фото $done з $total…';
-  static const stageDetect = 'Розпізнаємо інструменти…';
-  static const locationServiceOff =
-      'Геолокацію вимкнено. Увімкніть її, щоб визначити місце.';
-  static const locationDenied =
-      'Немає дозволу на геолокацію. Надайте його в налаштуваннях застосунку.';
-  static const locationUnavailable =
-      'Не вдалося визначити місце. Спробуйте ще раз.';
-  static const noLocationNearby =
-      'Поруч немає жодної локації компанії (у радіусі 50 м).';
+      _t('stageUpload', () => l.stageUpload('${done}', '${total}'), {'done': '${done}', 'total': '${total}'});
+  static String get stageDetect => _t('stageDetect', () => l.stageDetect);
+  static String get locationServiceOff =>
+      _t('locationServiceOff', () => l.locationServiceOff);
+  static String get locationDenied =>
+      _t('locationDenied', () => l.locationDenied);
+  static String get locationUnavailable =>
+      _t('locationUnavailable', () => l.locationUnavailable);
+  static String get noLocationNearby =>
+      _t('noLocationNearby', () => l.noLocationNearby);
   static String nearestLocationDistance(String name, int meters) =>
-      'Найближча локація — «$name», за $meters м від вас.';
-  static String gpsAccuracy(int meters) => 'Точність геопозиції: ±$meters м.';
-  static const gpsAccuracyUnknown = 'Точність геопозиції невідома.';
-  static const noActiveLocations = 'У компанії немає жодної активної локації.';
-  static const refreshLocation = 'Оновити геопозицію';
+      _t('nearestLocationDistance', () => l.nearestLocationDistance('${name}', '${meters}'), {'name': '${name}', 'meters': '${meters}'});
+  static String gpsAccuracy(int meters) => _t('gpsAccuracy', () => l.gpsAccuracy('${meters}'), {'meters': '${meters}'});
+  static String get gpsAccuracyUnknown => _t('gpsAccuracyUnknown', () => l.gpsAccuracyUnknown);
+  static String get noActiveLocations => _t('noActiveLocations', () => l.noActiveLocations);
+  static String get refreshLocation => _t('refreshLocation', () => l.refreshLocation);
   static String locationFoundNearby(String name) =>
-      'Тепер ви поруч із локацією «$name». Можна продовжувати.';
-  static const photoUploadFailed = 'Не вдалося завантажити фото.';
-  static const detectionFailed =
-      'Не вдалося розпізнати фото. Спробуйте ще раз.';
-  static const nothingDetected =
-      'На фото не розпізнано жодного інструменту. Спробуйте інше фото '
-      'або оберіть вручну.';
-  static const detectionLimitReached =
-      'Денний ліміт розпізнавань вичерпано. Оберіть інструмент вручну.';
-  static const stageDetectWaiting =
-      'Розпізнаємо… зазвичай до хвилини. Можна вийти з екрана — результат '
-      'збережеться й прийде сповіщенням.';
-  static const detectionTakesLong =
-      'Розпізнавання триває довше звичайного. Результат прийде сповіщенням, '
-      'або оберіть інструмент вручну.';
-  static const cancelDetection = 'Скасувати';
-  static const detectionCancelled =
-      'Розпізнавання скасовано. Можна зняти ще раз або обрати вручну.';
-  static const detectionDraftMissing =
-      'Результат цієї зйомки на телефоні не знайдено. Почніть зйомку ще раз.';
-  static const detectionResumeTitle = 'Результат розпізнавання';
-  static const toHome = 'На головну';
-  static const cameraFailed = 'Не вдалося відкрити камеру або галерею.';
+      _t('locationFoundNearby', () => l.locationFoundNearby('${name}'), {'name': '${name}'});
+  static String get photoUploadFailed => _t('photoUploadFailed', () => l.photoUploadFailed);
+  static String get detectionFailed =>
+      _t('detectionFailed', () => l.detectionFailed);
+  static String get nothingDetected =>
+      _t('nothingDetected', () => l.nothingDetected);
+  static String get detectionLimitReached =>
+      _t('detectionLimitReached', () => l.detectionLimitReached);
+  static String get stageDetectWaiting =>
+      _t('stageDetectWaiting', () => l.stageDetectWaiting);
+  static String get detectionTakesLong =>
+      _t('detectionTakesLong', () => l.detectionTakesLong);
+  static String get cancelDetection => _t('cancelDetection', () => l.cancelDetection);
+  static String get detectionCancelled =>
+      _t('detectionCancelled', () => l.detectionCancelled);
+  static String get detectionDraftMissing =>
+      _t('detectionDraftMissing', () => l.detectionDraftMissing);
+  static String get detectionResumeTitle => _t('detectionResumeTitle', () => l.detectionResumeTitle);
+  static String get toHome => _t('toHome', () => l.toHome);
+  static String get cameraFailed => _t('cameraFailed', () => l.cameraFailed);
 
   // Підтвердження
-  static const confirmTitle = 'Підтвердження';
-  static String atLocation(String name) => 'Локація: $name';
-  static const toolType = 'Тип';
-  static const brand = 'Бренд';
-  static const model = 'Модель';
-  static const tool = 'Інструмент';
-  static const any = 'Будь-який';
-  static const noMatchingTools = 'Немає відповідних інструментів.';
-  static String confidence(int percent) => 'Впевненість: $percent%';
-  static const redFlagged = 'Розпізнавання сумнівне — перевірте вибір.';
-  static const setDeadline = 'Встановити термін повернення';
-  static const removeItem = 'Прибрати';
-  static const confirm = 'Підтвердити';
-  static const chooseToolForEach = 'Оберіть інструмент у кожній картці.';
-  static const duplicateTool = 'Один інструмент обрано двічі.';
-  static const noActiveAssignment =
-      'Для обраного інструмента немає активного взяття.';
-  static const confirmFailed = 'Не вдалося зберегти. Спробуйте ще раз.';
-  static const takeDone = 'Інструменти взято.';
-  static const returnDone = 'Інструменти повернено.';
+  static String get confirmTitle => _t('confirmTitle', () => l.confirmTitle);
+  static String atLocation(String name) => _t('atLocation', () => l.atLocation('${name}'), {'name': '${name}'});
+  static String get toolType => _t('toolType', () => l.toolType);
+  static String get brand => _t('brand', () => l.brand);
+  static String get model => _t('model', () => l.model);
+  static String get tool => _t('tool', () => l.tool);
+  static String get any => _t('any', () => l.any);
+  static String get noMatchingTools => _t('noMatchingTools', () => l.noMatchingTools);
+  static String confidence(int percent) => _t('confidence', () => l.confidence('${percent}'), {'percent': '${percent}'});
+  static String get redFlagged => _t('redFlagged', () => l.redFlagged);
+  static String get setDeadline => _t('setDeadline', () => l.setDeadline);
+  static String get removeItem => _t('removeItem', () => l.removeItem);
+  static String get confirm => _t('confirm', () => l.confirm);
+  static String get chooseToolForEach => _t('chooseToolForEach', () => l.chooseToolForEach);
+  static String get duplicateTool => _t('duplicateTool', () => l.duplicateTool);
+  static String get noActiveAssignment =>
+      _t('noActiveAssignment', () => l.noActiveAssignment);
+  static String get confirmFailed => _t('confirmFailed', () => l.confirmFailed);
+  static String get takeDone => _t('takeDone', () => l.takeDone);
+  static String get returnDone => _t('returnDone', () => l.returnDone);
 
   // Карта
-  static const menuMap = 'Карта';
-  static const mapSearchHint = 'Локація або адреса';
-  static const mapSearchAddress = 'Шукати за адресою';
-  static const mapNoLocationMatch =
-      'Серед локацій немає. Натисніть пошук, щоб знайти за адресою.';
-  static const mapAddressNotFound =
-      'Адресу не знайдено. Уточніть місто або вулицю.';
-  static const mapAddressFailed = 'Не вдалося знайти адресу. Спробуйте ще раз.';
-  static const mapClearSearch = 'Очистити пошук';
-  static const mapList = 'Список локацій';
-  static const mapMyPosition = 'Моє місце';
-  static const mapCloseCard = 'Закрити';
-  static const mapNoLocations = 'У компанії ще немає локацій.';
-  static const mapNothingFound = 'Нічого не знайдено.';
-  static String mapDistance(String distance) => 'Відстань: $distance';
-  static String mapToolsHere(int count) => 'Інструментів на локації: $count';
-  static const mapWithinRange =
-      'Ви поруч — тут можна взяти або повернути інструмент.';
+  static String get menuMap => _t('menuMap', () => l.menuMap);
+  static String get mapSearchHint => _t('mapSearchHint', () => l.mapSearchHint);
+  static String get mapSearchAddress => _t('mapSearchAddress', () => l.mapSearchAddress);
+  static String get mapNoLocationMatch =>
+      _t('mapNoLocationMatch', () => l.mapNoLocationMatch);
+  static String get mapAddressNotFound =>
+      _t('mapAddressNotFound', () => l.mapAddressNotFound);
+  static String get mapAddressFailed => _t('mapAddressFailed', () => l.mapAddressFailed);
+  static String get mapClearSearch => _t('mapClearSearch', () => l.mapClearSearch);
+  static String get mapList => _t('mapList', () => l.mapList);
+  static String get mapMyPosition => _t('mapMyPosition', () => l.mapMyPosition);
+  static String get mapCloseCard => _t('mapCloseCard', () => l.mapCloseCard);
+  static String get mapNoLocations => _t('mapNoLocations', () => l.mapNoLocations);
+  static String get mapNothingFound => _t('mapNothingFound', () => l.mapNothingFound);
+  static String mapDistance(String distance) => _t('mapDistance', () => l.mapDistance('${distance}'), {'distance': '${distance}'});
+  static String mapToolsHere(int count) => _t('mapToolsHere', () => l.mapToolsHere('${count}'), {'count': '${count}'});
+  static String get mapWithinRange =>
+      _t('mapWithinRange', () => l.mapWithinRange);
 
   // Пошкодження
-  static const damaged = 'Інструмент пошкоджено';
-  static const damageNote = 'Що саме пошкоджено';
-  static const damageNoteRequired = 'Опишіть пошкодження інструмента.';
-  static const damageHint =
-      'Адміністратор побачить опис і вирішить щодо компенсації.';
-  static const damagePhotoAdd = 'Сфотографувати пошкодження';
-  static const damagePhotoRetake = 'Перезняти';
-  static const damagePhotoRemove = 'Прибрати фото';
-  static const damagePhotoFailed =
-      'Інструмент повернено, але фото пошкодження не надіслалось.';
-  static const historyReturnedDamaged = 'Повернено з пошкодженням';
-  static const historyCancelled = 'Скасовано';
-  static String cancelReasonLine(String reason) => 'Причина: $reason';
-  static String damageLine(String note) => 'Пошкодження: $note';
+  static String get damaged => _t('damaged', () => l.damaged);
+  static String get damageNote => _t('damageNote', () => l.damageNote);
+  static String get damageNoteRequired => _t('damageNoteRequired', () => l.damageNoteRequired);
+  static String get damageHint =>
+      _t('damageHint', () => l.damageHint);
+  static String get damagePhotoAdd => _t('damagePhotoAdd', () => l.damagePhotoAdd);
+  static String get damagePhotoRetake => _t('damagePhotoRetake', () => l.damagePhotoRetake);
+  static String get damagePhotoRemove => _t('damagePhotoRemove', () => l.damagePhotoRemove);
+  static String get damagePhotoFailed =>
+      _t('damagePhotoFailed', () => l.damagePhotoFailed);
+  static String get historyReturnedDamaged => _t('historyReturnedDamaged', () => l.historyReturnedDamaged);
+  static String get historyCancelled => _t('historyCancelled', () => l.historyCancelled);
+  static String cancelReasonLine(String reason) => _t('cancelReasonLine', () => l.cancelReasonLine('${reason}'), {'reason': '${reason}'});
+  static String damageLine(String note) => _t('damageLine', () => l.damageLine('${note}'), {'note': '${note}'});
 
   // Матеріальна відповідальність
-  static const menuLiability = 'Матеріальна відповідальність';
-  static const noLiabilities = 'Заборгованостей немає.';
-  static String debtTotal(String amount) => 'До відшкодування: $amount';
-  static const liabilityDamaged = 'Борг за пошкодження';
-  static const liabilityLost = 'Борг за втрату';
-  static const liabilityPending = 'Квитанція на розгляді';
-  static const liabilityRejected = 'Квитанцію відхилено';
-  static const liabilityPaid = 'Відшкодовано';
-  static const liabilityWrittenOff = 'Списано';
-  static String adminNote(String note) => 'Адміністратор: $note';
-  static const receiptChooseFile = 'Вибрати файл';
-  static String receiptAttached(String name) => 'Файл: $name';
-  static const receiptDescription = 'Опис';
-  static const receiptSend = 'Відправити';
-  static const receiptSent = 'Квитанцію надіслано.';
-  static String receiptSentAt(String date) => 'Надіслано $date';
-  static const receiptIncomplete = 'Додайте файл квитанції та опис.';
-  static const receiptWrongType = 'Підходять лише фото та PDF.';
-  static const receiptTooLarge = 'Файл більший за 10 МБ.';
-  static const receiptSendFailed = 'Не вдалося надіслати квитанцію.';
+  static String get menuLiability => _t('menuLiability', () => l.menuLiability);
+  static String get noLiabilities => _t('noLiabilities', () => l.noLiabilities);
+  static String debtTotal(String amount) => _t('debtTotal', () => l.debtTotal('${amount}'), {'amount': '${amount}'});
+  static String get liabilityDamaged => _t('liabilityDamaged', () => l.liabilityDamaged);
+  static String get liabilityLost => _t('liabilityLost', () => l.liabilityLost);
+  static String get liabilityPending => _t('liabilityPending', () => l.liabilityPending);
+  static String get liabilityRejected => _t('liabilityRejected', () => l.liabilityRejected);
+  static String get liabilityPaid => _t('liabilityPaid', () => l.liabilityPaid);
+  static String get liabilityWrittenOff => _t('liabilityWrittenOff', () => l.liabilityWrittenOff);
+  static String adminNote(String note) => _t('adminNote', () => l.adminNote('${note}'), {'note': '${note}'});
+  static String get receiptChooseFile => _t('receiptChooseFile', () => l.receiptChooseFile);
+  static String receiptAttached(String name) => _t('receiptAttached', () => l.receiptAttached('${name}'), {'name': '${name}'});
+  static String get receiptDescription => _t('receiptDescription', () => l.receiptDescription);
+  static String get receiptSend => _t('receiptSend', () => l.receiptSend);
+  static String get receiptSent => _t('receiptSent', () => l.receiptSent);
+  static String receiptSentAt(String date) => _t('receiptSentAt', () => l.receiptSentAt('${date}'), {'date': '${date}'});
+  static String get receiptIncomplete => _t('receiptIncomplete', () => l.receiptIncomplete);
+  static String get receiptWrongType => _t('receiptWrongType', () => l.receiptWrongType);
+  static String get receiptTooLarge => _t('receiptTooLarge', () => l.receiptTooLarge);
+  static String get receiptSendFailed => _t('receiptSendFailed', () => l.receiptSendFailed);
 
   // Сповіщення під дзвіночком
-  static const notifications = 'Сповіщення';
+  static String get notifications => _t('notifications', () => l.notifications);
 
   /// «Сповіщення: 3 нові» — підпис дзвіночка для скрінрідера (docs/ui-ux.md, В10).
   static String notificationsWithCount(int count) {
-    if (count <= 0) return 'Сповіщення: нових немає';
+    if (count <= 0) return _t('notificationsWithCount', () => l.notificationsWithCount);
     final lastTwo = count % 100;
     final last = count % 10;
     final word = last == 1 && lastTwo != 11
-        ? 'нове'
+        ? _t('notificationsWithCount2', () => l.notificationsWithCount2)
         : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)
-            ? 'нові'
-            : 'нових';
-    return 'Сповіщення: $count $word';
+            ? _t('notificationsWithCount3', () => l.notificationsWithCount3)
+            : _t('notificationsWithCount4', () => l.notificationsWithCount4);
+    return _t('notificationsWithCount5', () => l.notificationsWithCount5('${count}', '${word}'), {'count': '${count}', 'word': '${word}'});
   }
-  static const noNotifications = 'Сповіщень немає.';
-  static String noticeDebt(String amount) => 'Нараховано борг: $amount';
-  static const noticeDebtHint = 'Відкрийте, щоб надіслати квитанцію.';
-  static const noticeReceiptAccepted = 'Квитанцію прийнято';
-  static const noticeReceiptRejected = 'Квитанцію відхилено';
-  static const noticeToolTransfer = 'Вам передають інструмент';
-  static const noticeVehicleTransfer = 'Вам передають транспорт';
-  static const noticeRespond = 'Прийміть або відхиліть передачу.';
+  static String get noNotifications => _t('noNotifications', () => l.noNotifications);
+  static String noticeDebt(String amount) => _t('noticeDebt', () => l.noticeDebt('${amount}'), {'amount': '${amount}'});
+  static String get noticeDebtHint => _t('noticeDebtHint', () => l.noticeDebtHint);
+  static String get noticeReceiptAccepted => _t('noticeReceiptAccepted', () => l.noticeReceiptAccepted);
+  static String get noticeReceiptRejected => _t('noticeReceiptRejected', () => l.noticeReceiptRejected);
+  static String get noticeToolTransfer => _t('noticeToolTransfer', () => l.noticeToolTransfer);
+  static String get noticeVehicleTransfer => _t('noticeVehicleTransfer', () => l.noticeVehicleTransfer);
+  static String get noticeRespond => _t('noticeRespond', () => l.noticeRespond);
 
   // Транспорт
-  static const menuVehicles = 'Транспорт';
-  static const vehiclesMine = 'Мій транспорт';
-  static const unknownVehicle = 'Транспорт';
-  static const noPlate = 'Без номера';
-  static const noVehicles = 'У вас немає взятого транспорту.';
-  static const vehicleTake = 'Взяти транспорт';
-  static const vehicleTakeConfirm = 'Взяти';
-  static const vehicleTakeWhere = 'Де берете';
-  static const vehicleTaken = 'Транспорт узято.';
-  static const vehicleTakeFailed =
-      'Не вдалося взяти транспорт. Можливо, він уже зайнятий.';
-  static const vehicleReturn = 'Повернути';
-  static const vehicleReturnWhere = 'Куди повертаєте?';
-  static const vehicleReturned = 'Транспорт повернено.';
-  static const vehicleReturnFailed = 'Не вдалося повернути транспорт.';
-  static const vehicleTransferAccepted =
-      'Передачу прийнято. Транспорт тепер ваш.';
-  static const nearestMark = '(найближча)';
-  static const plateSearch = 'Номерний знак';
-  static const plateSearchHint = 'Наприклад: 1247';
-  static const plateSearchStart =
-      'Введіть щонайменше два символи номера або VIN.';
-  static const plateSearchEmpty = 'Транспорт із таким номером не знайдено.';
+  static String get menuVehicles => _t('menuVehicles', () => l.menuVehicles);
+  static String get vehiclesMine => _t('vehiclesMine', () => l.vehiclesMine);
+  static String get unknownVehicle => _t('unknownVehicle', () => l.unknownVehicle);
+  static String get noPlate => _t('noPlate', () => l.noPlate);
+  static String get noVehicles => _t('noVehicles', () => l.noVehicles);
+  static String get vehicleTake => _t('vehicleTake', () => l.vehicleTake);
+  static String get vehicleTakeConfirm => _t('vehicleTakeConfirm', () => l.vehicleTakeConfirm);
+  static String get vehicleTakeWhere => _t('vehicleTakeWhere', () => l.vehicleTakeWhere);
+  static String get vehicleTaken => _t('vehicleTaken', () => l.vehicleTaken);
+  static String get vehicleTakeFailed =>
+      _t('vehicleTakeFailed', () => l.vehicleTakeFailed);
+  static String get vehicleReturn => _t('vehicleReturn', () => l.vehicleReturn);
+  static String get vehicleReturnWhere => _t('vehicleReturnWhere', () => l.vehicleReturnWhere);
+  static String get vehicleReturned => _t('vehicleReturned', () => l.vehicleReturned);
+  static String get vehicleReturnFailed => _t('vehicleReturnFailed', () => l.vehicleReturnFailed);
+  static String get vehicleTransferAccepted =>
+      _t('vehicleTransferAccepted', () => l.vehicleTransferAccepted);
+  static String get nearestMark => _t('nearestMark', () => l.nearestMark);
+  static String get plateSearch => _t('plateSearch', () => l.plateSearch);
+  static String get plateSearchHint => _t('plateSearchHint', () => l.plateSearchHint);
+  static String get plateSearchStart =>
+      _t('plateSearchStart', () => l.plateSearchStart);
+  static String get plateSearchEmpty => _t('plateSearchEmpty', () => l.plateSearchEmpty);
 
   // Заправки
-  static const fuelLogs = 'Заправки';
-  static const noFuelLogs = 'Ви ще не додавали заправок.';
-  static const fuelAdd = 'Заправка';
-  static const fuelKindLabel = 'Вид пального';
-  static const fuelLiters = 'Літри';
-  static const fuelAmount = 'Сума, грн';
-  static const fuelUsage = 'Пробіг або мотогодини (необов\'язково)';
-  static const fuelUsageInvalid = 'Введіть ціле число';
-  static const fuelNumberRequired = 'Введіть число більше нуля';
-  static const note = 'Примітка';
-  static const fuelReceipt = 'Фото чека (обов\'язково)';
-  static const fuelReceiptRequired = 'Додайте фото чека.';
-  static const fuelSubmit = 'Зберегти заправку';
-  static const fuelSaved = 'Заправку збережено. Вона чекає підтвердження.';
-  static const fuelLogFailed = 'Не вдалося зберегти заправку.';
-  static const fuelApprovalNote =
-      'Заправку враховують у витратах після підтвердження адміністратором.';
-  static const fuelPending = 'Очікує';
-  static const fuelApproved = 'Підтверджено';
-  static const fuelRejected = 'Відхилено';
+  static String get fuelLogs => _t('fuelLogs', () => l.fuelLogs);
+  static String get noFuelLogs => _t('noFuelLogs', () => l.noFuelLogs);
+  static String get fuelAdd => _t('fuelAdd', () => l.fuelAdd);
+  static String get fuelKindLabel => _t('fuelKindLabel', () => l.fuelKindLabel);
+  static String get fuelLiters => _t('fuelLiters', () => l.fuelLiters);
+  static String get fuelAmount => _t('fuelAmount', () => l.fuelAmount);
+  static String get fuelUsage => _t('fuelUsage', () => l.fuelUsage);
+  static String get fuelUsageInvalid => _t('fuelUsageInvalid', () => l.fuelUsageInvalid);
+  static String get fuelNumberRequired => _t('fuelNumberRequired', () => l.fuelNumberRequired);
+  static String get note => _t('note', () => l.note);
+  static String get fuelReceipt => _t('fuelReceipt', () => l.fuelReceipt);
+  static String get fuelReceiptRequired => _t('fuelReceiptRequired', () => l.fuelReceiptRequired);
+  static String get fuelSubmit => _t('fuelSubmit', () => l.fuelSubmit);
+  static String get fuelSaved => _t('fuelSaved', () => l.fuelSaved);
+  static String get fuelLogFailed => _t('fuelLogFailed', () => l.fuelLogFailed);
+  static String get fuelApprovalNote =>
+      _t('fuelApprovalNote', () => l.fuelApprovalNote);
+  static String get fuelPending => _t('fuelPending', () => l.fuelPending);
+  static String get fuelApproved => _t('fuelApproved', () => l.fuelApproved);
+  static String get fuelRejected => _t('fuelRejected', () => l.fuelRejected);
   static String fuelKind(FuelKind kind) => switch (kind) {
-    FuelKind.diesel => 'Дизель',
-    FuelKind.petrol => 'Бензин',
-    FuelKind.gas => 'Газ',
-    FuelKind.electric => 'Електрика',
+    FuelKind.diesel => _t('fuelKind', () => l.fuelKind),
+    FuelKind.petrol => _t('fuelKind2', () => l.fuelKind2),
+    FuelKind.gas => _t('fuelKind3', () => l.fuelKind3),
+    FuelKind.electric => _t('fuelKind4', () => l.fuelKind4),
     FuelKind.adBlue => 'AdBlue',
   };
 
   // Сповіщення
-  static const reminderTitle = 'Час повертати інструмент';
+  static String get reminderTitle => _t('reminderTitle', () => l.reminderTitle);
   static String reminderBody(String tool, String due) =>
-      '$tool: повернути до $due.';
+      _t('reminderBody', () => l.reminderBody('${tool}', '${due}'), {'tool': '${tool}', 'due': '${due}'});
 
   // Синхронізація та черга дій
-  static const menuQueue = 'Черга дій';
-  static const queueEmpty = 'Усі дії відправлено.';
-  static const queuePending = 'Чекають на відправлення';
-  static const queueFailed = 'Не пройшли';
-  static const queueSync = 'Синхронізувати';
-  static const queueDismiss = 'Прибрати';
-  static String queueSyncedAt(String date) => 'Оновлено $date';
-  static String bannerPending(int count) => 'Не відправлено дій: $count';
-  static String bannerFailed(int count) => 'Не пройшли дії: $count';
-  static const bannerOffline = 'Немає зв\'язку. Показано збережені дані.';
+  static String get menuQueue => _t('menuQueue', () => l.menuQueue);
+  static String get queueEmpty => _t('queueEmpty', () => l.queueEmpty);
+  static String get queuePending => _t('queuePending', () => l.queuePending);
+  static String get queueFailed => _t('queueFailed', () => l.queueFailed);
+  static String get queueSync => _t('queueSync', () => l.queueSync);
+  static String get queueDismiss => _t('queueDismiss', () => l.queueDismiss);
+  static String queueSyncedAt(String date) => _t('queueSyncedAt', () => l.queueSyncedAt('${date}'), {'date': '${date}'});
+  static String bannerPending(int count) => _t('bannerPending', () => l.bannerPending('${count}'), {'count': '${count}'});
+  static String bannerFailed(int count) => _t('bannerFailed', () => l.bannerFailed('${count}'), {'count': '${count}'});
+  static String get bannerOffline => _t('bannerOffline', () => l.bannerOffline);
   static String bannerSession(String date) =>
-      'Сесія діє до $date. Підтвердьте особу й підключіться до інтернету.';
-  static const bannerConfirmIdentity = 'Підтвердити';
-  static const sessionReminderTitle = 'Підтвердьте вхід у ToolSnap';
+      _t('bannerSession', () => l.bannerSession('${date}'), {'date': '${date}'});
+  static String get bannerConfirmIdentity => _t('bannerConfirmIdentity', () => l.bannerConfirmIdentity);
+  static String get sessionReminderTitle => _t('sessionReminderTitle', () => l.sessionReminderTitle);
   static String sessionReminderBody(String date) =>
-      'Сесія закінчиться $date. Відкрийте застосунок з інтернетом.';
-  static const logoutPendingTitle = 'Є невідправлені дії';
+      _t('sessionReminderBody', () => l.sessionReminderBody('${date}'), {'date': '${date}'});
+  static String get logoutPendingTitle => _t('logoutPendingTitle', () => l.logoutPendingTitle);
   static String logoutPendingText(int count) =>
-      'Дій у черзі: $count. Вони залишаться на телефоні й відправляться '
-      'після вашого наступного входу.';
-  static const actionTake = 'Взяти';
-  static const actionReturn = 'Повернути';
-  static const actionTransfer = 'Передати';
-  static const actionReceipt = 'Квитанція про відшкодування';
+      _t('logoutPendingText', () => l.logoutPendingText('${count}'), {'count': '${count}'});
+  static String get actionTake => _t('actionTake', () => l.actionTake);
+  static String get actionReturn => _t('actionReturn', () => l.actionReturn);
+  static String get actionTransfer => _t('actionTransfer', () => l.actionTransfer);
+  static String get actionReceipt => _t('actionReceipt', () => l.actionReceipt);
   static String actionOn(String action, String item) => '$action: $item';
-  static const chooseManually = 'Обрати вручну';
-  static const manualItem = 'Інструмент';
-  static const manualHint =
-      'Без розпізнавання: оберіть тип і конкретний інструмент.';
-  static const addAnotherTool = 'Додати ще інструмент';
+  static String get chooseManually => _t('chooseManually', () => l.chooseManually);
+  static String get manualItem => _t('manualItem', () => l.manualItem);
+  static String get manualHint =>
+      _t('manualHint', () => l.manualHint);
+  static String get addAnotherTool => _t('addAnotherTool', () => l.addAnotherTool);
 
   // Модуль «Робочий час»
-  static const menuWorkTime = 'Робочий час';
-  static const shiftStart = 'Почати зміну';
-  static const shiftEnd = 'Закінчити зміну';
-  static const breakStart = 'Почати перерву';
-  static const breakEnd = 'Закінчити перерву';
-  static const shiftNotStarted = 'Зміну не розпочато';
-  static const shiftOnBreak = 'Перерва';
-  static String shiftSince(String time, String place) => 'На зміні з $time · $place';
-  static const shiftChooseLocation = 'Об\'єкт';
-  static const shiftNoLocations = 'У компанії ще немає об\'єктів.';
-  static const shiftEndConfirm =
-      'Закінчити зміну? Час кінця запишеться зараз; виправити його зможе лише адміністратор.';
-  static const shiftWorked = 'Відпрацьовано';
-  static const shiftMonthTotal = 'За цей місяць';
-  static const shiftsEmpty = 'Змін ще не було.';
-  static const shiftPending = 'чекає відправлення';
-  static const shiftForgotten = 'забута — адміністратор закриє';
-  static const shiftOpen = 'триває';
-  static const myTimesheet = 'Мій табель';
-  static const shiftLocationHint =
-      'Координати записуються лише в мить позначки, якщо дозволено геолокацію.';
-  static String shiftBreaks(int count) => 'перерв: $count';
+  static String get menuWorkTime => _t('menuWorkTime', () => l.menuWorkTime);
+  static String get shiftStart => _t('shiftStart', () => l.shiftStart);
+  static String get shiftEnd => _t('shiftEnd', () => l.shiftEnd);
+  static String get breakStart => _t('breakStart', () => l.breakStart);
+  static String get breakEnd => _t('breakEnd', () => l.breakEnd);
+  static String get shiftNotStarted => _t('shiftNotStarted', () => l.shiftNotStarted);
+  static String get shiftOnBreak => _t('shiftOnBreak', () => l.shiftOnBreak);
+  static String shiftSince(String time, String place) => _t('shiftSince', () => l.shiftSince('${time}', '${place}'), {'time': '${time}', 'place': '${place}'});
+  static String get shiftChooseLocation => _t('shiftChooseLocation', () => l.shiftChooseLocation);
+  static String get shiftNoLocations => _t('shiftNoLocations', () => l.shiftNoLocations);
+  static String get shiftEndConfirm =>
+      _t('shiftEndConfirm', () => l.shiftEndConfirm);
+  static String get shiftWorked => _t('shiftWorked', () => l.shiftWorked);
+  static String get shiftMonthTotal => _t('shiftMonthTotal', () => l.shiftMonthTotal);
+  static String get shiftsEmpty => _t('shiftsEmpty', () => l.shiftsEmpty);
+  static String get shiftPending => _t('shiftPending', () => l.shiftPending);
+  static String get shiftForgotten => _t('shiftForgotten', () => l.shiftForgotten);
+  static String get shiftOpen => _t('shiftOpen', () => l.shiftOpen);
+  static String get myTimesheet => _t('myTimesheet', () => l.myTimesheet);
+  static String get shiftLocationHint =>
+      _t('shiftLocationHint', () => l.shiftLocationHint);
+  static String shiftBreaks(int count) => _t('shiftBreaks', () => l.shiftBreaks('${count}'), {'count': '${count}'});
 
   // Модуль «Фотозвіт»
-  static const menuWorkReports = 'Фотозвіти';
-  static const reportNew = 'Новий звіт';
-  static const reportNote = 'Що зроблено';
-  static const reportNoteHint = 'Напр.: змонтовано 12 м кабелю';
-  static const reportPhotos = 'Фото (від 1 до 10)';
-  static const reportAddCamera = 'Камера';
-  static const reportAddGallery = 'Галерея';
-  static const reportTools = 'Інструмент, яким працювали';
-  static const reportSend = 'Надіслати звіт';
-  static const reportSent = 'Звіт збережено: він піде на сервер, щойно буде зв\'язок.';
-  static const reportNeedPhoto = 'Додайте хоча б одне фото.';
-  static const reportNeedNote = 'Опишіть виконану роботу.';
-  static const reportsEmpty = 'Звітів ще немає.';
-  static const reportSubmitted = 'Надіслано';
-  static const reportAccepted = 'Прийнято';
-  static const reportNeedsInfo = 'Потрібні уточнення';
-  static const reportPending = 'Чекає відправлення';
-  static const reportAnswer = 'Відповісти';
-  static const reportAnswerHint = 'Ваша відповідь адміністратору';
-  static String reportPhotoCount(int count) => 'фото: $count';
-  static const reportLabel = 'Фотозвіт';
-  static const reportCommentLabel = 'Коментар до звіту';
+  static String get menuWorkReports => _t('menuWorkReports', () => l.menuWorkReports);
+  static String get reportNew => _t('reportNew', () => l.reportNew);
+  static String get reportNote => _t('reportNote', () => l.reportNote);
+  static String get reportNoteHint => _t('reportNoteHint', () => l.reportNoteHint);
+  static String get reportPhotos => _t('reportPhotos', () => l.reportPhotos);
+  static String get reportAddCamera => _t('reportAddCamera', () => l.reportAddCamera);
+  static String get reportAddGallery => _t('reportAddGallery', () => l.reportAddGallery);
+  static String get reportTools => _t('reportTools', () => l.reportTools);
+  static String get reportSend => _t('reportSend', () => l.reportSend);
+  static String get reportSent => _t('reportSent', () => l.reportSent);
+  static String get reportNeedPhoto => _t('reportNeedPhoto', () => l.reportNeedPhoto);
+  static String get reportNeedNote => _t('reportNeedNote', () => l.reportNeedNote);
+  static String get reportsEmpty => _t('reportsEmpty', () => l.reportsEmpty);
+  static String get reportSubmitted => _t('reportSubmitted', () => l.reportSubmitted);
+  static String get reportAccepted => _t('reportAccepted', () => l.reportAccepted);
+  static String get reportNeedsInfo => _t('reportNeedsInfo', () => l.reportNeedsInfo);
+  static String get reportPending => _t('reportPending', () => l.reportPending);
+  static String get reportAnswer => _t('reportAnswer', () => l.reportAnswer);
+  static String get reportAnswerHint => _t('reportAnswerHint', () => l.reportAnswerHint);
+  static String reportPhotoCount(int count) => _t('reportPhotoCount', () => l.reportPhotoCount('${count}'), {'count': '${count}'});
+  static String get reportLabel => _t('reportLabel', () => l.reportLabel);
+  static String get reportCommentLabel => _t('reportCommentLabel', () => l.reportCommentLabel);
 
   // Модуль «Оренда»
-  static const menuRentals = 'Оренда';
-  static const rentalsEmpty = 'Відкритих оренд немає.';
-  static const rentalHandover = 'Видати клієнту';
-  static const rentalReturn = 'Прийняти';
-  static const rentalHanded = 'видано';
-  static const rentalReturned = 'повернуто';
-  static const rentalWaiting = 'чекає видачі';
-  static const rentalOverdue = 'прострочено';
-  static String rentalDue(String date) => 'повернути до $date';
-  static const rentalDamaged = 'Пошкоджено';
-  static const rentalDamageNote = 'Що пошкоджено';
-  static const rentalPhotoHint = 'Сфотографуйте стан інструменту.';
-  static const rentalTakePhoto = 'Зробити фото';
-  static const rentalRetakePhoto = 'Перезняти';
-  static const rentalNeedNote = 'Опишіть пошкодження.';
+  static String get menuRentals => _t('menuRentals', () => l.menuRentals);
+  static String get rentalsEmpty => _t('rentalsEmpty', () => l.rentalsEmpty);
+  static String get rentalHandover => _t('rentalHandover', () => l.rentalHandover);
+  static String get rentalReturn => _t('rentalReturn', () => l.rentalReturn);
+  static String get rentalHanded => _t('rentalHanded', () => l.rentalHanded);
+  static String get rentalReturned => _t('rentalReturned', () => l.rentalReturned);
+  static String get rentalWaiting => _t('rentalWaiting', () => l.rentalWaiting);
+  static String get rentalOverdue => _t('rentalOverdue', () => l.rentalOverdue);
+  static String rentalDue(String date) => _t('rentalDue', () => l.rentalDue('${date}'), {'date': '${date}'});
+  static String get rentalDamaged => _t('rentalDamaged', () => l.rentalDamaged);
+  static String get rentalDamageNote => _t('rentalDamageNote', () => l.rentalDamageNote);
+  static String get rentalPhotoHint => _t('rentalPhotoHint', () => l.rentalPhotoHint);
+  static String get rentalTakePhoto => _t('rentalTakePhoto', () => l.rentalTakePhoto);
+  static String get rentalRetakePhoto => _t('rentalRetakePhoto', () => l.rentalRetakePhoto);
+  static String get rentalNeedNote => _t('rentalNeedNote', () => l.rentalNeedNote);
 
   // Демо, підписка, оплата
-  static const menuSubscription = 'Підписка';
-  static const menuTour = 'Інструктаж';
-  static const demoBanner =
-      'Демо-режим: приклади даних, усе лише на цьому телефоні.';
-  static const demoPay = 'Оплатити';
-  static const demoPayHint = 'Після оплати з\'являться ваші справжні дані.';
-  static const subscriptionTitle = 'Підписка';
-  static const subscriptionDemo =
-      'Ви користуєтесь демо: приклади даних лише на телефоні. Оплатіть '
-      'підписку, щоб вести справжній облік, додавати працівників і '
-      'відкрити панель адміністратора.';
-  static String subscriptionActive(String date) => 'Оплачено до $date.';
+  static String get menuSubscription => _t('menuSubscription', () => l.menuSubscription);
+  static String get menuTour => _t('menuTour', () => l.menuTour);
+  static String get demoBanner =>
+      _t('demoBanner', () => l.demoBanner);
+  static String get demoPay => _t('demoPay', () => l.demoPay);
+  static String get demoPayHint => _t('demoPayHint', () => l.demoPayHint);
+  static String get subscriptionTitle => _t('subscriptionTitle', () => l.subscriptionTitle);
+  static String get subscriptionDemo =>
+      _t('subscriptionDemo', () => l.subscriptionDemo);
+  static String subscriptionActive(String date) => _t('subscriptionActive', () => l.subscriptionActive('${date}'), {'date': '${date}'});
   static String subscriptionGrace(String date) =>
-      'Період закінчився. Ще до $date усе працює повністю, потім доступ '
-      'буде обмежено.';
-  static const subscriptionRestricted =
-      'Доступ обмежено: можна переглядати дані й повертати інструмент. '
-      'Нові видачі, передачі та зміни в панелі — після оплати. Ваші дані '
-      'збережено.';
-  static const subscriptionWorkerHint =
-      'Підписку оплачує замовник. Зверніться до нього.';
+      _t('subscriptionGrace', () => l.subscriptionGrace('${date}'), {'date': '${date}'});
+  static String get subscriptionRestricted =>
+      _t('subscriptionRestricted', () => l.subscriptionRestricted);
+  static String get subscriptionWorkerHint =>
+      _t('subscriptionWorkerHint', () => l.subscriptionWorkerHint);
   static String planName(String period) => switch (period) {
-    'month' => 'Місяць',
-    'quarter' => 'Квартал',
-    'year' => 'Рік',
+    'month' => _t('planName', () => l.planName),
+    'quarter' => _t('planName2', () => l.planName2),
+    'year' => _t('planName3', () => l.planName3),
     _ => period,
   };
   static String planPrice(num price, String currency) =>
       '${formatNumber(price)} $currency';
-  static const pay = 'Оплатити';
-  static const paymentFailed =
-      'Оплата не пройшла або недоступна. Гроші не списано.';
-  static const paymentDone = 'Оплачено';
-  static const paymentDoneTitle = 'Дякуємо, підписку оплачено';
-  static const adminPanel = 'Панель адміністратора';
+  static String get pay => _t('pay', () => l.pay);
+  static String get paymentFailed =>
+      _t('paymentFailed', () => l.paymentFailed);
+  static String get paymentDone => _t('paymentDone', () => l.paymentDone);
+  static String get paymentDoneTitle => _t('paymentDoneTitle', () => l.paymentDoneTitle);
+  static String get adminPanel => _t('adminPanel', () => l.adminPanel);
   // Вхід у панель
-  static const menuAdminLogin = 'Вхід у панель';
-  static const adminLoginIntro =
-      'Панель показує код. Введіть його тут, перевірте, звідки запит, і '
-      'підтвердіть: панель відкриється сама.';
-  static const adminLoginCode = 'Код із панелі';
-  static const adminLoginCodeHint = 'Код складається з шести цифр.';
-  static const adminLoginFind = 'Знайти запит';
-  static const adminLoginRequest = 'Хтось просить вхід у панель';
-  static String adminLoginBrowser(String browser) => 'Браузер: $browser';
-  static String adminLoginWhen(String date) => 'Запит надіслано: $date';
-  static const adminLoginWarning =
-      'Підтверджуйте, лише якщо це ви щойно відкрили панель.';
-  static const adminLoginApprove = 'Підтвердити вхід';
-  static const adminLoginDeny = 'Відхилити';
-  static const adminLoginApproved =
-      'Вхід підтверджено. Панель відкриється сама.';
-  static const adminLoginDenied = 'Вхід відхилено.';
-  static const adminLoginNotFound =
-      'Такого коду немає або він уже прострочений (код діє дві хвилини).';
-  static const adminLoginPayFirst =
-      'Панель відкривається після оплати підписки.';
-  static const adminLoginForbidden =
-      'Підтверджувати вхід може лише замовник чи адміністратор.';
-  static const adminLoginTooMany =
-      'Забагато спроб. Спробуйте за кілька хвилин.';
+  static String get menuAdminLogin => _t('menuAdminLogin', () => l.menuAdminLogin);
+  static String get adminLoginIntro =>
+      _t('adminLoginIntro', () => l.adminLoginIntro);
+  static String get adminLoginCode => _t('adminLoginCode', () => l.adminLoginCode);
+  static String get adminLoginCodeHint => _t('adminLoginCodeHint', () => l.adminLoginCodeHint);
+  static String get adminLoginFind => _t('adminLoginFind', () => l.adminLoginFind);
+  static String get adminLoginRequest => _t('adminLoginRequest', () => l.adminLoginRequest);
+  static String adminLoginBrowser(String browser) => _t('adminLoginBrowser', () => l.adminLoginBrowser('${browser}'), {'browser': '${browser}'});
+  static String adminLoginWhen(String date) => _t('adminLoginWhen', () => l.adminLoginWhen('${date}'), {'date': '${date}'});
+  static String get adminLoginWarning =>
+      _t('adminLoginWarning', () => l.adminLoginWarning);
+  static String get adminLoginApprove => _t('adminLoginApprove', () => l.adminLoginApprove);
+  static String get adminLoginDeny => _t('adminLoginDeny', () => l.adminLoginDeny);
+  static String get adminLoginApproved =>
+      _t('adminLoginApproved', () => l.adminLoginApproved);
+  static String get adminLoginDenied => _t('adminLoginDenied', () => l.adminLoginDenied);
+  static String get adminLoginNotFound =>
+      _t('adminLoginNotFound', () => l.adminLoginNotFound);
+  static String get adminLoginPayFirst =>
+      _t('adminLoginPayFirst', () => l.adminLoginPayFirst);
+  static String get adminLoginForbidden =>
+      _t('adminLoginForbidden', () => l.adminLoginForbidden);
+  static String get adminLoginTooMany =>
+      _t('adminLoginTooMany', () => l.adminLoginTooMany);
 
-  static const adminPanelHow =
-      'Відкрийте цю адресу в браузері на комп\'ютері й натисніть «Увійти '
-      'через застосунок». Тут, у меню «Вхід у панель», введіть код з екрана й '
-      'підтвердіть. У розділі «Люди» додавайте працівників: вони отримають '
-      'логін і тимчасовий пароль.';
-  static const adminPanelNoUrl =
-      'Адресу панелі повідомить той, хто налаштував сервер.';
+  static String get adminPanelHow =>
+      _t('adminPanelHow', () => l.adminPanelHow);
+  static String get adminPanelNoUrl =>
+      _t('adminPanelNoUrl', () => l.adminPanelNoUrl);
   static String bannerSubscriptionEnds(int days) => days <= 0
-      ? 'Підписка закінчується сьогодні. Продовжіть її.'
-      : 'Підписка закінчується через $days дн. Продовжіть її.';
+      ? _t('bannerSubscriptionEnds', () => l.bannerSubscriptionEnds)
+      : _t('bannerSubscriptionEnds2', () => l.bannerSubscriptionEnds2('${days}'), {'days': '${days}'});
   static String bannerGrace(String date) =>
-      'Підписка закінчилась. Усе працює до $date, далі доступ буде обмежено.';
-  static const bannerRestricted =
-      'Доступ обмежено: перегляд і повернення. Оплатіть, щоб продовжити.';
-  static const bannerRestrictedWorker =
-      'Доступ обмежено: перегляд і повернення. Підписку оплачує замовник.';
-  static const restrictedHint =
-      'Нові видачі й передачі недоступні, доки не оплачено підписку.';
+      _t('bannerGrace', () => l.bannerGrace('${date}'), {'date': '${date}'});
+  static String get bannerRestricted =>
+      _t('bannerRestricted', () => l.bannerRestricted);
+  static String get bannerRestrictedWorker =>
+      _t('bannerRestrictedWorker', () => l.bannerRestrictedWorker);
+  static String get restrictedHint =>
+      _t('restrictedHint', () => l.restrictedHint);
 
   // Піктограма застосунку
-  static const appIconTitle = 'Піктограма застосунку';
-  static const appIconIntro =
-      'Оберіть вигляд піктограми на екрані телефона. Вибір зберігається на '
-      'телефоні, інтернет не потрібен.';
-  static const appIconWarning =
-      'Лаунчер може оновити піктограму із затримкою, а застосунок на мить '
-      'закритися. Якщо піктограма не змінилась, зачекайте або перезапустіть '
-      'головний екран.';
-  static const appIconConfirmTitle = 'Змінити піктограму?';
-  static const appIconApply = 'Змінити';
-  static const appIconChanged = 'Піктограму змінено';
-  static const appIconFailed = 'Не вдалося змінити піктограму';
-  static const appIconUnsupported =
-      'На цьому пристрої вибір піктограми недоступний.';
+  static String get appIconTitle => _t('appIconTitle', () => l.appIconTitle);
+  static String get appIconIntro =>
+      _t('appIconIntro', () => l.appIconIntro);
+  static String get appIconWarning =>
+      _t('appIconWarning', () => l.appIconWarning);
+  static String get appIconConfirmTitle => _t('appIconConfirmTitle', () => l.appIconConfirmTitle);
+  static String get appIconApply => _t('appIconApply', () => l.appIconApply);
+  static String get appIconChanged => _t('appIconChanged', () => l.appIconChanged);
+  static String get appIconFailed => _t('appIconFailed', () => l.appIconFailed);
+  static String get appIconUnsupported =>
+      _t('appIconUnsupported', () => l.appIconUnsupported);
   static String appIconName(String variant) => switch (variant) {
-    'dark' => 'Темна',
-    'light' => 'Світла',
-    'mono' => 'Одноколірна',
-    _ => 'Основна',
+    'dark' => _t('appIconName', () => l.appIconName),
+    'light' => _t('appIconName2', () => l.appIconName2),
+    'mono' => _t('appIconName3', () => l.appIconName3),
+    _ => _t('appIconName4', () => l.appIconName4),
   };
 
   // Інструктаж
-  static const tourTitle = 'Як користуватись ToolSnap';
-  static const tourSkip = 'Пропустити';
-  static const tourNext = 'Далі';
-  static const tourDone = 'Зрозуміло';
-  static const tourSteps = <(String, String)>[
+  static String get tourTitle => _t('tourTitle', () => l.tourTitle);
+  static String get tourSkip => _t('tourSkip', () => l.tourSkip);
+  static String get tourNext => _t('tourNext', () => l.tourNext);
+  static String get tourDone => _t('tourDone', () => l.tourDone);
+  static List<(String, String)> get tourSteps => <(String, String)>[
     (
-      'Це демо',
-      'Ви бачите приклади: інструменти, транспорт, борги. Усе, що ви тут '
-          'робите, лишається на телефоні й нікуди не надсилається.',
+      _t('tourSteps', () => l.tourSteps),
+      _t('tourSteps2', () => l.tourSteps2),
     ),
     (
-      'Взяти інструмент',
-      'Натисніть «Взяти інструмент», сфотографуйте його. Застосунок '
-          'розпізнає тип і модель, а ви оберете конкретний екземпляр і за '
-          'потреби термін повернення. У демо розпізнавання — готовий приклад.',
+      _t('tourSteps3', () => l.tourSteps3),
+      _t('tourSteps4', () => l.tourSteps4),
     ),
     (
-      'Повернути інструмент',
-      'Натисніть «Повернути інструмент» і сфотографуйте. Якщо інструмент '
-          'пошкоджено, увімкніть позначку й опишіть, що сталося — рішення '
-          'ухвалить адміністратор.',
+      _t('tourSteps5', () => l.tourSteps5),
+      _t('tourSteps6', () => l.tourSteps6),
     ),
     (
-      'Передати колезі',
-      'Відкрийте «Мої інструменти», оберіть інструмент і «Передати». Колега '
-          'побачить запит у «Передачах» і прийме його або відхилить.',
+      _t('tourSteps7', () => l.tourSteps7),
+      _t('tourSteps8', () => l.tourSteps8),
     ),
     (
-      'Транспорт і заправки',
-      'У «Транспорті» беріть техніку за номером, повертайте її та вносьте '
-          'заправки з фото чека.',
+      _t('tourSteps9', () => l.tourSteps9),
+      _t('tourSteps10', () => l.tourSteps10),
     ),
     (
-      'Без інтернету',
-      'Усе, що ви робите без зв\'язку, зберігається й відправляється, щойно '
-          'інтернет з\'явиться. Подивитись або прибрати невдалі дії можна в '
-          '«Черзі дій».',
+      _t('tourSteps11', () => l.tourSteps11),
+      _t('tourSteps12', () => l.tourSteps12),
     ),
     (
-      'Далі — справжній облік',
-      'Коли будете готові, оплатіть підписку в розділі «Підписка». Демо '
-          'зміниться вашими даними, а в профілі з\'явиться адреса панелі '
-          'адміністратора. Цей інструктаж можна відкрити знову в меню.',
+      _t('tourSteps13', () => l.tourSteps13),
+      _t('tourSteps14', () => l.tourSteps14),
     ),
   ];
 
   static String roleTitle(String role) => switch (role) {
-    'owner' => 'Замовник',
-    'admin' => 'Адміністратор',
-    'worker' => 'Працівник',
+    'owner' => _t('roleTitle', () => l.roleTitle),
+    'admin' => _t('roleTitle2', () => l.roleTitle2),
+    'worker' => _t('roleTitle3', () => l.roleTitle3),
     _ => role,
   };
 }

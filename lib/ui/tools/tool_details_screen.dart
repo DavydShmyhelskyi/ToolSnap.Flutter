@@ -28,7 +28,7 @@ class ToolDetailsScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.toolDetails)),
+      appBar: AppBar(title: Text(S.toolDetails)),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         children: [
@@ -67,7 +67,7 @@ class ToolDetailsScreen extends StatelessWidget {
                       if ((sent ?? false) && context.mounted) context.pop();
                     },
               icon: const Icon(Icons.swap_horiz),
-              label: const Text(S.transferTool),
+              label: Text(S.transferTool),
             ),
           ),
         ],

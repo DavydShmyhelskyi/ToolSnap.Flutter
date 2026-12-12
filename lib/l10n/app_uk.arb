@@ -1,0 +1,800 @@
+{
+  "@@locale": "uk",
+  "ok": "Гаразд",
+  "noConnection": "Немає зв'язку з сервером. Перевірте інтернет і спробуйте ще раз.",
+  "requestFailed": "Не вдалося виконати запит. Спробуйте ще раз.",
+  "retry": "Повторити",
+  "loading": "Завантаження…",
+  "cancel": "Скасувати",
+  "loginTitle": "Вхід",
+  "email": "Електронна пошта",
+  "password": "Пароль",
+  "showPassword": "Показати пароль",
+  "hidePassword": "Сховати пароль",
+  "signIn": "Увійти",
+  "signInWithBiometrics": "Увійти за біометрією",
+  "forgotPin": "Забули PIN? Увійти паролем",
+  "emailRequired": "Вкажіть електронну пошту",
+  "loginField": "Пошта, телефон або логін",
+  "loginRequired": "Вкажіть пошту, телефон або логін",
+  "passwordRequired": "Вкажіть пароль",
+  "loginWrongCredentials": "Невірний логін або пароль.",
+  "loginFailed": "Не вдалося увійти. Спробуйте ще раз.",
+  "welcomeBack": "З поверненням, {name}!",
+  "@welcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "registerCompany": "Зареєструвати компанію",
+  "registerTitle": "Реєстрація замовника",
+  "registerHint": "Буде створено окрему компанію. Працівникам реєструватися не треба: логін і пароль їм видає замовник.",
+  "registerAction": "Зареєструватися",
+  "registerEmailTaken": "Така пошта вже зареєстрована.",
+  "registerFailed": "Не вдалося зареєструватися. Перевірте дані та спробуйте ще раз.",
+  "fullName": "Ім'я та прізвище",
+  "companyName": "Назва компанії (необов'язково)",
+  "repeatPassword": "Повторіть пароль",
+  "temporaryPasswordTitle": "Новий пароль",
+  "temporaryPasswordHint": "Ви увійшли з тимчасовим паролем. Задайте власний, щоб продовжити.",
+  "temporaryPassword": "Тимчасовий пароль",
+  "passwordSameAsTemporary": "Придумайте інший пароль",
+  "savePassword": "Зберегти пароль",
+  "quickLogin": "Швидкий вхід",
+  "pinEnter": "Введіть PIN-код",
+  "pinCurrent": "Введіть поточний PIN-код",
+  "pinCreate": "Створіть PIN-код",
+  "pinRepeat": "Повторіть PIN-код",
+  "pinHint": "Чотири цифри. Ними ви відкриватимете застосунок замість пароля.",
+  "pinMismatch": "Коди не збігаються. Спробуйте ще раз.",
+  "pinCreated": "PIN-код створено.",
+  "pinChanged": "PIN-код змінено.",
+  "pinBackspace": "Стерти цифру",
+  "pinEntered": "Введено цифр: {entered} з {total}",
+  "@pinEntered": {
+    "placeholders": {
+      "entered": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pinWrong": "Неправильний PIN. Залишилось спроб: {attemptsLeft}",
+  "@pinWrong": {
+    "placeholders": {
+      "attemptsLeft": {
+        "type": "String"
+      }
+    }
+  },
+  "pinChangeAction": "Змінити PIN-код",
+  "biometricReason": "Підтвердьте особу для входу в ToolSnap",
+  "biometricOfferTitle": "Використовувати відбиток / Face ID для входу?",
+  "biometricOfferText": "Замість PIN-коду можна буде входити за відбитком пальця або Face ID.",
+  "menuHome": "Головна",
+  "menuProfile": "Профіль",
+  "homeSubtitle": "Оберіть дію",
+  "takeTool": "Взяти інструмент",
+  "returnTool": "Повернути інструмент",
+  "profileTitle": "Профіль",
+  "role": "Роль",
+  "emailConfirmed": "Пошту підтверджено",
+  "accountStatus": "Обліковий запис",
+  "yes": "Так",
+  "no": "Ні",
+  "active": "Активний",
+  "inactive": "Неактивний",
+  "theme": "Тема",
+  "themeLight": "Світла",
+  "themeDark": "Темна",
+  "themeSystem": "Системна",
+  "biometricLogin": "Вхід за біометрією",
+  "signOut": "Вийти",
+  "changePassword": "Змінити пароль",
+  "currentPassword": "Поточний пароль",
+  "newPassword": "Новий пароль",
+  "confirmPassword": "Повторіть новий пароль",
+  "fieldRequired": "Заповніть поле",
+  "passwordTooShort": "Щонайменше 6 символів",
+  "passwordsDiffer": "Паролі не збігаються",
+  "passwordChanged": "Пароль змінено.",
+  "passwordChangeFailed": "Не вдалося змінити пароль. Перевірте поточний пароль.",
+  "menuMyTools": "Мої інструменти",
+  "unknownTool": "Інструмент",
+  "noTools": "У вас немає взятих інструментів.",
+  "totalLiability": "Вартість інструментів на руках",
+  "toolCount": "Інструментів: {count}",
+  "@toolCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "overdue": "ПРОСТРОЧЕНО",
+  "dueSoon": "СКОРО ТЕРМІН",
+  "dueAt": "Повернути до {date}",
+  "@dueAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "toolDetails": "Інструмент",
+  "serialNumber": "Серійний номер",
+  "price": "Вартість",
+  "takenAt": "Взято",
+  "deadline": "Повернути до",
+  "noDeadline": "Без терміну",
+  "transferTool": "Передати",
+  "menuTransfers": "Передачі",
+  "transferTitle": "Передача інструменту",
+  "recipient": "Отримувач",
+  "chooseRecipient": "Оберіть отримувача",
+  "chooseTool": "Оберіть інструмент",
+  "nothingFound": "Нічого не знайдено",
+  "searchIn": "Пошук: {p1}",
+  "@searchIn": {
+    "placeholders": {
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "noRecipients": "Немає інших активних працівників.",
+  "sendTransfer": "Надіслати запит",
+  "transferSent": "Запит на передачу надіслано: {name}.",
+  "@transferSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferCreateFailed": "Не вдалося створити передачу. Можливо, запит на цей інструмент уже є.",
+  "transferActionFailed": "Не вдалося виконати дію. Можливо, передачу вже опрацьовано.",
+  "incoming": "Вхідні",
+  "outgoing": "Мої запити",
+  "noIncoming": "Немає вхідних запитів.",
+  "noOutgoing": "Ви ще нічого не передавали.",
+  "fromUser": "Від: {name}",
+  "@fromUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toUser": "Кому: {name}",
+  "@toUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accept": "Прийняти",
+  "reject": "Відхилити",
+  "cancelTransfer": "Скасувати запит",
+  "transferAccepted": "Передачу прийнято. Інструмент тепер ваш.",
+  "transferRejected": "Передачу відхилено.",
+  "transferCancelled": "Запит скасовано.",
+  "unknownUser": "Невідомий користувач",
+  "statusPending": "Очікує",
+  "statusAccepted": "Прийнято",
+  "statusRejected": "Відхилено",
+  "statusCancelled": "Скасовано",
+  "statusUnknown": "Невідомо",
+  "menuHistory": "Історія дій",
+  "noHistory": "Історія порожня.",
+  "historyShowMore": "Показати ще (лишилось {left})",
+  "@historyShowMore": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTook": "Взято інструмент",
+  "historyReturned": "Повернено інструмент",
+  "historySent": "Надіслано передачу",
+  "historyReceived": "Отримано передачу",
+  "historyVehicleTook": "Взято транспорт",
+  "historyVehicleReturned": "Повернено транспорт",
+  "historyVehicleSent": "Надіслано передачу транспорту",
+  "historyVehicleReceived": "Отримано передачу транспорту",
+  "takeTitle": "Взяти інструмент",
+  "returnTitle": "Повернути інструмент",
+  "captureHint": "Сфотографуйте інструмент або оберіть фото з галереї. Можна додати кілька фото.",
+  "camera": "Камера",
+  "gallery": "Галерея",
+  "takePhotoFirst": "Спершу зробіть фото інструмента.",
+  "photoTooSmall": "Знімок замалий. Перезніміть.",
+  "photoTooDark": "Знімок темний. Перезніміть зі світлом.",
+  "photoBlurry": "Знімок розмитий. Перезніміть.",
+  "evidenceTitle": "Фото для підтвердження",
+  "evidenceConfirm": "Підтвердити",
+  "takeAllPhotos": "Зробіть усі потрібні фото.",
+  "enterUsage": "Введіть пробіг або мотогодини числом.",
+  "usageLabel": "Пробіг (км) або мотогодини",
+  "photoOfTool": "Фото інструмента",
+  "sideFront": "Спереду",
+  "sideBack": "Ззаду",
+  "sideLeft": "Зліва",
+  "sideRight": "Справа",
+  "sideDashboard": "Панель з пробігом",
+  "recognize": "Розпізнати",
+  "removePhoto": "Прибрати фото",
+  "stageLocation": "Визначаємо місце…",
+  "stageSession": "Готуємо сесію…",
+  "stageUpload": "Завантажуємо фото {done} з {total}…",
+  "@stageUpload": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stageDetect": "Розпізнаємо інструменти…",
+  "locationServiceOff": "Геолокацію вимкнено. Увімкніть її, щоб визначити місце.",
+  "locationDenied": "Немає дозволу на геолокацію. Надайте його в налаштуваннях застосунку.",
+  "locationUnavailable": "Не вдалося визначити місце. Спробуйте ще раз.",
+  "noLocationNearby": "Поруч немає жодної локації компанії (у радіусі 50 м).",
+  "nearestLocationDistance": "Найближча локація — «{name}», за {meters} м від вас.",
+  "@nearestLocationDistance": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsAccuracy": "Точність геопозиції: ±{meters} м.",
+  "@gpsAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsAccuracyUnknown": "Точність геопозиції невідома.",
+  "noActiveLocations": "У компанії немає жодної активної локації.",
+  "refreshLocation": "Оновити геопозицію",
+  "locationFoundNearby": "Тепер ви поруч із локацією «{name}». Можна продовжувати.",
+  "@locationFoundNearby": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoUploadFailed": "Не вдалося завантажити фото.",
+  "detectionFailed": "Не вдалося розпізнати фото. Спробуйте ще раз.",
+  "nothingDetected": "На фото не розпізнано жодного інструменту. Спробуйте інше фото або оберіть вручну.",
+  "detectionLimitReached": "Денний ліміт розпізнавань вичерпано. Оберіть інструмент вручну.",
+  "stageDetectWaiting": "Розпізнаємо… зазвичай до хвилини. Можна вийти з екрана — результат збережеться й прийде сповіщенням.",
+  "detectionTakesLong": "Розпізнавання триває довше звичайного. Результат прийде сповіщенням, або оберіть інструмент вручну.",
+  "cancelDetection": "Скасувати",
+  "detectionCancelled": "Розпізнавання скасовано. Можна зняти ще раз або обрати вручну.",
+  "detectionDraftMissing": "Результат цієї зйомки на телефоні не знайдено. Почніть зйомку ще раз.",
+  "detectionResumeTitle": "Результат розпізнавання",
+  "toHome": "На головну",
+  "cameraFailed": "Не вдалося відкрити камеру або галерею.",
+  "confirmTitle": "Підтвердження",
+  "atLocation": "Локація: {name}",
+  "@atLocation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toolType": "Тип",
+  "brand": "Бренд",
+  "model": "Модель",
+  "tool": "Інструмент",
+  "any": "Будь-який",
+  "noMatchingTools": "Немає відповідних інструментів.",
+  "confidence": "Впевненість: {percent}%",
+  "@confidence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "redFlagged": "Розпізнавання сумнівне — перевірте вибір.",
+  "setDeadline": "Встановити термін повернення",
+  "removeItem": "Прибрати",
+  "confirm": "Підтвердити",
+  "chooseToolForEach": "Оберіть інструмент у кожній картці.",
+  "duplicateTool": "Один інструмент обрано двічі.",
+  "noActiveAssignment": "Для обраного інструмента немає активного взяття.",
+  "confirmFailed": "Не вдалося зберегти. Спробуйте ще раз.",
+  "takeDone": "Інструменти взято.",
+  "returnDone": "Інструменти повернено.",
+  "menuMap": "Карта",
+  "mapSearchHint": "Локація або адреса",
+  "mapSearchAddress": "Шукати за адресою",
+  "mapNoLocationMatch": "Серед локацій немає. Натисніть пошук, щоб знайти за адресою.",
+  "mapAddressNotFound": "Адресу не знайдено. Уточніть місто або вулицю.",
+  "mapAddressFailed": "Не вдалося знайти адресу. Спробуйте ще раз.",
+  "mapClearSearch": "Очистити пошук",
+  "mapList": "Список локацій",
+  "mapMyPosition": "Моє місце",
+  "mapCloseCard": "Закрити",
+  "mapNoLocations": "У компанії ще немає локацій.",
+  "mapNothingFound": "Нічого не знайдено.",
+  "mapDistance": "Відстань: {distance}",
+  "@mapDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "mapToolsHere": "Інструментів на локації: {count}",
+  "@mapToolsHere": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "mapWithinRange": "Ви поруч — тут можна взяти або повернути інструмент.",
+  "damaged": "Інструмент пошкоджено",
+  "damageNote": "Що саме пошкоджено",
+  "damageNoteRequired": "Опишіть пошкодження інструмента.",
+  "damageHint": "Адміністратор побачить опис і вирішить щодо компенсації.",
+  "damagePhotoAdd": "Сфотографувати пошкодження",
+  "damagePhotoRetake": "Перезняти",
+  "damagePhotoRemove": "Прибрати фото",
+  "damagePhotoFailed": "Інструмент повернено, але фото пошкодження не надіслалось.",
+  "historyReturnedDamaged": "Повернено з пошкодженням",
+  "historyCancelled": "Скасовано",
+  "cancelReasonLine": "Причина: {reason}",
+  "@cancelReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "damageLine": "Пошкодження: {note}",
+  "@damageLine": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "menuLiability": "Матеріальна відповідальність",
+  "noLiabilities": "Заборгованостей немає.",
+  "debtTotal": "До відшкодування: {amount}",
+  "@debtTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "liabilityDamaged": "Борг за пошкодження",
+  "liabilityLost": "Борг за втрату",
+  "liabilityPending": "Квитанція на розгляді",
+  "liabilityRejected": "Квитанцію відхилено",
+  "liabilityPaid": "Відшкодовано",
+  "liabilityWrittenOff": "Списано",
+  "adminNote": "Адміністратор: {note}",
+  "@adminNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptChooseFile": "Вибрати файл",
+  "receiptAttached": "Файл: {name}",
+  "@receiptAttached": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDescription": "Опис",
+  "receiptSend": "Відправити",
+  "receiptSent": "Квитанцію надіслано.",
+  "receiptSentAt": "Надіслано {date}",
+  "@receiptSentAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptIncomplete": "Додайте файл квитанції та опис.",
+  "receiptWrongType": "Підходять лише фото та PDF.",
+  "receiptTooLarge": "Файл більший за 10 МБ.",
+  "receiptSendFailed": "Не вдалося надіслати квитанцію.",
+  "notifications": "Сповіщення",
+  "notificationsWithCount": "Сповіщення: нових немає",
+  "notificationsWithCount2": "нове",
+  "notificationsWithCount3": "нові",
+  "notificationsWithCount4": "нових",
+  "notificationsWithCount5": "Сповіщення: {count} {word}",
+  "@notificationsWithCount5": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "noNotifications": "Сповіщень немає.",
+  "noticeDebt": "Нараховано борг: {amount}",
+  "@noticeDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeDebtHint": "Відкрийте, щоб надіслати квитанцію.",
+  "noticeReceiptAccepted": "Квитанцію прийнято",
+  "noticeReceiptRejected": "Квитанцію відхилено",
+  "noticeToolTransfer": "Вам передають інструмент",
+  "noticeVehicleTransfer": "Вам передають транспорт",
+  "noticeRespond": "Прийміть або відхиліть передачу.",
+  "menuVehicles": "Транспорт",
+  "vehiclesMine": "Мій транспорт",
+  "unknownVehicle": "Транспорт",
+  "noPlate": "Без номера",
+  "noVehicles": "У вас немає взятого транспорту.",
+  "vehicleTake": "Взяти транспорт",
+  "vehicleTakeConfirm": "Взяти",
+  "vehicleTakeWhere": "Де берете",
+  "vehicleTaken": "Транспорт узято.",
+  "vehicleTakeFailed": "Не вдалося взяти транспорт. Можливо, він уже зайнятий.",
+  "vehicleReturn": "Повернути",
+  "vehicleReturnWhere": "Куди повертаєте?",
+  "vehicleReturned": "Транспорт повернено.",
+  "vehicleReturnFailed": "Не вдалося повернути транспорт.",
+  "vehicleTransferAccepted": "Передачу прийнято. Транспорт тепер ваш.",
+  "nearestMark": "(найближча)",
+  "plateSearch": "Номерний знак",
+  "plateSearchHint": "Наприклад: 1247",
+  "plateSearchStart": "Введіть щонайменше два символи номера або VIN.",
+  "plateSearchEmpty": "Транспорт із таким номером не знайдено.",
+  "fuelLogs": "Заправки",
+  "noFuelLogs": "Ви ще не додавали заправок.",
+  "fuelAdd": "Заправка",
+  "fuelKindLabel": "Вид пального",
+  "fuelLiters": "Літри",
+  "fuelAmount": "Сума, грн",
+  "fuelUsage": "Пробіг або мотогодини (необов'язково)",
+  "fuelUsageInvalid": "Введіть ціле число",
+  "fuelNumberRequired": "Введіть число більше нуля",
+  "note": "Примітка",
+  "fuelReceipt": "Фото чека (обов'язково)",
+  "fuelReceiptRequired": "Додайте фото чека.",
+  "fuelSubmit": "Зберегти заправку",
+  "fuelSaved": "Заправку збережено. Вона чекає підтвердження.",
+  "fuelLogFailed": "Не вдалося зберегти заправку.",
+  "fuelApprovalNote": "Заправку враховують у витратах після підтвердження адміністратором.",
+  "fuelPending": "Очікує",
+  "fuelApproved": "Підтверджено",
+  "fuelRejected": "Відхилено",
+  "fuelKind": "Дизель",
+  "fuelKind2": "Бензин",
+  "fuelKind3": "Газ",
+  "fuelKind4": "Електрика",
+  "reminderTitle": "Час повертати інструмент",
+  "reminderBody": "{tool}: повернути до {due}.",
+  "@reminderBody": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "menuQueue": "Черга дій",
+  "queueEmpty": "Усі дії відправлено.",
+  "queuePending": "Чекають на відправлення",
+  "queueFailed": "Не пройшли",
+  "queueSync": "Синхронізувати",
+  "queueDismiss": "Прибрати",
+  "queueSyncedAt": "Оновлено {date}",
+  "@queueSyncedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerPending": "Не відправлено дій: {count}",
+  "@bannerPending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerFailed": "Не пройшли дії: {count}",
+  "@bannerFailed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerOffline": "Немає зв'язку. Показано збережені дані.",
+  "bannerSession": "Сесія діє до {date}. Підтвердьте особу й підключіться до інтернету.",
+  "@bannerSession": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerConfirmIdentity": "Підтвердити",
+  "sessionReminderTitle": "Підтвердьте вхід у ToolSnap",
+  "sessionReminderBody": "Сесія закінчиться {date}. Відкрийте застосунок з інтернетом.",
+  "@sessionReminderBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "logoutPendingTitle": "Є невідправлені дії",
+  "logoutPendingText": "Дій у черзі: {count}. Вони залишаться на телефоні й відправляться після вашого наступного входу.",
+  "@logoutPendingText": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actionTake": "Взяти",
+  "actionReturn": "Повернути",
+  "actionTransfer": "Передати",
+  "actionReceipt": "Квитанція про відшкодування",
+  "chooseManually": "Обрати вручну",
+  "manualItem": "Інструмент",
+  "manualHint": "Без розпізнавання: оберіть тип і конкретний інструмент.",
+  "addAnotherTool": "Додати ще інструмент",
+  "menuWorkTime": "Робочий час",
+  "shiftStart": "Почати зміну",
+  "shiftEnd": "Закінчити зміну",
+  "breakStart": "Почати перерву",
+  "breakEnd": "Закінчити перерву",
+  "shiftNotStarted": "Зміну не розпочато",
+  "shiftOnBreak": "Перерва",
+  "shiftSince": "На зміні з {time} · {place}",
+  "@shiftSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftChooseLocation": "Об'єкт",
+  "shiftNoLocations": "У компанії ще немає об'єктів.",
+  "shiftEndConfirm": "Закінчити зміну? Час кінця запишеться зараз; виправити його зможе лише адміністратор.",
+  "shiftWorked": "Відпрацьовано",
+  "shiftMonthTotal": "За цей місяць",
+  "shiftsEmpty": "Змін ще не було.",
+  "shiftPending": "чекає відправлення",
+  "shiftForgotten": "забута — адміністратор закриє",
+  "shiftOpen": "триває",
+  "myTimesheet": "Мій табель",
+  "shiftLocationHint": "Координати записуються лише в мить позначки, якщо дозволено геолокацію.",
+  "shiftBreaks": "перерв: {count}",
+  "@shiftBreaks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "menuWorkReports": "Фотозвіти",
+  "reportNew": "Новий звіт",
+  "reportNote": "Що зроблено",
+  "reportNoteHint": "Напр.: змонтовано 12 м кабелю",
+  "reportPhotos": "Фото (від 1 до 10)",
+  "reportAddCamera": "Камера",
+  "reportAddGallery": "Галерея",
+  "reportTools": "Інструмент, яким працювали",
+  "reportSend": "Надіслати звіт",
+  "reportSent": "Звіт збережено: він піде на сервер, щойно буде зв'язок.",
+  "reportNeedPhoto": "Додайте хоча б одне фото.",
+  "reportNeedNote": "Опишіть виконану роботу.",
+  "reportsEmpty": "Звітів ще немає.",
+  "reportSubmitted": "Надіслано",
+  "reportAccepted": "Прийнято",
+  "reportNeedsInfo": "Потрібні уточнення",
+  "reportPending": "Чекає відправлення",
+  "reportAnswer": "Відповісти",
+  "reportAnswerHint": "Ваша відповідь адміністратору",
+  "reportPhotoCount": "фото: {count}",
+  "@reportPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reportLabel": "Фотозвіт",
+  "reportCommentLabel": "Коментар до звіту",
+  "menuRentals": "Оренда",
+  "rentalsEmpty": "Відкритих оренд немає.",
+  "rentalHandover": "Видати клієнту",
+  "rentalReturn": "Прийняти",
+  "rentalHanded": "видано",
+  "rentalReturned": "повернуто",
+  "rentalWaiting": "чекає видачі",
+  "rentalOverdue": "прострочено",
+  "rentalDue": "повернути до {date}",
+  "@rentalDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalDamaged": "Пошкоджено",
+  "rentalDamageNote": "Що пошкоджено",
+  "rentalPhotoHint": "Сфотографуйте стан інструменту.",
+  "rentalTakePhoto": "Зробити фото",
+  "rentalRetakePhoto": "Перезняти",
+  "rentalNeedNote": "Опишіть пошкодження.",
+  "menuSubscription": "Підписка",
+  "menuTour": "Інструктаж",
+  "demoBanner": "Демо-режим: приклади даних, усе лише на цьому телефоні.",
+  "demoPay": "Оплатити",
+  "demoPayHint": "Після оплати з'являться ваші справжні дані.",
+  "subscriptionTitle": "Підписка",
+  "subscriptionDemo": "Ви користуєтесь демо: приклади даних лише на телефоні. Оплатіть підписку, щоб вести справжній облік, додавати працівників і відкрити панель адміністратора.",
+  "subscriptionActive": "Оплачено до {date}.",
+  "@subscriptionActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionGrace": "Період закінчився. Ще до {date} усе працює повністю, потім доступ буде обмежено.",
+  "@subscriptionGrace": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionRestricted": "Доступ обмежено: можна переглядати дані й повертати інструмент. Нові видачі, передачі та зміни в панелі — після оплати. Ваші дані збережено.",
+  "subscriptionWorkerHint": "Підписку оплачує замовник. Зверніться до нього.",
+  "planName": "Місяць",
+  "planName2": "Квартал",
+  "planName3": "Рік",
+  "pay": "Оплатити",
+  "paymentFailed": "Оплата не пройшла або недоступна. Гроші не списано.",
+  "paymentDone": "Оплачено",
+  "paymentDoneTitle": "Дякуємо, підписку оплачено",
+  "adminPanel": "Панель адміністратора",
+  "menuAdminLogin": "Вхід у панель",
+  "adminLoginIntro": "Панель показує код. Введіть його тут, перевірте, звідки запит, і підтвердіть: панель відкриється сама.",
+  "adminLoginCode": "Код із панелі",
+  "adminLoginCodeHint": "Код складається з шести цифр.",
+  "adminLoginFind": "Знайти запит",
+  "adminLoginRequest": "Хтось просить вхід у панель",
+  "adminLoginBrowser": "Браузер: {browser}",
+  "@adminLoginBrowser": {
+    "placeholders": {
+      "browser": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLoginWhen": "Запит надіслано: {date}",
+  "@adminLoginWhen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLoginWarning": "Підтверджуйте, лише якщо це ви щойно відкрили панель.",
+  "adminLoginApprove": "Підтвердити вхід",
+  "adminLoginDeny": "Відхилити",
+  "adminLoginApproved": "Вхід підтверджено. Панель відкриється сама.",
+  "adminLoginDenied": "Вхід відхилено.",
+  "adminLoginNotFound": "Такого коду немає або він уже прострочений (код діє дві хвилини).",
+  "adminLoginPayFirst": "Панель відкривається після оплати підписки.",
+  "adminLoginForbidden": "Підтверджувати вхід може лише замовник чи адміністратор.",
+  "adminLoginTooMany": "Забагато спроб. Спробуйте за кілька хвилин.",
+  "adminPanelHow": "Відкрийте цю адресу в браузері на комп'ютері й натисніть «Увійти через застосунок». Тут, у меню «Вхід у панель», введіть код з екрана й підтвердіть. У розділі «Люди» додавайте працівників: вони отримають логін і тимчасовий пароль.",
+  "adminPanelNoUrl": "Адресу панелі повідомить той, хто налаштував сервер.",
+  "bannerSubscriptionEnds": "Підписка закінчується сьогодні. Продовжіть її.",
+  "bannerSubscriptionEnds2": "Підписка закінчується через {days} дн. Продовжіть її.",
+  "@bannerSubscriptionEnds2": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerGrace": "Підписка закінчилась. Усе працює до {date}, далі доступ буде обмежено.",
+  "@bannerGrace": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerRestricted": "Доступ обмежено: перегляд і повернення. Оплатіть, щоб продовжити.",
+  "bannerRestrictedWorker": "Доступ обмежено: перегляд і повернення. Підписку оплачує замовник.",
+  "restrictedHint": "Нові видачі й передачі недоступні, доки не оплачено підписку.",
+  "appIconTitle": "Піктограма застосунку",
+  "appIconIntro": "Оберіть вигляд піктограми на екрані телефона. Вибір зберігається на телефоні, інтернет не потрібен.",
+  "appIconWarning": "Лаунчер може оновити піктограму із затримкою, а застосунок на мить закритися. Якщо піктограма не змінилась, зачекайте або перезапустіть головний екран.",
+  "appIconConfirmTitle": "Змінити піктограму?",
+  "appIconApply": "Змінити",
+  "appIconChanged": "Піктограму змінено",
+  "appIconFailed": "Не вдалося змінити піктограму",
+  "appIconUnsupported": "На цьому пристрої вибір піктограми недоступний.",
+  "appIconName": "Темна",
+  "appIconName2": "Світла",
+  "appIconName3": "Одноколірна",
+  "appIconName4": "Основна",
+  "tourTitle": "Як користуватись ToolSnap",
+  "tourSkip": "Пропустити",
+  "tourNext": "Далі",
+  "tourDone": "Зрозуміло",
+  "tourSteps": "Це демо",
+  "tourSteps2": "Ви бачите приклади: інструменти, транспорт, борги. Усе, що ви тут робите, лишається на телефоні й нікуди не надсилається.",
+  "tourSteps3": "Взяти інструмент",
+  "tourSteps4": "Натисніть «Взяти інструмент», сфотографуйте його. Застосунок розпізнає тип і модель, а ви оберете конкретний екземпляр і за потреби термін повернення. У демо розпізнавання — готовий приклад.",
+  "tourSteps5": "Повернути інструмент",
+  "tourSteps6": "Натисніть «Повернути інструмент» і сфотографуйте. Якщо інструмент пошкоджено, увімкніть позначку й опишіть, що сталося — рішення ухвалить адміністратор.",
+  "tourSteps7": "Передати колезі",
+  "tourSteps8": "Відкрийте «Мої інструменти», оберіть інструмент і «Передати». Колега побачить запит у «Передачах» і прийме його або відхилить.",
+  "tourSteps9": "Транспорт і заправки",
+  "tourSteps10": "У «Транспорті» беріть техніку за номером, повертайте її та вносьте заправки з фото чека.",
+  "tourSteps11": "Без інтернету",
+  "tourSteps12": "Усе, що ви робите без зв'язку, зберігається й відправляється, щойно інтернет з'явиться. Подивитись або прибрати невдалі дії можна в «Черзі дій».",
+  "tourSteps13": "Далі — справжній облік",
+  "tourSteps14": "Коли будете готові, оплатіть підписку в розділі «Підписка». Демо зміниться вашими даними, а в профілі з'явиться адреса панелі адміністратора. Цей інструктаж можна відкрити знову в меню.",
+  "roleTitle": "Замовник",
+  "roleTitle2": "Адміністратор",
+  "roleTitle3": "Працівник",
+  "languageTitle": "Мова",
+  "errorPhotoRequired": "Додайте фото: без нього дію не приймаємо.",
+  "errorPhotoForeign": "Ці фото зробив інший користувач.",
+  "errorPhotoUsed": "Ці фото вже використані для іншої дії.",
+  "errorUsageRequired": "Введіть пробіг або мотогодини.",
+  "errorToolAlreadyTaken": "Інструмент уже взято.",
+  "errorToolRented": "Інструмент в оренді в клієнта.",
+  "errorToolUnavailable": "Інструмент втрачено або він на обслуговуванні.",
+  "errorToolReturned": "Інструмент уже повернуто.",
+  "errorTransferClosed": "Це вже повернуто: прийняти передачу не можна.",
+  "errorTransferDone": "Передачу вже опрацьовано або скасовано.",
+  "errorVehicleTaken": "Техніку вже взято."
+}

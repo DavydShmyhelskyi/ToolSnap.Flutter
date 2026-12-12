@@ -80,7 +80,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Text(S.registerHint, style: Theme.of(context).textTheme.bodyMedium),
         TextFormField(
           controller: _name,
-          decoration: const InputDecoration(labelText: S.fullName),
+          decoration: InputDecoration(labelText: S.fullName),
           textInputAction: TextInputAction.next,
           textCapitalization: TextCapitalization.words,
           validator: (value) =>
@@ -88,12 +88,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         TextFormField(
           controller: _company,
-          decoration: const InputDecoration(labelText: S.companyName),
+          decoration: InputDecoration(labelText: S.companyName),
           textInputAction: TextInputAction.next,
         ),
         TextFormField(
           controller: _email,
-          decoration: const InputDecoration(labelText: S.email),
+          decoration: InputDecoration(labelText: S.email),
           keyboardType: TextInputType.emailAddress,
           autocorrect: false,
           textInputAction: TextInputAction.next,
@@ -102,7 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         TextFormField(
           controller: _password,
-          decoration: const InputDecoration(labelText: S.password),
+          decoration: InputDecoration(labelText: S.password),
           obscureText: true,
           textInputAction: TextInputAction.next,
           validator: (value) =>
@@ -110,7 +110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         TextFormField(
           controller: _confirm,
-          decoration: const InputDecoration(labelText: S.repeatPassword),
+          decoration: InputDecoration(labelText: S.repeatPassword),
           obscureText: true,
           validator: (value) =>
               value != _password.text ? S.passwordsDiffer : null,

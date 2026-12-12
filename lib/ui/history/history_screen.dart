@@ -44,7 +44,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.menuHistory),
+        title: Text(S.menuHistory),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
@@ -85,7 +85,7 @@ class _HistoryListState extends State<_HistoryList> {
   Widget build(BuildContext context) {
     final items = widget.items;
     if (items.isEmpty) {
-      return ListView(children: const [EmptyListMessage(S.noHistory)]);
+      return ListView(children: [EmptyListMessage(S.noHistory)]);
     }
 
     final visible = items.take(_shown).toList();

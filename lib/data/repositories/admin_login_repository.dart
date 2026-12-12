@@ -57,7 +57,7 @@ class AdminLoginRepository {
         _ => S.requestFailed,
       });
     } on Exception {
-      return const Err(S.noConnection);
+      return Err(S.noConnection);
     }
   }
 }

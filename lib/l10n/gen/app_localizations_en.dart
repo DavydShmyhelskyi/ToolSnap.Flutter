@@ -1,0 +1,1597 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get noConnection =>
+      'No connection to the server. Check the internet and try again.';
+
+  @override
+  String get requestFailed => 'The request failed. Try again.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get loading => 'Loading…';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get loginTitle => 'Sign in';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signInWithBiometrics => 'Sign in with biometrics';
+
+  @override
+  String get forgotPin => 'Forgot PIN? Sign in with password';
+
+  @override
+  String get emailRequired => 'Enter your email';
+
+  @override
+  String get loginField => 'Email, phone or login';
+
+  @override
+  String get loginRequired => 'Enter email, phone or login';
+
+  @override
+  String get passwordRequired => 'Enter your password';
+
+  @override
+  String get loginWrongCredentials => 'Wrong login or password.';
+
+  @override
+  String get loginFailed => 'Failed to sign in. Try again.';
+
+  @override
+  String welcomeBack(String name) {
+    return 'Welcome back, $name!';
+  }
+
+  @override
+  String get registerCompany => 'Register a company';
+
+  @override
+  String get registerTitle => 'Customer registration';
+
+  @override
+  String get registerHint =>
+      'A separate company will be created. Employees do not need to register: the customer gives them a login and password.';
+
+  @override
+  String get registerAction => 'Register';
+
+  @override
+  String get registerEmailTaken => 'This email is already registered.';
+
+  @override
+  String get registerFailed =>
+      'Registration failed. Check the data and try again.';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get companyName => 'Company name (optional)';
+
+  @override
+  String get repeatPassword => 'Repeat password';
+
+  @override
+  String get temporaryPasswordTitle => 'New password';
+
+  @override
+  String get temporaryPasswordHint =>
+      'You signed in with a temporary password. Set your own to continue.';
+
+  @override
+  String get temporaryPassword => 'Temporary password';
+
+  @override
+  String get passwordSameAsTemporary => 'Choose a different password';
+
+  @override
+  String get savePassword => 'Save password';
+
+  @override
+  String get quickLogin => 'Quick sign-in';
+
+  @override
+  String get pinEnter => 'Enter PIN';
+
+  @override
+  String get pinCurrent => 'Enter current PIN';
+
+  @override
+  String get pinCreate => 'Create a PIN';
+
+  @override
+  String get pinRepeat => 'Repeat the PIN';
+
+  @override
+  String get pinHint =>
+      'Four digits. You will use them to open the app instead of the password.';
+
+  @override
+  String get pinMismatch => 'The codes do not match. Try again.';
+
+  @override
+  String get pinCreated => 'PIN created.';
+
+  @override
+  String get pinChanged => 'PIN changed.';
+
+  @override
+  String get pinBackspace => 'Delete digit';
+
+  @override
+  String pinEntered(String entered, String total) {
+    return 'Digits entered: $entered of $total';
+  }
+
+  @override
+  String pinWrong(String attemptsLeft) {
+    return 'Wrong PIN. Attempts left: $attemptsLeft';
+  }
+
+  @override
+  String get pinChangeAction => 'Change PIN';
+
+  @override
+  String get biometricReason => 'Confirm your identity to sign in to ToolSnap';
+
+  @override
+  String get biometricOfferTitle => 'Use fingerprint / Face ID to sign in?';
+
+  @override
+  String get biometricOfferText =>
+      'You can sign in with a fingerprint or Face ID instead of the PIN.';
+
+  @override
+  String get menuHome => 'Home';
+
+  @override
+  String get menuProfile => 'Profile';
+
+  @override
+  String get homeSubtitle => 'Choose an action';
+
+  @override
+  String get takeTool => 'Take a tool';
+
+  @override
+  String get returnTool => 'Return a tool';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get role => 'Role';
+
+  @override
+  String get emailConfirmed => 'Email confirmed';
+
+  @override
+  String get accountStatus => 'Account';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get inactive => 'Inactive';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get biometricLogin => 'Biometric sign-in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get confirmPassword => 'Repeat new password';
+
+  @override
+  String get fieldRequired => 'Fill in the field';
+
+  @override
+  String get passwordTooShort => 'At least 6 characters';
+
+  @override
+  String get passwordsDiffer => 'Passwords do not match';
+
+  @override
+  String get passwordChanged => 'Password changed.';
+
+  @override
+  String get passwordChangeFailed =>
+      'Failed to change the password. Check the current password.';
+
+  @override
+  String get menuMyTools => 'My tools';
+
+  @override
+  String get unknownTool => 'Tool';
+
+  @override
+  String get noTools => 'You have no tools checked out.';
+
+  @override
+  String get totalLiability => 'Value of tools you hold';
+
+  @override
+  String toolCount(String count) {
+    return 'Tools: $count';
+  }
+
+  @override
+  String get overdue => 'OVERDUE';
+
+  @override
+  String get dueSoon => 'DUE SOON';
+
+  @override
+  String dueAt(String date) {
+    return 'Return by $date';
+  }
+
+  @override
+  String get toolDetails => 'Tool';
+
+  @override
+  String get serialNumber => 'Serial number';
+
+  @override
+  String get price => 'Value';
+
+  @override
+  String get takenAt => 'Taken';
+
+  @override
+  String get deadline => 'Return by';
+
+  @override
+  String get noDeadline => 'No deadline';
+
+  @override
+  String get transferTool => 'Hand over';
+
+  @override
+  String get menuTransfers => 'Transfers';
+
+  @override
+  String get transferTitle => 'Tool transfer';
+
+  @override
+  String get recipient => 'Recipient';
+
+  @override
+  String get chooseRecipient => 'Choose a recipient';
+
+  @override
+  String get chooseTool => 'Choose a tool';
+
+  @override
+  String get nothingFound => 'Nothing found';
+
+  @override
+  String searchIn(String p1) {
+    return 'Search: $p1';
+  }
+
+  @override
+  String get noRecipients => 'There are no other active employees.';
+
+  @override
+  String get sendTransfer => 'Send request';
+
+  @override
+  String transferSent(String name) {
+    return 'Transfer request sent: $name.';
+  }
+
+  @override
+  String get transferCreateFailed =>
+      'Failed to create the transfer. There may already be a request for this tool.';
+
+  @override
+  String get transferActionFailed =>
+      'The action failed. The transfer may already be processed.';
+
+  @override
+  String get incoming => 'Incoming';
+
+  @override
+  String get outgoing => 'My requests';
+
+  @override
+  String get noIncoming => 'No incoming requests.';
+
+  @override
+  String get noOutgoing => 'You have not handed anything over yet.';
+
+  @override
+  String fromUser(String name) {
+    return 'From: $name';
+  }
+
+  @override
+  String toUser(String name) {
+    return 'To: $name';
+  }
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get cancelTransfer => 'Cancel request';
+
+  @override
+  String get transferAccepted => 'Transfer accepted. The tool is now yours.';
+
+  @override
+  String get transferRejected => 'Transfer rejected.';
+
+  @override
+  String get transferCancelled => 'Request cancelled.';
+
+  @override
+  String get unknownUser => 'Unknown user';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusAccepted => 'Accepted';
+
+  @override
+  String get statusRejected => 'Rejected';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get statusUnknown => 'Unknown';
+
+  @override
+  String get menuHistory => 'History';
+
+  @override
+  String get noHistory => 'History is empty.';
+
+  @override
+  String historyShowMore(String left) {
+    return 'Show more ($left left)';
+  }
+
+  @override
+  String get historyTook => 'Tool taken';
+
+  @override
+  String get historyReturned => 'Tool returned';
+
+  @override
+  String get historySent => 'Transfer sent';
+
+  @override
+  String get historyReceived => 'Transfer received';
+
+  @override
+  String get historyVehicleTook => 'Equipment taken';
+
+  @override
+  String get historyVehicleReturned => 'Equipment returned';
+
+  @override
+  String get historyVehicleSent => 'Equipment transfer sent';
+
+  @override
+  String get historyVehicleReceived => 'Equipment transfer received';
+
+  @override
+  String get takeTitle => 'Take a tool';
+
+  @override
+  String get returnTitle => 'Return a tool';
+
+  @override
+  String get captureHint =>
+      'Photograph the tool or pick a photo from the gallery. You can add several photos.';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get takePhotoFirst => 'Take a photo of the tool first.';
+
+  @override
+  String get photoTooSmall => 'The photo is too small. Retake it.';
+
+  @override
+  String get photoTooDark =>
+      'The photo is too dark. Retake it with more light.';
+
+  @override
+  String get photoBlurry => 'The photo is blurry. Retake it.';
+
+  @override
+  String get evidenceTitle => 'Confirmation photos';
+
+  @override
+  String get evidenceConfirm => 'Confirm';
+
+  @override
+  String get takeAllPhotos => 'Take all the required photos.';
+
+  @override
+  String get enterUsage => 'Enter mileage or engine hours as a number.';
+
+  @override
+  String get usageLabel => 'Mileage (km) or engine hours';
+
+  @override
+  String get photoOfTool => 'Tool photo';
+
+  @override
+  String get sideFront => 'Front';
+
+  @override
+  String get sideBack => 'Back';
+
+  @override
+  String get sideLeft => 'Left';
+
+  @override
+  String get sideRight => 'Right';
+
+  @override
+  String get sideDashboard => 'Dashboard with mileage';
+
+  @override
+  String get recognize => 'Recognise';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get stageLocation => 'Finding your location…';
+
+  @override
+  String get stageSession => 'Preparing the session…';
+
+  @override
+  String stageUpload(String done, String total) {
+    return 'Uploading photo $done of $total…';
+  }
+
+  @override
+  String get stageDetect => 'Recognising tools…';
+
+  @override
+  String get locationServiceOff =>
+      'Location is turned off. Turn it on to determine the place.';
+
+  @override
+  String get locationDenied =>
+      'No location permission. Grant it in the app settings.';
+
+  @override
+  String get locationUnavailable =>
+      'Failed to determine the location. Try again.';
+
+  @override
+  String get noLocationNearby =>
+      'There is no company location nearby (within 50 m).';
+
+  @override
+  String nearestLocationDistance(String name, String meters) {
+    return 'The nearest location is “$name”, $meters m from you.';
+  }
+
+  @override
+  String gpsAccuracy(String meters) {
+    return 'Location accuracy: ±$meters m.';
+  }
+
+  @override
+  String get gpsAccuracyUnknown => 'Location accuracy unknown.';
+
+  @override
+  String get noActiveLocations => 'The company has no active locations.';
+
+  @override
+  String get refreshLocation => 'Refresh location';
+
+  @override
+  String locationFoundNearby(String name) {
+    return 'You are now near “$name”. You can continue.';
+  }
+
+  @override
+  String get photoUploadFailed => 'Failed to upload the photo.';
+
+  @override
+  String get detectionFailed => 'Failed to recognise the photo. Try again.';
+
+  @override
+  String get nothingDetected =>
+      'No tool recognised in the photo. Try another photo or choose manually.';
+
+  @override
+  String get detectionLimitReached =>
+      'The daily recognition limit is used up. Choose the tool manually.';
+
+  @override
+  String get stageDetectWaiting =>
+      'Recognising… usually under a minute. You can leave the screen — the result is kept and a notification will arrive.';
+
+  @override
+  String get detectionTakesLong =>
+      'Recognition is taking longer than usual. The result will come as a notification, or choose the tool manually.';
+
+  @override
+  String get cancelDetection => 'Cancel';
+
+  @override
+  String get detectionCancelled =>
+      'Recognition cancelled. You can retake the photo or choose manually.';
+
+  @override
+  String get detectionDraftMissing =>
+      'The result of this capture is not on the phone. Start the capture again.';
+
+  @override
+  String get detectionResumeTitle => 'Recognition result';
+
+  @override
+  String get toHome => 'Home';
+
+  @override
+  String get cameraFailed => 'Failed to open the camera or gallery.';
+
+  @override
+  String get confirmTitle => 'Confirmation';
+
+  @override
+  String atLocation(String name) {
+    return 'Location: $name';
+  }
+
+  @override
+  String get toolType => 'Type';
+
+  @override
+  String get brand => 'Brand';
+
+  @override
+  String get model => 'Model';
+
+  @override
+  String get tool => 'Tool';
+
+  @override
+  String get any => 'Any';
+
+  @override
+  String get noMatchingTools => 'No matching tools.';
+
+  @override
+  String confidence(String percent) {
+    return 'Confidence: $percent%';
+  }
+
+  @override
+  String get redFlagged => 'Recognition is doubtful — check the choice.';
+
+  @override
+  String get setDeadline => 'Set a return deadline';
+
+  @override
+  String get removeItem => 'Remove';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get chooseToolForEach => 'Choose a tool in every card.';
+
+  @override
+  String get duplicateTool => 'One tool is chosen twice.';
+
+  @override
+  String get noActiveAssignment =>
+      'There is no active check-out for the chosen tool.';
+
+  @override
+  String get confirmFailed => 'Failed to save. Try again.';
+
+  @override
+  String get takeDone => 'Tools taken.';
+
+  @override
+  String get returnDone => 'Tools returned.';
+
+  @override
+  String get menuMap => 'Map';
+
+  @override
+  String get mapSearchHint => 'Location or address';
+
+  @override
+  String get mapSearchAddress => 'Search by address';
+
+  @override
+  String get mapNoLocationMatch =>
+      'Not among locations. Press search to find by address.';
+
+  @override
+  String get mapAddressNotFound =>
+      'Address not found. Specify the city or street.';
+
+  @override
+  String get mapAddressFailed => 'Failed to find the address. Try again.';
+
+  @override
+  String get mapClearSearch => 'Clear search';
+
+  @override
+  String get mapList => 'Location list';
+
+  @override
+  String get mapMyPosition => 'My position';
+
+  @override
+  String get mapCloseCard => 'Close';
+
+  @override
+  String get mapNoLocations => 'The company has no locations yet.';
+
+  @override
+  String get mapNothingFound => 'Nothing found.';
+
+  @override
+  String mapDistance(String distance) {
+    return 'Distance: $distance';
+  }
+
+  @override
+  String mapToolsHere(String count) {
+    return 'Tools at the location: $count';
+  }
+
+  @override
+  String get mapWithinRange =>
+      'You are nearby — you can take or return a tool here.';
+
+  @override
+  String get damaged => 'The tool is damaged';
+
+  @override
+  String get damageNote => 'What exactly is damaged';
+
+  @override
+  String get damageNoteRequired => 'Describe the tool damage.';
+
+  @override
+  String get damageHint =>
+      'The administrator will see the description and decide on compensation.';
+
+  @override
+  String get damagePhotoAdd => 'Photograph the damage';
+
+  @override
+  String get damagePhotoRetake => 'Retake';
+
+  @override
+  String get damagePhotoRemove => 'Remove photo';
+
+  @override
+  String get damagePhotoFailed =>
+      'The tool is returned, but the damage photo was not sent.';
+
+  @override
+  String get historyReturnedDamaged => 'Returned damaged';
+
+  @override
+  String get historyCancelled => 'Cancelled';
+
+  @override
+  String cancelReasonLine(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String damageLine(String note) {
+    return 'Damage: $note';
+  }
+
+  @override
+  String get menuLiability => 'Liability';
+
+  @override
+  String get noLiabilities => 'There are no debts.';
+
+  @override
+  String debtTotal(String amount) {
+    return 'To reimburse: $amount';
+  }
+
+  @override
+  String get liabilityDamaged => 'Debt for damage';
+
+  @override
+  String get liabilityLost => 'Debt for loss';
+
+  @override
+  String get liabilityPending => 'Receipt under review';
+
+  @override
+  String get liabilityRejected => 'Receipt rejected';
+
+  @override
+  String get liabilityPaid => 'Reimbursed';
+
+  @override
+  String get liabilityWrittenOff => 'Written off';
+
+  @override
+  String adminNote(String note) {
+    return 'Administrator: $note';
+  }
+
+  @override
+  String get receiptChooseFile => 'Choose a file';
+
+  @override
+  String receiptAttached(String name) {
+    return 'File: $name';
+  }
+
+  @override
+  String get receiptDescription => 'Description';
+
+  @override
+  String get receiptSend => 'Send';
+
+  @override
+  String get receiptSent => 'Receipt sent.';
+
+  @override
+  String receiptSentAt(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String get receiptIncomplete => 'Add the receipt file and a description.';
+
+  @override
+  String get receiptWrongType => 'Only photos and PDF are accepted.';
+
+  @override
+  String get receiptTooLarge => 'The file is larger than 10 MB.';
+
+  @override
+  String get receiptSendFailed => 'Failed to send the receipt.';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsWithCount => 'Notifications: nothing new';
+
+  @override
+  String get notificationsWithCount2 => 'new';
+
+  @override
+  String get notificationsWithCount3 => 'new';
+
+  @override
+  String get notificationsWithCount4 => 'new';
+
+  @override
+  String notificationsWithCount5(String count, String word) {
+    return 'Notifications: $count $word';
+  }
+
+  @override
+  String get noNotifications => 'No notifications.';
+
+  @override
+  String noticeDebt(String amount) {
+    return 'Debt added: $amount';
+  }
+
+  @override
+  String get noticeDebtHint => 'Open to send a receipt.';
+
+  @override
+  String get noticeReceiptAccepted => 'Receipt accepted';
+
+  @override
+  String get noticeReceiptRejected => 'Receipt rejected';
+
+  @override
+  String get noticeToolTransfer => 'A tool is being handed to you';
+
+  @override
+  String get noticeVehicleTransfer => 'Equipment is being handed to you';
+
+  @override
+  String get noticeRespond => 'Accept or reject the transfer.';
+
+  @override
+  String get menuVehicles => 'Equipment';
+
+  @override
+  String get vehiclesMine => 'My equipment';
+
+  @override
+  String get unknownVehicle => 'Equipment';
+
+  @override
+  String get noPlate => 'No plate';
+
+  @override
+  String get noVehicles => 'You have no equipment checked out.';
+
+  @override
+  String get vehicleTake => 'Take equipment';
+
+  @override
+  String get vehicleTakeConfirm => 'Take';
+
+  @override
+  String get vehicleTakeWhere => 'Where are you taking it';
+
+  @override
+  String get vehicleTaken => 'Equipment taken.';
+
+  @override
+  String get vehicleTakeFailed =>
+      'Failed to take the equipment. It may already be in use.';
+
+  @override
+  String get vehicleReturn => 'Return';
+
+  @override
+  String get vehicleReturnWhere => 'Where are you returning it?';
+
+  @override
+  String get vehicleReturned => 'Equipment returned.';
+
+  @override
+  String get vehicleReturnFailed => 'Failed to return the equipment.';
+
+  @override
+  String get vehicleTransferAccepted =>
+      'Transfer accepted. The equipment is now yours.';
+
+  @override
+  String get nearestMark => '(nearest)';
+
+  @override
+  String get plateSearch => 'Plate number';
+
+  @override
+  String get plateSearchHint => 'For example: 1247';
+
+  @override
+  String get plateSearchStart =>
+      'Enter at least two characters of the plate or VIN.';
+
+  @override
+  String get plateSearchEmpty => 'No equipment with this plate.';
+
+  @override
+  String get fuelLogs => 'Refuelling';
+
+  @override
+  String get noFuelLogs => 'You have not added any refuelling yet.';
+
+  @override
+  String get fuelAdd => 'Refuelling';
+
+  @override
+  String get fuelKindLabel => 'Fuel type';
+
+  @override
+  String get fuelLiters => 'Litres';
+
+  @override
+  String get fuelAmount => 'Amount, UAH';
+
+  @override
+  String get fuelUsage => 'Mileage or engine hours (optional)';
+
+  @override
+  String get fuelUsageInvalid => 'Enter a whole number';
+
+  @override
+  String get fuelNumberRequired => 'Enter a number greater than zero';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get fuelReceipt => 'Receipt photo (required)';
+
+  @override
+  String get fuelReceiptRequired => 'Add a photo of the receipt.';
+
+  @override
+  String get fuelSubmit => 'Save refuelling';
+
+  @override
+  String get fuelSaved => 'Refuelling saved. It awaits approval.';
+
+  @override
+  String get fuelLogFailed => 'Failed to save the refuelling.';
+
+  @override
+  String get fuelApprovalNote =>
+      'Refuelling counts as an expense after an administrator approves it.';
+
+  @override
+  String get fuelPending => 'Pending';
+
+  @override
+  String get fuelApproved => 'Approved';
+
+  @override
+  String get fuelRejected => 'Rejected';
+
+  @override
+  String get fuelKind => 'Diesel';
+
+  @override
+  String get fuelKind2 => 'Petrol';
+
+  @override
+  String get fuelKind3 => 'Gas';
+
+  @override
+  String get fuelKind4 => 'Electricity';
+
+  @override
+  String get reminderTitle => 'Time to return the tool';
+
+  @override
+  String reminderBody(String tool, String due) {
+    return '$tool: return by $due.';
+  }
+
+  @override
+  String get menuQueue => 'Action queue';
+
+  @override
+  String get queueEmpty => 'All actions are sent.';
+
+  @override
+  String get queuePending => 'Waiting to be sent';
+
+  @override
+  String get queueFailed => 'Failed';
+
+  @override
+  String get queueSync => 'Synchronise';
+
+  @override
+  String get queueDismiss => 'Remove';
+
+  @override
+  String queueSyncedAt(String date) {
+    return 'Updated $date';
+  }
+
+  @override
+  String bannerPending(String count) {
+    return 'Actions not sent: $count';
+  }
+
+  @override
+  String bannerFailed(String count) {
+    return 'Failed actions: $count';
+  }
+
+  @override
+  String get bannerOffline => 'No connection. Showing saved data.';
+
+  @override
+  String bannerSession(String date) {
+    return 'The session is valid until $date. Confirm your identity and connect to the internet.';
+  }
+
+  @override
+  String get bannerConfirmIdentity => 'Confirm';
+
+  @override
+  String get sessionReminderTitle => 'Confirm sign-in to ToolSnap';
+
+  @override
+  String sessionReminderBody(String date) {
+    return 'The session ends $date. Open the app with internet.';
+  }
+
+  @override
+  String get logoutPendingTitle => 'There are unsent actions';
+
+  @override
+  String logoutPendingText(String count) {
+    return 'Actions in the queue: $count. They stay on the phone and are sent after your next sign-in.';
+  }
+
+  @override
+  String get actionTake => 'Take';
+
+  @override
+  String get actionReturn => 'Return';
+
+  @override
+  String get actionTransfer => 'Hand over';
+
+  @override
+  String get actionReceipt => 'Reimbursement claim';
+
+  @override
+  String get chooseManually => 'Choose manually';
+
+  @override
+  String get manualItem => 'Tool';
+
+  @override
+  String get manualHint =>
+      'Without recognition: choose the type and the specific tool.';
+
+  @override
+  String get addAnotherTool => 'Add another tool';
+
+  @override
+  String get menuWorkTime => 'Work time';
+
+  @override
+  String get shiftStart => 'Start shift';
+
+  @override
+  String get shiftEnd => 'End shift';
+
+  @override
+  String get breakStart => 'Start break';
+
+  @override
+  String get breakEnd => 'End break';
+
+  @override
+  String get shiftNotStarted => 'Shift not started';
+
+  @override
+  String get shiftOnBreak => 'Break';
+
+  @override
+  String shiftSince(String time, String place) {
+    return 'On shift since $time · $place';
+  }
+
+  @override
+  String get shiftChooseLocation => 'Site';
+
+  @override
+  String get shiftNoLocations => 'The company has no sites yet.';
+
+  @override
+  String get shiftEndConfirm =>
+      'End the shift? The end time is recorded now; only an administrator can correct it.';
+
+  @override
+  String get shiftWorked => 'Worked';
+
+  @override
+  String get shiftMonthTotal => 'This month';
+
+  @override
+  String get shiftsEmpty => 'No shifts yet.';
+
+  @override
+  String get shiftPending => 'waiting to be sent';
+
+  @override
+  String get shiftForgotten => 'forgotten — an administrator will close it';
+
+  @override
+  String get shiftOpen => 'ongoing';
+
+  @override
+  String get myTimesheet => 'My timesheet';
+
+  @override
+  String get shiftLocationHint =>
+      'Coordinates are recorded only at the moment of a mark, if location is allowed.';
+
+  @override
+  String shiftBreaks(String count) {
+    return 'breaks: $count';
+  }
+
+  @override
+  String get menuWorkReports => 'Photo reports';
+
+  @override
+  String get reportNew => 'New report';
+
+  @override
+  String get reportNote => 'What was done';
+
+  @override
+  String get reportNoteHint => 'E.g. 12 m of cable installed';
+
+  @override
+  String get reportPhotos => 'Photos (1 to 10)';
+
+  @override
+  String get reportAddCamera => 'Camera';
+
+  @override
+  String get reportAddGallery => 'Gallery';
+
+  @override
+  String get reportTools => 'Tools used';
+
+  @override
+  String get reportSend => 'Send report';
+
+  @override
+  String get reportSent =>
+      'Report saved: it goes to the server as soon as there is a connection.';
+
+  @override
+  String get reportNeedPhoto => 'Add at least one photo.';
+
+  @override
+  String get reportNeedNote => 'Describe the work done.';
+
+  @override
+  String get reportsEmpty => 'No reports yet.';
+
+  @override
+  String get reportSubmitted => 'Sent';
+
+  @override
+  String get reportAccepted => 'Accepted';
+
+  @override
+  String get reportNeedsInfo => 'Needs clarification';
+
+  @override
+  String get reportPending => 'Waiting to be sent';
+
+  @override
+  String get reportAnswer => 'Reply';
+
+  @override
+  String get reportAnswerHint => 'Your reply to the administrator';
+
+  @override
+  String reportPhotoCount(String count) {
+    return 'photos: $count';
+  }
+
+  @override
+  String get reportLabel => 'Photo report';
+
+  @override
+  String get reportCommentLabel => 'Comment on the report';
+
+  @override
+  String get menuRentals => 'Rental';
+
+  @override
+  String get rentalsEmpty => 'No open rentals.';
+
+  @override
+  String get rentalHandover => 'Hand over to customer';
+
+  @override
+  String get rentalReturn => 'Accept';
+
+  @override
+  String get rentalHanded => 'handed over';
+
+  @override
+  String get rentalReturned => 'returned';
+
+  @override
+  String get rentalWaiting => 'waiting to be handed over';
+
+  @override
+  String get rentalOverdue => 'overdue';
+
+  @override
+  String rentalDue(String date) {
+    return 'return by $date';
+  }
+
+  @override
+  String get rentalDamaged => 'Damaged';
+
+  @override
+  String get rentalDamageNote => 'What is damaged';
+
+  @override
+  String get rentalPhotoHint => 'Photograph the condition of the tool.';
+
+  @override
+  String get rentalTakePhoto => 'Take photo';
+
+  @override
+  String get rentalRetakePhoto => 'Retake';
+
+  @override
+  String get rentalNeedNote => 'Describe the damage.';
+
+  @override
+  String get menuSubscription => 'Subscription';
+
+  @override
+  String get menuTour => 'Guide';
+
+  @override
+  String get demoBanner =>
+      'Demo mode: sample data, everything stays on this phone only.';
+
+  @override
+  String get demoPay => 'Pay';
+
+  @override
+  String get demoPayHint => 'Your real data appears after payment.';
+
+  @override
+  String get subscriptionTitle => 'Subscription';
+
+  @override
+  String get subscriptionDemo =>
+      'You are using the demo: sample data on the phone only. Pay for a subscription to keep real records, add employees and open the administrator panel.';
+
+  @override
+  String subscriptionActive(String date) {
+    return 'Paid until $date.';
+  }
+
+  @override
+  String subscriptionGrace(String date) {
+    return 'The period has ended. Everything works until $date, then access will be limited.';
+  }
+
+  @override
+  String get subscriptionRestricted =>
+      'Access is limited: you can view data and return tools. New check-outs, transfers and panel changes work after payment. Your data is kept.';
+
+  @override
+  String get subscriptionWorkerHint =>
+      'The customer pays for the subscription. Contact them.';
+
+  @override
+  String get planName => 'Month';
+
+  @override
+  String get planName2 => 'Quarter';
+
+  @override
+  String get planName3 => 'Year';
+
+  @override
+  String get pay => 'Pay';
+
+  @override
+  String get paymentFailed =>
+      'The payment failed or is unavailable. No money was charged.';
+
+  @override
+  String get paymentDone => 'Paid';
+
+  @override
+  String get paymentDoneTitle => 'Thank you, the subscription is paid';
+
+  @override
+  String get adminPanel => 'Administrator panel';
+
+  @override
+  String get menuAdminLogin => 'Panel sign-in';
+
+  @override
+  String get adminLoginIntro =>
+      'The panel shows a code. Enter it here, check where the request comes from and confirm: the panel opens by itself.';
+
+  @override
+  String get adminLoginCode => 'Code from the panel';
+
+  @override
+  String get adminLoginCodeHint => 'The code is six digits.';
+
+  @override
+  String get adminLoginFind => 'Find request';
+
+  @override
+  String get adminLoginRequest => 'Someone asks to sign in to the panel';
+
+  @override
+  String adminLoginBrowser(String browser) {
+    return 'Browser: $browser';
+  }
+
+  @override
+  String adminLoginWhen(String date) {
+    return 'Request sent: $date';
+  }
+
+  @override
+  String get adminLoginWarning =>
+      'Confirm only if you have just opened the panel yourself.';
+
+  @override
+  String get adminLoginApprove => 'Confirm sign-in';
+
+  @override
+  String get adminLoginDeny => 'Reject';
+
+  @override
+  String get adminLoginApproved =>
+      'Sign-in confirmed. The panel opens by itself.';
+
+  @override
+  String get adminLoginDenied => 'Sign-in rejected.';
+
+  @override
+  String get adminLoginNotFound =>
+      'There is no such code or it has expired (a code lasts two minutes).';
+
+  @override
+  String get adminLoginPayFirst =>
+      'The panel opens after the subscription is paid.';
+
+  @override
+  String get adminLoginForbidden =>
+      'Only the customer or an administrator can confirm sign-in.';
+
+  @override
+  String get adminLoginTooMany =>
+      'Too many attempts. Try again in a few minutes.';
+
+  @override
+  String get adminPanelHow =>
+      'Open this address in a browser on a computer and press “Sign in with the app”. Here, in the “Panel sign-in” menu, enter the code from the screen and confirm. Add employees in the “People” section: they get a login and a temporary password.';
+
+  @override
+  String get adminPanelNoUrl =>
+      'The panel address is provided by whoever set up the server.';
+
+  @override
+  String get bannerSubscriptionEnds => 'The subscription ends today. Renew it.';
+
+  @override
+  String bannerSubscriptionEnds2(String days) {
+    return 'The subscription ends in $days d. Renew it.';
+  }
+
+  @override
+  String bannerGrace(String date) {
+    return 'The subscription has ended. Everything works until $date, then access will be limited.';
+  }
+
+  @override
+  String get bannerRestricted =>
+      'Access is limited: viewing and returns. Pay to continue.';
+
+  @override
+  String get bannerRestrictedWorker =>
+      'Access is limited: viewing and returns. The customer pays for the subscription.';
+
+  @override
+  String get restrictedHint =>
+      'New check-outs and transfers are unavailable until the subscription is paid.';
+
+  @override
+  String get appIconTitle => 'App icon';
+
+  @override
+  String get appIconIntro =>
+      'Choose how the icon looks on the phone screen. The choice is stored on the phone, no internet needed.';
+
+  @override
+  String get appIconWarning =>
+      'The launcher may update the icon with a delay and the app may close for a moment. If the icon has not changed, wait or restart the home screen.';
+
+  @override
+  String get appIconConfirmTitle => 'Change the icon?';
+
+  @override
+  String get appIconApply => 'Change';
+
+  @override
+  String get appIconChanged => 'Icon changed';
+
+  @override
+  String get appIconFailed => 'Failed to change the icon';
+
+  @override
+  String get appIconUnsupported =>
+      'Icon choice is not available on this device.';
+
+  @override
+  String get appIconName => 'Dark';
+
+  @override
+  String get appIconName2 => 'Light';
+
+  @override
+  String get appIconName3 => 'Monochrome';
+
+  @override
+  String get appIconName4 => 'Default';
+
+  @override
+  String get tourTitle => 'How to use ToolSnap';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourDone => 'Got it';
+
+  @override
+  String get tourSteps => 'This is a demo';
+
+  @override
+  String get tourSteps2 =>
+      'You see examples: tools, equipment, debts. Everything you do here stays on the phone and is not sent anywhere.';
+
+  @override
+  String get tourSteps3 => 'Take a tool';
+
+  @override
+  String get tourSteps4 =>
+      'Press “Take a tool” and photograph it. The app recognises the type and model, you choose the specific unit and, if needed, a return deadline. In the demo the recognition is a ready example.';
+
+  @override
+  String get tourSteps5 => 'Return a tool';
+
+  @override
+  String get tourSteps6 =>
+      'Press “Return a tool” and take a photo. If the tool is damaged, turn on the mark and describe what happened — the administrator decides.';
+
+  @override
+  String get tourSteps7 => 'Hand over to a colleague';
+
+  @override
+  String get tourSteps8 =>
+      'Open “My tools”, choose a tool and “Hand over”. The colleague sees the request in “Transfers” and accepts or rejects it.';
+
+  @override
+  String get tourSteps9 => 'Equipment and refuelling';
+
+  @override
+  String get tourSteps10 =>
+      'In “Equipment”, take equipment by plate number, return it and add refuelling with a receipt photo.';
+
+  @override
+  String get tourSteps11 => 'Without internet';
+
+  @override
+  String get tourSteps12 =>
+      'Everything you do offline is saved and sent as soon as the internet is back. Failed actions can be viewed or removed in the “Action queue”.';
+
+  @override
+  String get tourSteps13 => 'Next — real accounting';
+
+  @override
+  String get tourSteps14 =>
+      'When ready, pay for the subscription in “Subscription”. The demo is replaced by your data and the panel address appears in the profile. You can reopen this guide from the menu.';
+
+  @override
+  String get roleTitle => 'Customer';
+
+  @override
+  String get roleTitle2 => 'Administrator';
+
+  @override
+  String get roleTitle3 => 'Employee';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get errorPhotoRequired =>
+      'Add a photo: the action is not accepted without it.';
+
+  @override
+  String get errorPhotoForeign => 'These photos were taken by another user.';
+
+  @override
+  String get errorPhotoUsed =>
+      'These photos are already used for another action.';
+
+  @override
+  String get errorUsageRequired => 'Enter the mileage or engine hours.';
+
+  @override
+  String get errorToolAlreadyTaken => 'The tool is already taken.';
+
+  @override
+  String get errorToolRented => 'The tool is rented to a customer.';
+
+  @override
+  String get errorToolUnavailable => 'The tool is lost or in maintenance.';
+
+  @override
+  String get errorToolReturned => 'The tool is already returned.';
+
+  @override
+  String get errorTransferClosed =>
+      'Already returned: the transfer cannot be accepted.';
+
+  @override
+  String get errorTransferDone =>
+      'The transfer is already processed or cancelled.';
+
+  @override
+  String get errorVehicleTaken => 'The equipment is already taken.';
+}

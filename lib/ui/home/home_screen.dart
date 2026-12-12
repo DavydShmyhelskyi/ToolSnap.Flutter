@@ -82,13 +82,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? () => context.push(Routes.take)
                       : null,
                   icon: const Icon(Icons.arrow_circle_down),
-                  label: const Text(S.takeTool),
+                  label: Text(S.takeTool),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.tonalIcon(
                   onPressed: () => context.push(Routes.returnTool),
                   icon: const Icon(Icons.arrow_circle_up),
-                  label: const Text(S.returnTool),
+                  label: Text(S.returnTool),
                 ),
                 if (!context.watch<SubscriptionRepository>().canCreate) ...[
                   const SizedBox(height: 16),

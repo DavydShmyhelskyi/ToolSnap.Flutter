@@ -123,7 +123,7 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
             ),
             Expanded(
               child: shown.isEmpty
-                  ? const Center(child: Text(S.nothingFound))
+                  ? Center(child: Text(S.nothingFound))
                   : ListView.builder(
                       itemCount: shown.length,
                       itemBuilder: (context, index) {

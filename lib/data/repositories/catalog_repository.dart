@@ -8,7 +8,7 @@ import '../sync/sections.dart';
 /// Довідники для підписів: типи, бренди, моделі.
 class Catalog {
   Catalog({required this.toolTypes, required this.brands, required this.models})
-    : _toolTypes = {for (final t in toolTypes) t.id: t.title},
+    : _toolTypes = {for (final t in toolTypes) t.id: S.dictName(t.id, t.title)},
       _brands = {for (final b in brands) b.id: b.title},
       _models = {for (final m in models) m.id: m};
 

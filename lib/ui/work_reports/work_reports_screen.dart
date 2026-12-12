@@ -75,7 +75,7 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text(S.menuWorkReports),
+      title: Text(S.menuWorkReports),
       actions: const [NotificationBell()],
     ),
     drawer: const AppDrawer(),
@@ -85,7 +85,7 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
         await _load();
       },
       icon: const Icon(Icons.add_a_photo_outlined),
-      label: const Text(S.reportNew),
+      label: Text(S.reportNew),
     ),
     body: ReloadOnSync(
       onChanged: _load,
@@ -96,7 +96,7 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            if (_reports.isEmpty) const EmptyListMessage(S.reportsEmpty),
+            if (_reports.isEmpty) EmptyListMessage(S.reportsEmpty),
             for (final report in _reports)
               _ReportCard(
                 report: report,
@@ -130,21 +130,21 @@ class _AnswerDialogState extends State<_AnswerDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text(S.reportAnswer),
+    title: Text(S.reportAnswer),
     content: TextField(
       controller: _controller,
       autofocus: true,
       maxLines: 3,
-      decoration: const InputDecoration(hintText: S.reportAnswerHint),
+      decoration: InputDecoration(hintText: S.reportAnswerHint),
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text(S.cancel),
+        child: Text(S.cancel),
       ),
       FilledButton(
         onPressed: () => Navigator.pop(context, _controller.text.trim()),
-        child: const Text(S.reportAnswer),
+        child: Text(S.reportAnswer),
       ),
     ],
   );
@@ -216,7 +216,7 @@ class _ReportCard extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: onAnswer,
                   icon: const Icon(Icons.reply),
-                  label: const Text(S.reportAnswer),
+                  label: Text(S.reportAnswer),
                 ),
               ),
           ],
@@ -282,11 +282,11 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
   Future<void> _send() async {
     final messenger = ScaffoldMessenger.of(context);
     if (_photos.isEmpty) {
-      messenger.showSnackBar(const SnackBar(content: Text(S.reportNeedPhoto)));
+      messenger.showSnackBar(SnackBar(content: Text(S.reportNeedPhoto)));
       return;
     }
     if (_note.text.trim().isEmpty) {
-      messenger.showSnackBar(const SnackBar(content: Text(S.reportNeedNote)));
+      messenger.showSnackBar(SnackBar(content: Text(S.reportNeedNote)));
       return;
     }
     setState(() => _sending = true);
@@ -302,7 +302,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
     setState(() => _sending = false);
     switch (result) {
       case Ok():
-        messenger.showSnackBar(const SnackBar(content: Text(S.reportSent)));
+        messenger.showSnackBar(SnackBar(content: Text(S.reportSent)));
         context.pop();
       case Err(:final message):
         messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -314,14 +314,14 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
     final picker = context.read<PhotoPickerService>();
     final full = _photos.length >= WorkReportRepository.maxPhotos;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.reportNew)),
+      appBar: AppBar(title: Text(S.reportNew)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           DropdownButtonFormField<String>(
             isExpanded: true,
             initialValue: _locationId,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: S.shiftChooseLocation,
               border: OutlineInputBorder(),
             ),
@@ -339,7 +339,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
             controller: _note,
             maxLines: 4,
             maxLength: 1000,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: S.reportNote,
               hintText: S.reportNoteHint,
               border: OutlineInputBorder(),
@@ -390,7 +390,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
                           return photo == null ? const [] : [photo];
                         }),
                   icon: const Icon(Icons.photo_camera_outlined),
-                  label: const Text(S.reportAddCamera),
+                  label: Text(S.reportAddCamera),
                 ),
               ),
               const SizedBox(width: 8),
@@ -398,7 +398,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
                 child: OutlinedButton.icon(
                   onPressed: full ? null : () => _add(picker.fromGallery),
                   icon: const Icon(Icons.photo_library_outlined),
-                  label: const Text(S.reportAddGallery),
+                  label: Text(S.reportAddGallery),
                 ),
               ),
             ],
@@ -425,7 +425,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
             ),
             onPressed: _sending || _locationId == null ? null : _send,
             icon: const Icon(Icons.send_outlined),
-            label: const Text(S.reportSend),
+            label: Text(S.reportSend),
           ),
         ],
       ),

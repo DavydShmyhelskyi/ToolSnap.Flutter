@@ -55,16 +55,16 @@ class _WorkTimeScreenState extends State<WorkTimeScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text(S.shiftEnd),
-        content: const Text(S.shiftEndConfirm),
+        title: Text(S.shiftEnd),
+        content: Text(S.shiftEndConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(S.cancel),
+            child: Text(S.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(S.shiftEnd),
+            child: Text(S.shiftEnd),
           ),
         ],
       ),
@@ -75,7 +75,7 @@ class _WorkTimeScreenState extends State<WorkTimeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text(S.menuWorkTime),
+      title: Text(S.menuWorkTime),
       actions: const [NotificationBell()],
     ),
     drawer: const AppDrawer(),
@@ -177,17 +177,17 @@ class _StatusCard extends StatelessWidget {
                 ),
                 onPressed: busy ? null : onEnd,
                 icon: const Icon(Icons.stop_circle_outlined),
-                label: const Text(S.shiftEnd),
+                label: Text(S.shiftEnd),
               ),
             ] else ...[
               const SizedBox(height: 12),
               if (viewModel.locations.isEmpty)
-                const Text(S.shiftNoLocations)
+                Text(S.shiftNoLocations)
               else
                 DropdownButtonFormField<String>(
                   isExpanded: true,
                   initialValue: viewModel.selectedLocationId,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: S.shiftChooseLocation,
                     border: OutlineInputBorder(),
                   ),
@@ -217,7 +217,7 @@ class _StatusCard extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.play_circle_outline),
-                label: const Text(S.shiftStart),
+                label: Text(S.shiftStart),
               ),
               const SizedBox(height: 8),
               Text(S.shiftLocationHint, style: theme.textTheme.bodySmall),
@@ -249,7 +249,7 @@ class _Timesheet extends StatelessWidget {
           style: theme.textTheme.labelLarge,
         ),
         const SizedBox(height: 8),
-        if (shifts.isEmpty) const EmptyListMessage(S.shiftsEmpty),
+        if (shifts.isEmpty) EmptyListMessage(S.shiftsEmpty),
         for (final shift in shifts)
           Card(
             child: ListTile(

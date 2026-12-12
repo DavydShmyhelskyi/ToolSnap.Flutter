@@ -117,7 +117,7 @@ class _MapScreenState extends State<MapScreen> {
         places = value;
       case Ok():
         messenger.showSnackBar(
-          const SnackBar(content: Text(S.mapAddressNotFound)),
+          SnackBar(content: Text(S.mapAddressNotFound)),
         );
         return;
       case Err(:final message):
@@ -165,7 +165,7 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.menuMap),
+        title: Text(S.menuMap),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
@@ -473,7 +473,7 @@ class _LocationList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const EmptyListMessage(S.mapNothingFound);
+    if (items.isEmpty) return EmptyListMessage(S.mapNothingFound);
     return ListView(
       shrinkWrap: true,
       children: [

@@ -43,8 +43,8 @@ class _TourScreenState extends State<TourScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.tourTitle),
-        actions: [TextButton(onPressed: _close, child: const Text(S.tourSkip))],
+        title: Text(S.tourTitle),
+        actions: [TextButton(onPressed: _close, child: Text(S.tourSkip))],
       ),
       body: Column(
         children: [

@@ -51,7 +51,7 @@ class GeocodingService {
             },
           )
           .timeout(const Duration(seconds: 10));
-      if (response.statusCode != 200) return const Err(S.mapAddressFailed);
+      if (response.statusCode != 200) return Err(S.mapAddressFailed);
       final json = jsonDecode(utf8.decode(response.bodyBytes)) as List<Object?>;
       return Ok([
         for (final item in json.cast<Map<String, Object?>>())
@@ -62,9 +62,9 @@ class GeocodingService {
           ),
       ]);
     } on FormatException {
-      return const Err(S.mapAddressFailed);
+      return Err(S.mapAddressFailed);
     } on Exception {
-      return const Err(S.noConnection);
+      return Err(S.noConnection);
     }
   }
 }

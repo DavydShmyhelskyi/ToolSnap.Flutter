@@ -261,7 +261,7 @@ class ErrorMessage extends StatelessWidget {
             child: Text(message, textAlign: TextAlign.center),
           ),
           const SizedBox(height: 16),
-          OutlinedButton(onPressed: onRetry, child: const Text(S.retry)),
+          OutlinedButton(onPressed: onRetry, child: Text(S.retry)),
         ],
       ),
     ),

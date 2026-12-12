@@ -74,7 +74,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text(S.menuRentals),
+      title: Text(S.menuRentals),
       actions: const [NotificationBell()],
     ),
     drawer: const AppDrawer(),
@@ -87,7 +87,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            if (_rentals.isEmpty) const EmptyListMessage(S.rentalsEmpty),
+            if (_rentals.isEmpty) EmptyListMessage(S.rentalsEmpty),
             for (final rental in _rentals)
               _RentalCard(
                 rental: rental,
@@ -155,11 +155,11 @@ class _RentalCard extends StatelessWidget {
                   child: item.handedOverAt == null
                       ? TextButton(
                           onPressed: () => onHandOver(item),
-                          child: const Text(S.rentalHandover),
+                          child: Text(S.rentalHandover),
                         )
                       : FilledButton.tonal(
                           onPressed: () => onReturn(item),
-                          child: const Text(S.rentalReturn),
+                          child: Text(S.rentalReturn),
                         ),
                 ),
             ],
@@ -224,7 +224,7 @@ class _ItemSheetState extends State<_ItemSheet> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          const Text(S.rentalPhotoHint),
+          Text(S.rentalPhotoHint),
           const SizedBox(height: 8),
           if (_photo != null)
             ClipRRect(
@@ -246,14 +246,14 @@ class _ItemSheetState extends State<_ItemSheet> {
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               value: _damaged,
-              title: const Text(S.rentalDamaged),
+              title: Text(S.rentalDamaged),
               onChanged: (v) => setState(() => _damaged = v ?? false),
             ),
             if (_damaged)
               TextField(
                 controller: _note,
                 maxLines: 2,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: S.rentalDamageNote,
                   border: OutlineInputBorder(),
                 ),
@@ -265,7 +265,7 @@ class _ItemSheetState extends State<_ItemSheet> {
               if (_damaged && _note.text.trim().isEmpty) {
                 ScaffoldMessenger.of(
                   context,
-                ).showSnackBar(const SnackBar(content: Text(S.rentalNeedNote)));
+                ).showSnackBar(SnackBar(content: Text(S.rentalNeedNote)));
                 return;
               }
               Navigator.pop(

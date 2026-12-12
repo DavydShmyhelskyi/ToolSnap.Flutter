@@ -47,7 +47,7 @@ class PhotoGate {
 /// Один потрібний знімок: `kind` — як його назвати серверу.
 typedef PhotoSlot = ({String kind, String label});
 
-const toolSlots = <PhotoSlot>[(kind: 'photo', label: S.photoOfTool)];
+final toolSlots = <PhotoSlot>[(kind: 'photo', label: S.photoOfTool)];
 
 /// Чотири сторони; з лічильником — ще панель.
 List<PhotoSlot> vehicleSlots({required bool counter}) => [
@@ -132,7 +132,7 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text(S.evidenceTitle),
+    title: Text(S.evidenceTitle),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -155,7 +155,7 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
             TextField(
               controller: _usage,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: S.usageLabel),
+              decoration: InputDecoration(labelText: S.usageLabel),
             ),
           if (_message case final message?)
             Padding(
@@ -174,11 +174,11 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
     actions: [
       TextButton(
         onPressed: _busy ? null : () => Navigator.pop(context),
-        child: const Text(S.cancel),
+        child: Text(S.cancel),
       ),
       FilledButton(
         onPressed: _busy ? null : _done,
-        child: const Text(S.evidenceConfirm),
+        child: Text(S.evidenceConfirm),
       ),
     ],
   );

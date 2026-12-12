@@ -46,7 +46,7 @@ class _LiabilityScreenState extends State<LiabilityScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.menuLiability),
+        title: Text(S.menuLiability),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
@@ -70,7 +70,7 @@ class _LiabilityScreenState extends State<LiabilityScreen> {
                     ),
                   ),
                 if (_viewModel.items.isEmpty)
-                  const EmptyListMessage(S.noLiabilities),
+                  EmptyListMessage(S.noLiabilities),
                 for (final item in _viewModel.items)
                   _LiabilityCard(
                     key: ValueKey(item.liability.id),
@@ -138,7 +138,7 @@ class _LiabilityCardState extends State<_LiabilityCard> {
     });
     final error = await widget.onSend(description, file);
     if (error == null) {
-      messenger.showSnackBar(const SnackBar(content: Text(S.receiptSent)));
+      messenger.showSnackBar(SnackBar(content: Text(S.receiptSent)));
     }
     if (!mounted) return;
     setState(() {
@@ -208,12 +208,12 @@ class _LiabilityCardState extends State<_LiabilityCard> {
                 OutlinedButton.icon(
                   onPressed: _sending ? null : () => _pick(picker.fromCamera),
                   icon: const Icon(Icons.photo_camera_outlined),
-                  label: const Text(S.camera),
+                  label: Text(S.camera),
                 ),
                 OutlinedButton.icon(
                   onPressed: _sending ? null : () => _pick(picker.document),
                   icon: const Icon(Icons.attach_file),
-                  label: const Text(S.receiptChooseFile),
+                  label: Text(S.receiptChooseFile),
                 ),
               ],
             ),
@@ -225,7 +225,7 @@ class _LiabilityCardState extends State<_LiabilityCard> {
               maxLength: 1000,
               minLines: 2,
               maxLines: 4,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: S.receiptDescription,
                 border: OutlineInputBorder(),
               ),
@@ -238,7 +238,7 @@ class _LiabilityCardState extends State<_LiabilityCard> {
             FilledButton.icon(
               onPressed: _sending ? null : _send,
               icon: const Icon(Icons.send),
-              label: const Text(S.receiptSend),
+              label: Text(S.receiptSend),
             ),
           ],
         ],

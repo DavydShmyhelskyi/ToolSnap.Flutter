@@ -169,7 +169,7 @@ class AuthRepository extends ChangeNotifier {
       final wrongCredentials = e.statusCode == 400 || e.statusCode == 401;
       return Err(wrongCredentials ? S.loginWrongCredentials : S.loginFailed);
     } on Exception {
-      return const Err(S.noConnection);
+      return Err(S.noConnection);
     }
   }
 
@@ -186,7 +186,7 @@ class AuthRepository extends ChangeNotifier {
     } on ApiException catch (e) {
       return Err(e.statusCode == 409 ? S.registerEmailTaken : S.registerFailed);
     } on Exception {
-      return const Err(S.noConnection);
+      return Err(S.noConnection);
     }
   }
 

@@ -56,7 +56,7 @@ class _TransferCreateScreenState extends State<TransferCreateScreen> {
     final item = widget.item;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.transferTitle)),
+      appBar: AppBar(title: Text(S.transferTitle)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
@@ -75,7 +75,7 @@ class _TransferCreateScreenState extends State<TransferCreateScreen> {
               ),
               const SizedBox(height: 24),
               if (_viewModel.recipients.isEmpty && _viewModel.error == null)
-                const Text(S.noRecipients)
+                Text(S.noRecipients)
               else
                 // Пошук за іменем: у великій компанії список довгий (В3).
                 SearchPickerField<AppUser>(
@@ -93,7 +93,7 @@ class _TransferCreateScreenState extends State<TransferCreateScreen> {
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _viewModel.canSend ? _send : null,
-                child: const Text(S.sendTransfer),
+                child: Text(S.sendTransfer),
               ),
             ],
           );

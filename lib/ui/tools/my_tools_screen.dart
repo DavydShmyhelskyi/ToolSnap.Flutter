@@ -44,7 +44,7 @@ class _MyToolsScreenState extends State<MyToolsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.menuMyTools),
+        title: Text(S.menuMyTools),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),

@@ -115,7 +115,7 @@ class VehicleSearchViewModel extends ChangeNotifier {
     Evidence evidence,
   ) async {
     final userId = _auth.user?.id;
-    if (userId == null) return const Err(S.requestFailed);
+    if (userId == null) return Err(S.requestFailed);
     return _vehicles.take(
       vehicleId: item.card.id,
       userId: userId,
@@ -182,7 +182,7 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
               _TakeSheet(item: item, choice: value, viewModel: _viewModel),
         );
         if (taken ?? false) {
-          messenger.showSnackBar(const SnackBar(content: Text(S.vehicleTaken)));
+          messenger.showSnackBar(SnackBar(content: Text(S.vehicleTaken)));
           router.pop(true);
         }
     }
@@ -191,7 +191,7 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(S.vehicleTake)),
+      appBar: AppBar(title: Text(S.vehicleTake)),
       body: Column(
         children: [
           Padding(
@@ -200,7 +200,7 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
               autofocus: true,
               textCapitalization: TextCapitalization.characters,
               onChanged: _viewModel.search,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: S.plateSearch,
                 hintText: S.plateSearchHint,
                 prefixIcon: Icon(Icons.search),
@@ -220,10 +220,10 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
                   return EmptyListMessage(error);
                 }
                 if (results == null) {
-                  return const EmptyListMessage(S.plateSearchStart);
+                  return EmptyListMessage(S.plateSearchStart);
                 }
                 if (results.isEmpty) {
-                  return const EmptyListMessage(S.plateSearchEmpty);
+                  return EmptyListMessage(S.plateSearchEmpty);
                 }
                 return ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -356,12 +356,12 @@ class _TakeSheetState extends State<_TakeSheet> {
           ),
           const SizedBox(height: 8),
           if (locations.isEmpty)
-            const Text(S.mapNoLocations)
+            Text(S.mapNoLocations)
           else
             DropdownButtonFormField<Location>(
               initialValue: _location,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: S.vehicleTakeWhere),
+              decoration: InputDecoration(labelText: S.vehicleTakeWhere),
               items: [
                 for (final location in locations)
                   DropdownMenuItem(value: location, child: Text(location.name)),
@@ -370,7 +370,7 @@ class _TakeSheetState extends State<_TakeSheet> {
             ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text(S.setDeadline),
+            title: Text(S.setDeadline),
             value: _hasDeadline,
             onChanged: (value) => setState(() => _hasDeadline = value),
           ),
@@ -387,7 +387,7 @@ class _TakeSheetState extends State<_TakeSheet> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _busy || _location == null ? null : _confirm,
-            child: const Text(S.vehicleTakeConfirm),
+            child: Text(S.vehicleTakeConfirm),
           ),
         ],
       ),

@@ -23,7 +23,9 @@ class VehicleCatalog {
     this._withoutCounter = const {},
   }) : _models = {for (final m in models) m.id: m},
        _brands = {for (final b in brands) b.id: b.title},
-       _categories = {for (final c in categories) c.id: c.title};
+       _categories = {
+         for (final c in categories) c.id: S.dictName(c.id, c.title),
+       };
 
   final Map<String, VehicleModel> _models;
   final Map<String, String> _brands;
@@ -111,7 +113,7 @@ class VehicleRepository {
     final result = await _store.read(() => _store.find(Sections.vehicles, id));
     return switch (result) {
       Ok(value: final record?) => Ok(Vehicle.fromJson(record)),
-      Ok() => const Err(S.unknownVehicle),
+      Ok() => Err(S.unknownVehicle),
       Err(:final message) => Err(message),
     };
   }
@@ -178,7 +180,7 @@ class VehicleRepository {
       Sections.vehicleAssignments,
       assignmentId,
     )?['vehicleId'];
-    if (vehicleId == null) return const Err(S.vehicleReturnFailed);
+    if (vehicleId == null) return Err(S.vehicleReturnFailed);
     return _sync.submit(
       _store.add(
         ActionType.vehicleReturn,
@@ -231,18 +233,17 @@ class VehicleRepository {
     String title,
     String id, [
     Evidence? evidence,
-  ]) =>
-      _sync.submit(
-        _store.add(
-          type,
-          {'transferId': id, ...?evidence?.toData()},
-          files: evidenceFiles(evidence),
-          label: _store.vehicleLabel(
-            title,
-            _store.find(Sections.vehicleTransfers, id)?['vehicleId'],
-          ),
-        ),
-      );
+  ]) => _sync.submit(
+    _store.add(
+      type,
+      {'transferId': id, ...?evidence?.toData()},
+      files: evidenceFiles(evidence),
+      label: _store.vehicleLabel(
+        title,
+        _store.find(Sections.vehicleTransfers, id)?['vehicleId'],
+      ),
+    ),
+  );
 
   // ------------------------------------------------------------ заправки
 

@@ -146,7 +146,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
       note: _note.text.trim(),
     );
     if (!saved) return;
-    messenger.showSnackBar(const SnackBar(content: Text(S.fuelSaved)));
+    messenger.showSnackBar(SnackBar(content: Text(S.fuelSaved)));
     router.pop();
   }
 
@@ -156,7 +156,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
     const decimal = TextInputType.numberWithOptions(decimal: true);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.fuelAdd)),
+      appBar: AppBar(title: Text(S.fuelAdd)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
@@ -173,7 +173,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 const SizedBox(height: 16),
                 DropdownButtonFormField<FuelKind>(
                   initialValue: vm.kind,
-                  decoration: const InputDecoration(labelText: S.fuelKindLabel),
+                  decoration: InputDecoration(labelText: S.fuelKindLabel),
                   items: [
                     for (final kind in FuelKind.values)
                       DropdownMenuItem(
@@ -187,21 +187,21 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 TextFormField(
                   controller: _liters,
                   keyboardType: decimal,
-                  decoration: const InputDecoration(labelText: S.fuelLiters),
+                  decoration: InputDecoration(labelText: S.fuelLiters),
                   validator: _positive,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _amount,
                   keyboardType: decimal,
-                  decoration: const InputDecoration(labelText: S.fuelAmount),
+                  decoration: InputDecoration(labelText: S.fuelAmount),
                   validator: _positive,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _usage,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: S.fuelUsage),
+                  decoration: InputDecoration(labelText: S.fuelUsage),
                   validator: (value) => (value == null || value.trim().isEmpty)
                       ? null
                       : int.tryParse(value.trim()) == null
@@ -211,7 +211,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _note,
-                  decoration: const InputDecoration(labelText: S.note),
+                  decoration: InputDecoration(labelText: S.note),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 16),
@@ -234,7 +234,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                             ? null
                             : () => vm.pickReceipt(fromCamera: true),
                         icon: const Icon(Icons.photo_camera_outlined),
-                        label: const Text(S.camera),
+                        label: Text(S.camera),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -244,7 +244,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                             ? null
                             : () => vm.pickReceipt(fromCamera: false),
                         icon: const Icon(Icons.photo_library_outlined),
-                        label: const Text(S.gallery),
+                        label: Text(S.gallery),
                       ),
                     ),
                   ],
@@ -256,7 +256,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: vm.busy ? null : _submit,
-                  child: const Text(S.fuelSubmit),
+                  child: Text(S.fuelSubmit),
                 ),
                 const SizedBox(height: 8),
                 Text(

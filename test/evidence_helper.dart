@@ -4,7 +4,7 @@ import 'package:toolsnap_mobile/config/strings.dart';
 
 /// Проходить діалог доказів: знімає всі потрібні фото, вводить пробіг і підтверджує.
 Future<void> passEvidence(WidgetTester tester, {String usage = '1000'}) async {
-  for (final label in const [
+  for (final label in [
     S.photoOfTool,
     S.sideFront,
     S.sideBack,

@@ -126,9 +126,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(S.menuVehicles),
+          title: Text(S.menuVehicles),
           actions: const [NotificationBell()],
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
               Tab(text: S.vehiclesMine),
               Tab(text: S.menuTransfers),
@@ -142,7 +142,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               ? () => _open(Routes.vehicleSearch)
               : null,
           icon: const Icon(Icons.search),
-          label: const Text(S.vehicleTake),
+          label: Text(S.vehicleTake),
         ),
         body: ReloadOnSync(
           onChanged: _viewModel.load,
@@ -167,7 +167,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               return TabBarView(
                 children: [
                   tab([
-                    if (vm.mine.isEmpty) const EmptyListMessage(S.noVehicles),
+                    if (vm.mine.isEmpty) EmptyListMessage(S.noVehicles),
                     for (final item in vm.mine)
                       _VehicleCard(
                         item: item,
@@ -184,7 +184,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (vm.incoming.isEmpty)
-                      const EmptyListMessage(S.noIncoming),
+                      EmptyListMessage(S.noIncoming),
                     for (final item in vm.incoming)
                       _TransferCard(
                         item: item,
@@ -194,13 +194,13 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                             onPressed: vm.busy
                                 ? null
                                 : () => _run(() => vm.reject(item)),
-                            child: const Text(S.reject),
+                            child: Text(S.reject),
                           ),
                           FilledButton.tonal(
                             onPressed: vm.busy || !canCreate
                                 ? null
                                 : () => _acceptVehicle(vm, item),
-                            child: const Text(S.accept),
+                            child: Text(S.accept),
                           ),
                         ],
                       ),
@@ -210,7 +210,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (vm.outgoing.isEmpty)
-                      const EmptyListMessage(S.noOutgoing),
+                      EmptyListMessage(S.noOutgoing),
                     for (final item in vm.outgoing)
                       _TransferCard(
                         item: item,
@@ -221,14 +221,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                               onPressed: vm.busy
                                   ? null
                                   : () => _run(() => vm.cancel(item)),
-                              child: const Text(S.cancelTransfer),
+                              child: Text(S.cancelTransfer),
                             ),
                         ],
                       ),
                   ]),
                   tab([
                     if (vm.fuelLogs.isEmpty)
-                      const EmptyListMessage(S.noFuelLogs),
+                      EmptyListMessage(S.noFuelLogs),
                     for (final item in vm.fuelLogs) _FuelLogTile(item: item),
                   ]),
                 ],
@@ -308,16 +308,16 @@ class _VehicleCard extends StatelessWidget {
                 TextButton.icon(
                   onPressed: enabled ? onFuel : null,
                   icon: const Icon(Icons.local_gas_station_outlined),
-                  label: const Text(S.fuelAdd),
+                  label: Text(S.fuelAdd),
                 ),
                 TextButton.icon(
                   onPressed: enabled && canTransfer ? onTransfer : null,
                   icon: const Icon(Icons.swap_horiz),
-                  label: const Text(S.transferTool),
+                  label: Text(S.transferTool),
                 ),
                 FilledButton.tonal(
                   onPressed: enabled ? onReturn : null,
-                  child: const Text(S.vehicleReturn),
+                  child: Text(S.vehicleReturn),
                 ),
               ],
             ),

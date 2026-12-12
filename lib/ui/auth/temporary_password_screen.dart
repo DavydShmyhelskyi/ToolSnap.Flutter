@@ -80,7 +80,7 @@ class _TemporaryPasswordScreenState extends State<TemporaryPasswordScreen> {
       error: _error,
       footer: TextButton(
         onPressed: context.read<AuthRepository>().logout,
-        child: const Text(S.signOut),
+        child: Text(S.signOut),
       ),
       fields: [
         Text(

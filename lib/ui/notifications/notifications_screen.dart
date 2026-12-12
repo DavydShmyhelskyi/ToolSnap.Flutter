@@ -47,7 +47,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.notifications)),
+      appBar: AppBar(title: Text(S.notifications)),
       body: RefreshIndicator(
         onRefresh: () async {
           await context.read<SyncService>().sync();
@@ -55,7 +55,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         },
         child: ListView(
           children: [
-            if (items.isEmpty) const EmptyListMessage(S.noNotifications),
+            if (items.isEmpty) EmptyListMessage(S.noNotifications),
             for (final notice in items)
               ListTile(
                 tileColor: _fresh.contains(notice.key)

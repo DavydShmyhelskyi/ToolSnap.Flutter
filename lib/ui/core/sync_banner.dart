@@ -46,7 +46,7 @@ class SyncBanner extends StatelessWidget {
 
     Widget payAction() => TextButton(
       onPressed: () => context.push(Routes.subscription),
-      child: const Text(S.demoPay),
+      child: Text(S.demoPay),
     );
 
     // Лише одна смужка — з найважливішим станом (порядок нижче — за важливістю), а не до
@@ -92,7 +92,7 @@ class SyncBanner extends StatelessWidget {
             colors.errorContainer,
             action: TextButton(
               onPressed: auth.lock,
-              child: const Text(S.bannerConfirmIdentity),
+              child: Text(S.bannerConfirmIdentity),
             ),
           ),
         if (store.failedCount > 0)

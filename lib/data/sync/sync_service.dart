@@ -186,7 +186,10 @@ class SyncService extends ChangeNotifier {
         case 'rejected':
           _store.database.updateAction(
             action.rejected(
-              error: result['error'] as String?,
+              error: S.serverError(
+                result['code'] as String?,
+                result['error'] as String?,
+              ),
               holderName: result['holderName'] as String?,
               holderSince: DateTime.tryParse(
                 result['holderSince'] as String? ?? '',

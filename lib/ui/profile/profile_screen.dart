@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/language_repository.dart';
 import '../../data/repositories/app_icon_repository.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/sync/local_store.dart';
@@ -62,16 +63,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text(S.logoutPendingTitle),
+          title: Text(S.logoutPendingTitle),
           content: Text(S.logoutPendingText(pending)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text(S.cancel),
+              child: Text(S.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text(S.signOut),
+              child: Text(S.signOut),
             ),
           ],
         ),
@@ -100,7 +101,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.profileTitle),
+        title: Text(S.profileTitle),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
@@ -121,29 +122,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: Text(user.loginName),
               ),
               ListTile(
-                title: const Text(S.role),
+                title: Text(S.role),
                 trailing: Text(S.roleTitle(user.role)),
               ),
               if (user.email != null)
                 ListTile(
-                  title: const Text(S.emailConfirmed),
+                  title: Text(S.emailConfirmed),
                   trailing: Text(user.emailConfirmed ? S.yes : S.no),
                 ),
               ListTile(
-                title: const Text(S.accountStatus),
+                title: Text(S.accountStatus),
                 trailing: Text(user.isActive ? S.active : S.inactive),
               ),
               if (user.role == 'owner' &&
                   context.watch<SubscriptionRepository>().canCreate)
                 ExpansionTile(
                   leading: const Icon(Icons.admin_panel_settings_outlined),
-                  title: const Text(S.adminPanel),
+                  title: Text(S.adminPanel),
                   subtitle: SelectableText(
                     context.watch<SubscriptionRepository>().adminPanelUrl ??
                         S.adminPanelNoUrl,
                   ),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  children: const [Text(S.adminPanelHow)],
+                  children: [Text(S.adminPanelHow)],
                 ),
               const Divider(),
               Padding(
@@ -153,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: SegmentedButton<ThemeMode>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: ThemeMode.light,
                       label: Text(S.themeLight),
@@ -173,10 +174,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       viewModel.setThemeMode(selection.first),
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text(S.languageTitle, style: textTheme.titleSmall),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SegmentedButton<String>(
+                  segments: [
+                    for (final code in LanguageRepository.codes)
+                      ButtonSegment(
+                        value: code,
+                        label: Text(LanguageRepository.names[code]!),
+                      ),
+                  ],
+                  selected: {context.watch<LanguageRepository>().code},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (selection) => context
+                      .read<LanguageRepository>()
+                      .choose(selection.first),
+                ),
+              ),
               if (context.read<AppIconRepository>().isSupported)
                 ListTile(
                   leading: const Icon(Icons.apps_outlined),
-                  title: const Text(S.appIconTitle),
+                  title: Text(S.appIconTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(Routes.appIcon),
                 ),
@@ -187,18 +209,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.pin_outlined),
-                title: const Text(S.pinChangeAction),
+                title: Text(S.pinChangeAction),
                 onTap: () => context.push(Routes.pinSetup),
               ),
               if (viewModel.biometricAvailable)
                 SwitchListTile(
                   secondary: const Icon(Icons.fingerprint),
-                  title: const Text(S.biometricLogin),
+                  title: Text(S.biometricLogin),
                   value: viewModel.biometricEnabled,
                   onChanged: viewModel.setBiometricEnabled,
                 ),
               ExpansionTile(
-                title: const Text(S.changePassword),
+                title: Text(S.changePassword),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
                   Form(
@@ -227,7 +249,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           onPressed: viewModel.changingPassword
                               ? null
                               : _changePassword,
-                          child: const Text(S.changePassword),
+                          child: Text(S.changePassword),
                         ),
                       ],
                     ),
@@ -240,7 +262,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _logout,
                   icon: const Icon(Icons.logout),
-                  label: const Text(S.signOut),
+                  label: Text(S.signOut),
                 ),
               ),
             ],

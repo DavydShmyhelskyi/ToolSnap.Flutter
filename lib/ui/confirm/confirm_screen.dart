@@ -80,7 +80,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.confirmTitle)),
+      appBar: AppBar(title: Text(S.confirmTitle)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
@@ -97,7 +97,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              if (vm.result.manual) const Text(S.manualHint),
+              if (vm.result.manual) Text(S.manualHint),
               if (catalog != null)
                 for (final item in vm.items)
                   _ItemCard(
@@ -113,7 +113,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                 TextButton.icon(
                   onPressed: vm.saving ? null : vm.addItem,
                   icon: const Icon(Icons.add),
-                  label: const Text(S.addAnotherTool),
+                  label: Text(S.addAnotherTool),
                 ),
               if (vm.error case final error?) ...[
                 const SizedBox(height: 8),
@@ -127,7 +127,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                         dimension: 24,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text(S.confirm),
+                    : Text(S.confirm),
               ),
             ],
           );
@@ -169,7 +169,7 @@ class _ItemCard extends StatelessWidget {
       isExpanded: true,
       decoration: InputDecoration(labelText: label),
       items: [
-        if (optional) const DropdownMenuItem(child: Text(S.any)),
+        if (optional) DropdownMenuItem(child: Text(S.any)),
         for (final option in options)
           DropdownMenuItem(value: option, child: Text(title(option))),
       ],
@@ -227,7 +227,7 @@ class _ItemCard extends StatelessWidget {
               label: S.toolType,
               value: item.type,
               options: catalog.toolTypes,
-              title: (t) => t.title,
+              title: (t) => S.dictName(t.id, t.title),
               onChanged: (value) => vm.setType(item, value),
               optional: false,
             ),
@@ -270,7 +270,7 @@ class _ItemCard extends StatelessWidget {
             if (!vm.isTake) ...[
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(S.damaged),
+                title: Text(S.damaged),
                 value: item.damaged,
                 onChanged: (value) => vm.setDamage(item, damaged: value),
               ),
@@ -278,7 +278,7 @@ class _ItemCard extends StatelessWidget {
                 TextFormField(
                   initialValue: item.damageNote,
                   maxLines: 2,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: S.damageNote,
                     helperText: S.damageHint,
                     helperMaxLines: 2,
@@ -303,7 +303,7 @@ class _ItemCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       TextButton(
                         onPressed: () => vm.pickDamagePhoto(item),
-                        child: const Text(S.damagePhotoRetake),
+                        child: Text(S.damagePhotoRetake),
                       ),
                       IconButton(
                         tooltip: S.damagePhotoRemove,
@@ -316,14 +316,14 @@ class _ItemCard extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: () => vm.pickDamagePhoto(item),
                     icon: const Icon(Icons.photo_camera_outlined),
-                    label: const Text(S.damagePhotoAdd),
+                    label: Text(S.damagePhotoAdd),
                   ),
               ],
             ],
             if (vm.isTake) ...[
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(S.setDeadline),
+                title: Text(S.setDeadline),
                 value: item.hasDeadline,
                 onChanged: (value) => vm.setDeadline(item, enabled: value),
               ),

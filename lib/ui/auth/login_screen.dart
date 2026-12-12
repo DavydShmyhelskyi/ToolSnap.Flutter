@@ -85,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 32),
                         TextFormField(
                           controller: _email,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: S.loginField,
                           ),
                           keyboardType: TextInputType.emailAddress,
@@ -140,14 +140,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Text(S.signIn),
+                              : Text(S.signIn),
                         ),
                         const SizedBox(height: 8),
                         TextButton(
                           onPressed: viewModel.busy
                               ? null
                               : () => context.push(Routes.register),
-                          child: const Text(S.registerCompany),
+                          child: Text(S.registerCompany),
                         ),
                       ],
                     ),

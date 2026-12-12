@@ -22,6 +22,7 @@ import 'data/repositories/admin_login_repository.dart';
 import 'data/repositories/app_icon_repository.dart';
 import 'data/services/app_icon_service.dart';
 import 'data/repositories/rental_repository.dart';
+import 'data/repositories/language_repository.dart';
 import 'data/repositories/subscription_repository.dart';
 import 'data/repositories/work_report_repository.dart';
 import 'data/repositories/work_time_repository.dart';
@@ -109,6 +110,10 @@ List<SingleChildWidget> buildProviders({
     subscription: subscription,
   );
   api.onSessionRevoked = sync.surrender;
+  final language = LanguageRepository(api: api, prefs: prefs);
+  auth.addListener(() {
+    if (auth.user != null && !store.demo) unawaited(language.sync());
+  });
   final catalog = CatalogRepository(store: store);
   final tools = ToolRepository(api: api, store: store);
   final transfers = TransferRepository(store: store, sync: sync);
@@ -229,6 +234,7 @@ List<SingleChildWidget> buildProviders({
   }, onError: (Object _) {});
 
   return [
+    ChangeNotifierProvider<LanguageRepository>.value(value: language),
     ChangeNotifierProvider.value(value: auth),
     ChangeNotifierProvider.value(value: store),
     ChangeNotifierProvider.value(value: subscription),
@@ -245,9 +251,15 @@ List<SingleChildWidget> buildProviders({
     Provider.value(value: vehicles),
     Provider.value(value: users),
     Provider.value(value: liabilities),
-    Provider(create: (_) => WorkTimeRepository(store: store, sync: sync)),
-    Provider(create: (_) => WorkReportRepository(store: store, sync: sync)),
-    Provider(create: (_) => RentalRepository(store: store, sync: sync)),
+    Provider(
+      create: (_) => WorkTimeRepository(store: store, sync: sync),
+    ),
+    Provider(
+      create: (_) => WorkReportRepository(store: store, sync: sync),
+    ),
+    Provider(
+      create: (_) => RentalRepository(store: store, sync: sync),
+    ),
     ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
     Provider.value(value: drafts),
@@ -279,6 +291,22 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
     // Без сесії маршрутизатор сам перенаправить на вхід.
     context.read<NotificationService>().onOpen = _router.go;
     WidgetsBinding.instance.addObserver(this);
+    _language = context.read<LanguageRepository>()..addListener(_rebuildAll);
+    if (context.read<AuthRepository>().user != null) {
+      unawaited(_language.sync());
+    }
+  }
+
+  late final LanguageRepository _language;
+
+  /// Рядки читаються під час побудови, тому після зміни мови перемальовуємо все дерево.
+  void _rebuildAll() {
+    void mark(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(mark);
+    }
+
+    (context as Element).visitChildren(mark);
   }
 
   DateTime? _pausedAt;
@@ -314,6 +342,7 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _language.removeListener(_rebuildAll);
     _router.dispose();
     super.dispose();
   }
@@ -326,8 +355,8 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: context.watch<SettingsRepository>().themeMode,
-      locale: const Locale('uk'),
-      supportedLocales: const [Locale('uk')],
+      locale: Locale(context.watch<LanguageRepository>().code),
+      supportedLocales: const [Locale('uk'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
     );
   }
