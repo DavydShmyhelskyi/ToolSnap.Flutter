@@ -3061,6 +3061,168 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Стандартний'**
   String get headerColorDefault;
+
+  /// No description provided for @reportDamage.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повідомити про пошкодження'**
+  String get reportDamage;
+
+  /// No description provided for @damagePhotoRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зробіть фото пошкодження.'**
+  String get damagePhotoRequired;
+
+  /// No description provided for @damageSent.
+  ///
+  /// In uk, this message translates to:
+  /// **'Репорт збережено.'**
+  String get damageSent;
+
+  /// No description provided for @damageKnown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Працівник знав про пошкодження'**
+  String get damageKnown;
+
+  /// No description provided for @damageType.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип'**
+  String get damageType;
+
+  /// No description provided for @damagePlace.
+  ///
+  /// In uk, this message translates to:
+  /// **'Місце'**
+  String get damagePlace;
+
+  /// No description provided for @severityTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Критичність'**
+  String get severityTitle;
+
+  /// No description provided for @damageSend.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надіслати репорт'**
+  String get damageSend;
+
+  /// No description provided for @damagedWarningTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Є пошкодження'**
+  String get damagedWarningTitle;
+
+  /// No description provided for @continueTaking.
+  ///
+  /// In uk, this message translates to:
+  /// **'Продовжити взяття'**
+  String get continueTaking;
+
+  /// No description provided for @lastHolders.
+  ///
+  /// In uk, this message translates to:
+  /// **'Останні, хто тримав'**
+  String get lastHolders;
+
+  /// No description provided for @severityMinor.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дрібне, працює'**
+  String get severityMinor;
+
+  /// No description provided for @severityPartial.
+  ///
+  /// In uk, this message translates to:
+  /// **'Працює частково'**
+  String get severityPartial;
+
+  /// No description provided for @severityBroken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не працює'**
+  String get severityBroken;
+
+  /// No description provided for @typeFailure.
+  ///
+  /// In uk, this message translates to:
+  /// **'Несправність'**
+  String get typeFailure;
+
+  /// No description provided for @typeAccident.
+  ///
+  /// In uk, this message translates to:
+  /// **'ДТП'**
+  String get typeAccident;
+
+  /// No description provided for @typeEngine.
+  ///
+  /// In uk, this message translates to:
+  /// **'Двигун'**
+  String get typeEngine;
+
+  /// No description provided for @typeTires.
+  ///
+  /// In uk, this message translates to:
+  /// **'Шини'**
+  String get typeTires;
+
+  /// No description provided for @typeOther.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інше'**
+  String get typeOther;
+
+  /// No description provided for @vehicleDebt.
+  ///
+  /// In uk, this message translates to:
+  /// **'Борг за техніку'**
+  String get vehicleDebt;
+
+  /// No description provided for @addInvoice.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати рахунок за ремонт'**
+  String get addInvoice;
+
+  /// No description provided for @invoiceAdded.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рахунок додано.'**
+  String get invoiceAdded;
+
+  /// No description provided for @myReports.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мої репорти'**
+  String get myReports;
+
+  /// No description provided for @noticeReportConfirmed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Репорт про пошкодження підтверджено'**
+  String get noticeReportConfirmed;
+
+  /// No description provided for @noticeReportRejected.
+  ///
+  /// In uk, this message translates to:
+  /// **'Репорт про пошкодження відхилено'**
+  String get noticeReportRejected;
+
+  /// No description provided for @paidMark.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сплачено'**
+  String get paidMark;
+
+  /// No description provided for @takeShot.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зробити знімок'**
+  String get takeShot;
 }
 
 class _AppLocalizationsDelegate

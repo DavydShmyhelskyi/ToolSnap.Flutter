@@ -1656,4 +1656,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get headerColorDefault => 'Default';
+
+  @override
+  String get reportDamage => 'Report damage';
+
+  @override
+  String get damagePhotoRequired => 'Take a photo of the damage.';
+
+  @override
+  String get damageSent => 'Report saved.';
+
+  @override
+  String get damageKnown => 'The worker knew about the damage';
+
+  @override
+  String get damageType => 'Type';
+
+  @override
+  String get damagePlace => 'Place';
+
+  @override
+  String get severityTitle => 'Severity';
+
+  @override
+  String get damageSend => 'Send report';
+
+  @override
+  String get damagedWarningTitle => 'There is damage';
+
+  @override
+  String get continueTaking => 'Continue taking';
+
+  @override
+  String get lastHolders => 'Last holders';
+
+  @override
+  String get severityMinor => 'Minor, works';
+
+  @override
+  String get severityPartial => 'Works partially';
+
+  @override
+  String get severityBroken => 'Does not work';
+
+  @override
+  String get typeFailure => 'Failure';
+
+  @override
+  String get typeAccident => 'Road accident';
+
+  @override
+  String get typeEngine => 'Engine';
+
+  @override
+  String get typeTires => 'Tyres';
+
+  @override
+  String get typeOther => 'Other';
+
+  @override
+  String get vehicleDebt => 'Debt for equipment';
+
+  @override
+  String get addInvoice => 'Add repair invoice';
+
+  @override
+  String get invoiceAdded => 'Invoice added.';
+
+  @override
+  String get myReports => 'My reports';
+
+  @override
+  String get noticeReportConfirmed => 'Damage report confirmed';
+
+  @override
+  String get noticeReportRejected => 'Damage report rejected';
+
+  @override
+  String get paidMark => 'Paid';
+
+  @override
+  String get takeShot => 'Take the shot';
 }

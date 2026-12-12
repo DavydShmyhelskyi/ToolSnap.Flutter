@@ -19,6 +19,10 @@ abstract final class Sections {
   static const workShifts = 'workShifts';
   static const workReports = 'workReports';
   static const rentals = 'rentals';
+  static const damageReports = 'damageReports';
+
+  /// Розділи, що щоразу приходять повністю.
+  static const replaced = [damageReports];
 
   static const all = [
     toolTypes,
@@ -40,5 +44,6 @@ abstract final class Sections {
     workShifts,
     workReports,
     rentals,
+    damageReports,
   ];
 }

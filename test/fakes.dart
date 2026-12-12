@@ -201,6 +201,19 @@ class FakePhotoPickerService extends PhotoPickerService {
     'hQGAhKmMIQAAAABJRU5ErkJggg==',
   );
 
+  /// Підписи контурів, з якими відкривали камеру.
+  final outlines = <String>[];
+
+  @override
+  Future<PickedPhoto?> withOutline(
+    BuildContext context,
+    String outline,
+    String label,
+  ) {
+    outlines.add(label);
+    return fromCamera();
+  }
+
   @override
   Future<PickedPhoto?> fromCamera() async =>
       PickedPhoto(name: 'camera.jpg', bytes: _pixel);

@@ -22,6 +22,7 @@ import 'data/repositories/admin_login_repository.dart';
 import 'data/repositories/app_icon_repository.dart';
 import 'data/services/app_icon_service.dart';
 import 'data/repositories/rental_repository.dart';
+import 'data/repositories/damage_repository.dart';
 import 'data/repositories/language_repository.dart';
 import 'data/repositories/subscription_repository.dart';
 import 'data/repositories/work_report_repository.dart';
@@ -114,6 +115,7 @@ List<SingleChildWidget> buildProviders({
   auth.addListener(() {
     if (auth.user != null && !store.demo) unawaited(language.sync());
   });
+  final damage = DamageRepository(api: api, store: store, sync: sync);
   final catalog = CatalogRepository(store: store);
   final tools = ToolRepository(api: api, store: store);
   final transfers = TransferRepository(store: store, sync: sync);
@@ -235,6 +237,7 @@ List<SingleChildWidget> buildProviders({
 
   return [
     ChangeNotifierProvider<LanguageRepository>.value(value: language),
+    Provider<DamageRepository>.value(value: damage),
     ChangeNotifierProvider.value(value: auth),
     ChangeNotifierProvider.value(value: store),
     ChangeNotifierProvider.value(value: subscription),

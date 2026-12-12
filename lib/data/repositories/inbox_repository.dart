@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../config/strings.dart';
+import '../sync/sections.dart';
+import '../models/damage_models.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
@@ -94,6 +96,20 @@ class InboxRepository extends ChangeNotifier {
     if (_userId != userId) return;
 
     _items = [
+      // Рішення по репорту: і підтвердження, і відхилення.
+      for (final record in _store.section(Sections.damageReports))
+        if (DamageReport.fromJson(record) case final report
+            when report.responsibleUserId == userId && report.decidedAt != null)
+          Notice(
+            key: 'report-${report.id}-${report.status == 'rejected'}',
+            kind: NoticeKind.debt,
+            title: report.status == 'rejected'
+                ? S.noticeReportRejected
+                : S.noticeReportConfirmed,
+            text: report.description,
+            at: report.decidedAt!,
+            route: Routes.liability,
+          ),
       if (liabilities case Ok(:final value))
         for (final liability in value) ...?_fromLiability(liability),
       if (transfers case Ok(:final value))

@@ -2,6 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../utils/result.dart';
+import '../../data/sync/local_store.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/damage_repository.dart';
+import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/liability_models.dart';
 import '../../data/repositories/liability_repository.dart';
@@ -74,6 +79,7 @@ class _LiabilityScreenState extends State<LiabilityScreen> {
                   ),
                 if (_viewModel.items.isEmpty)
                   EmptyListMessage(S.noLiabilities),
+                const _MyReports(),
                 for (final item in _viewModel.items)
                   _LiabilityCard(
                     key: ValueKey(item.liability.id),
@@ -246,6 +252,71 @@ class _LiabilityCardState extends State<_LiabilityCard> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Репорти, подані мною чи на мене: борг за техніку видно тут, рахунок за ремонт
+/// можна додати пізніше.
+class _MyReports extends StatelessWidget {
+  const _MyReports();
+
+  Future<void> _invoice(BuildContext context, DamageReport report) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = context.read<DamageRepository>();
+    final photo = await context.read<PhotoPickerService>().fromCamera();
+    if (photo == null) return;
+    final result = await repository.addInvoice(report.id, photo);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (result) {
+          Ok() => S.invoiceAdded,
+          Err(:final message) => message,
+        }),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    context.watch<LocalStore>();
+    final me = context.read<AuthRepository>().user?.id;
+    final mine = [
+      for (final r in context.read<DamageRepository>().all)
+        if (r.responsibleUserId == me || r.reportedByUserId == me) r,
+    ];
+    if (mine.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(S.myReports, style: Theme.of(context).textTheme.titleMedium),
+        for (final report in mine)
+          Card(
+            child: ListTile(
+              title: Text(report.description),
+              subtitle: Text(
+                [
+                  S.severityName(report.severity),
+                  formatDateTime(report.occurredAt),
+                  if (report.vehicleId != null &&
+                      report.responsibleUserId == me &&
+                      report.amount != null)
+                    '${S.vehicleDebt}: ${formatPrice(report.amount!)}'
+                        '${report.paidAt == null ? '' : ' (${S.paidMark})'}',
+                ].join('\n'),
+              ),
+              trailing: report.reportedByUserId == me && !report.hasInvoice
+                  ? IconButton(
+                      tooltip: S.addInvoice,
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      onPressed: () => _invoice(context, report),
+                    )
+                  : null,
+            ),
+          ),
+        const SizedBox(height: 16),
+      ],
     );
   }
 }

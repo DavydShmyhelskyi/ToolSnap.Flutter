@@ -17,7 +17,11 @@ class TransferItem {
     required this.transfer,
     required this.toolLabel,
     required this.otherUserName,
+    this.toolTypeId,
   });
+
+  /// Для контуру камери.
+  final String? toolTypeId;
 
   final ToolTransfer transfer;
 
@@ -103,6 +107,7 @@ class TransfersViewModel extends ChangeNotifier {
             TransferItem(
               transfer: transfer,
               toolLabel: label(transfer),
+              toolTypeId: tools[transfer.toolId]?.toolTypeId,
               otherUserName: names[otherUserId] ?? S.unknownUser,
             );
 

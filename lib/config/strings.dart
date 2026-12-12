@@ -78,6 +78,74 @@ abstract final class S {
 
   static String get headerColorDefault => _t('headerColorDefault', () => l.headerColorDefault);
 
+  static String get reportDamage => _t('reportDamage', () => l.reportDamage);
+
+  static String get damagePhotoRequired => _t('damagePhotoRequired', () => l.damagePhotoRequired);
+
+  static String get damageSent => _t('damageSent', () => l.damageSent);
+
+  static String get damageKnown => _t('damageKnown', () => l.damageKnown);
+
+  static String get damageType => _t('damageType', () => l.damageType);
+
+  static String get damagePlace => _t('damagePlace', () => l.damagePlace);
+
+  static String get severityTitle => _t('severityTitle', () => l.severityTitle);
+
+  static String get damageSend => _t('damageSend', () => l.damageSend);
+
+  static String get damagedWarningTitle => _t('damagedWarningTitle', () => l.damagedWarningTitle);
+
+  static String get continueTaking => _t('continueTaking', () => l.continueTaking);
+
+  static String get lastHolders => _t('lastHolders', () => l.lastHolders);
+
+  static String get severityMinor => _t('severityMinor', () => l.severityMinor);
+
+  static String get severityPartial => _t('severityPartial', () => l.severityPartial);
+
+  static String get severityBroken => _t('severityBroken', () => l.severityBroken);
+
+  static String get typeFailure => _t('typeFailure', () => l.typeFailure);
+
+  static String get typeAccident => _t('typeAccident', () => l.typeAccident);
+
+  static String get typeEngine => _t('typeEngine', () => l.typeEngine);
+
+  static String get typeTires => _t('typeTires', () => l.typeTires);
+
+  static String get typeOther => _t('typeOther', () => l.typeOther);
+
+  static String get vehicleDebt => _t('vehicleDebt', () => l.vehicleDebt);
+
+  static String get addInvoice => _t('addInvoice', () => l.addInvoice);
+
+  static String get invoiceAdded => _t('invoiceAdded', () => l.invoiceAdded);
+
+  static String get myReports => _t('myReports', () => l.myReports);
+
+  static String get noticeReportConfirmed => _t('noticeReportConfirmed', () => l.noticeReportConfirmed);
+
+  static String get noticeReportRejected => _t('noticeReportRejected', () => l.noticeReportRejected);
+
+  static String get paidMark => _t('paidMark', () => l.paidMark);
+
+  static String severityName(String severity) => switch (severity) {
+    'minor' => severityMinor,
+    'broken' => severityBroken,
+    _ => severityPartial,
+  };
+
+  static String damageTypeName(String type) => switch (type) {
+    'failure' => typeFailure,
+    'accident' => typeAccident,
+    'engine' => typeEngine,
+    'tires' => typeTires,
+    _ => typeOther,
+  };
+
+  static String get takeShot => _t('takeShot', () => l.takeShot);
+
   static String dictName(String id, String title) => _overrides['dict.$id'] ?? title;
 
   static String _t(

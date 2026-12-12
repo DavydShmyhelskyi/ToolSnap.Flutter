@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../damage/report_screen.dart';
 import '../core/search_picker.dart';
 import '../core/widgets.dart' show decodeWidth;
 import '../../data/models/detection_models.dart';
@@ -48,6 +49,15 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
   Future<void> _confirm() async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    // Пошкоджений інструмент: працівник бачить попередження й підтверджує, що знає.
+    if (_viewModel.isTake) {
+      for (final item in _viewModel.items) {
+        if (item.tool case final tool?) {
+          if (!await confirmDamaged(context, toolId: tool.id)) return;
+          if (!mounted) return;
+        }
+      }
+    }
     if (!await _viewModel.confirm()) return;
     messenger.showSnackBar(
       SnackBar(content: Text(_viewModel.isTake ? S.takeDone : S.returnDone)),
@@ -108,6 +118,20 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                     catalog: catalog,
                     viewModel: vm,
                     onPickDeadline: () => _pickDeadline(item),
+                  ),
+              for (final item in vm.items)
+                if (item.tool case final tool?)
+                  TextButton.icon(
+                    onPressed: () => openDamageReport(
+                      context,
+                      DamageTarget(
+                        title: S.serial(tool.serialNumber),
+                        stage: vm.isTake ? 'take' : 'return',
+                        toolId: tool.id,
+                      ),
+                    ),
+                    icon: const Icon(Icons.report_problem_outlined),
+                    label: Text(S.reportDamage),
                   ),
               if (vm.result.manual && catalog != null)
                 TextButton.icon(

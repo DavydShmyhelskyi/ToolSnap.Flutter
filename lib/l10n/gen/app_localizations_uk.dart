@@ -1654,4 +1654,85 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get headerColorDefault => 'Стандартний';
+
+  @override
+  String get reportDamage => 'Повідомити про пошкодження';
+
+  @override
+  String get damagePhotoRequired => 'Зробіть фото пошкодження.';
+
+  @override
+  String get damageSent => 'Репорт збережено.';
+
+  @override
+  String get damageKnown => 'Працівник знав про пошкодження';
+
+  @override
+  String get damageType => 'Тип';
+
+  @override
+  String get damagePlace => 'Місце';
+
+  @override
+  String get severityTitle => 'Критичність';
+
+  @override
+  String get damageSend => 'Надіслати репорт';
+
+  @override
+  String get damagedWarningTitle => 'Є пошкодження';
+
+  @override
+  String get continueTaking => 'Продовжити взяття';
+
+  @override
+  String get lastHolders => 'Останні, хто тримав';
+
+  @override
+  String get severityMinor => 'Дрібне, працює';
+
+  @override
+  String get severityPartial => 'Працює частково';
+
+  @override
+  String get severityBroken => 'Не працює';
+
+  @override
+  String get typeFailure => 'Несправність';
+
+  @override
+  String get typeAccident => 'ДТП';
+
+  @override
+  String get typeEngine => 'Двигун';
+
+  @override
+  String get typeTires => 'Шини';
+
+  @override
+  String get typeOther => 'Інше';
+
+  @override
+  String get vehicleDebt => 'Борг за техніку';
+
+  @override
+  String get addInvoice => 'Додати рахунок за ремонт';
+
+  @override
+  String get invoiceAdded => 'Рахунок додано.';
+
+  @override
+  String get myReports => 'Мої репорти';
+
+  @override
+  String get noticeReportConfirmed => 'Репорт про пошкодження підтверджено';
+
+  @override
+  String get noticeReportRejected => 'Репорт про пошкодження відхилено';
+
+  @override
+  String get paidMark => 'Сплачено';
+
+  @override
+  String get takeShot => 'Зробити знімок';
 }

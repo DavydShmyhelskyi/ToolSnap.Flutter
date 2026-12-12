@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/damage_repository.dart';
+import '../damage/report_screen.dart';
 import '../core/evidence.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/models/detection_models.dart';
@@ -56,10 +58,27 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     VehiclesViewModel vm,
     VehicleTransferItem item,
   ) async {
+    final vehicleId = item.transfer.vehicleId;
+    if (vehicleId != null &&
+        !await confirmDamaged(context, vehicleId: vehicleId)) {
+      return;
+    }
+    if (!mounted) return;
+    final setup = vehicleId == null
+        ? null
+        : context.read<DamageRepository>().vehiclePhotos(vehicleId);
     final evidence = await showEvidenceDialog(
       context,
-      slots: vehicleSlots(counter: item.counter),
+      slots: vehicleSlots(counter: item.counter, sides: setup?.sides),
+      outlines: setup?.outlines ?? const {},
       askUsage: item.counter,
+      report: vehicleId == null
+          ? null
+          : DamageTarget(
+              title: item.vehicleLabel,
+              stage: 'accept',
+              vehicleId: vehicleId,
+            ),
     );
     if (evidence != null) await _run(() => vm.accept(item, evidence));
   }
@@ -91,10 +110,19 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           ),
         );
         if (location != null && mounted) {
+          final setup = context.read<DamageRepository>().vehiclePhotos(
+            item.vehicle.id,
+          );
           final evidence = await showEvidenceDialog(
             context,
-            slots: vehicleSlots(counter: item.counter),
+            slots: vehicleSlots(counter: item.counter, sides: setup.sides),
+            outlines: setup.outlines,
             askUsage: item.counter,
+            report: DamageTarget(
+              title: item.title,
+              stage: 'return',
+              vehicleId: item.vehicle.id,
+            ),
           );
           if (evidence != null) {
             await _run(
@@ -309,6 +337,18 @@ class _VehicleCard extends StatelessWidget {
                   onPressed: enabled ? onFuel : null,
                   icon: const Icon(Icons.local_gas_station_outlined),
                   label: Text(S.fuelAdd),
+                ),
+                TextButton.icon(
+                  onPressed: () => openDamageReport(
+                    context,
+                    DamageTarget(
+                      title: item.title,
+                      stage: 'card',
+                      vehicleId: item.vehicle.id,
+                    ),
+                  ),
+                  icon: const Icon(Icons.report_problem_outlined),
+                  label: Text(S.reportDamage),
                 ),
                 TextButton.icon(
                   onPressed: enabled && canTransfer ? onTransfer : null,

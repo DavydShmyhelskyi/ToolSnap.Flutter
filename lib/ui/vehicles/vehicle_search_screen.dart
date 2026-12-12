@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/damage_repository.dart';
+import '../damage/report_screen.dart';
 import '../../data/models/evidence.dart';
 import '../core/evidence.dart';
 import '../../data/models/detection_models.dart';
@@ -301,11 +303,22 @@ class _TakeSheetState extends State<_TakeSheet> {
   Future<void> _confirm() async {
     final location = _location;
     if (location == null) return;
+    if (!await confirmDamaged(context, vehicleId: widget.item.card.id)) return;
+    if (!mounted) return;
     final counter = widget.item.counter;
+    final setup = context.read<DamageRepository>().vehiclePhotos(
+      widget.item.card.id,
+    );
     final evidence = await showEvidenceDialog(
       context,
-      slots: vehicleSlots(counter: counter),
+      slots: vehicleSlots(counter: counter, sides: setup.sides),
+      outlines: setup.outlines,
       askUsage: counter,
+      report: DamageTarget(
+        title: widget.item.title,
+        stage: 'take',
+        vehicleId: widget.item.card.id,
+      ),
     );
     if (evidence == null || !mounted) return;
     setState(() {

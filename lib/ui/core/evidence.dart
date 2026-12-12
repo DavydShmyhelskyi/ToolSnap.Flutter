@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../damage/report_screen.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/evidence.dart';
 import '../../data/services/device_services.dart';
@@ -16,9 +17,10 @@ class PhotoGate {
 
   /// Знімок камерою. `photo == null` і `message` — треба перезняти.
   Future<({PickedPhoto? photo, String? message})> shoot(
-    PhotoPickerService picker,
-  ) async {
-    final photo = await picker.fromCamera();
+    PhotoPickerService picker, {
+    Future<PickedPhoto?> Function()? camera,
+  }) async {
+    final photo = await (camera ?? picker.fromCamera)();
     if (photo == null) return (photo: null, message: null);
     final problem = await picker.problem(photo);
     if (problem == null) {
@@ -50,12 +52,16 @@ typedef PhotoSlot = ({String kind, String label});
 final toolSlots = <PhotoSlot>[(kind: 'photo', label: S.photoOfTool)];
 
 /// Чотири сторони; з лічильником — ще панель.
-List<PhotoSlot> vehicleSlots({required bool counter}) => [
-  (kind: 'front', label: S.sideFront),
-  (kind: 'back', label: S.sideBack),
-  (kind: 'left', label: S.sideLeft),
-  (kind: 'right', label: S.sideRight),
-  if (counter) (kind: 'dashboard', label: S.sideDashboard),
+List<PhotoSlot> vehicleSlots({required bool counter, List<String>? sides}) => [
+  for (final (kind, label) in [
+    ('front', S.sideFront),
+    ('back', S.sideBack),
+    ('left', S.sideLeft),
+    ('right', S.sideRight),
+    ('dashboard', S.sideDashboard),
+  ])
+    if (sides?.contains(kind) ?? (kind != 'dashboard' || counter))
+      (kind: kind, label: label),
 ];
 
 /// `null` — користувач передумав.
@@ -63,13 +69,31 @@ Future<Evidence?> showEvidenceDialog(
   BuildContext context, {
   required List<PhotoSlot> slots,
   bool askUsage = false,
+  DamageTarget? report,
+  Map<String, String> outlines = const {},
 }) => showDialog<Evidence>(
   context: context,
-  builder: (context) => _EvidenceDialog(slots: slots, askUsage: askUsage),
+  builder: (context) => _EvidenceDialog(
+    slots: slots,
+    askUsage: askUsage,
+    report: report,
+    outlines: outlines,
+  ),
 );
 
 class _EvidenceDialog extends StatefulWidget {
-  const _EvidenceDialog({required this.slots, required this.askUsage});
+  const _EvidenceDialog({
+    required this.slots,
+    required this.askUsage,
+    this.report,
+    this.outlines = const {},
+  });
+
+  /// Звідси ж подають репорт про пошкодження.
+  final DamageTarget? report;
+
+  /// Контур для камери за назвою знімка; лише підказка.
+  final Map<String, String> outlines;
 
   final List<PhotoSlot> slots;
   final bool askUsage;
@@ -91,10 +115,17 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
     super.dispose();
   }
 
-  Future<void> _shoot(String kind) async {
+  Future<void> _shoot(PhotoSlot slot) async {
     final picker = context.read<PhotoPickerService>();
+    final kind = slot.kind;
     try {
-      final result = await (_gates[kind] ??= PhotoGate()).shoot(picker);
+      final outline = widget.outlines[kind];
+      final result = await (_gates[kind] ??= PhotoGate()).shoot(
+        picker,
+        camera: outline == null
+            ? null
+            : () => picker.withOutline(context, outline, slot.label),
+      );
       if (!mounted) return;
       setState(() {
         _message = result.message;
@@ -142,7 +173,7 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: OutlinedButton.icon(
-                onPressed: _busy ? null : () => _shoot(slot.kind),
+                onPressed: _busy ? null : () => _shoot(slot),
                 icon: Icon(
                   _photos.containsKey(slot.kind)
                       ? Icons.check_circle
@@ -150,6 +181,12 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
                 ),
                 label: Text(slot.label),
               ),
+            ),
+          if (widget.report case final target?)
+            TextButton.icon(
+              onPressed: _busy ? null : () => openDamageReport(context, target),
+              icon: const Icon(Icons.report_problem_outlined),
+              label: Text(S.reportDamage),
             ),
           if (widget.askUsage)
             TextField(

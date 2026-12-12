@@ -27,6 +27,8 @@ abstract final class ActionType {
   static const reportComment = 'report.comment';
   static const rentalHandover = 'rental.handover';
   static const rentalReturn = 'rental.return';
+  static const damageReport = 'damage.report';
+  static const damageAcknowledge = 'damage.acknowledge';
 }
 
 /// Файл, що їде разом із дією: знімок, фото пошкодження або чек.

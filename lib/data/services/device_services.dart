@@ -1,8 +1,10 @@
 import 'package:file_selector/file_selector.dart' show XTypeGroup, openFile;
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../ui/core/outline_camera.dart';
 import '../models/detection_models.dart';
 import 'photo_quality.dart';
 
@@ -113,6 +115,20 @@ class PhotoPickerService {
       imageQuality: _quality,
     );
     return file == null ? null : _read(file);
+  }
+
+  /// Камера з контуром-підказкою. Якщо власна камера недоступна — системна.
+  Future<PickedPhoto?> withOutline(
+    BuildContext context,
+    String outline,
+    String label,
+  ) async {
+    final photo = await Navigator.of(context).push<PickedPhoto>(
+      MaterialPageRoute(
+        builder: (_) => OutlineCameraScreen(outline: outline, label: label),
+      ),
+    );
+    return photo ?? await fromCamera();
   }
 
   /// Чим знімок не годиться як доказ; `null` — годиться.
