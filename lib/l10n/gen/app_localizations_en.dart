@@ -1791,6 +1791,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_action_type_required => 'ActionTypeId is required.';
 
   @override
+  String get err_active_assignment_not_found =>
+      'There is no active check-out of this tool for this user.';
+
+  @override
   String get err_admin_login_denied => 'The sign-in was rejected in the app.';
 
   @override
@@ -1868,6 +1872,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_claim_file_type => 'Only photos and PDF files are accepted.';
+
+  @override
+  String get err_claim_file_types =>
+      'Only photos (JPEG, PNG, WebP, HEIC) and PDF files are accepted.';
 
   @override
   String get err_color_invalid => 'A colour is written as #RRGGBB.';
@@ -1988,6 +1996,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The file is empty or larger than 10 MB.';
 
   @override
+  String get err_file_images_only => 'Only image files are allowed.';
+
+  @override
+  String get err_file_images_only_accepted => 'Only image files are accepted.';
+
+  @override
   String get err_file_name_required => 'OriginalName is required.';
 
   @override
@@ -1997,6 +2011,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_file_not_image =>
       'Only JPEG, PNG or WebP photos are accepted.';
+
+  @override
+  String get err_file_over_10mb => 'The file is larger than 10 MB.';
+
+  @override
+  String get err_file_required => 'A file is required.';
 
   @override
   String get err_file_stream_required => 'FileStream is required.';
@@ -2040,11 +2060,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_import_brand_required_vehicle => 'A model also needs a make.';
 
   @override
+  String get err_import_control_chars =>
+      'The value contains control characters.';
+
+  @override
   String get err_import_cost_negative => 'The cost cannot be negative.';
 
   @override
   String get err_import_formula =>
       'A value cannot start with =, +, - or @: that is how Excel formulas are written.';
+
+  @override
+  String get err_import_hash_required => 'The file hash (SHA-256) is required.';
 
   @override
   String get err_import_latitude_range =>
@@ -2070,6 +2097,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_import_no_coordinates_required =>
       'Enter latitude and longitude, or an address they can be found by.';
+
+  @override
+  String get err_import_no_rows => 'The file has no data rows.';
 
   @override
   String err_import_not_number(String column, String value) {
@@ -2120,6 +2150,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get err_import_type_unknown => 'There is no such import type.';
+
+  @override
   String err_import_unit_invalid(String value) {
     return 'Usage unit: \"$value\" is not valid.';
   }
@@ -2156,6 +2189,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_invalid_user_password => 'Wrong password.';
+
+  @override
+  String get err_items_required => 'The list of items must not be empty.';
 
   @override
   String get err_language_unknown => 'There is no such language.';
@@ -2537,6 +2573,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_session_ended => 'The session has ended.';
 
   @override
+  String get err_session_required => 'The photo session is required.';
+
+  @override
   String get err_shift_already_open => 'A shift is already open.';
 
   @override
@@ -2560,6 +2599,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_shifts_overlap => 'Shifts must not overlap.';
+
+  @override
+  String get err_sign_in_required => 'You need to sign in.';
 
   @override
   String get err_status_unknown => 'There is no such status.';
@@ -2629,6 +2671,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_too_many_attempts =>
       'Too many attempts. Try again a bit later.';
+
+  @override
+  String get err_too_many_ids => 'No more than 200 ids per request.';
 
   @override
   String get err_tool_already_exists => 'Tool: this record already exists.';

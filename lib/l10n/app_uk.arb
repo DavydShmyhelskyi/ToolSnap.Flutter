@@ -929,6 +929,7 @@
   "err_action_type_not_found": "Тип дії не знайдено.",
   "err_action_type_not_found_for_photo_session": "Тип дії не знайдено.",
   "err_action_type_required": "ActionTypeId є обов'язковим.",
+  "err_active_assignment_not_found": "Активної видачі цього інструмента за цим користувачем немає.",
   "err_admin_login_denied": "Вхід відхилено в застосунку.",
   "err_admin_login_expired": "Код прострочено. Запросіть новий.",
   "err_admin_login_forbidden": "Підтверджувати вхід може лише замовник чи адміністратор.",
@@ -952,6 +953,7 @@
   "err_cancel_reason_required": "Вкажіть причину скасування.",
   "err_claim_description_required": "Додайте опис квитанції.",
   "err_claim_file_type": "Підходять лише фото та PDF.",
+  "err_claim_file_types": "Приймаються лише фото (JPEG, PNG, WebP, HEIC) та PDF.",
   "err_color_invalid": "Колір задається як #RRGGBB.",
   "err_comment_empty": "Коментар порожній.",
   "err_comment_too_long": "Коментар задовгий.",
@@ -993,9 +995,13 @@
   "err_email_taken": "Такий email уже зайнятий.",
   "err_file_empty": "Файл порожній.",
   "err_file_empty_or_too_large": "Файл порожній або більший за 10 МБ.",
+  "err_file_images_only": "Приймаються лише зображення.",
+  "err_file_images_only_accepted": "Приймаються лише зображення.",
   "err_file_name_required": "OriginalName є обов'язковим.",
   "err_file_name_too_long": "OriginalName не може бути довшим за 255 символів.",
   "err_file_not_image": "Приймаються лише фото JPEG, PNG або WebP.",
+  "err_file_over_10mb": "Файл більший за 10 МБ.",
+  "err_file_required": "Додайте файл.",
   "err_file_stream_required": "FileStream є обов'язковим.",
   "err_file_stream_unreadable": "FileStream має бути доступним для читання.",
   "err_file_too_large": "Файл більший за {max} МБ.",
@@ -1015,8 +1021,10 @@
   "err_grant_duration_range": "Строк — від години до 90 днів.",
   "err_import_brand_required_tool": "Для моделі потрібно вказати й бренд.",
   "err_import_brand_required_vehicle": "Для моделі потрібно вказати й марку.",
+  "err_import_control_chars": "Значення містить керівні символи.",
   "err_import_cost_negative": "«Вартість» не може бути від'ємною.",
   "err_import_formula": "Значення не може починатися з «=», «+», «-» чи «@»: так записують формули Excel.",
+  "err_import_hash_required": "Потрібен хеш файлу (SHA-256).",
   "err_import_latitude_range": "«Широта» має бути від -90 до 90.",
   "err_import_location_type_missing": "Типу локації «{value}» немає в довіднику.",
   "@err_import_location_type_missing": {
@@ -1030,6 +1038,7 @@
   "err_import_mode_invalid": "Режим має бути «skip» або «update».",
   "err_import_no_coordinates": "Координати не визначено: вкажіть широту й довготу або уточніть адресу.",
   "err_import_no_coordinates_required": "Вкажіть широту й довготу або адресу, за якою їх можна визначити.",
+  "err_import_no_rows": "У файлі немає рядків з даними.",
   "err_import_not_number": "«{column}»: «{value}» не є числом.",
   "@err_import_not_number": {
     "placeholders": {
@@ -1086,6 +1095,7 @@
       }
     }
   },
+  "err_import_type_unknown": "Такого типу імпорту немає.",
   "err_import_unit_invalid": "«Облік напрацювання»: «{value}» не підходить.",
   "@err_import_unit_invalid": {
     "placeholders": {
@@ -1117,6 +1127,7 @@
   "err_invalid_password": "Неправильний пароль.",
   "err_invalid_refresh_token": "Сесію завершено. Увійдіть знову.",
   "err_invalid_user_password": "Неправильний пароль.",
+  "err_items_required": "Список не може бути порожнім.",
   "err_language_unknown": "Такої мови немає.",
   "err_location_already_exists": "Такий запис уже є.",
   "err_location_not_found": "Локацію не знайдено.",
@@ -1278,6 +1289,7 @@
   "err_serial_too_long": "SerialNumber не може бути довшим за 100 символів.",
   "err_session_disabled": "Цей пристрій вимкнено.",
   "err_session_ended": "Сесію завершено.",
+  "err_session_required": "Потрібна фотосесія.",
   "err_shift_already_open": "Зміна вже відкрита.",
   "err_shift_end_before_start": "Кінець зміни має бути пізнішим за початок.",
   "err_shift_end_earlier": "Кінець зміни раніший за її початок.",
@@ -1286,6 +1298,7 @@
   "err_shift_not_open": "Відкритої зміни немає.",
   "err_shift_reopen_forbidden": "Закриту зміну не можна знову відкрити.",
   "err_shifts_overlap": "Зміни не можуть перетинатися.",
+  "err_sign_in_required": "Потрібно увійти.",
   "err_status_unknown": "Такого статусу немає.",
   "err_subscription_expired": "Підписка закінчилась: нові видачі, передачі й зміни недоступні. Оплатіть, щоб продовжити.",
   "err_subscription_payment_required": "Дані компанії доступні після оплати підписки. Поки що працює лише демо.",
@@ -1311,6 +1324,7 @@
   "err_theme_unknown": "Такої теми немає.",
   "err_time_in_future": "Час у майбутньому вказати не можна.",
   "err_too_many_attempts": "Забагато спроб. Спробуйте трохи пізніше.",
+  "err_too_many_ids": "Не більше 200 записів за один запит.",
   "err_tool_already_exists": "Такий запис уже є.",
   "err_tool_already_rented": "Інструмент уже в іншій оренді.",
   "err_tool_already_taken": "Інструмент уже взято.",

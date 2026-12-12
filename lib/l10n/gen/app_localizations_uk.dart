@@ -1790,6 +1790,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get err_action_type_required => 'ActionTypeId є обов\'язковим.';
 
   @override
+  String get err_active_assignment_not_found =>
+      'Активної видачі цього інструмента за цим користувачем немає.';
+
+  @override
   String get err_admin_login_denied => 'Вхід відхилено в застосунку.';
 
   @override
@@ -1864,6 +1868,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_claim_file_type => 'Підходять лише фото та PDF.';
+
+  @override
+  String get err_claim_file_types =>
+      'Приймаються лише фото (JPEG, PNG, WebP, HEIC) та PDF.';
 
   @override
   String get err_color_invalid => 'Колір задається як #RRGGBB.';
@@ -1983,6 +1991,12 @@ class AppLocalizationsUk extends AppLocalizations {
       'Файл порожній або більший за 10 МБ.';
 
   @override
+  String get err_file_images_only => 'Приймаються лише зображення.';
+
+  @override
+  String get err_file_images_only_accepted => 'Приймаються лише зображення.';
+
+  @override
   String get err_file_name_required => 'OriginalName є обов\'язковим.';
 
   @override
@@ -1991,6 +2005,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_file_not_image => 'Приймаються лише фото JPEG, PNG або WebP.';
+
+  @override
+  String get err_file_over_10mb => 'Файл більший за 10 МБ.';
+
+  @override
+  String get err_file_required => 'Додайте файл.';
 
   @override
   String get err_file_stream_required => 'FileStream є обов\'язковим.';
@@ -2034,11 +2054,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'Для моделі потрібно вказати й марку.';
 
   @override
+  String get err_import_control_chars => 'Значення містить керівні символи.';
+
+  @override
   String get err_import_cost_negative => '«Вартість» не може бути від\'ємною.';
 
   @override
   String get err_import_formula =>
       'Значення не може починатися з «=», «+», «-» чи «@»: так записують формули Excel.';
+
+  @override
+  String get err_import_hash_required => 'Потрібен хеш файлу (SHA-256).';
 
   @override
   String get err_import_latitude_range => '«Широта» має бути від -90 до 90.';
@@ -2062,6 +2088,9 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get err_import_no_coordinates_required =>
       'Вкажіть широту й довготу або адресу, за якою їх можна визначити.';
+
+  @override
+  String get err_import_no_rows => 'У файлі немає рядків з даними.';
 
   @override
   String err_import_not_number(String column, String value) {
@@ -2111,6 +2140,9 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get err_import_type_unknown => 'Такого типу імпорту немає.';
+
+  @override
   String err_import_unit_invalid(String value) {
     return '«Облік напрацювання»: «$value» не підходить.';
   }
@@ -2146,6 +2178,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_invalid_user_password => 'Неправильний пароль.';
+
+  @override
+  String get err_items_required => 'Список не може бути порожнім.';
 
   @override
   String get err_language_unknown => 'Такої мови немає.';
@@ -2516,6 +2551,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get err_session_ended => 'Сесію завершено.';
 
   @override
+  String get err_session_required => 'Потрібна фотосесія.';
+
+  @override
   String get err_shift_already_open => 'Зміна вже відкрита.';
 
   @override
@@ -2541,6 +2579,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_shifts_overlap => 'Зміни не можуть перетинатися.';
+
+  @override
+  String get err_sign_in_required => 'Потрібно увійти.';
 
   @override
   String get err_status_unknown => 'Такого статусу немає.';
@@ -2608,6 +2649,9 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get err_too_many_attempts =>
       'Забагато спроб. Спробуйте трохи пізніше.';
+
+  @override
+  String get err_too_many_ids => 'Не більше 200 записів за один запит.';
 
   @override
   String get err_tool_already_exists => 'Такий запис уже є.';

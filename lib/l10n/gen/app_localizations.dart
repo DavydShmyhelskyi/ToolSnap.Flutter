@@ -3320,6 +3320,12 @@ abstract class AppLocalizations {
   /// **'ActionTypeId є обов\'язковим.'**
   String get err_action_type_required;
 
+  /// No description provided for @err_active_assignment_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Активної видачі цього інструмента за цим користувачем немає.'**
+  String get err_active_assignment_not_found;
+
   /// No description provided for @err_admin_login_denied.
   ///
   /// In uk, this message translates to:
@@ -3457,6 +3463,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Підходять лише фото та PDF.'**
   String get err_claim_file_type;
+
+  /// No description provided for @err_claim_file_types.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приймаються лише фото (JPEG, PNG, WebP, HEIC) та PDF.'**
+  String get err_claim_file_types;
 
   /// No description provided for @err_color_invalid.
   ///
@@ -3662,6 +3674,18 @@ abstract class AppLocalizations {
   /// **'Файл порожній або більший за 10 МБ.'**
   String get err_file_empty_or_too_large;
 
+  /// No description provided for @err_file_images_only.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приймаються лише зображення.'**
+  String get err_file_images_only;
+
+  /// No description provided for @err_file_images_only_accepted.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приймаються лише зображення.'**
+  String get err_file_images_only_accepted;
+
   /// No description provided for @err_file_name_required.
   ///
   /// In uk, this message translates to:
@@ -3679,6 +3703,18 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Приймаються лише фото JPEG, PNG або WebP.'**
   String get err_file_not_image;
+
+  /// No description provided for @err_file_over_10mb.
+  ///
+  /// In uk, this message translates to:
+  /// **'Файл більший за 10 МБ.'**
+  String get err_file_over_10mb;
+
+  /// No description provided for @err_file_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додайте файл.'**
+  String get err_file_required;
 
   /// No description provided for @err_file_stream_required.
   ///
@@ -3752,6 +3788,12 @@ abstract class AppLocalizations {
   /// **'Для моделі потрібно вказати й марку.'**
   String get err_import_brand_required_vehicle;
 
+  /// No description provided for @err_import_control_chars.
+  ///
+  /// In uk, this message translates to:
+  /// **'Значення містить керівні символи.'**
+  String get err_import_control_chars;
+
   /// No description provided for @err_import_cost_negative.
   ///
   /// In uk, this message translates to:
@@ -3763,6 +3805,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Значення не може починатися з «=», «+», «-» чи «@»: так записують формули Excel.'**
   String get err_import_formula;
+
+  /// No description provided for @err_import_hash_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Потрібен хеш файлу (SHA-256).'**
+  String get err_import_hash_required;
 
   /// No description provided for @err_import_latitude_range.
   ///
@@ -3799,6 +3847,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Вкажіть широту й довготу або адресу, за якою їх можна визначити.'**
   String get err_import_no_coordinates_required;
+
+  /// No description provided for @err_import_no_rows.
+  ///
+  /// In uk, this message translates to:
+  /// **'У файлі немає рядків з даними.'**
+  String get err_import_no_rows;
 
   /// No description provided for @err_import_not_number.
   ///
@@ -3872,6 +3926,12 @@ abstract class AppLocalizations {
   /// **'У файлі більше {max} рядків. Розділіть його на кілька.'**
   String err_import_too_many_rows(String max);
 
+  /// No description provided for @err_import_type_unknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такого типу імпорту немає.'**
+  String get err_import_type_unknown;
+
   /// No description provided for @err_import_unit_invalid.
   ///
   /// In uk, this message translates to:
@@ -3931,6 +3991,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Неправильний пароль.'**
   String get err_invalid_user_password;
+
+  /// No description provided for @err_items_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Список не може бути порожнім.'**
+  String get err_items_required;
 
   /// No description provided for @err_language_unknown.
   ///
@@ -4586,6 +4652,12 @@ abstract class AppLocalizations {
   /// **'Сесію завершено.'**
   String get err_session_ended;
 
+  /// No description provided for @err_session_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Потрібна фотосесія.'**
+  String get err_session_required;
+
   /// No description provided for @err_shift_already_open.
   ///
   /// In uk, this message translates to:
@@ -4633,6 +4705,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Зміни не можуть перетинатися.'**
   String get err_shifts_overlap;
+
+  /// No description provided for @err_sign_in_required.
+  ///
+  /// In uk, this message translates to:
+  /// **'Потрібно увійти.'**
+  String get err_sign_in_required;
 
   /// No description provided for @err_status_unknown.
   ///
@@ -4741,6 +4819,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Забагато спроб. Спробуйте трохи пізніше.'**
   String get err_too_many_attempts;
+
+  /// No description provided for @err_too_many_ids.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не більше 200 записів за один запит.'**
+  String get err_too_many_ids;
 
   /// No description provided for @err_tool_already_exists.
   ///
