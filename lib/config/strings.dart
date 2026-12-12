@@ -102,6 +102,9 @@ abstract final class S {
 
   static String get damageKnown => _t('damageKnown', () => l.damageKnown);
 
+  static String get damagePhotoLabel =>
+      _t('damagePhotoLabel', () => l.damagePhotoLabel);
+
   static String get damageType => _t('damageType', () => l.damageType);
 
   static String get damagePlace => _t('damagePlace', () => l.damagePlace);

@@ -17,6 +17,7 @@ class DamageReport {
     this.paidAt,
     this.decidedAt,
     this.hasInvoice = false,
+    this.photoSessionId,
   });
 
   factory DamageReport.fromJson(Map<String, Object?> json) => DamageReport(
@@ -34,6 +35,7 @@ class DamageReport {
     paidAt: parseUtcOrNull(json['paidAt']),
     decidedAt: parseUtcOrNull(json['decidedAt']),
     hasInvoice: json['hasInvoice'] as bool? ?? false,
+    photoSessionId: json['photoSessionId'] as String?,
   );
 
   final String id;
@@ -54,6 +56,9 @@ class DamageReport {
   final DateTime? paidAt;
   final DateTime? decidedAt;
   final bool hasInvoice;
+
+  /// Сесія з фото пошкодження.
+  final String? photoSessionId;
 
   bool get open =>
       status == 'new' || status == 'checking' || status == 'repair';

@@ -122,6 +122,31 @@ void main() {
     expect(server.actions, isEmpty);
   });
 
+  testWidgets('взяття пошкодженого: критичність, опис і фото до підтвердження', (
+    tester,
+  ) async {
+    server.onlyOneDrill();
+    server.damageReports.add({
+      'id': 'dr-1',
+      'toolId': drillId,
+      'severity': 'partial',
+      'description': 'тріснув патрон',
+      'status': 'new',
+      'occurredAt': '2026-09-07T10:00:00Z',
+      'photoSessionId': 'damage-session',
+    });
+    await start(tester);
+    await captureAndRecognize(tester, S.takeTool);
+    await tapVisible(tester, find.text(S.confirm));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.damagedWarningTitle), findsOneWidget);
+    expect(find.textContaining('тріснув патрон'), findsOneWidget);
+    expect(find.bySemanticsLabel(S.damagePhotoLabel), findsOneWidget);
+    expect(find.text(S.continueTaking), findsOneWidget);
+    expect(find.text(S.cancel), findsOneWidget);
+  });
+
   testWidgets('повернути: єдиний інструмент на руках обирається сам', (
     tester,
   ) async {

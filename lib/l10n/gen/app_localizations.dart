@@ -98,6 +98,12 @@ abstract class AppLocalizations {
     Locale('uk'),
   ];
 
+  /// No description provided for @damagePhotoLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото пошкодження'**
+  String get damagePhotoLabel;
+
   /// No description provided for @ok.
   ///
   /// In uk, this message translates to:

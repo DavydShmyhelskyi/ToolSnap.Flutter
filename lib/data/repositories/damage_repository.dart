@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http_parser/http_parser.dart';
 
@@ -30,6 +31,27 @@ class DamageRepository {
     for (final record in _store.section(Sections.damageReports))
       DamageReport.fromJson(record),
   ];
+
+  /// Перше фото репорту; завантажене лишається на телефоні. Без мережі — `null`.
+  Future<Uint8List?> photo(DamageReport report) async {
+    final session = report.photoSessionId;
+    if (session == null || _store.demo) return null;
+    final key = 'damage:${report.id}';
+    final (known, bytes) = _store.database.photo(key);
+    if (known) return bytes;
+    try {
+      final files =
+          await _api.get('photos-for-detection/session/$session/files')
+              as List<Object?>;
+      if (files.isEmpty) return null;
+      final first = files.first! as Map<String, Object?>;
+      final loaded = base64Decode(first['contentBase64']! as String);
+      _store.database.putPhoto(key, loaded);
+      return loaded;
+    } on Exception {
+      return null;
+    }
+  }
 
   /// Невирішені репорти по інструменту чи техніці — попередження тому, хто бере.
   List<DamageReport> openFor({String? toolId, String? vehicleId}) => [

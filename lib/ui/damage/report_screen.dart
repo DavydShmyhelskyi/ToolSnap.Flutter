@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -257,7 +259,13 @@ Future<bool> confirmDamaged(
             for (final r in reports)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text('${S.severityName(r.severity)}\n${r.description}'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${S.severityName(r.severity)}\n${r.description}'),
+                    _ReportPhoto(photo: repository.photo(r)),
+                  ],
+                ),
               ),
           ],
         ),
@@ -279,4 +287,28 @@ Future<bool> confirmDamaged(
     await repository.acknowledge(r.id);
   }
   return true;
+}
+
+/// Фото з репорту в попередженні; поки вантажиться чи без мережі — порожньо.
+class _ReportPhoto extends StatelessWidget {
+  const _ReportPhoto({required this.photo});
+
+  final Future<Uint8List?> photo;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Uint8List?>(
+    future: photo,
+    builder: (context, snapshot) => switch (snapshot.data) {
+      final bytes? => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Image.memory(
+          bytes,
+          height: 120,
+          fit: BoxFit.cover,
+          semanticLabel: S.damagePhotoLabel,
+        ),
+      ),
+      null => const SizedBox.shrink(),
+    },
+  );
 }

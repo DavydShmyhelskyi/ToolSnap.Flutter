@@ -10,6 +10,9 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get damagePhotoLabel => 'Фото пошкодження';
+
+  @override
   String get ok => 'Гаразд';
 
   @override

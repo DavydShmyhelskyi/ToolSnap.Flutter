@@ -254,6 +254,9 @@ class FakeServer {
     held.clear();
   }
 
+  /// Невирішені репорти про пошкодження.
+  final List<Map<String, Object?>> damageReports = [];
+
   /// Кличка, задана адміністратором.
   void nickname(String id, String value) => _tools[id]!['nickname'] = value;
 
@@ -629,6 +632,15 @@ class FakeServer {
         }, 201);
       case ('POST', '/auth/revoke'):
         return http.Response('', 200);
+      case ('GET', '/photos-for-detection/session/damage-session/files'):
+        return jsonResponse([
+          {
+            'fileName': 'damage.png',
+            'contentBase64':
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAE'
+                'hQGAhKmMIQAAAABJRU5ErkJggg==',
+          },
+        ]);
       case ('GET', '/tool-photos/file'):
         return http.Response('', 404);
       case ('GET', '/action-types/by-title/take') ||
@@ -952,6 +964,7 @@ class FakeServer {
             'locationId': 'loc-1',
           },
       ],
+      'damageReports': damageReports,
       'assignments': [
         for (final a in assignments)
           // Термін перфоратора тести змінюють через [drillDueAt].

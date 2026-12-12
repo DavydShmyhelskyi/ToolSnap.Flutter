@@ -10,6 +10,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get damagePhotoLabel => 'Damage photo';
+
+  @override
   String get ok => 'OK';
 
   @override
