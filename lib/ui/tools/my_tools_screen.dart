@@ -181,7 +181,16 @@ class _ToolCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(formatPrice(item.tool.price)),
+              // З великим шрифтом ціна зменшується, а не виходить за картку.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.3,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(formatPrice(item.tool.price)),
+                ),
+              ),
             ],
           ),
         ),

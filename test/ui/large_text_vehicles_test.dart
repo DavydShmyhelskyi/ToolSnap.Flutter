@@ -53,7 +53,8 @@ void main() {
     ]) {
       await openFromDrawer(tester, section);
 
-      expect(tester.takeException(), isNull, reason: section);
+      final error = tester.takeException();
+      expect(error, isNull, reason: section);
     }
   });
 }
