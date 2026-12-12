@@ -63,6 +63,7 @@ class Tool {
     this.toolTypeId,
     this.brandId,
     this.serialNumber,
+    this.nickname,
   });
 
   factory Tool.fromJson(Map<String, Object?> json) => Tool(
@@ -71,6 +72,7 @@ class Tool {
     brandId: json['brandId'] as String?,
     modelId: json['modelId'] as String,
     serialNumber: json['serialNumber'] as String?,
+    nickname: json['nickname'] as String?,
     toolStatusId: json['toolStatusId'] as String,
     price: json['price'] as num,
     createdAt: parseUtc(json['createdAt'] as String),
@@ -81,6 +83,9 @@ class Tool {
   final String? brandId;
   final String modelId;
   final String? serialNumber;
+
+  /// Кличка від адміністратора, унікальна в компанії.
+  final String? nickname;
   final String toolStatusId;
   final num price;
   final DateTime createdAt;
@@ -91,6 +96,7 @@ class Tool {
     'brandId': brandId,
     'modelId': modelId,
     'serialNumber': serialNumber,
+    'nickname': nickname,
     'toolStatusId': toolStatusId,
     'price': price,
     'createdAt': createdAt.toIso8601String(),
@@ -109,6 +115,8 @@ class ToolAssignment {
     this.dueAt,
     this.isDamaged = false,
     this.damageNote,
+    this.cancelledAt,
+    this.cancelReason,
   });
 
   factory ToolAssignment.fromJson(Map<String, Object?> json) => ToolAssignment(
@@ -121,6 +129,8 @@ class ToolAssignment {
     isOverdue: json['isOverdue'] as bool? ?? false,
     isDamaged: json['isDamaged'] as bool? ?? false,
     damageNote: json['damageNote'] as String?,
+    cancelledAt: parseUtcOrNull(json['cancelledAt']),
+    cancelReason: json['cancelReason'] as String?,
   );
 
   final String id;
@@ -134,6 +144,10 @@ class ToolAssignment {
   /// Інструмент повернено пошкодженим; [damageNote] — опис від працівника.
   final bool isDamaged;
   final String? damageNote;
+
+  /// Видачу скасував адміністратор як помилкову.
+  final DateTime? cancelledAt;
+  final String? cancelReason;
 
   bool get isActive => returnedAt == null;
 
@@ -154,6 +168,8 @@ class ToolAssignment {
     'dueAt': dueAt?.toIso8601String(),
     'isDamaged': isDamaged,
     'damageNote': damageNote,
+    'cancelledAt': cancelledAt?.toIso8601String(),
+    'cancelReason': cancelReason,
     'isOverdue': isOverdue,
   };
 }

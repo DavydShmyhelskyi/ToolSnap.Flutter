@@ -11,6 +11,7 @@ import '../core/sync_banner.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'my_tools_view_model.dart';
+import '../core/section_tabs.dart';
 
 /// Інструменти, які користувач узяв і ще не повернув.
 class MyToolsScreen extends StatefulWidget {
@@ -44,8 +45,9 @@ class _MyToolsScreenState extends State<MyToolsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.menuMyTools),
+        title: FieldLabel(S.menuMyTools),
         actions: const [NotificationBell()],
+        bottom: const SectionTabs(current: Routes.myTools),
       ),
       drawer: const AppDrawer(),
       bottomNavigationBar: const SafeArea(child: SyncBanner()),
@@ -111,7 +113,7 @@ class _Summary extends StatelessWidget {
             Text(S.totalLiability, style: theme.textTheme.labelLarge),
             const SizedBox(height: 4),
             Text(
-              total > 0 ? formatPrice(total) : '0.00 грн',
+              total > 0 ? formatPrice(total) : S.priceText('0.00'),
               style: theme.textTheme.headlineSmall,
             ),
             Text(S.toolCount(count)),
@@ -179,7 +181,16 @@ class _ToolCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(formatPrice(item.tool.price)),
+              // З великим шрифтом ціна зменшується, а не виходить за картку.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.3,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(formatPrice(item.tool.price)),
+                ),
+              ),
             ],
           ),
         ),

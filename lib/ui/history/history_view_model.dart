@@ -11,7 +11,7 @@ import '../../data/repositories/transfer_repository.dart';
 import '../../data/repositories/vehicle_repository.dart';
 import '../../utils/result.dart';
 
-enum HistoryKind { took, returned, sent, received }
+enum HistoryKind { took, returned, cancelled, sent, received }
 
 /// Одна подія в стрічці історії.
 class HistoryItem {
@@ -101,7 +101,7 @@ class HistoryViewModel extends ChangeNotifier {
         String label(String? toolId) {
           final tool = tools[toolId];
           if (tool == null || catalog == null) return S.unknownTool;
-          return '${catalog.typeTitle(tool)} · ${S.serial(tool.serialNumber)}';
+          return '${catalog.typeTitle(tool)} · ${S.toolName(tool.nickname, tool.serialNumber)}';
         }
 
         items = [
@@ -111,7 +111,15 @@ class HistoryViewModel extends ChangeNotifier {
               label: label(a.toolId),
               at: a.takenAt,
             ),
-            if (a.returnedAt case final returnedAt?)
+            // Скасована видача закрита, але це не повернення.
+            if (a.cancelledAt case final cancelledAt?)
+              HistoryItem(
+                kind: HistoryKind.cancelled,
+                label: label(a.toolId),
+                at: cancelledAt,
+                damageNote: a.cancelReason,
+              )
+            else if (a.returnedAt case final returnedAt?)
               HistoryItem(
                 kind: HistoryKind.returned,
                 label: label(a.toolId),

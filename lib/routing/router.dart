@@ -16,6 +16,7 @@ import '../ui/lock/pin_setup_screen.dart';
 import '../ui/map/map_screen.dart';
 import '../ui/notifications/notifications_screen.dart';
 import '../ui/profile/profile_screen.dart';
+import '../ui/damage/report_screen.dart';
 import '../ui/queue/queue_screen.dart';
 import '../ui/admin_login/admin_login_screen.dart';
 import '../ui/app_icon/app_icon_screen.dart';
@@ -125,6 +126,13 @@ GoRouter createRouter(AuthRepository auth) {
       path: Routes.toolDetails,
       builder: (context, state) =>
           ToolDetailsScreen(item: state.extra! as MyToolItem),
+    ),
+    GoRoute(
+      path: Routes.damageReport,
+      redirect: (context, state) =>
+          state.extra is DamageTarget ? null : Routes.home,
+      builder: (context, state) =>
+          DamageReportScreen(target: state.extra! as DamageTarget),
     ),
     GoRoute(
       path: Routes.transferCreate,

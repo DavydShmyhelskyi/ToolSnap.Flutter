@@ -6,6 +6,7 @@ import '../../config/strings.dart';
 import '../../routing/routes.dart';
 import '../core/pin_pad.dart';
 import 'lock_view_model.dart';
+import '../core/widgets.dart';
 
 /// Створення або зміна PIN-коду.
 ///
@@ -43,16 +44,16 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text(S.biometricOfferTitle),
-          content: const Text(S.biometricOfferText),
+          title: Text(S.biometricOfferTitle),
+          content: Text(S.biometricOfferText),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text(S.no),
+              child: Text(S.no),
             ),
             FilledButton.tonal(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text(S.yes),
+              child: Text(S.yes),
             ),
           ],
         ),
@@ -82,7 +83,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
       canPop: _viewModel.changing,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(S.quickLogin),
+          title: FieldLabel(S.quickLogin),
           automaticallyImplyLeading: _viewModel.changing,
         ),
         body: SafeArea(
@@ -105,7 +106,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
-                      const Text(S.pinHint, textAlign: TextAlign.center),
+                      Text(S.pinHint, textAlign: TextAlign.center),
                       const SizedBox(height: 24),
                       PinPad(
                         onCompleted: _onCompleted,

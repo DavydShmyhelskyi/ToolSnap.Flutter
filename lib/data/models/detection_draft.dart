@@ -29,7 +29,12 @@ class DetectionDraft {
     required this.longitude,
     required this.createdAt,
     this.detections,
+    this.mocked = false,
+    this.lowQuality = false,
   });
+
+  final bool mocked;
+  final bool lowQuality;
 
   factory DetectionDraft.fromJson(Map<String, Object?> json) => DetectionDraft(
     jobId: json['jobId'] as String,
@@ -39,6 +44,8 @@ class DetectionDraft {
     latitude: (json['latitude'] as num).toDouble(),
     longitude: (json['longitude'] as num).toDouble(),
     createdAt: DateTime.parse(json['createdAt'] as String),
+    mocked: json['mocked'] as bool? ?? false,
+    lowQuality: json['lowQuality'] as bool? ?? false,
     detections: switch (json['detections']) {
       final List<Object?> list => [
         for (final item in list) Detection.fromJson(item! as Map<String, Object?>),
@@ -74,6 +81,8 @@ class DetectionDraft {
     longitude: longitude,
     createdAt: createdAt,
     detections: value,
+    mocked: mocked,
+    lowQuality: lowQuality,
   );
 
   DetectionResult toResult() => DetectionResult(
@@ -84,6 +93,8 @@ class DetectionDraft {
     latitude: latitude,
     longitude: longitude,
     jobId: jobId,
+    mocked: mocked,
+    lowQuality: lowQuality,
   );
 
   Map<String, Object?> toJson() => {
@@ -94,6 +105,8 @@ class DetectionDraft {
     'latitude': latitude,
     'longitude': longitude,
     'createdAt': createdAt.toUtc().toIso8601String(),
+    'mocked': mocked,
+    'lowQuality': lowQuality,
     'detections': detections?.map((d) => d.toJson()).toList(),
   };
 }

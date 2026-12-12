@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import '../../utils/result.dart';
@@ -45,6 +47,12 @@ class LocalStore extends ChangeNotifier {
 
   /// Ключ `meta` з позначкою синхронізації.
   static const cursorKey = 'cursor';
+
+  /// Ключ `meta` з бібліотекою контурів і вибором компанії.
+  static const contoursKey = 'contours';
+
+  /// Ключ `meta` з правилом редагування компанії.
+  static const editPolicyKey = 'editPolicy';
   static const _userKey = 'user';
 
   /// Задає [SyncService]: перша синхронізація перед першим читанням.
@@ -140,6 +148,18 @@ class LocalStore extends ChangeNotifier {
 
     _database.transaction(() {
       if (full) _database.clearRecords();
+      for (final name in Sections.replaced) {
+        if (changed[name] == null) continue;
+        for (final record in _database.records(name)) {
+          _database.deleteRecord(name, record['id']! as String);
+        }
+      }
+      if (response['contours'] case final Map<String, Object?> contours) {
+        _database.setMeta(contoursKey, jsonEncode(contours));
+      }
+      if (response['editPolicy'] case final Map<String, Object?> policy) {
+        _database.setMeta(editPolicyKey, jsonEncode(policy));
+      }
       for (final name in Sections.all) {
         for (final record in changed[name] as List<Object?>? ?? const []) {
           _database.putRecord(name, record! as Record);

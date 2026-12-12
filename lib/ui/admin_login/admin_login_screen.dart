@@ -6,6 +6,7 @@ import '../../data/repositories/admin_login_repository.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/app_drawer.dart';
+import '../core/widgets.dart';
 
 /// Підтвердження входу в панель: замовник вводить код з екрана браузера,
 /// бачить, звідки його запитано, і підтверджує або відхиляє.
@@ -83,12 +84,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     final request = _request;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.menuAdminLogin)),
+      appBar: AppBar(title: FieldLabel(S.menuAdminLogin)),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(S.adminLoginIntro),
+          Text(S.adminLoginIntro),
           const SizedBox(height: 16),
           if (request == null) ...[
             TextField(
@@ -96,13 +97,13 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               keyboardType: TextInputType.number,
               maxLength: 6,
               enabled: !_busy,
-              decoration: const InputDecoration(labelText: S.adminLoginCode),
+              decoration: InputDecoration(label: FieldLabel(S.adminLoginCode)),
               onSubmitted: (_) => _find(),
             ),
             const SizedBox(height: 8),
             FilledButton(
               onPressed: _busy ? null : _find,
-              child: const Text(S.adminLoginFind),
+              child: Text(S.adminLoginFind),
             ),
           ] else ...[
             Card(
@@ -130,12 +131,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _busy ? null : () => _review(approve: true),
-              child: const Text(S.adminLoginApprove),
+              child: Text(S.adminLoginApprove),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: _busy ? null : () => _review(approve: false),
-              child: const Text(S.adminLoginDeny),
+              child: Text(S.adminLoginDeny),
             ),
           ],
           if (_error case final error?)

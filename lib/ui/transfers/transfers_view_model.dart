@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/evidence.dart';
 import '../../data/models/tool_models.dart';
 import '../../data/models/transfer_models.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -16,7 +17,11 @@ class TransferItem {
     required this.transfer,
     required this.toolLabel,
     required this.otherUserName,
+    this.toolTypeId,
   });
+
+  /// Для контуру камери.
+  final String? toolTypeId;
 
   final ToolTransfer transfer;
 
@@ -95,6 +100,8 @@ class TransfersViewModel extends ChangeNotifier {
           if (tool == null || catalog == null) return S.unknownTool;
           final serial = tool.serialNumber;
           final type = catalog.typeTitle(tool);
+          final name = tool.nickname;
+          if (name != null) return '$name — ${S.serial(serial)}';
           return serial == null || serial.isEmpty ? type : '$type — $serial';
         }
 
@@ -102,6 +109,7 @@ class TransfersViewModel extends ChangeNotifier {
             TransferItem(
               transfer: transfer,
               toolLabel: label(transfer),
+              toolTypeId: tools[transfer.toolId]?.toolTypeId,
               otherUserName: names[otherUserId] ?? S.unknownUser,
             );
 
@@ -129,8 +137,12 @@ class TransfersViewModel extends ChangeNotifier {
   }
 
   /// Кожна дія повертає текст для повідомлення користувачу.
-  Future<String> accept(TransferItem item) =>
-      _act(item, _transfers.accept, S.transferAccepted);
+  Future<String> accept(TransferItem item, [Evidence? evidence]) => _act(
+    item,
+    (transferId, userId) =>
+        _transfers.accept(transferId, userId, evidence: evidence),
+    S.transferAccepted,
+  );
 
   Future<String> reject(TransferItem item) =>
       _act(item, _transfers.reject, S.transferRejected);

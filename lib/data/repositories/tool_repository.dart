@@ -24,6 +24,9 @@ class ToolRepository {
   Future<Result<List<Tool>>> notReturned(String userId) =>
       _store.read(() => _tools((r) => r['holderId'] == userId));
 
+  /// Усі інструменти компанії.
+  Future<Result<List<Tool>>> all() => _store.read(() => _tools((_) => true));
+
   Future<Result<List<Tool>>> byIds(Iterable<String> ids) {
     final wanted = ids.toSet();
     return _store.read(() => _tools((r) => wanted.contains(r['id'])));

@@ -71,6 +71,27 @@ class ApiClient {
     timeout: timeout,
   );
 
+  Future<Object?> put(String path, {Object? body}) =>
+      _send(() => _json('PUT', path, body));
+
+  /// Відкритий ресурс із версією (словник перекладів): `null` — не змінився (304).
+  Future<String?> getIfChanged(String path, String? version) async {
+    final response = await _http
+        .get(
+          _uri(path),
+          headers: {if (version != null) 'If-None-Match': '"$version"'},
+        )
+        .timeout(_timeout);
+    if (response.statusCode == 304) return null;
+    if (response.statusCode != 200) {
+      throw ApiException(response.statusCode, response.body);
+    }
+    return utf8.decode(response.bodyBytes);
+  }
+
+  Future<Object?> delete(String path) =>
+      _send(() => _json('DELETE', path, null));
+
   Future<Object?> patch(String path, {Object? body}) =>
       _send(() => _json('PATCH', path, body));
 

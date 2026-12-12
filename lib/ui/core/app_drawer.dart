@@ -9,20 +9,26 @@ import '../../data/repositories/subscription_repository.dart';
 import '../../data/repositories/transfer_repository.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
+import 'section_tabs.dart';
 
 /// Бічне меню — відповідник flyout-меню MAUI Shell.
-/// Біля «Передач» показує кількість вхідних запитів, біля черги — дій.
+/// Біля «Моїх інструментів» — кількість вхідних запитів на передачу.
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
+
+  /// Другий маршрут того самого пункту (вкладка).
+  static const _paired = {
+    Routes.myTools: Routes.transfers,
+    Routes.history: Routes.liability,
+    Routes.workTime: Routes.workReports,
+  };
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthRepository>().user;
     final pending = context.watch<TransferRepository>().pendingCount;
     final store = context.watch<LocalStore>();
-    final queued = store.actions.length;
     final modules = context.watch<SubscriptionRepository>().modules;
-    final isOwner = user?.role == 'owner';
     final current = GoRouterState.of(context).matchedLocation;
     final colors = Theme.of(context).colorScheme;
 
@@ -31,83 +37,60 @@ class AppDrawer extends StatelessWidget {
           leading: Icon(icon),
           title: Text(title),
           trailing: badge > 0 ? Badge(label: Text('$badge')) : null,
-          selected: current == route,
+          selected: current == route || _paired[route] == current,
           onTap: () {
             Navigator.pop(context);
             context.go(route);
           },
         );
 
+    final work = SectionTabs.workSections(context);
+
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          DrawerHeader(
-            decoration: BoxDecoration(color: colors.primary),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Text(
-                  S.appName,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: colors.onPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
+          // Уся верхня область — картка, що відкриває профіль.
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+              child: Card(
+                color: colors.primaryContainer,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                if (user != null)
-                  Text(
-                    user.fullName,
-                    style: TextStyle(color: colors.onPrimary),
-                  ),
-              ],
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  key: const ValueKey('profile-card'),
+                  contentPadding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                  textColor: colors.onPrimaryContainer,
+                  iconColor: colors.onPrimaryContainer,
+                  title: Text(user?.fullName ?? S.appName),
+                  subtitle: user == null ? null : Text(S.roleTitle(user.role)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.go(Routes.profile);
+                  },
+                ),
+              ),
             ),
           ),
           item(Icons.home_outlined, S.menuHome, Routes.home),
-          item(Icons.handyman_outlined, S.menuMyTools, Routes.myTools),
           item(
-            Icons.swap_horiz,
-            S.menuTransfers,
-            Routes.transfers,
+            Icons.handyman_outlined,
+            S.menuMyTools,
+            Routes.myTools,
             badge: pending,
           ),
           item(Icons.local_shipping_outlined, S.menuVehicles, Routes.vehicles),
-          item(Icons.history, S.menuHistory, Routes.history),
-          item(
-            Icons.account_balance_wallet_outlined,
-            S.menuLiability,
-            Routes.liability,
-          ),
-          // Додаткові модулі — лише коли компанія їх увімкнула (у демо їх немає).
-          if (modules.contains(Modules.workTime) && !store.demo)
-            item(Icons.schedule_outlined, S.menuWorkTime, Routes.workTime),
-          if (modules.contains(Modules.workReport) && !store.demo)
-            item(
-              Icons.photo_library_outlined,
-              S.menuWorkReports,
-              Routes.workReports,
-            ),
+          if (work.isNotEmpty)
+            item(Icons.schedule_outlined, S.menuWork, work.first.route),
           if (modules.contains(Modules.toolRental) && !store.demo)
             item(Icons.handshake_outlined, S.menuRentals, Routes.rentals),
           item(Icons.map_outlined, S.menuMap, Routes.map),
-          item(
-            Icons.cloud_upload_outlined,
-            S.menuQueue,
-            Routes.queue,
-            badge: queued,
-          ),
-          item(Icons.person_outline, S.menuProfile, Routes.profile),
-          // Розробник застосунку теж входить у панель (лише «Ліміт розпізнавань»), а на
-          // хостингу — тільки кодом, підтвердженим тут.
-          if ((isOwner || user?.role == 'admin' || user?.role == 'appdeveloper') &&
-              !store.demo)
-            item(Icons.computer_outlined, S.menuAdminLogin, Routes.adminLogin),
-          if (isOwner)
-            item(
-              Icons.workspace_premium_outlined,
-              S.menuSubscription,
-              Routes.subscription,
-            ),
+          item(Icons.history, S.menuHistoryDebts, Routes.history),
           if (store.demo)
             item(Icons.lightbulb_outline, S.menuTour, Routes.tour),
         ],

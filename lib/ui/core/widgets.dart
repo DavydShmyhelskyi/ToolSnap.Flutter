@@ -261,9 +261,23 @@ class ErrorMessage extends StatelessWidget {
             child: Text(message, textAlign: TextAlign.center),
           ),
           const SizedBox(height: 16),
-          OutlinedButton(onPressed: onRetry, child: const Text(S.retry)),
+          OutlinedButton(onPressed: onRetry, child: Text(S.retry)),
         ],
       ),
     ),
+  );
+}
+
+/// Підпис поля: з великим шрифтом зменшується, щоб не обрізатися.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(text),
   );
 }

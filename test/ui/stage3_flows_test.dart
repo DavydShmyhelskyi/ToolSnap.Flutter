@@ -84,11 +84,67 @@ void main() {
       'longitude': 30.5234,
       'confidence': 0.92,
       'redFlagged': false,
+      'manual': false,
+      'isMocked': false,
+      'lowQuality': false,
     });
     // Фото вже в сесії на сервері — удруге їх не надсилаємо.
     expect(server.files('tool.take'), isEmpty);
     // Після запису — список «Мої інструменти».
     expect(find.text(S.totalLiability), findsOneWidget);
+  });
+
+  testWidgets('впізнана кличка підставляє інструмент, а працівник підтверджує', (
+    tester,
+  ) async {
+    server.nickname(spareDrillId, 'Жовтий');
+    server.detections = [
+      {...server.detections.first, 'nickname': 'жовтий'},
+    ];
+    await start(tester);
+    await captureAndRecognize(tester, S.takeTool);
+
+    expect(find.text('Жовтий · S/N: BSH-0099'), findsOneWidget);
+    expect(server.actions, isEmpty);
+    await tapVisible(tester, find.text(S.confirm));
+
+    expect(server.data('tool.take'), containsPair('toolId', spareDrillId));
+  });
+
+  testWidgets('єдиний у компанії інструмент моделі підставляється без клички', (
+    tester,
+  ) async {
+    server.onlyOneDrill();
+    await start(tester);
+    await captureAndRecognize(tester, S.takeTool);
+
+    expect(find.text('S/N: BSH-0013 · 7400.00 грн'), findsOneWidget);
+    expect(server.actions, isEmpty);
+  });
+
+  testWidgets('взяття пошкодженого: критичність, опис і фото до підтвердження', (
+    tester,
+  ) async {
+    server.onlyOneDrill();
+    server.damageReports.add({
+      'id': 'dr-1',
+      'toolId': drillId,
+      'severity': 'partial',
+      'description': 'тріснув патрон',
+      'status': 'new',
+      'occurredAt': '2026-09-07T10:00:00Z',
+      'photoSessionId': 'damage-session',
+    });
+    await start(tester);
+    await captureAndRecognize(tester, S.takeTool);
+    await tapVisible(tester, find.text(S.confirm));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.damagedWarningTitle), findsOneWidget);
+    expect(find.textContaining('тріснув патрон'), findsOneWidget);
+    expect(find.bySemanticsLabel(S.damagePhotoLabel), findsOneWidget);
+    expect(find.text(S.continueTaking), findsOneWidget);
+    expect(find.text(S.cancel), findsOneWidget);
   });
 
   testWidgets('повернути: єдиний інструмент на руках обирається сам', (
@@ -139,19 +195,22 @@ void main() {
     expect(find.byTooltip(S.removePhoto), findsOneWidget);
   });
 
-  testWidgets('галерея додає кілька фото; PNG іде як image/png', (
+  testWidgets('камера додає кілька фото; галереї для взяття немає', (
     tester,
   ) async {
     await start(tester);
     await tester.tap(find.text(S.takeTool));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(S.gallery));
+    expect(find.text(S.gallery), findsNothing);
+    await tester.tap(find.text(S.camera));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.camera));
     await tester.pumpAndSettle();
     expect(find.byTooltip(S.removePhoto), findsNWidgets(2));
 
     await tester.tap(find.text(S.recognize));
     await tester.pumpAndSettle();
 
-    expect(server.uploads, ['image/jpeg', 'image/png']);
+    expect(server.uploads, ['image/jpeg', 'image/jpeg']);
   });
 }

@@ -80,7 +80,7 @@ class MyToolsViewModel extends ChangeNotifier {
           for (final tool in tools)
             MyToolItem(
               tool: tool,
-              title: catalog.typeTitle(tool),
+              title: tool.nickname ?? catalog.typeTitle(tool),
               subtitle: catalog.brandAndModel(tool),
               assignment: active[tool.id],
             ),

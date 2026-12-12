@@ -5,6 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/damage_repository.dart';
+import '../damage/report_screen.dart';
+import '../../data/models/evidence.dart';
+import '../core/evidence.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/vehicle_models.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -18,7 +22,14 @@ import 'vehicles_view_model.dart';
 
 /// Результат пошуку з підписом і фото.
 class VehicleSearchItem {
-  VehicleSearchItem({required this.card, required this.title});
+  VehicleSearchItem({
+    required this.card,
+    required this.title,
+    this.counter = true,
+  });
+
+  /// Є пробіг чи мотогодини.
+  final bool counter;
 
   final VehicleCard card;
   final String title;
@@ -74,7 +85,11 @@ class VehicleSearchViewModel extends ChangeNotifier {
       case (Ok(value: final catalog), Ok(value: final cards)):
         results = [
           for (final card in cards)
-            VehicleSearchItem(card: card, title: catalog.title(card.modelId)),
+            VehicleSearchItem(
+              card: card,
+              title: catalog.title(card.modelId),
+              counter: catalog.hasCounter(card.modelId),
+            ),
         ];
         error = null;
       case (Err(:final message), _) || (_, Err(:final message)):
@@ -99,14 +114,16 @@ class VehicleSearchViewModel extends ChangeNotifier {
     VehicleSearchItem item,
     Location location,
     DateTime? dueAt,
+    Evidence evidence,
   ) async {
     final userId = _auth.user?.id;
-    if (userId == null) return const Err(S.requestFailed);
+    if (userId == null) return Err(S.requestFailed);
     return _vehicles.take(
       vehicleId: item.card.id,
       userId: userId,
       locationId: location.id,
       dueAt: dueAt,
+      evidence: evidence,
     );
   }
 
@@ -167,7 +184,7 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
               _TakeSheet(item: item, choice: value, viewModel: _viewModel),
         );
         if (taken ?? false) {
-          messenger.showSnackBar(const SnackBar(content: Text(S.vehicleTaken)));
+          messenger.showSnackBar(SnackBar(content: Text(S.vehicleTaken)));
           router.pop(true);
         }
     }
@@ -176,7 +193,7 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(S.vehicleTake)),
+      appBar: AppBar(title: FieldLabel(S.vehicleTake)),
       body: Column(
         children: [
           Padding(
@@ -185,8 +202,8 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
               autofocus: true,
               textCapitalization: TextCapitalization.characters,
               onChanged: _viewModel.search,
-              decoration: const InputDecoration(
-                labelText: S.plateSearch,
+              decoration: InputDecoration(
+                label: FieldLabel(S.plateSearch),
                 hintText: S.plateSearchHint,
                 prefixIcon: Icon(Icons.search),
               ),
@@ -205,10 +222,10 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
                   return EmptyListMessage(error);
                 }
                 if (results == null) {
-                  return const EmptyListMessage(S.plateSearchStart);
+                  return EmptyListMessage(S.plateSearchStart);
                 }
                 if (results.isEmpty) {
-                  return const EmptyListMessage(S.plateSearchEmpty);
+                  return EmptyListMessage(S.plateSearchEmpty);
                 }
                 return ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -286,6 +303,24 @@ class _TakeSheetState extends State<_TakeSheet> {
   Future<void> _confirm() async {
     final location = _location;
     if (location == null) return;
+    if (!await confirmDamaged(context, vehicleId: widget.item.card.id)) return;
+    if (!mounted) return;
+    final counter = widget.item.counter;
+    final setup = context.read<DamageRepository>().vehiclePhotos(
+      widget.item.card.id,
+    );
+    final evidence = await showEvidenceDialog(
+      context,
+      slots: vehicleSlots(counter: counter, sides: setup.sides),
+      outlines: setup.outlines,
+      askUsage: counter,
+      report: DamageTarget(
+        title: widget.item.title,
+        stage: 'take',
+        vehicleId: widget.item.card.id,
+      ),
+    );
+    if (evidence == null || !mounted) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -294,6 +329,7 @@ class _TakeSheetState extends State<_TakeSheet> {
       widget.item,
       location,
       _hasDeadline ? _deadline : null,
+      evidence,
     );
     if (!mounted) return;
     switch (result) {
@@ -333,12 +369,12 @@ class _TakeSheetState extends State<_TakeSheet> {
           ),
           const SizedBox(height: 8),
           if (locations.isEmpty)
-            const Text(S.mapNoLocations)
+            Text(S.mapNoLocations)
           else
             DropdownButtonFormField<Location>(
               initialValue: _location,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: S.vehicleTakeWhere),
+              decoration: InputDecoration(label: FieldLabel(S.vehicleTakeWhere)),
               items: [
                 for (final location in locations)
                   DropdownMenuItem(value: location, child: Text(location.name)),
@@ -347,7 +383,7 @@ class _TakeSheetState extends State<_TakeSheet> {
             ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text(S.setDeadline),
+            title: Text(S.setDeadline),
             value: _hasDeadline,
             onChanged: (value) => setState(() => _hasDeadline = value),
           ),
@@ -364,7 +400,7 @@ class _TakeSheetState extends State<_TakeSheet> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _busy || _location == null ? null : _confirm,
-            child: const Text(S.vehicleTakeConfirm),
+            child: Text(S.vehicleTakeConfirm),
           ),
         ],
       ),

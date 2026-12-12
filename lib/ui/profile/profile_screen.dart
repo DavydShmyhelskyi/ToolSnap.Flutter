@@ -1,8 +1,12 @@
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../core/theme.dart';
+import '../../data/repositories/settings_repository.dart';
+import '../../data/repositories/language_repository.dart';
 import '../../data/repositories/app_icon_repository.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/sync/local_store.dart';
@@ -10,6 +14,7 @@ import '../../routing/routes.dart';
 import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
 import 'profile_view_model.dart';
+import '../core/widgets.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -49,6 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final error = await _viewModel.changePassword(_current.text, _next.text);
     if (error == null) {
+      TextInput.finishAutofillContext();
       _current.clear();
       _next.clear();
       _confirm.clear();
@@ -62,16 +68,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text(S.logoutPendingTitle),
+          title: Text(S.logoutPendingTitle),
           content: Text(S.logoutPendingText(pending)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text(S.cancel),
+              child: Text(S.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text(S.signOut),
+              child: Text(S.signOut),
             ),
           ],
         ),
@@ -84,13 +90,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _passwordField(
     TextEditingController controller,
     String label,
-    String? Function(String value) validate,
-  ) => Padding(
+    String? Function(String value) validate, [
+    String hint = AutofillHints.newPassword,
+  ]) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: TextFormField(
       controller: controller,
       obscureText: true,
-      decoration: InputDecoration(labelText: label),
+      autofillHints: [hint],
+      decoration: InputDecoration(label: FieldLabel(label)),
       validator: (value) =>
           (value == null || value.isEmpty) ? S.fieldRequired : validate(value),
     ),
@@ -100,7 +108,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.profileTitle),
+        title: FieldLabel(S.profileTitle),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
@@ -121,29 +129,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: Text(user.loginName),
               ),
               ListTile(
-                title: const Text(S.role),
+                title: Text(S.role),
                 trailing: Text(S.roleTitle(user.role)),
               ),
               if (user.email != null)
                 ListTile(
-                  title: const Text(S.emailConfirmed),
+                  title: Text(S.emailConfirmed),
                   trailing: Text(user.emailConfirmed ? S.yes : S.no),
                 ),
               ListTile(
-                title: const Text(S.accountStatus),
+                title: Text(S.accountStatus),
                 trailing: Text(user.isActive ? S.active : S.inactive),
               ),
               if (user.role == 'owner' &&
                   context.watch<SubscriptionRepository>().canCreate)
                 ExpansionTile(
                   leading: const Icon(Icons.admin_panel_settings_outlined),
-                  title: const Text(S.adminPanel),
+                  title: Text(S.adminPanel),
                   subtitle: SelectableText(
                     context.watch<SubscriptionRepository>().adminPanelUrl ??
                         S.adminPanelNoUrl,
                   ),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  children: const [Text(S.adminPanelHow)],
+                  children: [Text(S.adminPanelHow)],
                 ),
               const Divider(),
               Padding(
@@ -153,18 +161,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: SegmentedButton<ThemeMode>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: ThemeMode.light,
-                      label: Text(S.themeLight),
+                      label: _segment(S.themeLight),
                     ),
                     ButtonSegment(
                       value: ThemeMode.dark,
-                      label: Text(S.themeDark),
+                      label: _segment(S.themeDark),
                     ),
                     ButtonSegment(
                       value: ThemeMode.system,
-                      label: Text(S.themeSystem),
+                      label: _segment(S.themeSystem),
                     ),
                   ],
                   selected: {viewModel.themeMode},
@@ -173,10 +181,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       viewModel.setThemeMode(selection.first),
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text(S.languageTitle, style: textTheme.titleSmall),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SegmentedButton<String>(
+                  segments: [
+                    for (final code in LanguageRepository.codes)
+                      ButtonSegment(
+                        value: code,
+                        label: _segment(LanguageRepository.names[code]!),
+                      ),
+                  ],
+                  selected: {context.watch<LanguageRepository>().code},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (selection) => context
+                      .read<LanguageRepository>()
+                      .choose(selection.first),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text(S.headerColor, style: textTheme.titleSmall),
+              ),
+              const _HeaderColors(),
+              // Вхід у панель і підписка — тут, а не в боковому меню.
+              if (const [
+                    'owner',
+                    'admin',
+                    'appdeveloper',
+                  ].contains(user.role) &&
+                  !context.watch<LocalStore>().demo)
+                ListTile(
+                  leading: const Icon(Icons.computer_outlined),
+                  title: Text(S.menuAdminLogin),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.adminLogin),
+                ),
+              if (user.role == 'owner')
+                ListTile(
+                  leading: const Icon(Icons.workspace_premium_outlined),
+                  title: Text(S.menuSubscription),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.subscription),
+                ),
               if (context.read<AppIconRepository>().isSupported)
                 ListTile(
                   leading: const Icon(Icons.apps_outlined),
-                  title: const Text(S.appIconTitle),
+                  title: Text(S.appIconTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(Routes.appIcon),
                 ),
@@ -187,49 +241,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.pin_outlined),
-                title: const Text(S.pinChangeAction),
+                title: Text(S.pinChangeAction),
                 onTap: () => context.push(Routes.pinSetup),
               ),
               if (viewModel.biometricAvailable)
                 SwitchListTile(
                   secondary: const Icon(Icons.fingerprint),
-                  title: const Text(S.biometricLogin),
+                  title: Text(S.biometricLogin),
                   value: viewModel.biometricEnabled,
                   onChanged: viewModel.setBiometricEnabled,
                 ),
               ExpansionTile(
-                title: const Text(S.changePassword),
+                title: Text(S.changePassword),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _passwordField(
-                          _current,
-                          S.currentPassword,
-                          (_) => null,
-                        ),
-                        _passwordField(
-                          _next,
-                          S.newPassword,
-                          (value) =>
-                              value.length < 6 ? S.passwordTooShort : null,
-                        ),
-                        _passwordField(
-                          _confirm,
-                          S.confirmPassword,
-                          (value) =>
-                              value != _next.text ? S.passwordsDiffer : null,
-                        ),
-                        FilledButton.tonal(
-                          onPressed: viewModel.changingPassword
-                              ? null
-                              : _changePassword,
-                          child: const Text(S.changePassword),
-                        ),
-                      ],
+                  AutofillGroup(
+                    onDisposeAction: AutofillContextAction.cancel,
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _passwordField(
+                            _current,
+                            S.currentPassword,
+                            (_) => null,
+                            AutofillHints.password,
+                          ),
+                          _passwordField(
+                            _next,
+                            S.newPassword,
+                            (value) =>
+                                value.length < 6 ? S.passwordTooShort : null,
+                          ),
+                          _passwordField(
+                            _confirm,
+                            S.confirmPassword,
+                            (value) =>
+                                value != _next.text ? S.passwordsDiffer : null,
+                          ),
+                          FilledButton.tonal(
+                            onPressed: viewModel.changingPassword
+                                ? null
+                                : _changePassword,
+                            child: Text(S.changePassword),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -240,7 +298,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _logout,
                   icon: const Icon(Icons.logout),
-                  label: const Text(S.signOut),
+                  label: Text(S.signOut),
                 ),
               ),
             ],
@@ -250,3 +308,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
+
+/// Кружечки з готовими кольорами шапки; перший — стандартний.
+class _HeaderColors extends StatelessWidget {
+  const _HeaderColors();
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsRepository>();
+
+    Widget swatch(Color? color, String label) => Semantics(
+      button: true,
+      selected: settings.headerColor == color,
+      label: label,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () {
+          settings.setHeaderColor(color);
+          context.read<LanguageRepository>().saveAccent(color);
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: CircleAvatar(
+            radius: 16,
+            backgroundColor:
+                color ?? Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: settings.headerColor == color
+                ? Icon(
+                    Icons.check,
+                    size: 18,
+                    color: color == null ? null : Colors.white,
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Wrap(
+        children: [
+          swatch(null, S.headerColorDefault),
+          for (final (index, color) in AppTheme.headerColors.indexed)
+            swatch(color, '${S.headerColor} ${index + 1}'),
+        ],
+      ),
+    );
+  }
+}
+
+/// Підпис кнопки з кількох сегментів: не переноситься посеред слова.
+Widget _segment(String text) => FittedBox(
+  fit: BoxFit.scaleDown,
+  child: Text(text, maxLines: 1),
+);

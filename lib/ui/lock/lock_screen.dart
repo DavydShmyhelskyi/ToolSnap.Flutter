@@ -49,7 +49,7 @@ class _LockScreenState extends State<LockScreen> {
                     if (vm.userName case final name?)
                       Text(name, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 24),
-                    const Text(S.pinEnter),
+                    Text(S.pinEnter),
                     const SizedBox(height: 16),
                     PinPad(
                       onCompleted: vm.submit,
@@ -73,7 +73,7 @@ class _LockScreenState extends State<LockScreen> {
                     ),
                     TextButton(
                       onPressed: vm.forgotPin,
-                      child: const Text(S.forgotPin),
+                      child: Text(S.forgotPin),
                     ),
                   ],
                 );

@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../damage/report_screen.dart';
+import '../../utils/result.dart';
+import '../../data/repositories/damage_repository.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
@@ -28,7 +31,7 @@ class ToolDetailsScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.toolDetails)),
+      appBar: AppBar(title: FieldLabel(S.toolDetails)),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         children: [
@@ -53,6 +56,22 @@ class ToolDetailsScreen extends StatelessWidget {
                 ),
               ),
             ),
+          _Holders(toolId: item.tool.id),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: OutlinedButton.icon(
+              onPressed: () => openDamageReport(
+                context,
+                DamageTarget(
+                  title: '${item.title} · ${S.serial(item.tool.serialNumber)}',
+                  stage: 'card',
+                  toolId: item.tool.id,
+                ),
+              ),
+              icon: const Icon(Icons.report_problem_outlined),
+              label: Text(S.reportDamage),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: FilledButton.icon(
@@ -67,11 +86,52 @@ class ToolDetailsScreen extends StatelessWidget {
                       if ((sent ?? false) && context.mounted) context.pop();
                     },
               icon: const Icon(Icons.swap_horiz),
-              label: const Text(S.transferTool),
+              label: Text(S.transferTool),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Троє останніх, хто тримав: показується, коли є зв'язок.
+class _Holders extends StatefulWidget {
+  const _Holders({required this.toolId});
+
+  final String toolId;
+
+  @override
+  State<_Holders> createState() => _HoldersState();
+}
+
+class _HoldersState extends State<_Holders> {
+  late final Future<Result<List<({String name, DateTime takenAt})>>> _holders =
+      context.read<DamageRepository>().holders(widget.toolId);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _holders,
+    builder: (context, snapshot) => switch (snapshot.data) {
+      Ok(:final value) when value.isNotEmpty => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              S.lastHolders,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          for (final holder in value)
+            ListTile(
+              dense: true,
+              title: Text(holder.name),
+              subtitle: Text(formatDateTime(holder.takenAt)),
+            ),
+        ],
+      ),
+      _ => const SizedBox.shrink(),
+    },
+  );
 }

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../config/strings.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../core/widgets.dart';
 
 /// Інструктаж з основних дій. Його можна пропустити й відкрити знову.
 class TourScreen extends StatefulWidget {
@@ -43,8 +44,8 @@ class _TourScreenState extends State<TourScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.tourTitle),
-        actions: [TextButton(onPressed: _close, child: const Text(S.tourSkip))],
+        title: FieldLabel(S.tourTitle),
+        actions: [TextButton(onPressed: _close, child: Text(S.tourSkip))],
       ),
       body: Column(
         children: [

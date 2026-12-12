@@ -8,6 +8,7 @@ import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:toolsnap_mobile/ui/core/search_picker.dart';
 import 'package:toolsnap_mobile/data/models/transfer_models.dart';
 
+import '../evidence_helper.dart';
 import '../fakes.dart';
 
 void main() {
@@ -84,7 +85,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Відкрити меню навігації'));
     await tester.pumpAndSettle();
-    final menuItem = find.widgetWithText(ListTile, S.menuTransfers);
+    final menuItem = find.widgetWithText(ListTile, S.menuMyTools);
     expect(
       find.descendant(of: menuItem, matching: find.widgetWithText(Badge, '1')),
       findsOneWidget,
@@ -92,14 +93,24 @@ void main() {
 
     await tester.tap(menuItem);
     await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TabBar),
+        matching: find.text(S.menuTransfers),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Перфоратор — BSH-0013'), findsOneWidget);
     expect(find.text(S.fromUser('Іван Петренко')), findsOneWidget);
 
     await tester.tap(find.text(S.accept));
     await tester.pumpAndSettle();
+    await passEvidence(tester);
 
     expect(server.actionTypes, ['transfer.accept']);
-    expect(server.data('transfer.accept'), {'transferId': 'tr-1'});
+    expect(server.data('transfer.accept'), containsPair('transferId', 'tr-1'));
+    // Без фото прийняти не можна: знімок їде разом із дією.
+    expect(server.files('transfer.accept'), hasLength(1));
     expect(find.text(S.transferAccepted), findsOneWidget);
     expect(find.text(S.noIncoming), findsOneWidget);
     // Дзвіночок теж спорожнів.

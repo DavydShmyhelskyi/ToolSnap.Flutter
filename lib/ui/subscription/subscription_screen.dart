@@ -9,6 +9,7 @@ import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/app_drawer.dart';
+import '../core/widgets.dart';
 
 /// Стан підписки й оплата. Оплачує лише замовник; сума й результат — від сервера.
 class SubscriptionScreen extends StatefulWidget {
@@ -43,7 +44,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       setState(() => _error = message);
       return;
     }
-    messenger.showSnackBar(const SnackBar(content: Text(S.paymentDone)));
+    messenger.showSnackBar(SnackBar(content: Text(S.paymentDone)));
     await showDialog<void>(
       context: context,
       builder: (context) => _PaidDialog(url: subscription.adminPanelUrl),
@@ -70,7 +71,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.subscriptionTitle)),
+      appBar: AppBar(title: FieldLabel(S.subscriptionTitle)),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -82,7 +83,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ),
           ),
           if (!isOwner)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(16),
               child: Text(S.subscriptionWorkerHint),
             )
@@ -106,7 +107,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               dimension: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text(S.pay),
+                          : Text(S.pay),
                     ),
                   ),
                 ),
@@ -134,7 +135,7 @@ class _PaidDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text(S.paymentDoneTitle),
+    title: Text(S.paymentDoneTitle),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,13 +144,13 @@ class _PaidDialog extends StatelessWidget {
         const SizedBox(height: 4),
         SelectableText(url ?? S.adminPanelNoUrl),
         const SizedBox(height: 12),
-        const Text(S.adminPanelHow),
+        Text(S.adminPanelHow),
       ],
     ),
     actions: [
       FilledButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text(S.ok),
+        child: Text(S.ok),
       ),
     ],
   );

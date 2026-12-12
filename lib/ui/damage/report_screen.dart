@@ -1,0 +1,315 @@
+import 'dart:typed_data';
+
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../config/strings.dart';
+import '../../data/models/damage_models.dart';
+import '../../data/models/detection_models.dart';
+import '../../data/repositories/damage_repository.dart';
+import '../../data/services/device_services.dart';
+import '../../routing/routes.dart';
+import '../../utils/result.dart';
+import '../core/evidence.dart';
+import '../core/widgets.dart';
+
+/// Про що репорт і на якому кроці його подають.
+class DamageTarget {
+  const DamageTarget({
+    required this.title,
+    required this.stage,
+    this.toolId,
+    this.vehicleId,
+  });
+
+  final String title;
+
+  /// `card`, `take`, `return` або `accept`.
+  final String stage;
+  final String? toolId;
+  final String? vehicleId;
+}
+
+Future<void> openDamageReport(BuildContext context, DamageTarget target) =>
+    context.push(Routes.damageReport, extra: target);
+
+/// Опис, критичність і кілька фото з камери; рахунок за ремонт — пізніше.
+class DamageReportScreen extends StatefulWidget {
+  const DamageReportScreen({super.key, required this.target});
+
+  final DamageTarget target;
+
+  @override
+  State<DamageReportScreen> createState() => _DamageReportScreenState();
+}
+
+class _DamageReportScreenState extends State<DamageReportScreen> {
+  static const _types = ['failure', 'accident', 'engine', 'tires', 'other'];
+
+  final _description = TextEditingController();
+  final _place = TextEditingController();
+  final _usage = TextEditingController();
+  final _photos = <PickedPhoto>[];
+  final _gate = PhotoGate();
+  String _severity = 'partial';
+  String _type = 'failure';
+  String? _message;
+  bool _sending = false;
+
+  bool get _vehicle => widget.target.vehicleId != null;
+
+  @override
+  void dispose() {
+    _description.dispose();
+    _place.dispose();
+    _usage.dispose();
+    super.dispose();
+  }
+
+  Future<void> _shoot() async {
+    try {
+      final picker = context.read<PhotoPickerService>();
+      final toolId = widget.target.toolId;
+      final outline = toolId == null
+          ? genericVehicleOutline
+          : context.read<DamageRepository>().toolOutline(toolId);
+      final result = await _gate.shoot(
+        picker,
+        camera: () => picker.withOutline(context, outline, widget.target.title),
+      );
+      if (!mounted) return;
+      setState(() {
+        _message = result.message;
+        if (result.photo case final photo?) _photos.add(photo);
+      });
+    } on Exception {
+      if (mounted) setState(() => _message = S.cameraFailed);
+    }
+  }
+
+  Future<void> _send() async {
+    if (_description.text.trim().isEmpty) {
+      setState(() => _message = S.damageNoteRequired);
+      return;
+    }
+    if (_photos.isEmpty) {
+      setState(() => _message = S.damagePhotoRequired);
+      return;
+    }
+    setState(() => _sending = true);
+    final result = await context.read<DamageRepository>().report(
+      stage: widget.target.stage,
+      severity: _severity,
+      description: _description.text.trim(),
+      photos: _photos,
+      toolId: widget.target.toolId,
+      vehicleId: widget.target.vehicleId,
+      type: _vehicle ? _type : null,
+      place: _vehicle && _place.text.trim().isNotEmpty
+          ? _place.text.trim()
+          : null,
+      usage: _vehicle ? int.tryParse(_usage.text.trim()) : null,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case Ok():
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.damageSent)));
+        context.pop();
+      case Err(:final message):
+        setState(() {
+          _sending = false;
+          _message = message;
+        });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: FieldLabel(S.reportDamage)),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          widget.target.title,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 16),
+        if (_vehicle) ...[
+          DropdownButtonFormField<String>(
+            initialValue: _type,
+            decoration: InputDecoration(label: FieldLabel(S.damageType)),
+            items: [
+              for (final type in _types)
+                DropdownMenuItem(
+                  value: type,
+                  child: Text(S.damageTypeName(type)),
+                ),
+            ],
+            onChanged: (value) => _type = value ?? _type,
+          ),
+          const SizedBox(height: 16),
+        ],
+        Text(S.severityTitle),
+        RadioGroup<String>(
+          groupValue: _severity,
+          onChanged: (value) => setState(() => _severity = value ?? _severity),
+          child: Column(
+            children: [
+              for (final severity in const ['minor', 'partial', 'broken'])
+                RadioListTile<String>(
+                  value: severity,
+                  title: Text(S.severityName(severity)),
+                ),
+            ],
+          ),
+        ),
+        TextField(
+          controller: _description,
+          minLines: 2,
+          maxLines: 5,
+          maxLength: 2000,
+          decoration: InputDecoration(label: FieldLabel(S.damageNote)),
+        ),
+        if (_vehicle) ...[
+          TextField(
+            controller: _place,
+            decoration: InputDecoration(label: FieldLabel(S.damagePlace)),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _usage,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(label: FieldLabel(S.usageLabel)),
+          ),
+          const SizedBox(height: 12),
+        ],
+        OutlinedButton.icon(
+          onPressed: _sending ? null : _shoot,
+          icon: const Icon(Icons.photo_camera_outlined),
+          label: Text('${S.camera} (${_photos.length})'),
+        ),
+        if (_photos.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final photo in _photos)
+                Stack(
+                  children: [
+                    Image.memory(
+                      photo.bytes,
+                      width: 88,
+                      height: 88,
+                      fit: BoxFit.cover,
+                    ),
+                    Positioned(
+                      right: 0,
+                      child: IconButton(
+                        tooltip: S.removePhoto,
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(() => _photos.remove(photo)),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        if (_message case final message?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                message,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: _sending ? null : _send,
+          child: Text(S.damageSend),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Перед взяттям пошкодженого: «Продовжити взяття» чи «Скасувати».
+/// `true` — можна брати (пошкоджень немає або працівник погодився).
+Future<bool> confirmDamaged(
+  BuildContext context, {
+  String? toolId,
+  String? vehicleId,
+}) async {
+  final repository = context.read<DamageRepository>();
+  final reports = repository.openFor(toolId: toolId, vehicleId: vehicleId);
+  if (reports.isEmpty) return true;
+
+  final proceed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      icon: const Icon(Icons.warning_amber_rounded),
+      title: Text(S.damagedWarningTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final r in reports)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${S.severityName(r.severity)}\n${r.description}'),
+                    _ReportPhoto(photo: repository.photo(r)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(S.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(S.continueTaking),
+        ),
+      ],
+    ),
+  );
+  if (proceed != true) return false;
+  for (final r in reports) {
+    await repository.acknowledge(r.id);
+  }
+  return true;
+}
+
+/// Фото з репорту в попередженні; поки вантажиться чи без мережі — порожньо.
+class _ReportPhoto extends StatelessWidget {
+  const _ReportPhoto({required this.photo});
+
+  final Future<Uint8List?> photo;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Uint8List?>(
+    future: photo,
+    builder: (context, snapshot) => switch (snapshot.data) {
+      final bytes? => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Image.memory(
+          bytes,
+          height: 120,
+          fit: BoxFit.cover,
+          semanticLabel: S.damagePhotoLabel,
+        ),
+      ),
+      null => const SizedBox.shrink(),
+    },
+  );
+}

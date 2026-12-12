@@ -17,12 +17,16 @@ import 'package:toolsnap_mobile/data/services/app_lock_service.dart';
 import 'package:toolsnap_mobile/data/services/biometric_service.dart';
 import 'package:toolsnap_mobile/data/services/connectivity_service.dart';
 import 'package:toolsnap_mobile/data/services/device_services.dart';
+import 'package:toolsnap_mobile/data/services/photo_quality.dart';
 import 'package:toolsnap_mobile/data/services/geocoding_service.dart';
 import 'package:toolsnap_mobile/data/services/notification_service.dart';
 import 'package:toolsnap_mobile/data/services/push_service.dart';
 import 'package:toolsnap_mobile/data/services/token_storage.dart';
 import 'package:toolsnap_mobile/main.dart';
 import 'package:toolsnap_mobile/ui/map/map_screen.dart';
+import 'package:toolsnap_mobile/config/strings.dart';
+import 'package:go_router/go_router.dart';
+import 'package:toolsnap_mobile/routing/routes.dart';
 
 /// PIN-код, з яким тести входять у застосунок.
 const testPin = '1234';
@@ -186,10 +190,29 @@ class FakeGeolocationService extends GeolocationService {
 
 /// Камера й галерея, що повертають прозорий PNG 1×1.
 class FakePhotoPickerService extends PhotoPickerService {
+  /// Що не так зі знімком; типово — усе гаразд (піксель 1×1 інакше був би «замалим»).
+  PhotoProblem? photoProblem;
+
+  @override
+  Future<PhotoProblem?> problem(PickedPhoto photo) async => photoProblem;
+
   static final _pixel = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAE'
     'hQGAhKmMIQAAAABJRU5ErkJggg==',
   );
+
+  /// Підписи контурів, з якими відкривали камеру.
+  final outlines = <String>[];
+
+  @override
+  Future<PickedPhoto?> withOutline(
+    BuildContext context,
+    String outline,
+    String label,
+  ) {
+    outlines.add(label);
+    return fromCamera();
+  }
 
   @override
   Future<PickedPhoto?> fromCamera() async =>
@@ -224,6 +247,18 @@ class FakeServer {
     drillId: _tool(drillId, 'BSH-0013', 7400),
     spareDrillId: _tool(spareDrillId, 'BSH-0099', 5000),
   };
+
+  /// У компанії лишається один інструмент цієї моделі, і він вільний.
+  void onlyOneDrill() {
+    _tools.removeWhere((id, _) => id != drillId);
+    held.clear();
+  }
+
+  /// Невирішені репорти про пошкодження.
+  final List<Map<String, Object?>> damageReports = [];
+
+  /// Кличка, задана адміністратором.
+  void nickname(String id, String value) => _tools[id]!['nickname'] = value;
 
   /// Інструменти, які користувач зараз тримає.
   final Set<String> held = {drillId};
@@ -597,6 +632,15 @@ class FakeServer {
         }, 201);
       case ('POST', '/auth/revoke'):
         return http.Response('', 200);
+      case ('GET', '/photos-for-detection/session/damage-session/files'):
+        return jsonResponse([
+          {
+            'fileName': 'damage.png',
+            'contentBase64':
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAE'
+                'hQGAhKmMIQAAAABJRU5ErkJggg==',
+          },
+        ]);
       case ('GET', '/tool-photos/file'):
         return http.Response('', 404);
       case ('GET', '/action-types/by-title/take') ||
@@ -915,10 +959,12 @@ class FakeServer {
           {
             ..._tool(id, id, 100),
             'toolTypeId': 'type-other',
+            'modelId': 'model-other',
             'holderId': null,
             'locationId': 'loc-1',
           },
       ],
+      'damageReports': damageReports,
       'assignments': [
         for (final a in assignments)
           // Термін перфоратора тести змінюють через [drillDueAt].
@@ -1002,6 +1048,7 @@ Future<void> pumpApp(
   AppIconService? appIcons,
   bool phoneSurface = true,
   bool autoPin = true,
+  FakePhotoPickerService? photos,
 }) async {
   // Екран телефона (411×914 логічних пікселів) замість типових 800×600.
   if (phoneSurface) {
@@ -1044,7 +1091,7 @@ Future<void> pumpApp(
         auth: auth,
         prefs: prefs,
         geolocation: geolocation ?? FakeGeolocationService(),
-        photoPicker: FakePhotoPickerService(),
+        photoPicker: photos ?? FakePhotoPickerService(),
         notifications: notifications ?? FakeNotificationService(),
         push: push ?? FakePushService(),
         mapTiles: const MapTileSource(null),
@@ -1065,10 +1112,55 @@ Future<void> pumpApp(
 
 /// Відкриває бічне меню й переходить на екран [title].
 Future<void> openFromDrawer(WidgetTester tester, String title) async {
-  await tester.tap(find.byTooltip('Відкрити меню навігації'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(ListTile, title));
-  await tester.pumpAndSettle();
+  Future<void> tap(Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  // Черга — значок угорі; решта пунктів — у боковому меню, частина з них вкладками.
+  if (title == S.menuQueue) {
+    // Значка немає, коли черга порожня: тоді відкриваємо екран маршрутом.
+    final icon = find.byTooltip(S.menuQueue);
+    if (icon.evaluate().isNotEmpty) return tap(icon);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go(Routes.queue);
+    await tester.pumpAndSettle();
+    return;
+  }
+
+  await tap(find.byTooltip('Відкрити меню навігації'));
+  Future<void> item(String label) => tap(find.widgetWithText(ListTile, label));
+  Future<void> tab(String label) => tap(
+    find.descendant(of: find.byType(TabBar), matching: find.text(label)),
+  );
+
+  if (title == S.menuProfile) return tap(find.byKey(const ValueKey('profile-card')));
+  if (title == S.menuTransfers) {
+    await item(S.menuMyTools);
+    return tab(S.menuTransfers);
+  }
+  if (title == S.menuHistory) return item(S.menuHistoryDebts);
+  if (title == S.menuLiability) {
+    await item(S.menuHistoryDebts);
+    return tab(S.tabDebts);
+  }
+  if (title == S.menuWorkTime || title == S.menuWorkReports) {
+    await item(S.menuWork);
+    final inTabs = find.descendant(
+      of: find.byType(TabBar),
+      matching: find.text(title),
+    );
+    if (inTabs.evaluate().isNotEmpty) await tab(title);
+    return;
+  }
+  if (title == S.menuAdminLogin || title == S.menuSubscription) {
+    await tap(find.byKey(const ValueKey('profile-card')));
+    final target = find.widgetWithText(ListTile, title);
+    await tester.scrollUntilVisible(target, 200, scrollable: find.byType(Scrollable).first);
+    return tap(target);
+  }
+  await item(title);
 }
 
 /// Прокручує до віджета (тестове вікно низьке) і натискає його.

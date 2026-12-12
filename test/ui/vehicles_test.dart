@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:toolsnap_mobile/data/models/vehicle_models.dart';
 
+import '../evidence_helper.dart';
 import '../fakes.dart';
 
 void main() {
@@ -70,12 +71,22 @@ void main() {
     // Користувач стоїть на «Головному складі» — його й пропонуємо.
     expect(find.text('Головний склад'), findsOneWidget);
     await tapAndSettle(tester, find.text(S.vehicleTakeConfirm));
+    await passEvidence(tester, usage: '12345');
 
     expect(server.data('vehicle.take'), {
       'vehicleId': 'v-2',
       'locationId': 'loc-1',
       'dueAt': null,
+      'latitude': 50.4501,
+      'longitude': 30.5234,
+      'isMocked': false,
+      'lowQuality': false,
+      'usage': 12345,
     });
+    expect(server.files('vehicle.take'), [
+      for (final side in ['front', 'back', 'left', 'right', 'dashboard'])
+        '$side image/jpeg',
+    ]);
     // Повернулись до списку — тепер там два транспорти.
     expect(find.text('KA5521BX'), findsOneWidget);
     expect(find.text('AA1247OP'), findsOneWidget);
@@ -90,6 +101,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapAndSettle(tester, find.text('BC0001AA'));
     await tapAndSettle(tester, find.text(S.vehicleTakeConfirm));
+    await passEvidence(tester);
 
     expect(find.textContaining('Техніку вже взято.'), findsOneWidget);
   });
@@ -108,11 +120,9 @@ void main() {
     await tapAndSettle(tester, find.text(S.vehicleReturn));
 
     await tapAndSettle(tester, find.text('Головний склад ${S.nearestMark}'));
+    await passEvidence(tester);
 
-    expect(server.data('vehicle.return'), {
-      'vehicleId': 'v-1',
-      'locationId': 'loc-1',
-    });
+    expect(server.data('vehicle.return'), containsPair('usage', 1000));
     expect(find.text(S.vehicleReturned), findsOneWidget);
     expect(find.text(S.noVehicles), findsOneWidget);
   });
@@ -164,6 +174,7 @@ void main() {
     expect(find.text('Man tgs · KA5521BX'), findsNothing);
 
     await tapAndSettle(tester, find.text(S.accept));
+    await passEvidence(tester);
     expect(server.vehicleTransfers.first['status'], 'Accepted');
     expect(find.text(S.vehicleTransferAccepted), findsOneWidget);
   });

@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../damage/report_screen.dart';
 import '../core/search_picker.dart';
-import '../core/widgets.dart' show decodeWidth;
+import '../core/widgets.dart' show decodeWidth, FieldLabel;
+import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/tool_models.dart';
 import '../../data/repositories/catalog_repository.dart';
+import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import 'confirm_view_model.dart';
@@ -48,6 +51,15 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
   Future<void> _confirm() async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    // Пошкоджений інструмент: працівник бачить попередження й підтверджує, що знає.
+    if (_viewModel.isTake) {
+      for (final item in _viewModel.items) {
+        if (item.tool case final tool?) {
+          if (!await confirmDamaged(context, toolId: tool.id)) return;
+          if (!mounted) return;
+        }
+      }
+    }
     if (!await _viewModel.confirm()) return;
     messenger.showSnackBar(
       SnackBar(content: Text(_viewModel.isTake ? S.takeDone : S.returnDone)),
@@ -80,7 +92,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.confirmTitle)),
+      appBar: AppBar(title: FieldLabel(S.confirmTitle)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
@@ -97,7 +109,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              if (vm.result.manual) const Text(S.manualHint),
+              if (vm.result.manual) Text(S.manualHint),
               if (catalog != null)
                 for (final item in vm.items)
                   _ItemCard(
@@ -109,11 +121,25 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                     viewModel: vm,
                     onPickDeadline: () => _pickDeadline(item),
                   ),
+              for (final item in vm.items)
+                if (item.tool case final tool?)
+                  TextButton.icon(
+                    onPressed: () => openDamageReport(
+                      context,
+                      DamageTarget(
+                        title: S.toolName(tool.nickname, tool.serialNumber),
+                        stage: vm.isTake ? 'take' : 'return',
+                        toolId: tool.id,
+                      ),
+                    ),
+                    icon: const Icon(Icons.report_problem_outlined),
+                    label: Text(S.reportDamage),
+                  ),
               if (vm.result.manual && catalog != null)
                 TextButton.icon(
                   onPressed: vm.saving ? null : vm.addItem,
                   icon: const Icon(Icons.add),
-                  label: const Text(S.addAnotherTool),
+                  label: Text(S.addAnotherTool),
                 ),
               if (vm.error case final error?) ...[
                 const SizedBox(height: 8),
@@ -127,7 +153,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                         dimension: 24,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text(S.confirm),
+                    : Text(S.confirm),
               ),
             ],
           );
@@ -167,9 +193,9 @@ class _ItemCard extends StatelessWidget {
       key: ValueKey((label, value, options.length)),
       initialValue: value,
       isExpanded: true,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(label: FieldLabel(label)),
       items: [
-        if (optional) const DropdownMenuItem(child: Text(S.any)),
+        if (optional) DropdownMenuItem(child: Text(S.any)),
         for (final option in options)
           DropdownMenuItem(value: option, child: Text(title(option))),
       ],
@@ -227,7 +253,7 @@ class _ItemCard extends StatelessWidget {
               label: S.toolType,
               value: item.type,
               options: catalog.toolTypes,
-              title: (t) => t.title,
+              title: (t) => S.dictName(t.id, t.title),
               onChanged: (value) => vm.setType(item, value),
               optional: false,
             ),
@@ -262,15 +288,19 @@ class _ItemCard extends StatelessWidget {
                   hint: S.chooseTool,
                   value: item.tool,
                   options: item.tools,
-                  title: (t) =>
-                      '${S.serial(t.serialNumber)} · ${formatPrice(t.price)}',
+                  // Без клички — серійний номер і ціна; з кличкою номер поряд.
+                  title: (t) => t.nickname == null
+                      ? '${S.serial(t.serialNumber)} · ${formatPrice(t.price)}'
+                      : S.toolName(t.nickname, t.serialNumber),
+                  subtitle: (t) =>
+                      t.nickname == null ? null : formatPrice(t.price),
                   onChanged: (value) => vm.setTool(item, value),
                 ),
               ),
             if (!vm.isTake) ...[
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(S.damaged),
+                title: Text(S.damaged),
                 value: item.damaged,
                 onChanged: (value) => vm.setDamage(item, damaged: value),
               ),
@@ -278,8 +308,8 @@ class _ItemCard extends StatelessWidget {
                 TextFormField(
                   initialValue: item.damageNote,
                   maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: S.damageNote,
+                  decoration: InputDecoration(
+                    label: FieldLabel(S.damageNote),
                     helperText: S.damageHint,
                     helperMaxLines: 2,
                   ),
@@ -302,8 +332,13 @@ class _ItemCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       TextButton(
-                        onPressed: () => vm.pickDamagePhoto(item),
-                        child: const Text(S.damagePhotoRetake),
+                        onPressed: () => vm.pickDamagePhoto(
+                          item,
+                          camera: () => context
+                              .read<PhotoPickerService>()
+                              .withOutline(context, genericToolOutline, S.tool),
+                        ),
+                        child: Text(S.damagePhotoRetake),
                       ),
                       IconButton(
                         tooltip: S.damagePhotoRemove,
@@ -314,16 +349,21 @@ class _ItemCard extends StatelessWidget {
                   )
                 else
                   OutlinedButton.icon(
-                    onPressed: () => vm.pickDamagePhoto(item),
+                    onPressed: () => vm.pickDamagePhoto(
+                      item,
+                      camera: () => context
+                          .read<PhotoPickerService>()
+                          .withOutline(context, genericToolOutline, S.tool),
+                    ),
                     icon: const Icon(Icons.photo_camera_outlined),
-                    label: const Text(S.damagePhotoAdd),
+                    label: Text(S.damagePhotoAdd),
                   ),
               ],
             ],
             if (vm.isTake) ...[
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(S.setDeadline),
+                title: Text(S.setDeadline),
                 value: item.hasDeadline,
                 onChanged: (value) => vm.setDeadline(item, enabled: value),
               ),

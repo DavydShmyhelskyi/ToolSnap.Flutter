@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../config/strings.dart';
+import '../models/evidence.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../models/detection_models.dart';
@@ -19,13 +20,21 @@ class VehicleCatalog {
     required List<VehicleModel> models,
     required List<TitledItem> brands,
     required List<TitledItem> categories,
+    this._withoutCounter = const {},
   }) : _models = {for (final m in models) m.id: m},
        _brands = {for (final b in brands) b.id: b.title},
-       _categories = {for (final c in categories) c.id: c.title};
+       _categories = {
+         for (final c in categories) c.id: S.dictName(c.id, c.title),
+       };
 
   final Map<String, VehicleModel> _models;
   final Map<String, String> _brands;
   final Map<String, String> _categories;
+  final Set<String> _withoutCounter;
+
+  /// Чи є в техніки пробіг або мотогодини (у причепа немає).
+  bool hasCounter(String modelId) =>
+      !_withoutCounter.contains(_models[modelId]?.categoryId);
 
   // Сервер зберігає назви довідників малими літерами.
   static String _capitalize(String text) =>
@@ -77,6 +86,10 @@ class VehicleRepository {
         _store.section(Sections.vehicleCategories),
         TitledItem.fromJson,
       ),
+      withoutCounter: {
+        for (final c in _store.section(Sections.vehicleCategories))
+          if (c['usageUnit'] == 'None') c['id']! as String,
+      },
     ),
   );
 
@@ -100,7 +113,7 @@ class VehicleRepository {
     final result = await _store.read(() => _store.find(Sections.vehicles, id));
     return switch (result) {
       Ok(value: final record?) => Ok(Vehicle.fromJson(record)),
-      Ok() => const Err(S.unknownVehicle),
+      Ok() => Err(S.unknownVehicle),
       Err(:final message) => Err(message),
     };
   }
@@ -143,28 +156,42 @@ class VehicleRepository {
     required String userId,
     required String locationId,
     DateTime? dueAt,
+    Evidence? evidence,
   }) => _sync.submit(
-    _store.add(ActionType.vehicleTake, {
-      'vehicleId': vehicleId,
-      'locationId': locationId,
-      'dueAt': dueAt?.toUtc().toIso8601String(),
-    }, label: _store.vehicleLabel(S.vehicleTake, vehicleId)),
+    _store.add(
+      ActionType.vehicleTake,
+      {
+        'vehicleId': vehicleId,
+        'locationId': locationId,
+        'dueAt': dueAt?.toUtc().toIso8601String(),
+        ...?evidence?.toData(),
+      },
+      label: _store.vehicleLabel(S.vehicleTake, vehicleId),
+      files: evidenceFiles(evidence),
+    ),
   );
 
   Future<Result<void>> returnVehicle({
     required String assignmentId,
     required String locationId,
+    Evidence? evidence,
   }) async {
     final vehicleId = _store.find(
       Sections.vehicleAssignments,
       assignmentId,
     )?['vehicleId'];
-    if (vehicleId == null) return const Err(S.vehicleReturnFailed);
+    if (vehicleId == null) return Err(S.vehicleReturnFailed);
     return _sync.submit(
-      _store.add(ActionType.vehicleReturn, {
-        'vehicleId': vehicleId,
-        'locationId': locationId,
-      }, label: _store.vehicleLabel(S.vehicleReturn, vehicleId)),
+      _store.add(
+        ActionType.vehicleReturn,
+        {
+          'vehicleId': vehicleId,
+          'locationId': locationId,
+          ...?evidence?.toData(),
+        },
+        label: _store.vehicleLabel(S.vehicleReturn, vehicleId),
+        files: evidenceFiles(evidence),
+      ),
     );
   }
 
@@ -189,8 +216,11 @@ class VehicleRepository {
     }, label: _store.vehicleLabel(S.actionTransfer, vehicleId)),
   );
 
-  Future<Result<void>> acceptTransfer(String id, String userId) =>
-      _respond(ActionType.vehicleTransferAccept, S.accept, id);
+  Future<Result<void>> acceptTransfer(
+    String id,
+    String userId, {
+    Evidence? evidence,
+  }) => _respond(ActionType.vehicleTransferAccept, S.accept, id, evidence);
 
   Future<Result<void>> rejectTransfer(String id, String userId) =>
       _respond(ActionType.vehicleTransferReject, S.reject, id);
@@ -198,17 +228,22 @@ class VehicleRepository {
   Future<Result<void>> cancelTransfer(String id, String userId) =>
       _respond(ActionType.vehicleTransferCancel, S.cancelTransfer, id);
 
-  Future<Result<void>> _respond(String type, String title, String id) =>
-      _sync.submit(
-        _store.add(
-          type,
-          {'transferId': id},
-          label: _store.vehicleLabel(
-            title,
-            _store.find(Sections.vehicleTransfers, id)?['vehicleId'],
-          ),
-        ),
-      );
+  Future<Result<void>> _respond(
+    String type,
+    String title,
+    String id, [
+    Evidence? evidence,
+  ]) => _sync.submit(
+    _store.add(
+      type,
+      {'transferId': id, ...?evidence?.toData()},
+      files: evidenceFiles(evidence),
+      label: _store.vehicleLabel(
+        title,
+        _store.find(Sections.vehicleTransfers, id)?['vehicleId'],
+      ),
+    ),
+  );
 
   // ------------------------------------------------------------ заправки
 

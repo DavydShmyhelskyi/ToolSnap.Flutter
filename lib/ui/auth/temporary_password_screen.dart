@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +7,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../utils/result.dart';
 import 'auth_form.dart';
+import '../core/widgets.dart';
 
 /// Перший вхід працівника: замість тимчасового пароля задається власний.
 class TemporaryPasswordScreen extends StatefulWidget {
@@ -49,7 +51,10 @@ class _TemporaryPasswordScreenState extends State<TemporaryPasswordScreen> {
     );
 
     // Маршрутизатор сам поведе далі, щойно позначку знято.
-    if (result is Ok) return auth.markPasswordChanged();
+    if (result is Ok) {
+      TextInput.finishAutofillContext();
+      return auth.markPasswordChanged();
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -60,11 +65,13 @@ class _TemporaryPasswordScreenState extends State<TemporaryPasswordScreen> {
   Widget _field(
     TextEditingController controller,
     String label,
-    String? Function(String value) validate,
-  ) => TextFormField(
+    String? Function(String value) validate, [
+    String hint = AutofillHints.newPassword,
+  ]) => TextFormField(
     controller: controller,
     obscureText: true,
-    decoration: InputDecoration(labelText: label),
+    autofillHints: [hint],
+    decoration: InputDecoration(label: FieldLabel(label)),
     validator: (value) =>
         (value == null || value.isEmpty) ? S.fieldRequired : validate(value),
   );
@@ -80,14 +87,19 @@ class _TemporaryPasswordScreenState extends State<TemporaryPasswordScreen> {
       error: _error,
       footer: TextButton(
         onPressed: context.read<AuthRepository>().logout,
-        child: const Text(S.signOut),
+        child: Text(S.signOut),
       ),
       fields: [
         Text(
           S.temporaryPasswordHint,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
-        _field(_current, S.temporaryPassword, (_) => null),
+        _field(
+          _current,
+          S.temporaryPassword,
+          (_) => null,
+          AutofillHints.password,
+        ),
         _field(_next, S.newPassword, (value) {
           if (value.length < 6) return S.passwordTooShort;
           return value == _current.text ? S.passwordSameAsTemporary : null;

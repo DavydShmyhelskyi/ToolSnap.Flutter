@@ -47,6 +47,7 @@ void main() {
   Future<void> returnDrill(WidgetTester tester) async {
     await openFromDrawer(tester, S.menuHome);
     await tapVisible(tester, find.text(S.returnTool));
+    await tapVisible(tester, find.text(S.camera));
     await tapVisible(tester, find.text(S.chooseManually));
     await tapVisible(
       tester,
@@ -96,6 +97,19 @@ void main() {
     expect(server.actionTypes, ['tool.return']);
     expect(find.text(S.bannerPending(1)), findsNothing);
     expect(find.text(S.noTools), findsOneWidget);
+  });
+
+  testWidgets('значок черги скрінрідер називає «Черга», а не числом', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await startThenGoOffline(tester);
+    await returnDrill(tester);
+
+    final button = find.byTooltip(S.menuQueue);
+    expect(button, findsOneWidget);
+    expect(find.bySemanticsLabel('1'), findsNothing);
+    handle.dispose();
   });
 
   testWidgets('черга переживає перезапуск застосунку', (tester) async {

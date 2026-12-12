@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/repositories/detection_draft_store.dart';
+import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
 import '../core/widgets.dart';
 import 'capture_view_model.dart';
@@ -51,7 +53,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
     if (result == null || !mounted) return;
     // Пояснення, чому вибір ручний (наприклад, вичерпано денний ліміт).
     if (_viewModel.error case final message?) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
     // Підтвердження замінює екран зйомки: «назад» веде на головну. Результат із черги
     // відкривається за адресою завдання — її можна відновити після PIN і з push.
@@ -69,7 +72,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(switch (widget.mode) {
+        title: FieldLabel(switch (widget.mode) {
           CaptureMode.take => S.takeTitle,
           CaptureMode.return_ => S.returnTitle,
         }),
@@ -98,7 +101,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   OutlinedButton.icon(
                     onPressed: vm.busy ? null : vm.refreshLocation,
                     icon: const Icon(Icons.my_location),
-                    label: const Text(S.refreshLocation),
+                    label: Text(S.refreshLocation),
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -107,26 +110,18 @@ class _CaptureScreenState extends State<CaptureScreen> {
                 Semantics(liveRegion: true, child: Text(info)),
                 const SizedBox(height: 16),
               ],
-              const Text(S.captureHint),
+              Text(S.captureHint),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: vm.busy ? null : vm.addFromCamera,
-                      icon: const Icon(Icons.photo_camera_outlined),
-                      label: const Text(S.camera),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: vm.busy ? null : vm.addFromGallery,
-                      icon: const Icon(Icons.photo_library_outlined),
-                      label: const Text(S.gallery),
-                    ),
-                  ),
-                ],
+              OutlinedButton.icon(
+                onPressed: vm.busy
+                    ? null
+                    : () => vm.addFromCamera(
+                        camera: () => context
+                            .read<PhotoPickerService>()
+                            .withOutline(context, genericToolOutline, S.tool),
+                      ),
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: Text(S.camera),
               ),
               const SizedBox(height: 16),
               if (vm.photos.isNotEmpty)
@@ -179,18 +174,18 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   const SizedBox(height: 8),
                   OutlinedButton(
                     onPressed: vm.cancel,
-                    child: const Text(S.cancelDetection),
+                    child: Text(S.cancelDetection),
                   ),
                 ],
               ] else ...[
                 FilledButton(
                   onPressed: vm.canRecognize ? () => _open(vm.recognize) : null,
-                  child: const Text(S.recognize),
+                  child: Text(S.recognize),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () => _open(vm.chooseManually),
-                  child: const Text(S.chooseManually),
+                  child: Text(S.chooseManually),
                 ),
               ],
             ],

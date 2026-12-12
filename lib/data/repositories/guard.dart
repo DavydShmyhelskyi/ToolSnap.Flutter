@@ -8,13 +8,13 @@ import '../services/api_client.dart';
 /// (тексти сервера англійські, тому користувачу їх не показуємо).
 Future<Result<T>> guard<T>(
   Future<T> Function() request, {
-  String onApiError = S.requestFailed,
+  String? onApiError,
 }) async {
   try {
     return Ok(await request());
   } on ApiException {
-    return Err(onApiError);
+    return Err(onApiError ?? S.requestFailed);
   } on Exception {
-    return const Err(S.noConnection);
+    return Err(S.noConnection);
   }
 }

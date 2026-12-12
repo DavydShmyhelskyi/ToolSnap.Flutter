@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/repositories/app_icon_repository.dart';
 import '../../data/services/app_icon_service.dart';
+import '../core/widgets.dart';
 
 /// Вибір піктограми застосунку з попереднім переглядом.
 class AppIconScreen extends StatelessWidget {
@@ -17,16 +18,16 @@ class AppIconScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text(S.appIconConfirmTitle),
-        content: const Text(S.appIconWarning),
+        title: Text(S.appIconConfirmTitle),
+        content: Text(S.appIconWarning),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(S.cancel),
+            child: Text(S.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(S.appIconApply),
+            child: Text(S.appIconApply),
           ),
         ],
       ),
@@ -44,14 +45,14 @@ class AppIconScreen extends StatelessWidget {
     final repository = context.watch<AppIconRepository>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.appIconTitle)),
+      appBar: AppBar(title: FieldLabel(S.appIconTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(S.appIconIntro),
+          Text(S.appIconIntro),
           const SizedBox(height: 16),
           if (!repository.isSupported)
-            const Text(S.appIconUnsupported)
+            Text(S.appIconUnsupported)
           else
             GridView.count(
               crossAxisCount: 2,
@@ -70,7 +71,7 @@ class AppIconScreen extends StatelessWidget {
               ],
             ),
           const SizedBox(height: 16),
-          const Text(S.appIconWarning),
+          Text(S.appIconWarning),
         ],
       ),
     );

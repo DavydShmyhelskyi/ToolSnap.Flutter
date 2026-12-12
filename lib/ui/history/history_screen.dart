@@ -8,6 +8,8 @@ import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
 import '../core/widgets.dart';
 import 'history_view_model.dart';
+import '../core/section_tabs.dart';
+import '../../routing/routes.dart';
 
 /// Стрічка дій користувача: взяв, повернув, передав, отримав.
 class HistoryScreen extends StatefulWidget {
@@ -44,8 +46,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.menuHistory),
+        title: FieldLabel(S.menuHistory),
         actions: const [NotificationBell()],
+        bottom: const SectionTabs(current: Routes.history),
       ),
       drawer: const AppDrawer(),
       body: ReloadOnSync(
@@ -85,7 +88,7 @@ class _HistoryListState extends State<_HistoryList> {
   Widget build(BuildContext context) {
     final items = widget.items;
     if (items.isEmpty) {
-      return ListView(children: const [EmptyListMessage(S.noHistory)]);
+      return ListView(children: [EmptyListMessage(S.noHistory)]);
     }
 
     final visible = items.take(_shown).toList();
@@ -149,6 +152,10 @@ class _HistoryListState extends State<_HistoryList> {
           Icons.arrow_circle_up,
           color: colors.secondary,
         ),
+        HistoryKind.cancelled => Icon(
+          Icons.cancel_outlined,
+          color: colors.outline,
+        ),
         HistoryKind.sent => Icon(Icons.call_made, color: colors.tertiary),
         HistoryKind.received => Icon(
           Icons.call_received,
@@ -163,13 +170,17 @@ class _HistoryListState extends State<_HistoryList> {
         HistoryKind.took => S.historyTook,
         HistoryKind.returned when item.damaged => S.historyReturnedDamaged,
         HistoryKind.returned => S.historyReturned,
+        HistoryKind.cancelled => S.historyCancelled,
         HistoryKind.sent => S.historySent,
         HistoryKind.received => S.historyReceived,
       }),
       subtitle: Text(
         [
           item.label,
-          if (item.damageNote case final note?) S.damageLine(note),
+          if (item.damageNote case final note?)
+            item.kind == HistoryKind.cancelled
+                ? S.cancelReasonLine(note)
+                : S.damageLine(note),
           formatDateTime(item.at),
         ].join('\n'),
       ),

@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/repositories/damage_repository.dart';
+import '../damage/report_screen.dart';
+import '../core/evidence.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/transfer_models.dart';
@@ -13,6 +16,7 @@ import '../../utils/result.dart';
 import '../core/app_drawer.dart';
 import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
+import '../core/section_tabs.dart';
 import '../core/widgets.dart';
 import 'vehicles_view_model.dart';
 
@@ -51,6 +55,35 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _acceptVehicle(
+    VehiclesViewModel vm,
+    VehicleTransferItem item,
+  ) async {
+    final vehicleId = item.transfer.vehicleId;
+    if (vehicleId != null &&
+        !await confirmDamaged(context, vehicleId: vehicleId)) {
+      return;
+    }
+    if (!mounted) return;
+    final setup = vehicleId == null
+        ? null
+        : context.read<DamageRepository>().vehiclePhotos(vehicleId);
+    final evidence = await showEvidenceDialog(
+      context,
+      slots: vehicleSlots(counter: item.counter, sides: setup?.sides),
+      outlines: setup?.outlines ?? const {},
+      askUsage: item.counter,
+      report: vehicleId == null
+          ? null
+          : DamageTarget(
+              title: item.vehicleLabel,
+              stage: 'accept',
+              vehicleId: vehicleId,
+            ),
+    );
+    if (evidence != null) await _run(() => vm.accept(item, evidence));
+  }
+
   /// Відкриває екран і після повернення оновлює списки.
   Future<void> _open(String route, {Object? extra}) async {
     await context.push(route, extra: extra);
@@ -77,8 +110,26 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             emptyText: S.mapNoLocations,
           ),
         );
-        if (location != null) {
-          await _run(() => _viewModel.returnVehicle(item, location));
+        if (location != null && mounted) {
+          final setup = context.read<DamageRepository>().vehiclePhotos(
+            item.vehicle.id,
+          );
+          final evidence = await showEvidenceDialog(
+            context,
+            slots: vehicleSlots(counter: item.counter, sides: setup.sides),
+            outlines: setup.outlines,
+            askUsage: item.counter,
+            report: DamageTarget(
+              title: item.title,
+              stage: 'return',
+              vehicleId: item.vehicle.id,
+            ),
+          );
+          if (evidence != null) {
+            await _run(
+              () => _viewModel.returnVehicle(item, location, evidence),
+            );
+          }
         }
     }
   }
@@ -104,9 +155,12 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(S.menuVehicles),
+          title: FieldLabel(S.menuVehicles),
           actions: const [NotificationBell()],
-          bottom: const TabBar(
+          // З великим шрифтом вкладки прокручуються, а не обрізаються.
+          bottom: TabBar(
+            isScrollable: largeText(context),
+            tabAlignment: largeText(context) ? TabAlignment.start : null,
             tabs: [
               Tab(text: S.vehiclesMine),
               Tab(text: S.menuTransfers),
@@ -120,7 +174,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               ? () => _open(Routes.vehicleSearch)
               : null,
           icon: const Icon(Icons.search),
-          label: const Text(S.vehicleTake),
+          label: Text(S.vehicleTake),
         ),
         body: ReloadOnSync(
           onChanged: _viewModel.load,
@@ -145,7 +199,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               return TabBarView(
                 children: [
                   tab([
-                    if (vm.mine.isEmpty) const EmptyListMessage(S.noVehicles),
+                    if (vm.mine.isEmpty) EmptyListMessage(S.noVehicles),
                     for (final item in vm.mine)
                       _VehicleCard(
                         item: item,
@@ -162,7 +216,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (vm.incoming.isEmpty)
-                      const EmptyListMessage(S.noIncoming),
+                      EmptyListMessage(S.noIncoming),
                     for (final item in vm.incoming)
                       _TransferCard(
                         item: item,
@@ -172,13 +226,13 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                             onPressed: vm.busy
                                 ? null
                                 : () => _run(() => vm.reject(item)),
-                            child: const Text(S.reject),
+                            child: Text(S.reject),
                           ),
                           FilledButton.tonal(
                             onPressed: vm.busy || !canCreate
                                 ? null
-                                : () => _run(() => vm.accept(item)),
-                            child: const Text(S.accept),
+                                : () => _acceptVehicle(vm, item),
+                            child: Text(S.accept),
                           ),
                         ],
                       ),
@@ -188,7 +242,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (vm.outgoing.isEmpty)
-                      const EmptyListMessage(S.noOutgoing),
+                      EmptyListMessage(S.noOutgoing),
                     for (final item in vm.outgoing)
                       _TransferCard(
                         item: item,
@@ -199,14 +253,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                               onPressed: vm.busy
                                   ? null
                                   : () => _run(() => vm.cancel(item)),
-                              child: const Text(S.cancelTransfer),
+                              child: Text(S.cancelTransfer),
                             ),
                         ],
                       ),
                   ]),
                   tab([
                     if (vm.fuelLogs.isEmpty)
-                      const EmptyListMessage(S.noFuelLogs),
+                      EmptyListMessage(S.noFuelLogs),
                     for (final item in vm.fuelLogs) _FuelLogTile(item: item),
                   ]),
                 ],
@@ -286,16 +340,28 @@ class _VehicleCard extends StatelessWidget {
                 TextButton.icon(
                   onPressed: enabled ? onFuel : null,
                   icon: const Icon(Icons.local_gas_station_outlined),
-                  label: const Text(S.fuelAdd),
+                  label: Text(S.fuelAdd),
+                ),
+                TextButton.icon(
+                  onPressed: () => openDamageReport(
+                    context,
+                    DamageTarget(
+                      title: item.title,
+                      stage: 'card',
+                      vehicleId: item.vehicle.id,
+                    ),
+                  ),
+                  icon: const Icon(Icons.report_problem_outlined),
+                  label: Text(S.reportDamage),
                 ),
                 TextButton.icon(
                   onPressed: enabled && canTransfer ? onTransfer : null,
                   icon: const Icon(Icons.swap_horiz),
-                  label: const Text(S.transferTool),
+                  label: Text(S.transferTool),
                 ),
                 FilledButton.tonal(
                   onPressed: enabled ? onReturn : null,
-                  child: const Text(S.vehicleReturn),
+                  child: Text(S.vehicleReturn),
                 ),
               ],
             ),
@@ -380,7 +446,7 @@ class _FuelLogTile extends StatelessWidget {
       child: ListTile(
         title: Text(item.vehicleLabel),
         subtitle: Text(
-          '${S.fuelKind(log.kind)} · ${formatNumber(log.liters)} л · '
+          '${S.fuelKind(log.kind)} · ${S.litresText(formatNumber(log.liters))} · '
           '${formatPrice(log.amount)}\n${formatDateTime(log.fueledAt)}',
         ),
         isThreeLine: true,

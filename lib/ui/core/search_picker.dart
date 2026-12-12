@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/strings.dart';
+import 'widgets.dart';
 
 /// Поле вибору зі списку з пошуком (docs/ui-ux.md, В3/U4): дотик відкриває аркуш із полем
 /// пошуку й ліниво побудованим списком, тож і 500 варіантів гортаються без ривків.
@@ -56,7 +57,7 @@ class SearchPickerField<T> extends StatelessWidget {
         onTap: () => _open(context),
         child: InputDecorator(
           decoration: InputDecoration(
-            labelText: label,
+            label: FieldLabel(label),
             suffixIcon: const Icon(Icons.search),
           ),
           isEmpty: selected == null,
@@ -115,7 +116,7 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
               child: TextField(
                 autofocus: true,
                 decoration: InputDecoration(
-                  labelText: S.searchIn(widget.label),
+                  label: FieldLabel(S.searchIn(widget.label)),
                   prefixIcon: const Icon(Icons.search),
                 ),
                 onChanged: (value) => setState(() => _query = value),
@@ -123,7 +124,7 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
             ),
             Expanded(
               child: shown.isEmpty
-                  ? const Center(child: Text(S.nothingFound))
+                  ? Center(child: Text(S.nothingFound))
                   : ListView.builder(
                       itemCount: shown.length,
                       itemBuilder: (context, index) {

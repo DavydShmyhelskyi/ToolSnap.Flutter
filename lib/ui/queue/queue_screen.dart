@@ -43,14 +43,14 @@ class QueueScreen extends StatelessWidget {
       trailing: action.failed
           ? TextButton(
               onPressed: () => store.dismiss(action.id),
-              child: const Text(S.queueDismiss),
+              child: Text(S.queueDismiss),
             )
           : null,
     );
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.menuQueue),
+        title: FieldLabel(S.menuQueue),
         actions: [
           IconButton(
             tooltip: S.queueSync,
@@ -70,7 +70,7 @@ class QueueScreen extends StatelessWidget {
                 dense: true,
                 title: Text(S.queueSyncedAt(formatDateTime(at))),
               ),
-            if (actions.isEmpty) const EmptyListMessage(S.queueEmpty),
+            if (actions.isEmpty) EmptyListMessage(S.queueEmpty),
             if (pending.isNotEmpty) ...[
               ListTile(
                 title: Text(S.queuePending, style: theme.textTheme.titleSmall),

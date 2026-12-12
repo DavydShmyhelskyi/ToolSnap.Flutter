@@ -100,6 +100,10 @@ class ConfirmViewModel extends ChangeNotifier {
       }
     }
 
+    _company = switch (await _tools.all()) {
+      Ok(:final value) => value,
+      Err() => const [],
+    };
     final catalog = _catalog;
     if (catalog != null && error == null) {
       items = result.manual
@@ -194,9 +198,12 @@ class ConfirmViewModel extends ChangeNotifier {
   }
 
   /// Знімає фото пошкодження камерою.
-  Future<void> pickDamagePhoto(ConfirmItem item) async {
+  Future<void> pickDamagePhoto(
+    ConfirmItem item, {
+    Future<PickedPhoto?> Function()? camera,
+  }) async {
     try {
-      final photo = await _photos.fromCamera();
+      final photo = await (camera ?? _photos.fromCamera)();
       if (photo == null) return;
       item.damagePhoto = photo;
       error = null;
@@ -215,6 +222,29 @@ class ConfirmViewModel extends ChangeNotifier {
   void remove(ConfirmItem item) {
     items.remove(item);
     _notify();
+  }
+
+  /// Усі інструменти компанії — щоб знати, чи модель у неї одна.
+  List<Tool> _company = const [];
+
+  /// Що підставити самим: впізнану кличку або єдиний у компанії інструмент цієї
+  /// моделі. Кілька без клички — поле порожнє, вибирає працівник.
+  Tool? _suggest(ConfirmItem item) {
+    final nickname = item.detection.nickname?.trim().toLowerCase();
+    if (nickname != null && nickname.isNotEmpty) {
+      for (final tool in item.tools) {
+        if (tool.nickname?.toLowerCase() == nickname) return tool;
+      }
+    }
+    final modelId = item.model?.id;
+    if (modelId != null &&
+        _company.where((t) => t.modelId == modelId).length == 1) {
+      for (final tool in item.tools) {
+        if (tool.modelId == modelId) return tool;
+      }
+    }
+    // При поверненні єдиний із виданих обираємо одразу.
+    return !isTake && item.tools.length == 1 ? item.tools.first : null;
   }
 
   Future<void> _refreshTools(ConfirmItem item) async {
@@ -247,14 +277,12 @@ class ConfirmViewModel extends ChangeNotifier {
       ];
     }
 
-    // Зберігаємо попередній вибір, якщо він ще підходить; при поверненні
-    // єдиний варіант обираємо одразу.
+    // Зберігаємо попередній вибір, якщо він ще підходить.
     Tool? keep;
     for (final tool in item.tools) {
       if (tool.id == previous) keep = tool;
     }
-    item.tool =
-        keep ?? (!isTake && item.tools.length == 1 ? item.tools.first : null);
+    item.tool = keep ?? _suggest(item);
     _notify();
   }
 
@@ -281,11 +309,13 @@ class ConfirmViewModel extends ChangeNotifier {
 
     final accepted = <ConfirmItem>[];
     String? rejection;
-    for (final (index, item) in items.indexed) {
-      // Знімки без сесії їдуть один раз — із першою дією.
-      final photos = result.manual && index == 0
+    for (final item in items) {
+      // Без сесії сервер вимагає фото в кожній дії.
+      final photos = result.session == null
           ? result.photos
           : const <PickedPhoto>[];
+      // Інструмент, який камера не знаходила, працівник вибрав сам.
+      final manual = item.detection.toolType.isEmpty;
       final confidence = result.manual ? null : item.detection.confidence;
       final outcome = isTake
           ? await _detection.take(
@@ -299,6 +329,9 @@ class ConfirmViewModel extends ChangeNotifier {
                 confidence: confidence,
                 redFlagged: item.detection.redFlagged,
                 photos: photos,
+                manual: manual,
+                mocked: result.mocked,
+                lowQuality: result.lowQuality,
               ),
             )
           : await _detection.returnTool(
@@ -313,6 +346,9 @@ class ConfirmViewModel extends ChangeNotifier {
                 confidence: confidence,
                 redFlagged: item.detection.redFlagged,
                 photos: photos,
+                manual: manual,
+                mocked: result.mocked,
+                lowQuality: result.lowQuality,
               ),
             );
       if (outcome case Err(:final message)) {

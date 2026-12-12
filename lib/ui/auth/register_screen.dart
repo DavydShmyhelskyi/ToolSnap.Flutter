@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +7,7 @@ import '../../data/models/auth_models.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../utils/result.dart';
 import 'auth_form.dart';
+import '../core/widgets.dart';
 
 /// Реєстрація замовника: створює окрему компанію. Працівники не реєструються
 /// самі — їх додає замовник у панелі.
@@ -55,6 +57,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
 
     if (result is Ok) {
+      TextInput.finishAutofillContext();
       // PIN-коду ще немає, тож маршрутизатор одразу відкриє його створення.
       auth.enterApp();
       return;
@@ -80,7 +83,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Text(S.registerHint, style: Theme.of(context).textTheme.bodyMedium),
         TextFormField(
           controller: _name,
-          decoration: const InputDecoration(labelText: S.fullName),
+          decoration: InputDecoration(label: FieldLabel(S.fullName)),
           textInputAction: TextInputAction.next,
           textCapitalization: TextCapitalization.words,
           validator: (value) =>
@@ -88,13 +91,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         TextFormField(
           controller: _company,
-          decoration: const InputDecoration(labelText: S.companyName),
+          decoration: InputDecoration(label: FieldLabel(S.companyName)),
           textInputAction: TextInputAction.next,
         ),
         TextFormField(
           controller: _email,
-          decoration: const InputDecoration(labelText: S.email),
+          decoration: InputDecoration(label: FieldLabel(S.email)),
           keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.username, AutofillHints.email],
           autocorrect: false,
           textInputAction: TextInputAction.next,
           validator: (value) =>
@@ -102,16 +106,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         TextFormField(
           controller: _password,
-          decoration: const InputDecoration(labelText: S.password),
+          decoration: InputDecoration(label: FieldLabel(S.password)),
           obscureText: true,
+          autofillHints: const [AutofillHints.newPassword],
           textInputAction: TextInputAction.next,
           validator: (value) =>
               (value ?? '').length < 6 ? S.passwordTooShort : null,
         ),
         TextFormField(
           controller: _confirm,
-          decoration: const InputDecoration(labelText: S.repeatPassword),
+          decoration: InputDecoration(label: FieldLabel(S.repeatPassword)),
           obscureText: true,
+          autofillHints: const [AutofillHints.newPassword],
           validator: (value) =>
               value != _password.text ? S.passwordsDiffer : null,
         ),

@@ -12,6 +12,7 @@ import '../../data/repositories/detection_repository.dart';
 import '../../routing/routes.dart';
 import '../../utils/result.dart';
 import 'confirm_screen.dart';
+import '../core/widgets.dart';
 
 /// Підтвердження результату розпізнавання за адресою `/detection/<jobId>`.
 /// Відкривається після зйомки, з push «результат готовий» і після блокування PIN:
@@ -73,7 +74,9 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
           return;
         case Ok(value: final status) when status.state == DetectionJobState.failed:
           return _fail(S.detectionFailed);
-        case Ok() || Err(message: S.noConnection):
+        case Ok():
+          await delay(const Duration(seconds: 3));
+        case Err(:final message) when message == S.noConnection:
           await delay(const Duration(seconds: 3));
         case Err(:final message):
           return _fail(message);
@@ -102,7 +105,7 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
     if (_draft case final draft?) return ConfirmScreen(result: draft.toResult());
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.detectionResumeTitle)),
+      appBar: AppBar(title: FieldLabel(S.detectionResumeTitle)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: _error == null
@@ -110,7 +113,7 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
                 children: [
                   const LinearProgressIndicator(),
                   const SizedBox(height: 8),
-                  Semantics(liveRegion: true, child: const Text(S.stageDetectWaiting)),
+                  Semantics(liveRegion: true, child: Text(S.stageDetectWaiting)),
                 ],
               )
             : Column(
@@ -120,7 +123,7 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: () => context.go(Routes.home),
-                    child: const Text(S.toHome),
+                    child: Text(S.toHome),
                   ),
                 ],
               ),

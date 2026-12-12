@@ -14,7 +14,14 @@ extension CaptureModeTitle on CaptureMode {
 
 /// Фото, обране користувачем і ще не надіслане.
 class PickedPhoto {
-  const PickedPhoto({required this.name, required this.bytes});
+  const PickedPhoto({
+    required this.name,
+    required this.bytes,
+    this.lowQuality = false,
+  });
+
+  /// Знімок прийнято після трьох невдалих спроб: дія піде з позначкою.
+  final bool lowQuality;
 
   final String name;
   final Uint8List bytes;
@@ -98,12 +105,14 @@ class Detection {
     required this.redFlagged,
     this.brand,
     this.model,
+    this.nickname,
   });
 
   factory Detection.fromJson(Map<String, Object?> json) => Detection(
     toolType: json['toolType'] as String? ?? '',
     brand: json['brand'] as String?,
     model: json['model'] as String?,
+    nickname: json['nickname'] as String?,
     confidence: (json['confidence'] as num? ?? 0).toDouble(),
     redFlagged: json['redFlagged'] as bool? ?? false,
   );
@@ -111,6 +120,9 @@ class Detection {
   final String toolType;
   final String? brand;
   final String? model;
+
+  /// Кличка, яку впізнала модель, або нічого. Працівник однаково підтверджує.
+  final String? nickname;
 
   /// Впевненість моделі від 0 до 1.
   final double confidence;
@@ -122,6 +134,7 @@ class Detection {
     'toolType': toolType,
     'brand': brand,
     'model': model,
+    'nickname': nickname,
     'confidence': confidence,
     'redFlagged': redFlagged,
   };
@@ -140,6 +153,9 @@ class TakeRequest {
     this.confidence,
     this.redFlagged = false,
     this.photos = const [],
+    this.manual = false,
+    this.mocked = false,
+    this.lowQuality = false,
   });
 
   final String toolId;
@@ -151,6 +167,9 @@ class TakeRequest {
   final double? confidence;
   final bool redFlagged;
   final List<PickedPhoto> photos;
+  final bool manual;
+  final bool mocked;
+  final bool lowQuality;
 
   Map<String, Object?> toData() => {
     'toolId': toolId,
@@ -161,6 +180,9 @@ class TakeRequest {
     'longitude': longitude,
     'confidence': confidence,
     'redFlagged': redFlagged,
+    'manual': manual,
+    'isMocked': mocked,
+    'lowQuality': lowQuality,
   };
 }
 
@@ -178,6 +200,9 @@ class ReturnRequest {
     this.confidence,
     this.redFlagged = false,
     this.photos = const [],
+    this.manual = false,
+    this.mocked = false,
+    this.lowQuality = false,
   });
 
   final String toolId;
@@ -192,6 +217,9 @@ class ReturnRequest {
   final double? confidence;
   final bool redFlagged;
   final List<PickedPhoto> photos;
+  final bool manual;
+  final bool mocked;
+  final bool lowQuality;
 
   Map<String, Object?> toData() => {
     'toolId': toolId,
@@ -203,6 +231,9 @@ class ReturnRequest {
     'longitude': longitude,
     'confidence': confidence,
     'redFlagged': redFlagged,
+    'manual': manual,
+    'isMocked': mocked,
+    'lowQuality': lowQuality,
   };
 }
 
@@ -217,7 +248,15 @@ class DetectionResult {
     this.latitude,
     this.longitude,
     this.jobId,
+    this.mocked = false,
+    this.lowQuality = false,
   });
+
+  /// Телефон повідомив, що геопозиція підроблена.
+  final bool mocked;
+
+  /// Серед знімків є прийнятий з низькою якістю.
+  final bool lowQuality;
 
   final CaptureMode mode;
 

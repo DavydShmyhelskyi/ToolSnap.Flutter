@@ -1,0 +1,1457 @@
+{
+  "damagePhotoLabel": "Фото пошкодження",
+  "@@locale": "uk",
+  "ok": "Гаразд",
+  "noConnection": "Немає зв'язку з сервером. Перевірте інтернет і спробуйте ще раз.",
+  "requestFailed": "Не вдалося виконати запит. Спробуйте ще раз.",
+  "retry": "Повторити",
+  "loading": "Завантаження…",
+  "cancel": "Скасувати",
+  "loginTitle": "Вхід",
+  "email": "Електронна пошта",
+  "password": "Пароль",
+  "showPassword": "Показати пароль",
+  "hidePassword": "Сховати пароль",
+  "signIn": "Увійти",
+  "signInWithBiometrics": "Увійти за біометрією",
+  "forgotPin": "Забули PIN? Увійти паролем",
+  "emailRequired": "Вкажіть електронну пошту",
+  "loginField": "Пошта, телефон або логін",
+  "loginRequired": "Вкажіть пошту, телефон або логін",
+  "passwordRequired": "Вкажіть пароль",
+  "loginWrongCredentials": "Невірний логін або пароль.",
+  "loginFailed": "Не вдалося увійти. Спробуйте ще раз.",
+  "welcomeBack": "З поверненням, {name}!",
+  "@welcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "registerCompany": "Зареєструвати компанію",
+  "registerTitle": "Реєстрація замовника",
+  "registerHint": "Буде створено окрему компанію. Працівникам реєструватися не треба: логін і пароль їм видає замовник.",
+  "registerAction": "Зареєструватися",
+  "registerEmailTaken": "Така пошта вже зареєстрована.",
+  "registerFailed": "Не вдалося зареєструватися. Перевірте дані та спробуйте ще раз.",
+  "fullName": "Ім'я та прізвище",
+  "companyName": "Назва компанії (необов'язково)",
+  "repeatPassword": "Повторіть пароль",
+  "temporaryPasswordTitle": "Новий пароль",
+  "temporaryPasswordHint": "Ви увійшли з тимчасовим паролем. Задайте власний, щоб продовжити.",
+  "temporaryPassword": "Тимчасовий пароль",
+  "passwordSameAsTemporary": "Придумайте інший пароль",
+  "savePassword": "Зберегти пароль",
+  "quickLogin": "Швидкий вхід",
+  "pinEnter": "Введіть PIN-код",
+  "pinCurrent": "Введіть поточний PIN-код",
+  "pinCreate": "Створіть PIN-код",
+  "pinRepeat": "Повторіть PIN-код",
+  "pinHint": "Чотири цифри. Ними ви відкриватимете застосунок замість пароля.",
+  "pinMismatch": "Коди не збігаються. Спробуйте ще раз.",
+  "pinCreated": "PIN-код створено.",
+  "pinChanged": "PIN-код змінено.",
+  "pinBackspace": "Стерти цифру",
+  "pinEntered": "Введено цифр: {entered} з {total}",
+  "@pinEntered": {
+    "placeholders": {
+      "entered": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pinWrong": "Неправильний PIN. Залишилось спроб: {attemptsLeft}",
+  "@pinWrong": {
+    "placeholders": {
+      "attemptsLeft": {
+        "type": "String"
+      }
+    }
+  },
+  "pinChangeAction": "Змінити PIN-код",
+  "biometricReason": "Підтвердьте особу для входу в ToolSnap",
+  "biometricOfferTitle": "Використовувати відбиток / Face ID для входу?",
+  "biometricOfferText": "Замість PIN-коду можна буде входити за відбитком пальця або Face ID.",
+  "menuHome": "Головна",
+  "menuProfile": "Профіль",
+  "homeSubtitle": "Оберіть дію",
+  "takeTool": "Взяти інструмент",
+  "returnTool": "Повернути інструмент",
+  "profileTitle": "Профіль",
+  "role": "Роль",
+  "emailConfirmed": "Пошту підтверджено",
+  "accountStatus": "Обліковий запис",
+  "yes": "Так",
+  "no": "Ні",
+  "active": "Активний",
+  "inactive": "Неактивний",
+  "theme": "Тема",
+  "themeLight": "Світла",
+  "themeDark": "Темна",
+  "themeSystem": "Системна",
+  "biometricLogin": "Вхід за біометрією",
+  "signOut": "Вийти",
+  "changePassword": "Змінити пароль",
+  "currentPassword": "Поточний пароль",
+  "newPassword": "Новий пароль",
+  "confirmPassword": "Повторіть новий пароль",
+  "fieldRequired": "Заповніть поле",
+  "passwordTooShort": "Щонайменше 6 символів",
+  "passwordsDiffer": "Паролі не збігаються",
+  "passwordChanged": "Пароль змінено.",
+  "passwordChangeFailed": "Не вдалося змінити пароль. Перевірте поточний пароль.",
+  "menuMyTools": "Мої інструменти",
+  "unknownTool": "Інструмент",
+  "noTools": "У вас немає взятих інструментів.",
+  "totalLiability": "Вартість інструментів на руках",
+  "toolCount": "Інструментів: {count}",
+  "@toolCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "overdue": "ПРОСТРОЧЕНО",
+  "dueSoon": "СКОРО ТЕРМІН",
+  "dueAt": "Повернути до {date}",
+  "@dueAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "toolDetails": "Інструмент",
+  "serialNumber": "Серійний номер",
+  "price": "Вартість",
+  "takenAt": "Взято",
+  "deadline": "Повернути до",
+  "noDeadline": "Без терміну",
+  "transferTool": "Передати",
+  "menuTransfers": "Передачі",
+  "transferTitle": "Передача інструменту",
+  "recipient": "Отримувач",
+  "chooseRecipient": "Оберіть отримувача",
+  "chooseTool": "Оберіть інструмент",
+  "nothingFound": "Нічого не знайдено",
+  "searchIn": "Пошук: {p1}",
+  "@searchIn": {
+    "placeholders": {
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "noRecipients": "Немає інших активних працівників.",
+  "sendTransfer": "Надіслати запит",
+  "transferSent": "Запит на передачу надіслано: {name}.",
+  "@transferSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferCreateFailed": "Не вдалося створити передачу. Можливо, запит на цей інструмент уже є.",
+  "transferActionFailed": "Не вдалося виконати дію. Можливо, передачу вже опрацьовано.",
+  "incoming": "Вхідні",
+  "outgoing": "Мої запити",
+  "noIncoming": "Немає вхідних запитів.",
+  "noOutgoing": "Ви ще нічого не передавали.",
+  "fromUser": "Від: {name}",
+  "@fromUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toUser": "Кому: {name}",
+  "@toUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accept": "Прийняти",
+  "reject": "Відхилити",
+  "cancelTransfer": "Скасувати запит",
+  "transferAccepted": "Передачу прийнято. Інструмент тепер ваш.",
+  "transferRejected": "Передачу відхилено.",
+  "transferCancelled": "Запит скасовано.",
+  "unknownUser": "Невідомий користувач",
+  "statusPending": "Очікує",
+  "statusAccepted": "Прийнято",
+  "statusRejected": "Відхилено",
+  "statusCancelled": "Скасовано",
+  "statusUnknown": "Невідомо",
+  "menuHistory": "Історія дій",
+  "noHistory": "Історія порожня.",
+  "historyShowMore": "Показати ще (лишилось {left})",
+  "@historyShowMore": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTook": "Взято інструмент",
+  "historyReturned": "Повернено інструмент",
+  "historySent": "Надіслано передачу",
+  "historyReceived": "Отримано передачу",
+  "historyVehicleTook": "Взято транспорт",
+  "historyVehicleReturned": "Повернено транспорт",
+  "historyVehicleSent": "Надіслано передачу транспорту",
+  "historyVehicleReceived": "Отримано передачу транспорту",
+  "takeTitle": "Взяти інструмент",
+  "returnTitle": "Повернути інструмент",
+  "captureHint": "Сфотографуйте інструмент камерою. Можна зробити кілька фото.",
+  "camera": "Камера",
+  "gallery": "Галерея",
+  "takePhotoFirst": "Спершу зробіть фото інструмента.",
+  "photoTooSmall": "Знімок замалий. Перезніміть.",
+  "photoTooDark": "Знімок темний. Перезніміть зі світлом.",
+  "photoBlurry": "Знімок розмитий. Перезніміть.",
+  "evidenceTitle": "Фото для підтвердження",
+  "evidenceConfirm": "Підтвердити",
+  "takeAllPhotos": "Зробіть усі потрібні фото.",
+  "enterUsage": "Введіть пробіг або мотогодини числом.",
+  "usageLabel": "Пробіг (км) або мотогодини",
+  "photoOfTool": "Фото інструмента",
+  "sideFront": "Спереду",
+  "sideBack": "Ззаду",
+  "sideLeft": "Зліва",
+  "sideRight": "Справа",
+  "sideDashboard": "Панель з пробігом",
+  "recognize": "Розпізнати",
+  "removePhoto": "Прибрати фото",
+  "stageLocation": "Визначаємо місце…",
+  "stageSession": "Готуємо сесію…",
+  "stageUpload": "Завантажуємо фото {done} з {total}…",
+  "@stageUpload": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stageDetect": "Розпізнаємо інструменти…",
+  "locationServiceOff": "Геолокацію вимкнено. Увімкніть її, щоб визначити місце.",
+  "locationDenied": "Немає дозволу на геолокацію. Надайте його в налаштуваннях застосунку.",
+  "locationUnavailable": "Не вдалося визначити місце. Спробуйте ще раз.",
+  "noLocationNearby": "Поруч немає жодної локації компанії (у радіусі 50 м).",
+  "nearestLocationDistance": "Найближча локація — «{name}», за {meters} м від вас.",
+  "@nearestLocationDistance": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsAccuracy": "Точність геопозиції: ±{meters} м.",
+  "@gpsAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsAccuracyUnknown": "Точність геопозиції невідома.",
+  "noActiveLocations": "У компанії немає жодної активної локації.",
+  "refreshLocation": "Оновити геопозицію",
+  "locationFoundNearby": "Тепер ви поруч із локацією «{name}». Можна продовжувати.",
+  "@locationFoundNearby": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoUploadFailed": "Не вдалося завантажити фото.",
+  "detectionFailed": "Не вдалося розпізнати фото. Спробуйте ще раз.",
+  "nothingDetected": "На фото не розпізнано жодного інструменту. Спробуйте інше фото або оберіть вручну.",
+  "detectionLimitReached": "Денний ліміт розпізнавань вичерпано. Оберіть інструмент вручну.",
+  "stageDetectWaiting": "Розпізнаємо… зазвичай до хвилини. Можна вийти з екрана — результат збережеться й прийде сповіщенням.",
+  "detectionTakesLong": "Розпізнавання триває довше звичайного. Результат прийде сповіщенням, або оберіть інструмент вручну.",
+  "cancelDetection": "Скасувати",
+  "detectionCancelled": "Розпізнавання скасовано. Можна зняти ще раз або обрати вручну.",
+  "detectionDraftMissing": "Результат цієї зйомки на телефоні не знайдено. Почніть зйомку ще раз.",
+  "detectionResumeTitle": "Результат розпізнавання",
+  "toHome": "На головну",
+  "cameraFailed": "Не вдалося відкрити камеру або галерею.",
+  "confirmTitle": "Підтвердження",
+  "atLocation": "Локація: {name}",
+  "@atLocation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toolType": "Тип",
+  "brand": "Бренд",
+  "model": "Модель",
+  "tool": "Інструмент",
+  "any": "Будь-який",
+  "noMatchingTools": "Немає відповідних інструментів.",
+  "confidence": "Впевненість: {percent}%",
+  "@confidence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "redFlagged": "Розпізнавання сумнівне — перевірте вибір.",
+  "setDeadline": "Встановити термін повернення",
+  "removeItem": "Прибрати",
+  "confirm": "Підтвердити",
+  "chooseToolForEach": "Оберіть інструмент у кожній картці.",
+  "duplicateTool": "Один інструмент обрано двічі.",
+  "noActiveAssignment": "Для обраного інструмента немає активного взяття.",
+  "confirmFailed": "Не вдалося зберегти. Спробуйте ще раз.",
+  "takeDone": "Інструменти взято.",
+  "returnDone": "Інструменти повернено.",
+  "menuMap": "Карта",
+  "mapSearchHint": "Локація або адреса",
+  "mapSearchAddress": "Шукати за адресою",
+  "mapNoLocationMatch": "Серед локацій немає. Натисніть пошук, щоб знайти за адресою.",
+  "mapAddressNotFound": "Адресу не знайдено. Уточніть місто або вулицю.",
+  "mapAddressFailed": "Не вдалося знайти адресу. Спробуйте ще раз.",
+  "mapClearSearch": "Очистити пошук",
+  "mapList": "Список локацій",
+  "mapMyPosition": "Моє місце",
+  "mapCloseCard": "Закрити",
+  "mapNoLocations": "У компанії ще немає локацій.",
+  "mapNothingFound": "Нічого не знайдено.",
+  "mapDistance": "Відстань: {distance}",
+  "@mapDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "mapToolsHere": "Інструментів на локації: {count}",
+  "@mapToolsHere": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "mapWithinRange": "Ви поруч — тут можна взяти або повернути інструмент.",
+  "damaged": "Інструмент пошкоджено",
+  "damageNote": "Що саме пошкоджено",
+  "damageNoteRequired": "Опишіть пошкодження інструмента.",
+  "damageHint": "Адміністратор побачить опис і вирішить щодо компенсації.",
+  "damagePhotoAdd": "Сфотографувати пошкодження",
+  "damagePhotoRetake": "Перезняти",
+  "damagePhotoRemove": "Прибрати фото",
+  "damagePhotoFailed": "Інструмент повернено, але фото пошкодження не надіслалось.",
+  "historyReturnedDamaged": "Повернено з пошкодженням",
+  "historyCancelled": "Скасовано",
+  "cancelReasonLine": "Причина: {reason}",
+  "@cancelReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "damageLine": "Пошкодження: {note}",
+  "@damageLine": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "menuLiability": "Матеріальна відповідальність",
+  "noLiabilities": "Заборгованостей немає.",
+  "debtTotal": "До відшкодування: {amount}",
+  "@debtTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "liabilityDamaged": "Борг за пошкодження",
+  "liabilityLost": "Борг за втрату",
+  "liabilityPending": "Квитанція на розгляді",
+  "liabilityRejected": "Квитанцію відхилено",
+  "liabilityPaid": "Відшкодовано",
+  "liabilityWrittenOff": "Списано",
+  "adminNote": "Адміністратор: {note}",
+  "@adminNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptChooseFile": "Вибрати файл",
+  "receiptAttached": "Файл: {name}",
+  "@receiptAttached": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDescription": "Опис",
+  "receiptSend": "Відправити",
+  "receiptSent": "Квитанцію надіслано.",
+  "receiptSentAt": "Надіслано {date}",
+  "@receiptSentAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptIncomplete": "Додайте файл квитанції та опис.",
+  "receiptWrongType": "Підходять лише фото та PDF.",
+  "receiptTooLarge": "Файл більший за 10 МБ.",
+  "receiptSendFailed": "Не вдалося надіслати квитанцію.",
+  "notifications": "Сповіщення",
+  "notificationsWithCount": "Сповіщення: нових немає",
+  "notificationsWithCount2": "нове",
+  "notificationsWithCount3": "нові",
+  "notificationsWithCount4": "нових",
+  "notificationsWithCount5": "Сповіщення: {count} {word}",
+  "@notificationsWithCount5": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "noNotifications": "Сповіщень немає.",
+  "noticeDebt": "Нараховано борг: {amount}",
+  "@noticeDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeDebtHint": "Відкрийте, щоб надіслати квитанцію.",
+  "noticeReceiptAccepted": "Квитанцію прийнято",
+  "noticeReceiptRejected": "Квитанцію відхилено",
+  "noticeToolTransfer": "Вам передають інструмент",
+  "noticeVehicleTransfer": "Вам передають транспорт",
+  "noticeRespond": "Прийміть або відхиліть передачу.",
+  "menuVehicles": "Техніка",
+  "vehiclesMine": "Мій транспорт",
+  "unknownVehicle": "Транспорт",
+  "noPlate": "Без номера",
+  "noVehicles": "У вас немає взятого транспорту.",
+  "vehicleTake": "Взяти транспорт",
+  "vehicleTakeConfirm": "Взяти",
+  "vehicleTakeWhere": "Де берете",
+  "vehicleTaken": "Транспорт узято.",
+  "vehicleTakeFailed": "Не вдалося взяти транспорт. Можливо, він уже зайнятий.",
+  "vehicleReturn": "Повернути",
+  "vehicleReturnWhere": "Куди повертаєте?",
+  "vehicleReturned": "Транспорт повернено.",
+  "vehicleReturnFailed": "Не вдалося повернути транспорт.",
+  "vehicleTransferAccepted": "Передачу прийнято. Транспорт тепер ваш.",
+  "nearestMark": "(найближча)",
+  "plateSearch": "Номерний знак",
+  "plateSearchHint": "Наприклад: 1247",
+  "plateSearchStart": "Введіть щонайменше два символи номера або VIN.",
+  "plateSearchEmpty": "Транспорт із таким номером не знайдено.",
+  "fuelLogs": "Заправки",
+  "noFuelLogs": "Ви ще не додавали заправок.",
+  "fuelAdd": "Заправка",
+  "fuelKindLabel": "Вид пального",
+  "fuelLiters": "Літри",
+  "fuelAmount": "Сума, грн",
+  "fuelUsage": "Пробіг або мотогодини (необов'язково)",
+  "fuelUsageInvalid": "Введіть ціле число",
+  "fuelNumberRequired": "Введіть число більше нуля",
+  "note": "Примітка",
+  "fuelReceipt": "Фото чека (обов'язково)",
+  "fuelReceiptRequired": "Додайте фото чека.",
+  "fuelSubmit": "Зберегти заправку",
+  "fuelSaved": "Заправку збережено. Вона чекає підтвердження.",
+  "fuelLogFailed": "Не вдалося зберегти заправку.",
+  "fuelApprovalNote": "Заправку враховують у витратах після підтвердження адміністратором.",
+  "fuelPending": "Очікує",
+  "fuelApproved": "Підтверджено",
+  "fuelRejected": "Відхилено",
+  "fuelKind": "Дизель",
+  "fuelKind2": "Бензин",
+  "fuelKind3": "Газ",
+  "fuelKind4": "Електрика",
+  "reminderTitle": "Час повертати інструмент",
+  "reminderBody": "{tool}: повернути до {due}.",
+  "@reminderBody": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "menuQueue": "Черга дій",
+  "queueEmpty": "Усі дії відправлено.",
+  "queuePending": "Чекають на відправлення",
+  "queueFailed": "Не пройшли",
+  "queueSync": "Синхронізувати",
+  "queueDismiss": "Прибрати",
+  "queueSyncedAt": "Оновлено {date}",
+  "@queueSyncedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerPending": "Не відправлено дій: {count}",
+  "@bannerPending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerFailed": "Не пройшли дії: {count}",
+  "@bannerFailed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerOffline": "Немає зв'язку. Показано збережені дані.",
+  "bannerSession": "Сесія діє до {date}. Підтвердьте особу й підключіться до інтернету.",
+  "@bannerSession": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerConfirmIdentity": "Підтвердити",
+  "sessionReminderTitle": "Підтвердьте вхід у ToolSnap",
+  "sessionReminderBody": "Сесія закінчиться {date}. Відкрийте застосунок з інтернетом.",
+  "@sessionReminderBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "logoutPendingTitle": "Є невідправлені дії",
+  "logoutPendingText": "Дій у черзі: {count}. Вони залишаться на телефоні й відправляться після вашого наступного входу.",
+  "@logoutPendingText": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actionTake": "Взяти",
+  "actionReturn": "Повернути",
+  "actionTransfer": "Передати",
+  "actionReceipt": "Квитанція про відшкодування",
+  "chooseManually": "Обрати вручну",
+  "manualItem": "Інструмент",
+  "manualHint": "Без розпізнавання: оберіть тип і конкретний інструмент.",
+  "addAnotherTool": "Додати ще інструмент",
+  "menuWorkTime": "Робочий час",
+  "shiftStart": "Почати зміну",
+  "shiftEnd": "Закінчити зміну",
+  "breakStart": "Почати перерву",
+  "breakEnd": "Закінчити перерву",
+  "shiftNotStarted": "Зміну не розпочато",
+  "shiftOnBreak": "Перерва",
+  "shiftSince": "На зміні з {time} · {place}",
+  "@shiftSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftChooseLocation": "Об'єкт",
+  "shiftNoLocations": "У компанії ще немає об'єктів.",
+  "shiftEndConfirm": "Закінчити зміну? Час кінця запишеться зараз; виправити його зможе лише адміністратор.",
+  "shiftWorked": "Відпрацьовано",
+  "shiftMonthTotal": "За цей місяць",
+  "shiftsEmpty": "Змін ще не було.",
+  "shiftPending": "чекає відправлення",
+  "shiftForgotten": "забута — адміністратор закриє",
+  "shiftOpen": "триває",
+  "myTimesheet": "Мій табель",
+  "shiftLocationHint": "Координати записуються лише в мить позначки, якщо дозволено геолокацію.",
+  "shiftBreaks": "перерв: {count}",
+  "@shiftBreaks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "menuWorkReports": "Фотозвіти",
+  "reportNew": "Новий звіт",
+  "reportNote": "Що зроблено",
+  "reportNoteHint": "Напр.: змонтовано 12 м кабелю",
+  "reportPhotos": "Фото (від 1 до 10)",
+  "reportAddCamera": "Камера",
+  "reportAddGallery": "Галерея",
+  "reportTools": "Інструмент, яким працювали",
+  "reportSend": "Надіслати звіт",
+  "reportSent": "Звіт збережено: він піде на сервер, щойно буде зв'язок.",
+  "reportNeedPhoto": "Додайте хоча б одне фото.",
+  "reportNeedNote": "Опишіть виконану роботу.",
+  "reportsEmpty": "Звітів ще немає.",
+  "reportSubmitted": "Надіслано",
+  "reportAccepted": "Прийнято",
+  "reportNeedsInfo": "Потрібні уточнення",
+  "reportPending": "Чекає відправлення",
+  "reportAnswer": "Відповісти",
+  "reportAnswerHint": "Ваша відповідь адміністратору",
+  "reportPhotoCount": "фото: {count}",
+  "@reportPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reportLabel": "Фотозвіт",
+  "reportCommentLabel": "Коментар до звіту",
+  "menuRentals": "Оренда",
+  "rentalsEmpty": "Відкритих оренд немає.",
+  "rentalHandover": "Видати клієнту",
+  "rentalReturn": "Прийняти",
+  "rentalHanded": "видано",
+  "rentalReturned": "повернуто",
+  "rentalWaiting": "чекає видачі",
+  "rentalOverdue": "прострочено",
+  "rentalDue": "повернути до {date}",
+  "@rentalDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rentalDamaged": "Пошкоджено",
+  "rentalDamageNote": "Що пошкоджено",
+  "rentalPhotoHint": "Сфотографуйте стан інструменту.",
+  "rentalTakePhoto": "Зробити фото",
+  "rentalRetakePhoto": "Перезняти",
+  "rentalNeedNote": "Опишіть пошкодження.",
+  "menuSubscription": "Підписка",
+  "menuTour": "Інструктаж",
+  "demoBanner": "Демо-режим: приклади даних, усе лише на цьому телефоні.",
+  "demoPay": "Оплатити",
+  "demoPayHint": "Після оплати з'являться ваші справжні дані.",
+  "subscriptionTitle": "Підписка",
+  "subscriptionDemo": "Ви користуєтесь демо: приклади даних лише на телефоні. Оплатіть підписку, щоб вести справжній облік, додавати працівників і відкрити панель адміністратора.",
+  "subscriptionActive": "Оплачено до {date}.",
+  "@subscriptionActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionGrace": "Період закінчився. Ще до {date} усе працює повністю, потім доступ буде обмежено.",
+  "@subscriptionGrace": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionRestricted": "Доступ обмежено: можна переглядати дані й повертати інструмент. Нові видачі, передачі та зміни в панелі — після оплати. Ваші дані збережено.",
+  "subscriptionWorkerHint": "Підписку оплачує замовник. Зверніться до нього.",
+  "planName": "Місяць",
+  "planName2": "Квартал",
+  "planName3": "Рік",
+  "pay": "Оплатити",
+  "paymentFailed": "Оплата не пройшла або недоступна. Гроші не списано.",
+  "paymentDone": "Оплачено",
+  "paymentDoneTitle": "Дякуємо, підписку оплачено",
+  "adminPanel": "Панель адміністратора",
+  "menuAdminLogin": "Вхід у панель",
+  "adminLoginIntro": "Панель показує код. Введіть його тут, перевірте, звідки запит, і підтвердіть: панель відкриється сама.",
+  "adminLoginCode": "Код із панелі",
+  "adminLoginCodeHint": "Код складається з шести цифр.",
+  "adminLoginFind": "Знайти запит",
+  "adminLoginRequest": "Хтось просить вхід у панель",
+  "adminLoginBrowser": "Браузер: {browser}",
+  "@adminLoginBrowser": {
+    "placeholders": {
+      "browser": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLoginWhen": "Запит надіслано: {date}",
+  "@adminLoginWhen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLoginWarning": "Підтверджуйте, лише якщо це ви щойно відкрили панель.",
+  "adminLoginApprove": "Підтвердити вхід",
+  "adminLoginDeny": "Відхилити",
+  "adminLoginApproved": "Вхід підтверджено. Панель відкриється сама.",
+  "adminLoginDenied": "Вхід відхилено.",
+  "adminLoginNotFound": "Такого коду немає або він уже прострочений (код діє дві хвилини).",
+  "adminLoginPayFirst": "Панель відкривається після оплати підписки.",
+  "adminLoginForbidden": "Підтверджувати вхід може лише замовник чи адміністратор.",
+  "adminLoginTooMany": "Забагато спроб. Спробуйте за кілька хвилин.",
+  "adminPanelHow": "Відкрийте цю адресу в браузері на комп'ютері й натисніть «Увійти через застосунок». Тут, у меню «Вхід у панель», введіть код з екрана й підтвердіть. У розділі «Люди» додавайте працівників: вони отримають логін і тимчасовий пароль.",
+  "adminPanelNoUrl": "Адресу панелі повідомить той, хто налаштував сервер.",
+  "bannerSubscriptionEnds": "Підписка закінчується сьогодні. Продовжіть її.",
+  "bannerSubscriptionEnds2": "Підписка закінчується через {days} дн. Продовжіть її.",
+  "@bannerSubscriptionEnds2": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerGrace": "Підписка закінчилась. Усе працює до {date}, далі доступ буде обмежено.",
+  "@bannerGrace": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerRestricted": "Доступ обмежено: перегляд і повернення. Оплатіть, щоб продовжити.",
+  "bannerRestrictedWorker": "Доступ обмежено: перегляд і повернення. Підписку оплачує замовник.",
+  "restrictedHint": "Нові видачі й передачі недоступні, доки не оплачено підписку.",
+  "appIconTitle": "Піктограма застосунку",
+  "appIconIntro": "Оберіть вигляд піктограми на екрані телефона. Вибір зберігається на телефоні, інтернет не потрібен.",
+  "appIconWarning": "Лаунчер може оновити піктограму із затримкою, а застосунок на мить закритися. Якщо піктограма не змінилась, зачекайте або перезапустіть головний екран.",
+  "appIconConfirmTitle": "Змінити піктограму?",
+  "appIconApply": "Змінити",
+  "appIconChanged": "Піктограму змінено",
+  "appIconFailed": "Не вдалося змінити піктограму",
+  "appIconUnsupported": "На цьому пристрої вибір піктограми недоступний.",
+  "appIconName": "Темна",
+  "appIconName2": "Світла",
+  "appIconName3": "Одноколірна",
+  "appIconName4": "Основна",
+  "tourTitle": "Як користуватись ToolSnap",
+  "tourSkip": "Пропустити",
+  "tourNext": "Далі",
+  "tourDone": "Зрозуміло",
+  "tourSteps": "Це демо",
+  "tourSteps2": "Ви бачите приклади: інструменти, транспорт, борги. Усе, що ви тут робите, лишається на телефоні й нікуди не надсилається.",
+  "tourSteps3": "Взяти інструмент",
+  "tourSteps4": "Натисніть «Взяти інструмент», сфотографуйте його. Застосунок розпізнає тип і модель, а ви оберете конкретний екземпляр і за потреби термін повернення. У демо розпізнавання — готовий приклад.",
+  "tourSteps5": "Повернути інструмент",
+  "tourSteps6": "Натисніть «Повернути інструмент» і сфотографуйте. Якщо інструмент пошкоджено, увімкніть позначку й опишіть, що сталося — рішення ухвалить адміністратор.",
+  "tourSteps7": "Передати колезі",
+  "tourSteps8": "Відкрийте «Мої інструменти», оберіть інструмент і «Передати». Колега побачить запит у «Передачах» і прийме його або відхилить.",
+  "tourSteps9": "Транспорт і заправки",
+  "tourSteps10": "У «Транспорті» беріть техніку за номером, повертайте її та вносьте заправки з фото чека.",
+  "tourSteps11": "Без інтернету",
+  "tourSteps12": "Усе, що ви робите без зв'язку, зберігається й відправляється, щойно інтернет з'явиться. Подивитись або прибрати невдалі дії можна в «Черзі дій».",
+  "tourSteps13": "Далі — справжній облік",
+  "tourSteps14": "Коли будете готові, оплатіть підписку в розділі «Підписка». Демо зміниться вашими даними, а в профілі з'явиться адреса панелі адміністратора. Цей інструктаж можна відкрити знову в меню.",
+  "roleTitle": "Замовник",
+  "roleTitle2": "Адміністратор",
+  "roleTitle3": "Працівник",
+  "languageTitle": "Мова",
+  "durationMinutes": "{minutes} хв",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{hours} год",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "durationBoth": "{hours} год {minutes} хв",
+  "@durationBoth": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "meters": "{value} м",
+  "@meters": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "kilometers": "{value} км",
+  "@kilometers": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "litres": "{value} л",
+  "@litres": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "deadlineChannel": "Терміни повернення",
+  "deadlineChannelHint": "Нагадування про повернення інструменту",
+  "priceAmount": "{value} грн",
+  "@priceAmount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "menuWork": "Робота",
+  "menuHistoryDebts": "Історія та борги",
+  "tabTools": "Інструменти",
+  "tabHistory": "Історія",
+  "tabDebts": "Борги",
+  "headerColor": "Колір шапки",
+  "headerColorDefault": "Стандартний",
+  "reportDamage": "Повідомити про пошкодження",
+  "damagePhotoRequired": "Зробіть фото пошкодження.",
+  "damageSent": "Репорт збережено.",
+  "damageKnown": "Працівник знав про пошкодження",
+  "damageType": "Тип",
+  "damagePlace": "Місце",
+  "severityTitle": "Критичність",
+  "damageSend": "Надіслати репорт",
+  "damagedWarningTitle": "Є пошкодження",
+  "continueTaking": "Продовжити взяття",
+  "lastHolders": "Останні, хто тримав",
+  "severityMinor": "Дрібне, працює",
+  "severityPartial": "Працює частково",
+  "severityBroken": "Не працює",
+  "typeFailure": "Несправність",
+  "typeAccident": "ДТП",
+  "typeEngine": "Двигун",
+  "typeTires": "Шини",
+  "typeOther": "Інше",
+  "vehicleDebt": "Борг за техніку",
+  "addInvoice": "Додати рахунок за ремонт",
+  "invoiceAdded": "Рахунок додано.",
+  "myReports": "Мої репорти",
+  "noticeReportConfirmed": "Репорт про пошкодження підтверджено",
+  "noticeReportRejected": "Репорт про пошкодження відхилено",
+  "paidMark": "Сплачено",
+  "takeShot": "Зробити знімок",
+  "editSent": "Зміни надіслано.",
+  "editShift": "Виправити зміну",
+  "addShift": "Додати зміну",
+  "editReport": "Редагувати звіт",
+  "confirmEdits": "Підтвердіть ваші редагування",
+  "confirmEditsHint": "Без підтвердження нічого не надсилається.",
+  "editReason": "Причина",
+  "editReasonRequired": "Вкажіть причину.",
+  "shiftFrom": "Початок",
+  "shiftTo": "Кінець",
+  "breakFrom": "Початок перерви",
+  "breakTo": "Кінець перерви",
+  "savePlain": "Зберегти",
+  "markManual": "додано вручну",
+  "markEdited": "змінено",
+  "markRevised": "відредаговано",
+  "addPhotoLabel": "Додати фото",
+  "editDrafted": "Без зв'язку: чернетку збережено. Підтвердіть до {date}.",
+  "@editDrafted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editDeadline": "Крайній термін: {date}",
+  "@editDeadline": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "removePhotoNumber": "Прибрати фото {number}",
+  "@removePhotoNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "err_access_code_invalid": "Код неправильний або вже недійсний.",
+  "err_access_denied": "Доступ заборонено",
+  "err_action_not_accepted": "Сервер не прийняв дію.",
+  "err_action_type_already_exists": "Такий запис уже є.",
+  "err_action_type_not_found": "Тип дії не знайдено.",
+  "err_action_type_not_found_for_photo_session": "Тип дії не знайдено.",
+  "err_action_type_required": "ActionTypeId є обов'язковим.",
+  "err_active_assignment_not_found": "Активної видачі цього інструмента за цим користувачем немає.",
+  "err_admin_login_denied": "Вхід відхилено в застосунку.",
+  "err_admin_login_expired": "Код прострочено. Запросіть новий.",
+  "err_admin_login_forbidden": "Підтверджувати вхід може лише замовник чи адміністратор.",
+  "err_admin_login_not_found": "Такого коду немає або він уже не діє.",
+  "err_admin_login_pending": "Очікуємо підтвердження в застосунку.",
+  "err_admin_login_subscription": "Панель відкривається після оплати підписки.",
+  "err_admin_panel_forbidden": "Немає доступу до панелі.",
+  "err_admin_panel_role_forbidden": "Панель лише для замовника, адміністратора й розробника застосунку.",
+  "err_admin_password_login_disabled": "У панель входять за кодом із мобільного застосунку.",
+  "err_amount_not_positive": "Сума має бути більшою за нуль.",
+  "err_brand_already_exists": "Такий запис уже є.",
+  "err_brand_id_empty": "Якщо BrandId заданий, він не може бути Guid.Empty.",
+  "err_brand_not_found": "Бренд не знайдено.",
+  "err_brand_not_found_for_detected_tool": "Бренд не знайдено.",
+  "err_brand_not_found_for_model": "Бренд не знайдено.",
+  "err_brand_not_found_for_tool": "Бренд не знайдено.",
+  "err_break_already_running": "Перерва вже триває.",
+  "err_break_before_shift": "Перерва раніша за початок зміни.",
+  "err_break_not_running": "Перерви, яку можна закінчити, немає.",
+  "err_breaks_outside_shift": "Перерви мають бути в межах зміни й не перетинатися.",
+  "err_cancel_reason_required": "Вкажіть причину скасування.",
+  "err_claim_description_required": "Додайте опис квитанції.",
+  "err_claim_file_type": "Підходять лише фото та PDF.",
+  "err_claim_file_types": "Приймаються лише фото (JPEG, PNG, WebP, HEIC) та PDF.",
+  "err_color_invalid": "Колір задається як #RRGGBB.",
+  "err_comment_empty": "Коментар порожній.",
+  "err_comment_too_long": "Коментар задовгий.",
+  "err_contour_fields_required": "Вкажіть вид, назву й сторону контуру.",
+  "err_contour_not_found": "Такого контуру немає.",
+  "err_contour_path_invalid": "Контур — лише команди M, L, C, Z з абсолютними координатами.",
+  "err_contour_side_unknown": "Невідома сторона.",
+  "err_contour_sides_required": "Виберіть обов'язкові сторони.",
+  "err_correction_reason_required": "Вкажіть причину виправлення.",
+  "err_damage_description_required": "Опишіть пошкодження.",
+  "err_damage_photo_required": "Додайте фото пошкодження з камери.",
+  "err_debt_not_found": "Борг не знайдено.",
+  "err_default_role_not_found": "Типову роль не знайдено.",
+  "err_dependency_failed": "Не пройшла попередня дія, від якої залежить ця.",
+  "err_detected_tool_not_found": "Розпізнаний інструмент не знайдено.",
+  "err_detected_tool_not_found_for_tool_assignment": "Розпізнаний інструмент не знайдено.",
+  "err_detection_cancelled": "Розпізнавання скасовано.",
+  "err_detection_daily_limit": "Денний ліміт розпізнавань вичерпано. Оберіть інструмент вручну.",
+  "err_detection_failed": "Розпізнавання не вдалося.",
+  "err_detection_limit_range": "Ліміт має бути від 0 до {max}.",
+  "@err_detection_limit_range": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "err_detection_no_photos": "У сесії немає фото.",
+  "err_detection_not_configured": "Розпізнавання не налаштовано.",
+  "err_developer_no_company_data": "Розробнику застосунку дані компаній недоступні.",
+  "err_device_disabled_before_send": "Пристрій вимкнено до відправлення.",
+  "err_dictionary_duplicate": "Запис із такою назвою вже є.",
+  "err_dictionary_protected": "Цей запис використовується системою — змінити чи видалити його не можна.",
+  "err_dictionary_system_entry": "Системний запис може змінити лише розробник застосунку.",
+  "err_document_type_not_found": "Тип документа не знайдено.",
+  "err_edit_deadline_passed": "Строк редагування минув: зверніться до адміністратора.",
+  "err_edit_policy_range": "Днів — 0–366, робочий день — 1–15, година — 0–23.",
+  "err_email_already_exists": "Такий email уже зайнятий.",
+  "err_email_taken": "Такий email уже зайнятий.",
+  "err_file_empty": "Файл порожній.",
+  "err_file_empty_or_too_large": "Файл порожній або більший за 10 МБ.",
+  "err_file_images_only": "Приймаються лише зображення.",
+  "err_file_images_only_accepted": "Приймаються лише зображення.",
+  "err_file_name_required": "OriginalName є обов'язковим.",
+  "err_file_name_too_long": "OriginalName не може бути довшим за 255 символів.",
+  "err_file_not_image": "Приймаються лише фото JPEG, PNG або WebP.",
+  "err_file_over_10mb": "Файл більший за 10 МБ.",
+  "err_file_required": "Додайте файл.",
+  "err_file_stream_required": "FileStream є обов'язковим.",
+  "err_file_stream_unreadable": "FileStream має бути доступним для читання.",
+  "err_file_too_large": "Файл більший за {max} МБ.",
+  "@err_file_too_large": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "err_fuel_kind_unknown": "Невідомий вид пального.",
+  "err_fuel_log_already_reviewed": "Заправку вже розглянуто.",
+  "err_fuel_log_not_found": "Заправку не знайдено.",
+  "err_fuel_receipt_add": "Додайте фото чека.",
+  "err_fuel_receipt_required": "Потрібне фото чека.",
+  "err_gemini_rate_limited": "Gemini обмежив частоту запитів (429).",
+  "err_grant_duration_range": "Строк — від години до 90 днів.",
+  "err_import_brand_required_tool": "Для моделі потрібно вказати й бренд.",
+  "err_import_brand_required_vehicle": "Для моделі потрібно вказати й марку.",
+  "err_import_control_chars": "Значення містить керівні символи.",
+  "err_import_cost_negative": "«Вартість» не може бути від'ємною.",
+  "err_import_formula": "Значення не може починатися з «=», «+», «-» чи «@»: так записують формули Excel.",
+  "err_import_hash_required": "Потрібен хеш файлу (SHA-256).",
+  "err_import_latitude_range": "«Широта» має бути від -90 до 90.",
+  "err_import_location_type_missing": "Типу локації «{value}» немає в довіднику.",
+  "@err_import_location_type_missing": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "err_import_longitude_range": "«Довгота» має бути від -180 до 180.",
+  "err_import_mode_invalid": "Режим має бути «skip» або «update».",
+  "err_import_no_coordinates": "Координати не визначено: вкажіть широту й довготу або уточніть адресу.",
+  "err_import_no_coordinates_required": "Вкажіть широту й довготу або адресу, за якою їх можна визначити.",
+  "err_import_no_rows": "У файлі немає рядків з даними.",
+  "err_import_not_number": "«{column}»: «{value}» не є числом.",
+  "@err_import_not_number": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "err_import_plate_or_vin": "Вкажіть держномер або VIN.",
+  "err_import_price_negative": "«Ціна придбання» не може бути від'ємною.",
+  "err_import_record_exists": "Такий запис уже існує.",
+  "err_import_required": "Не заповнено «{column}».",
+  "@err_import_required": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "err_import_role_invalid": "«Роль»: допустимо «{worker}» або «{admin}», а не «{value}».",
+  "@err_import_role_invalid": {
+    "placeholders": {
+      "admin": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "worker": {
+        "type": "String"
+      }
+    }
+  },
+  "err_import_role_missing": "«Роль» не знайдено.",
+  "err_import_row_failed": "Не вдалося обробити рядок.",
+  "err_import_row_invalid": "Кожен рядок має мати номер і клітинки.",
+  "err_import_rows_duplicated": "Номери рядків повторюються.",
+  "err_import_status_missing": "Статусу «{value}» немає в довіднику.",
+  "@err_import_status_missing": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "err_import_too_many_rows": "У файлі більше {max} рядків. Розділіть його на кілька.",
+  "@err_import_too_many_rows": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "err_import_type_unknown": "Такого типу імпорту немає.",
+  "err_import_unit_invalid": "«Облік напрацювання»: «{value}» не підходить.",
+  "@err_import_unit_invalid": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "err_import_value_too_long": "Значення довше за {max} символів.",
+  "@err_import_value_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "err_import_year_invalid": "«Рік випуску» має бути роком, наприклад 2019.",
+  "err_import_yes_no": "«{column}»: допустимо «так» або «ні».",
+  "@err_import_yes_no": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "err_inactive_user": "Користувача вимкнено.",
+  "err_invalid_credentials": "Неправильний логін або пароль.",
+  "err_invalid_data": "Некоректні дані.",
+  "err_invalid_password": "Неправильний пароль.",
+  "err_invalid_refresh_token": "Сесію завершено. Увійдіть знову.",
+  "err_invalid_user_password": "Неправильний пароль.",
+  "err_items_required": "Список не може бути порожнім.",
+  "err_language_unknown": "Такої мови немає.",
+  "err_location_already_exists": "Такий запис уже є.",
+  "err_location_not_found": "Локацію не знайдено.",
+  "err_location_not_found_for_assignment": "Локацію не знайдено.",
+  "err_location_not_found_for_tool_assignment": "Локацію не знайдено.",
+  "err_location_required": "LocationId є обов'язковим.",
+  "err_location_type_already_exists": "Такий запис уже є.",
+  "err_location_type_not_found": "Тип локації не знайдено.",
+  "err_location_type_not_found_for_location": "Тип локації не знайдено.",
+  "err_login_code_create_failed": "Не вдалося створити код входу.",
+  "err_login_required": "Вкажіть email, телефон або ім'я користувача.",
+  "err_model_already_exists": "Такий запис уже є.",
+  "err_model_brand_mismatch_for_tool": "Модель належить іншому бренду.",
+  "err_model_id_empty": "Якщо ModelId заданий, він не може бути Guid.Empty.",
+  "err_model_mismatch_for_detected_tool": "Модель не відповідає типу або бренду.",
+  "err_model_not_found": "Модель не знайдено.",
+  "err_model_not_found_for_detected_tool": "Модель не знайдено.",
+  "err_model_not_found_for_tool": "Модель не знайдено.",
+  "err_model_type_mismatch_for_tool": "Модель належить іншому типу інструмента.",
+  "err_module_disabled": "Модуль не ввімкнено.",
+  "err_module_unknown": "Невідомий модуль.",
+  "err_nickname_taken": "Інструмент із такою кличкою вже є.",
+  "err_nickname_too_long": "Кличка — до {max} символів, пояснення — до {noteMax}.",
+  "@err_nickname_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "noteMax": {
+        "type": "String"
+      }
+    }
+  },
+  "err_not_assigned_to_you": "Це вже не числиться за вами.",
+  "err_object_not_found": "Об'єкт не знайдено.",
+  "err_own_account_only": "Ця дія дозволена лише для власного облікового запису.",
+  "err_own_role_change_forbidden": "Власну роль змінити не можна.",
+  "err_password_reset_forbidden": "Ви не можете скинути пароль цього користувача.",
+  "err_payment_failed": "Оплата не пройшла. Гроші не списано.",
+  "err_payment_kind_unknown": "Невідомий вид платежу.",
+  "err_payment_unavailable": "Оплата поки недоступна. Спробуйте пізніше.",
+  "err_period_invalid": "Некоректний період.",
+  "err_permission_required": "Виберіть хоча б один пункт.",
+  "err_permission_unknown": "Такого дозволу немає.",
+  "err_phone_format": "Телефон: наприклад +380671234567 або 0671234567.",
+  "err_phone_taken": "Такий телефон уже зайнятий.",
+  "err_photo_add_required": "Додайте фото.",
+  "err_photo_for_detection_not_found": "Фото для розпізнавання не знайдено.",
+  "err_photo_foreign": "Ці фото зробив інший користувач.",
+  "err_photo_missing_sides": "Бракує фото: {list}.",
+  "@err_photo_missing_sides": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "err_photo_required": "Додайте фото: без нього дію не приймаємо.",
+  "err_photo_session_not_found": "Фотосесію не знайдено.",
+  "err_photo_session_not_found_for_detected_tool": "Фотосесію не знайдено.",
+  "err_photo_session_not_found_for_photo": "Фотосесію не знайдено.",
+  "err_photo_type_already_exists": "Такий запис уже є.",
+  "err_photo_type_not_found": "Тип фото не знайдено.",
+  "err_photo_type_not_found_for_tool_photo": "Тип фото не знайдено.",
+  "err_photo_type_not_found_for_vehicle_photo": "Тип фото не знайдено.",
+  "err_photo_type_required": "PhotoTypeId є обов'язковим.",
+  "err_photo_used": "Ці фото вже використані для іншої дії.",
+  "err_reason_required": "Вкажіть причину.",
+  "err_receipt_photo_required": "Додайте фото рахунку.",
+  "err_receipt_required": "Потрібне фото чека.",
+  "err_record_gone": "Запис уже не існує.",
+  "err_record_in_use": "Запис використовується в інших даних, тому видалити його не можна.",
+  "err_record_not_found": "Запис не знайдено.",
+  "err_refresh_token_expired": "Сесію завершено. Увійдіть знову.",
+  "err_rental_closed": "Оренду вже закрито.",
+  "err_rental_deposit_exceeded": "Повернути можна не більше за внесену заставу.",
+  "err_rental_due_before_start": "Повернення має бути пізніше за початок оренди.",
+  "err_rental_item_closed": "Ця позиція оренди вже закрита.",
+  "err_rental_item_duplicated": "Інструмент повторюється.",
+  "err_rental_item_returned": "Цей інструмент уже повернуто.",
+  "err_rental_items_required": "Додайте хоча б один інструмент.",
+  "err_rental_not_found": "Оренду не знайдено.",
+  "err_rental_not_returned": "Спершу прийміть увесь інструмент.",
+  "err_rental_partially_returned": "Частину інструменту вже повернуто — закрийте оренду з розрахунком.",
+  "err_rental_price_negative": "Ціна за добу не може бути від'ємною.",
+  "err_rental_return_before_start": "Повернення раніше за початок оренди.",
+  "err_rental_tool_in_rental": "Інструмент {serial} уже в іншій оренді.",
+  "@err_rental_tool_in_rental": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "err_rental_tool_on_hands": "Інструмент {serial} зараз на руках у працівника.",
+  "@err_rental_tool_on_hands": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "err_rental_tool_unavailable": "Інструмент {serial} втрачено або він на обслуговуванні.",
+  "@err_rental_tool_unavailable": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "err_renter_name_required": "Вкажіть ім'я клієнта.",
+  "err_renter_not_found": "Клієнта не знайдено.",
+  "err_renter_required": "Оберіть клієнта.",
+  "err_repair_cost_negative": "Вартість ремонту не може бути від'ємною.",
+  "err_report_amount_required": "Впишіть суму, яку має сплатити працівник.",
+  "err_report_clarify_required": "Напишіть, що саме уточнити.",
+  "err_report_decision_made": "Рішення про оплату вже ухвалене; борг змінюється в матеріальній відповідальності.",
+  "err_report_last_photo": "У звіті має лишитися хоча б одне фото.",
+  "err_report_no_responsible": "Немає працівника, на якого записати борг.",
+  "err_report_not_found": "Репорт не знайдено.",
+  "err_report_not_yours": "Це не числиться за вами.",
+  "err_report_object_required": "Оберіть об'єкт.",
+  "err_report_payer_unknown": "Невідомий платник.",
+  "err_report_photos_range": "Додайте від 1 до {max} фото.",
+  "@err_report_photos_range": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "err_report_photos_too_large": "Фото звіту разом більші за 15 МБ.",
+  "err_report_severity_required": "Вкажіть критичність.",
+  "err_report_stage_unknown": "Невідомий етап репорту.",
+  "err_report_status_invalid": "Статус: accepted або needs_info.",
+  "err_report_status_unknown": "Невідомий статус.",
+  "err_report_subject_required": "Вкажіть інструмент або техніку.",
+  "err_report_too_many_photos": "Не більше {max} фото.",
+  "@err_report_too_many_photos": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "err_report_too_many_tools": "Забагато інструментів.",
+  "err_report_tool_not_found": "Інструмент зі звіту не знайдено.",
+  "err_report_type_unknown": "Невідомий тип репорту.",
+  "err_request_file_not_image": "Додати можна лише фото чи скріншот.",
+  "err_request_text_required": "Опишіть запит.",
+  "err_request_type_unknown": "Такого типу запиту немає.",
+  "err_role_already_exists": "Такий запис уже є.",
+  "err_role_assign_forbidden": "Ви не можете призначити цю роль.",
+  "err_role_in_use": "Роль призначено користувачам, тому видалити її не можна.",
+  "err_role_not_found": "Роль не знайдено.",
+  "err_role_not_found_for_authentication": "Роль не знайдено.",
+  "err_role_not_found_for_user": "Роль не знайдено.",
+  "err_self_coupling": "Техніку не можна зчепити саму з собою.",
+  "err_serial_too_long": "SerialNumber не може бути довшим за 100 символів.",
+  "err_session_disabled": "Цей пристрій вимкнено.",
+  "err_session_ended": "Сесію завершено.",
+  "err_session_required": "Потрібна фотосесія.",
+  "err_shift_already_open": "Зміна вже відкрита.",
+  "err_shift_end_before_start": "Кінець зміни має бути пізнішим за початок.",
+  "err_shift_end_earlier": "Кінець зміни раніший за її початок.",
+  "err_shift_end_in_future": "Кінець зміни не може бути в майбутньому.",
+  "err_shift_not_found": "Зміну не знайдено.",
+  "err_shift_not_open": "Відкритої зміни немає.",
+  "err_shift_reopen_forbidden": "Закриту зміну не можна знову відкрити.",
+  "err_shifts_overlap": "Зміни не можуть перетинатися.",
+  "err_sign_in_required": "Потрібно увійти.",
+  "err_status_unknown": "Такого статусу немає.",
+  "err_subscription_expired": "Підписка закінчилась: нові видачі, передачі й зміни недоступні. Оплатіть, щоб продовжити.",
+  "err_subscription_payment_required": "Дані компанії доступні після оплати підписки. Поки що працює лише демо.",
+  "err_subscription_period_invalid": "Період: month, quarter або year.",
+  "err_subscription_required": "Панель адміністратора відкривається після оплати підписки.",
+  "err_sync_action_invalid": "Кожна дія повинна мати ідентифікатор і тип.",
+  "err_sync_action_unknown": "Сервер не знає такої дії. Оновіть застосунок.",
+  "err_sync_file_broken": "Файл дії пошкоджено.",
+  "err_sync_key_reused": "Дію з таким ключем уже надіслано.",
+  "err_sync_module_disabled": "Цей модуль у компанії вимкнено.",
+  "err_sync_subscription_expired": "Підписка закінчилась: нові видачі й передачі недоступні. Оплатіть, щоб продовжити.",
+  "err_sync_subscription_required": "Дані компанії доступні після оплати підписки.",
+  "err_sync_too_many_actions": "Не більше {max} дій за один запит.",
+  "@err_sync_too_many_actions": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "err_system_role_protected": "Системну роль не можна змінити чи видалити.",
+  "err_temporary_password_change_required": "Спочатку змініть тимчасовий пароль.",
+  "err_theme_unknown": "Такої теми немає.",
+  "err_time_in_future": "Час у майбутньому вказати не можна.",
+  "err_too_many_attempts": "Забагато спроб. Спробуйте трохи пізніше.",
+  "err_too_many_ids": "Не більше 200 записів за один запит.",
+  "err_tool_already_exists": "Такий запис уже є.",
+  "err_tool_already_rented": "Інструмент уже в іншій оренді.",
+  "err_tool_already_taken": "Інструмент уже взято.",
+  "err_tool_assignment_already_exists": "Такий запис уже є.",
+  "err_tool_assignment_already_returned": "Інструмент уже повернуто.",
+  "err_tool_assignment_due_date_in_past": "Термін повернення має бути в майбутньому.",
+  "err_tool_assignment_evidence": "Дію без доказів не прийнято.",
+  "err_tool_assignment_not_damaged": "Видачу не позначено як пошкоджену, фото пошкодження додати не можна.",
+  "err_tool_assignment_not_found": "Видачу не знайдено.",
+  "err_tool_assignment_not_found_for_tool_transfer": "Видачу не знайдено.",
+  "err_tool_damage_description_required": "Опишіть пошкодження інструмента.",
+  "err_tool_liability_already_closed": "Запис відповідальності вже закрито.",
+  "err_tool_liability_already_open": "За цією видачею вже є відкритий запис відповідальності.",
+  "err_tool_liability_assignment_not_found": "Видачу не знайдено.",
+  "err_tool_liability_claim_already_pending": "Квитанція по цьому боргу вже на розгляді.",
+  "err_tool_liability_no_pending_claim": "Немає квитанції на розгляді.",
+  "err_tool_liability_not_debt": "Цього боргу вже немає.",
+  "err_tool_liability_not_editable": "Цей запис не є боргом, тому так змінити його не можна.",
+  "err_tool_liability_not_found": "Запис відповідальності не знайдено.",
+  "err_tool_liability_not_found_for_assignment": "За цією видачею немає відкритого запису відповідальності.",
+  "err_tool_liability_not_pending_damage": "Немає репорту про пошкодження на розгляді.",
+  "err_tool_not_assigned_to_user": "Інструмент не числиться за цим працівником.",
+  "err_tool_not_assigned_to_you": "Інструмент уже не числиться за вами.",
+  "err_tool_not_found": "Інструмент не знайдено.",
+  "err_tool_not_found_for_tool_assignment": "Інструмент не знайдено.",
+  "err_tool_not_found_for_tool_photo": "Інструмент не знайдено.",
+  "err_tool_not_found_for_tool_transfer": "Інструмент не знайдено.",
+  "err_tool_photo_already_exists": "Такий запис уже є.",
+  "err_tool_photo_not_found": "Фото інструмента не знайдено.",
+  "err_tool_rented": "Інструмент в оренді в клієнта.",
+  "err_tool_status_already_exists": "Такий запис уже є.",
+  "err_tool_status_not_found": "Статус інструмента не знайдено.",
+  "err_tool_status_not_found_for_tool": "Статус інструмента не знайдено.",
+  "err_tool_status_required": "ToolStatusId є обов'язковим.",
+  "err_tool_transfer_assignment_closed": "Це вже повернуто: прийняти передачу не можна.",
+  "err_tool_transfer_evidence": "Дію без доказів не прийнято.",
+  "err_tool_transfer_not_found": "Передачу не знайдено.",
+  "err_tool_transfer_not_pending": "Передачу вже опрацьовано або скасовано.",
+  "err_tool_transfer_pending_already_exists": "На це вже є запит на передачу.",
+  "err_tool_transfer_self_transfer": "Не можна передати інструмент самому собі.",
+  "err_tool_transfer_unauthorized": "Ви не можете відповісти на цю передачу.",
+  "err_tool_type_already_exists": "Такий запис уже є.",
+  "err_tool_type_not_found": "Тип інструмента не знайдено.",
+  "err_tool_type_not_found_for_detected_tool": "Тип інструмента не знайдено.",
+  "err_tool_type_not_found_for_model": "Тип інструмента не знайдено.",
+  "err_tool_type_not_found_for_tool": "Тип інструмента не знайдено.",
+  "err_tool_type_required": "ToolTypeId є обов'язковим.",
+  "err_tool_unavailable": "Інструмент втрачено або він на обслуговуванні.",
+  "err_tool_unavailable_for_transfer": "Інструмент втрачено або він на обслуговуванні.",
+  "err_transfer_not_for_you": "Ця передача адресована не вам.",
+  "err_transfer_not_found": "Передачу не знайдено.",
+  "err_transfer_to_self": "Не можна передати техніку самому собі.",
+  "err_translation_fields_required": "Вкажіть ключ і значення.",
+  "err_unexpected": "Неочікувана помилка. Спробуйте ще раз.",
+  "err_usage_negative": "Пробіг і мотогодини не можуть бути від'ємними.",
+  "err_usage_required": "Введіть пробіг або мотогодини.",
+  "err_user_action_forbidden": "Ви не можете виконати цю дію з користувачем.",
+  "err_user_already_exists": "Такий запис уже є.",
+  "err_user_change_forbidden": "Ви не можете змінювати цього користувача.",
+  "err_user_delete_forbidden": "Ви не можете видалити цього користувача.",
+  "err_user_id_required": "UserId є обов'язковим.",
+  "err_user_in_use": "Користувач використовується в історії (видачі, передачі, заправки тощо), тому видалити його не можна. Деактивуйте його.",
+  "err_user_not_active": "Користувача вимкнено.",
+  "err_user_not_found": "Користувача не знайдено.",
+  "err_user_not_found_for_assignment": "Користувача не знайдено.",
+  "err_user_not_found_for_fuel_log": "Користувача не знайдено.",
+  "err_user_not_found_for_photo_session": "Користувача не знайдено.",
+  "err_user_not_found_for_tool_assignment": "Користувача не знайдено.",
+  "err_user_not_found_for_tool_transfer": "Користувача не знайдено.",
+  "err_user_not_found_for_transfer": "Користувача не знайдено.",
+  "err_user_session_not_found": "Такої сесії немає.",
+  "err_username_format": "Ім'я користувача: 3–32 латинські літери, цифри, крапка, дефіс чи підкреслення; перша — літера.",
+  "err_username_taken": "Таке ім'я користувача вже зайняте.",
+  "err_validation_failed": "Перевірте введені дані.",
+  "err_value_too_long": "Занадто довге значення.",
+  "err_vehicle_already_assigned": "Техніку вже взято.",
+  "err_vehicle_already_coupled": "Техніку вже зчеплено.",
+  "err_vehicle_already_exists": "Такий запис уже є.",
+  "err_vehicle_assignment_already_returned": "Техніку вже повернуто.",
+  "err_vehicle_assignment_evidence": "Дію без доказів не прийнято.",
+  "err_vehicle_assignment_not_found": "Закріплення техніки не знайдено.",
+  "err_vehicle_brand_already_exists": "Такий запис уже є.",
+  "err_vehicle_brand_in_use": "Бренд техніки використовується, тому видалити його не можна.",
+  "err_vehicle_brand_not_found": "Марку техніки не знайдено.",
+  "err_vehicle_brand_not_found_for_model": "Марку техніки не знайдено.",
+  "err_vehicle_category_already_exists": "Такий запис уже є.",
+  "err_vehicle_category_in_use": "Категорія техніки використовується, тому видалити її не можна.",
+  "err_vehicle_category_not_found": "Категорію техніки не знайдено.",
+  "err_vehicle_category_not_found_for_model": "Категорію техніки не знайдено.",
+  "err_vehicle_coupling_already_closed": "Зчіпку вже закрито.",
+  "err_vehicle_coupling_not_found": "Зчіпку не знайдено.",
+  "err_vehicle_document_not_found": "Документ техніки не знайдено.",
+  "err_vehicle_document_type_already_exists": "Такий запис уже є.",
+  "err_vehicle_document_type_in_use": "Тип документа використовується, тому видалити його не можна.",
+  "err_vehicle_document_type_not_found": "Тип документа не знайдено.",
+  "err_vehicle_in_use": "Техніка має повʼязані записи, тому видалити її не можна.",
+  "err_vehicle_maintenance_not_found": "Запис ТО не знайдено.",
+  "err_vehicle_model_already_exists": "Такий запис уже є.",
+  "err_vehicle_model_in_use": "Модель використовується технікою, тому видалити її не можна.",
+  "err_vehicle_model_mismatch": "Модель належить іншій категорії або марці.",
+  "err_vehicle_model_not_found": "Модель техніки не знайдено.",
+  "err_vehicle_model_not_found_for_vehicle": "Модель техніки не знайдено.",
+  "err_vehicle_not_assigned_to_user": "Техніка не числиться за цим працівником.",
+  "err_vehicle_not_assigned_to_you": "Техніка вже не числиться за вами.",
+  "err_vehicle_not_found": "Техніку не знайдено.",
+  "err_vehicle_not_found_for_assignment": "Техніку не знайдено.",
+  "err_vehicle_not_found_for_coupling": "Техніку не знайдено.",
+  "err_vehicle_not_found_for_document": "Техніку не знайдено.",
+  "err_vehicle_not_found_for_fuel_log": "Техніку не знайдено.",
+  "err_vehicle_not_found_for_maintenance": "Техніку не знайдено.",
+  "err_vehicle_not_found_for_photo": "Техніку не знайдено.",
+  "err_vehicle_photo_not_found": "Фото техніки не знайдено.",
+  "err_vehicle_status_already_exists": "Такий запис уже є.",
+  "err_vehicle_status_in_use": "Статус використовується, тому видалити його не можна.",
+  "err_vehicle_status_not_found": "Статус техніки не знайдено.",
+  "err_vehicle_transfer_already_pending": "На цю техніку вже є запит на передачу.",
+  "err_vehicle_transfer_assignment_closed": "Техніку вже повернуто: прийняти передачу не можна.",
+  "err_vehicle_transfer_evidence": "Дію без доказів не прийнято.",
+  "err_vehicle_transfer_not_found": "Передачу техніки не знайдено.",
+  "err_vehicle_transfer_not_pending": "Передачу вже опрацьовано або скасовано.",
+  "err_vehicle_transfer_unauthorized": "Ви не можете відповісти на цю передачу.",
+  "err_work_note_required": "Опишіть виконану роботу.",
+  "err_work_report_not_found": "Звіт не знайдено.",
+  "errSide_front": "спереду",
+  "errSide_back": "ззаду",
+  "errSide_left": "зліва",
+  "errSide_right": "справа",
+  "errSide_dashboard": "панель з пробігом чи мотогодинами"
+}
