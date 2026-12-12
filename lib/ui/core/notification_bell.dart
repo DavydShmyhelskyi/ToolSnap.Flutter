@@ -34,10 +34,14 @@ class _NotificationBellState extends State<NotificationBell> {
     return IconButton(
       tooltip: S.notificationsWithCount(unread),
       onPressed: () => context.push(Routes.notifications),
-      icon: Badge(
-        isLabelVisible: unread > 0,
-        label: Text('$unread'),
-        child: const Icon(Icons.notifications_outlined),
+      // Число на значку не озвучуємо окремо: інакше воно стає назвою кнопки («1»)
+      // замість підпису «Сповіщення: 1 нове».
+      icon: ExcludeSemantics(
+        child: Badge(
+          isLabelVisible: unread > 0,
+          label: Text('$unread'),
+          child: const Icon(Icons.notifications_outlined),
+        ),
       ),
     );
   }
