@@ -452,7 +452,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get captureHint =>
-      'Сфотографуйте інструмент або оберіть фото з галереї. Можна додати кілька фото.';
+      'Сфотографуйте інструмент камерою. Можна зробити кілька фото.';
 
   @override
   String get camera => 'Камера';
@@ -878,7 +878,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noticeRespond => 'Прийміть або відхиліть передачу.';
 
   @override
-  String get menuVehicles => 'Транспорт';
+  String get menuVehicles => 'Техніка';
 
   @override
   String get vehiclesMine => 'Мій транспорт';

@@ -451,7 +451,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureHint =>
-      'Photograph the tool or pick a photo from the gallery. You can add several photos.';
+      'Photograph the tool with the camera. You can take several photos.';
 
   @override
   String get camera => 'Camera';

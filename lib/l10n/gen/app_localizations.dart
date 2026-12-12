@@ -923,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @captureHint.
   ///
   /// In uk, this message translates to:
-  /// **'Сфотографуйте інструмент або оберіть фото з галереї. Можна додати кілька фото.'**
+  /// **'Сфотографуйте інструмент камерою. Можна зробити кілька фото.'**
   String get captureHint;
 
   /// No description provided for @camera.
@@ -1679,7 +1679,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuVehicles.
   ///
   /// In uk, this message translates to:
-  /// **'Транспорт'**
+  /// **'Техніка'**
   String get menuVehicles;
 
   /// No description provided for @vehiclesMine.
