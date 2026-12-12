@@ -28,6 +28,10 @@ class WorkTimeViewModel extends ChangeNotifier {
 
   WorkShift? get open => shifts.where((s) => s.isOpen).firstOrNull;
 
+  Map<String, String> get locationNames => {
+    for (final location in locations) location.id: location.name,
+  };
+
   String locationName(String id) =>
       locations.where((l) => l.id == id).firstOrNull?.name ?? '—';
 

@@ -1737,4 +1737,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get takeShot => 'Take the shot';
+
+  @override
+  String get editSent => 'Changes sent.';
+
+  @override
+  String get editShift => 'Edit shift';
+
+  @override
+  String get addShift => 'Add shift';
+
+  @override
+  String get editReport => 'Edit report';
+
+  @override
+  String get confirmEdits => 'Confirm your edits';
+
+  @override
+  String get confirmEditsHint => 'Nothing is sent without confirmation.';
+
+  @override
+  String get editReason => 'Reason';
+
+  @override
+  String get editReasonRequired => 'Enter a reason.';
+
+  @override
+  String get shiftFrom => 'Start';
+
+  @override
+  String get shiftTo => 'End';
+
+  @override
+  String get breakFrom => 'Break start';
+
+  @override
+  String get breakTo => 'Break end';
+
+  @override
+  String get savePlain => 'Save';
+
+  @override
+  String get markManual => 'added manually';
+
+  @override
+  String get markEdited => 'changed';
+
+  @override
+  String get markRevised => 'edited';
+
+  @override
+  String get addPhotoLabel => 'Add photo';
+
+  @override
+  String editDrafted(String date) {
+    return 'Offline: saved as a draft. Confirm by $date.';
+  }
+
+  @override
+  String editDeadline(String date) {
+    return 'Deadline: $date';
+  }
+
+  @override
+  String removePhotoNumber(String number) {
+    return 'Remove photo $number';
+  }
 }

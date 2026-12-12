@@ -96,6 +96,17 @@ class InboxRepository extends ChangeNotifier {
     if (_userId != userId) return;
 
     _items = [
+      // Мережа є, а чернетки правок чекають підтвердження.
+      if (_prefs.getStringList('edit_drafts_$userId') case final drafts?
+          when drafts.isNotEmpty)
+        Notice(
+          key: 'drafts-${drafts.length}',
+          kind: NoticeKind.transfer,
+          title: S.confirmEdits,
+          text: S.confirmEditsHint,
+          at: DateTime.now().toUtc(),
+          route: Routes.workTime,
+        ),
       // Рішення по репорту: і підтвердження, і відхилення.
       for (final record in _store.section(Sections.damageReports))
         if (DamageReport.fromJson(record) case final report

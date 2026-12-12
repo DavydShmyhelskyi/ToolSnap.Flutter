@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import 'edit_screens.dart';
 import '../../data/models/work_models.dart';
 import '../../utils/json.dart';
 import '../core/app_drawer.dart';
@@ -237,6 +238,16 @@ class _Timesheet extends StatelessWidget {
 
   final WorkTimeViewModel viewModel;
 
+  void _open(BuildContext context, WorkShift? shift) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ShiftEditScreen(
+            shift: shift,
+            locations: viewModel.locationNames,
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -246,7 +257,16 @@ class _Timesheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const EditDrafts(),
         Text(S.myTimesheet, style: theme.textTheme.titleLarge),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => _open(context, null),
+            icon: const Icon(Icons.add),
+            label: Text(S.addShift),
+          ),
+        ),
         Text(
           '${S.shiftMonthTotal}: ${formatDuration(viewModel.monthTotal(now))}',
           style: theme.textTheme.labelLarge,
@@ -256,6 +276,10 @@ class _Timesheet extends StatelessWidget {
         for (final shift in shifts)
           Card(
             child: ListTile(
+              // Свою завершену зміну можна виправити, доки не минув строк.
+              onTap: shift.isOpen || shift.pending
+                  ? null
+                  : () => _open(context, shift),
               title: Text(
                 '${formatDateTime(shift.startedAt).split(' ').first} · '
                 '${viewModel.locationName(shift.locationId)}',
@@ -267,6 +291,8 @@ class _Timesheet extends StatelessWidget {
                   if (shift.breaks.isNotEmpty) S.shiftBreaks(shift.breaks.length),
                   if (shift.pending) S.shiftPending,
                   if (shift.needsReview) S.shiftForgotten,
+                  if (shift.manual) S.markManual,
+                  if (shift.edited) S.markEdited,
                 ].join(' · '),
               ),
               trailing: Text(

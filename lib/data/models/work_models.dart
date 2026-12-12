@@ -35,7 +35,13 @@ class WorkShift {
     this.workedMinutes,
     this.needsReview = false,
     this.pending = false,
+    this.manual = false,
+    this.edited = false,
   });
+
+  /// Позначки «додано вручну» та «змінено».
+  final bool manual;
+  final bool edited;
 
   factory WorkShift.fromJson(Map<String, Object?> json) => WorkShift(
     id: json['id'] as String,
@@ -48,6 +54,8 @@ class WorkShift {
     ],
     workedMinutes: json['workedMinutes'] as int?,
     needsReview: json['needsReview'] as bool? ?? false,
+    manual: json['source'] == 'manual',
+    edited: json['editedAt'] != null,
   );
 
   final String id;
@@ -142,6 +150,8 @@ class WorkReport {
     required this.photoCount,
     this.comments = const [],
     this.pending = false,
+    this.photoIds = const [],
+    this.edited = false,
   });
 
   factory WorkReport.fromJson(Map<String, Object?> json) => WorkReport(
@@ -151,6 +161,11 @@ class WorkReport {
     note: json['note'] as String,
     status: json['status'] as String,
     photoCount: (json['photos'] as List<Object?>? ?? const []).length,
+    photoIds: [
+      for (final photo in json['photos'] as List<Object?>? ?? const [])
+        (photo! as Map<String, Object?>)['id']! as String,
+    ],
+    edited: json['editedAt'] != null,
     comments: [
       for (final c in json['comments'] as List<Object?>? ?? const [])
         WorkReportComment.fromJson(c! as Map<String, Object?>),
@@ -160,6 +175,11 @@ class WorkReport {
   static const submitted = 'submitted';
   static const accepted = 'accepted';
   static const needsInfo = 'needs_info';
+
+  final List<String> photoIds;
+
+  /// Позначка «відредаговано».
+  final bool edited;
 
   final String id;
   final String locationId;

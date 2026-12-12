@@ -146,6 +146,52 @@ abstract final class S {
 
   static String get takeShot => _t('takeShot', () => l.takeShot);
 
+  static String get editSent => _t('editSent', () => l.editSent);
+
+  static String get editShift => _t('editShift', () => l.editShift);
+
+  static String get addShift => _t('addShift', () => l.addShift);
+
+  static String get editReport => _t('editReport', () => l.editReport);
+
+  static String get confirmEdits => _t('confirmEdits', () => l.confirmEdits);
+
+  static String get confirmEditsHint => _t('confirmEditsHint', () => l.confirmEditsHint);
+
+  static String get editReason => _t('editReason', () => l.editReason);
+
+  static String get editReasonRequired => _t('editReasonRequired', () => l.editReasonRequired);
+
+  static String get shiftFrom => _t('shiftFrom', () => l.shiftFrom);
+
+  static String get shiftTo => _t('shiftTo', () => l.shiftTo);
+
+  static String get breakFrom => _t('breakFrom', () => l.breakFrom);
+
+  static String get breakTo => _t('breakTo', () => l.breakTo);
+
+  static String get savePlain => _t('savePlain', () => l.savePlain);
+
+  static String get markManual => _t('markManual', () => l.markManual);
+
+  static String get markEdited => _t('markEdited', () => l.markEdited);
+
+  static String get markRevised => _t('markRevised', () => l.markRevised);
+
+  static String get addPhotoLabel => _t('addPhotoLabel', () => l.addPhotoLabel);
+
+  static String editDrafted(String date) =>
+      _t('editDrafted', () => l.editDrafted(date), {'date': date});
+
+  static String editDeadline(String date) =>
+      _t('editDeadline', () => l.editDeadline(date), {'date': date});
+
+  static String removePhotoNumber(int number) => _t(
+    'removePhotoNumber',
+    () => l.removePhotoNumber('$number'),
+    {'number': '$number'},
+  );
+
   static String dictName(String id, String title) => _overrides['dict.$id'] ?? title;
 
   static String _t(

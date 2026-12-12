@@ -572,5 +572,46 @@
   "noticeReportConfirmed": "Damage report confirmed",
   "noticeReportRejected": "Damage report rejected",
   "paidMark": "Paid",
-  "takeShot": "Take the shot"
+  "takeShot": "Take the shot",
+  "editSent": "Changes sent.",
+  "editShift": "Edit shift",
+  "addShift": "Add shift",
+  "editReport": "Edit report",
+  "confirmEdits": "Confirm your edits",
+  "confirmEditsHint": "Nothing is sent without confirmation.",
+  "editReason": "Reason",
+  "editReasonRequired": "Enter a reason.",
+  "shiftFrom": "Start",
+  "shiftTo": "End",
+  "breakFrom": "Break start",
+  "breakTo": "Break end",
+  "savePlain": "Save",
+  "markManual": "added manually",
+  "markEdited": "changed",
+  "markRevised": "edited",
+  "addPhotoLabel": "Add photo",
+  "editDrafted": "Offline: saved as a draft. Confirm by {date}.",
+  "@editDrafted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editDeadline": "Deadline: {date}",
+  "@editDeadline": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "removePhotoNumber": "Remove photo {number}",
+  "@removePhotoNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -89,6 +89,9 @@ class ApiClient {
     return utf8.decode(response.bodyBytes);
   }
 
+  Future<Object?> delete(String path) =>
+      _send(() => _json('DELETE', path, null));
+
   Future<Object?> patch(String path, {Object? body}) =>
       _send(() => _json('PATCH', path, body));
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../work_time/edit_screens.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/work_models.dart';
 import '../../data/repositories/location_repository.dart';
@@ -98,6 +99,7 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
+            const EditDrafts(),
             if (_reports.isEmpty) EmptyListMessage(S.reportsEmpty),
             for (final report in _reports)
               _ReportCard(
@@ -200,6 +202,21 @@ class _ReportCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(report.note),
+            if (report.edited)
+              Text(S.markRevised, style: theme.textTheme.labelSmall),
+            if (!report.pending)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ReportEditScreen(report: report),
+                    ),
+                  ),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: Text(S.editReport),
+                ),
+              ),
             Text(
               S.reportPhotoCount(report.photoCount),
               style: theme.textTheme.bodySmall,

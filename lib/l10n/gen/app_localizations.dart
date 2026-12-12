@@ -3223,6 +3223,126 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Зробити знімок'**
   String get takeShot;
+
+  /// No description provided for @editSent.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зміни надіслано.'**
+  String get editSent;
+
+  /// No description provided for @editShift.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виправити зміну'**
+  String get editShift;
+
+  /// No description provided for @addShift.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати зміну'**
+  String get addShift;
+
+  /// No description provided for @editReport.
+  ///
+  /// In uk, this message translates to:
+  /// **'Редагувати звіт'**
+  String get editReport;
+
+  /// No description provided for @confirmEdits.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підтвердіть ваші редагування'**
+  String get confirmEdits;
+
+  /// No description provided for @confirmEditsHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Без підтвердження нічого не надсилається.'**
+  String get confirmEditsHint;
+
+  /// No description provided for @editReason.
+  ///
+  /// In uk, this message translates to:
+  /// **'Причина'**
+  String get editReason;
+
+  /// No description provided for @editReasonRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть причину.'**
+  String get editReasonRequired;
+
+  /// No description provided for @shiftFrom.
+  ///
+  /// In uk, this message translates to:
+  /// **'Початок'**
+  String get shiftFrom;
+
+  /// No description provided for @shiftTo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кінець'**
+  String get shiftTo;
+
+  /// No description provided for @breakFrom.
+  ///
+  /// In uk, this message translates to:
+  /// **'Початок перерви'**
+  String get breakFrom;
+
+  /// No description provided for @breakTo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кінець перерви'**
+  String get breakTo;
+
+  /// No description provided for @savePlain.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зберегти'**
+  String get savePlain;
+
+  /// No description provided for @markManual.
+  ///
+  /// In uk, this message translates to:
+  /// **'додано вручну'**
+  String get markManual;
+
+  /// No description provided for @markEdited.
+  ///
+  /// In uk, this message translates to:
+  /// **'змінено'**
+  String get markEdited;
+
+  /// No description provided for @markRevised.
+  ///
+  /// In uk, this message translates to:
+  /// **'відредаговано'**
+  String get markRevised;
+
+  /// No description provided for @addPhotoLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати фото'**
+  String get addPhotoLabel;
+
+  /// No description provided for @editDrafted.
+  ///
+  /// In uk, this message translates to:
+  /// **'Без зв\'язку: чернетку збережено. Підтвердіть до {date}.'**
+  String editDrafted(String date);
+
+  /// No description provided for @editDeadline.
+  ///
+  /// In uk, this message translates to:
+  /// **'Крайній термін: {date}'**
+  String editDeadline(String date);
+
+  /// No description provided for @removePhotoNumber.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прибрати фото {number}'**
+  String removePhotoNumber(String number);
 }
 
 class _AppLocalizationsDelegate

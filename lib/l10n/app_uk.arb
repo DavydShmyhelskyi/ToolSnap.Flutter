@@ -891,5 +891,46 @@
   "noticeReportConfirmed": "Репорт про пошкодження підтверджено",
   "noticeReportRejected": "Репорт про пошкодження відхилено",
   "paidMark": "Сплачено",
-  "takeShot": "Зробити знімок"
+  "takeShot": "Зробити знімок",
+  "editSent": "Зміни надіслано.",
+  "editShift": "Виправити зміну",
+  "addShift": "Додати зміну",
+  "editReport": "Редагувати звіт",
+  "confirmEdits": "Підтвердіть ваші редагування",
+  "confirmEditsHint": "Без підтвердження нічого не надсилається.",
+  "editReason": "Причина",
+  "editReasonRequired": "Вкажіть причину.",
+  "shiftFrom": "Початок",
+  "shiftTo": "Кінець",
+  "breakFrom": "Початок перерви",
+  "breakTo": "Кінець перерви",
+  "savePlain": "Зберегти",
+  "markManual": "додано вручну",
+  "markEdited": "змінено",
+  "markRevised": "відредаговано",
+  "addPhotoLabel": "Додати фото",
+  "editDrafted": "Без зв'язку: чернетку збережено. Підтвердіть до {date}.",
+  "@editDrafted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editDeadline": "Крайній термін: {date}",
+  "@editDeadline": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "removePhotoNumber": "Прибрати фото {number}",
+  "@removePhotoNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

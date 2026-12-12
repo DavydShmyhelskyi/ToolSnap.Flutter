@@ -1735,4 +1735,70 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get takeShot => 'Зробити знімок';
+
+  @override
+  String get editSent => 'Зміни надіслано.';
+
+  @override
+  String get editShift => 'Виправити зміну';
+
+  @override
+  String get addShift => 'Додати зміну';
+
+  @override
+  String get editReport => 'Редагувати звіт';
+
+  @override
+  String get confirmEdits => 'Підтвердіть ваші редагування';
+
+  @override
+  String get confirmEditsHint => 'Без підтвердження нічого не надсилається.';
+
+  @override
+  String get editReason => 'Причина';
+
+  @override
+  String get editReasonRequired => 'Вкажіть причину.';
+
+  @override
+  String get shiftFrom => 'Початок';
+
+  @override
+  String get shiftTo => 'Кінець';
+
+  @override
+  String get breakFrom => 'Початок перерви';
+
+  @override
+  String get breakTo => 'Кінець перерви';
+
+  @override
+  String get savePlain => 'Зберегти';
+
+  @override
+  String get markManual => 'додано вручну';
+
+  @override
+  String get markEdited => 'змінено';
+
+  @override
+  String get markRevised => 'відредаговано';
+
+  @override
+  String get addPhotoLabel => 'Додати фото';
+
+  @override
+  String editDrafted(String date) {
+    return 'Без зв\'язку: чернетку збережено. Підтвердіть до $date.';
+  }
+
+  @override
+  String editDeadline(String date) {
+    return 'Крайній термін: $date';
+  }
+
+  @override
+  String removePhotoNumber(String number) {
+    return 'Прибрати фото $number';
+  }
 }
