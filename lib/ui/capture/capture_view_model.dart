@@ -263,6 +263,16 @@ class CaptureViewModel extends ChangeNotifier {
         return offline(message);
     }
 
+    return _complete(place, session, started);
+  }
+
+  /// Окремим методом: з цим кодом усередині `_recognize` компілятор Dart (AOT)
+  /// падає з «unreachable code», і релізний APK не збирається.
+  Future<DetectionResult?> _complete(
+    ({double latitude, double longitude, Location location, bool mocked}) place,
+    PhotoSession session,
+    DetectionJobStatus started,
+  ) async {
     final jobId = started.jobId;
     final low = _lowQuality;
     if (jobId == null) {
