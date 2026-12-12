@@ -9,6 +9,10 @@ import '../../data/models/work_models.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
 
+/// Системний шрифт збільшено настільки, що рівні вкладки вже не вміщають підписів.
+bool largeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 13;
+
 typedef Section = ({String route, String label, int badge});
 
 /// Вкладки суміжних розділів під шапкою: один «екран» на кілька маршрутів.
@@ -31,6 +35,8 @@ class SectionTabs extends StatelessWidget implements PreferredSizeWidget {
       length: sections.length,
       initialIndex: index,
       child: TabBar(
+        isScrollable: largeText(context),
+        tabAlignment: largeText(context) ? TabAlignment.start : null,
         onTap: (i) {
           if (i != index) context.go(sections[i].route);
         },

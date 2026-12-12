@@ -163,15 +163,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   segments: [
                     ButtonSegment(
                       value: ThemeMode.light,
-                      label: Text(S.themeLight),
+                      label: _segment(S.themeLight),
                     ),
                     ButtonSegment(
                       value: ThemeMode.dark,
-                      label: Text(S.themeDark),
+                      label: _segment(S.themeDark),
                     ),
                     ButtonSegment(
                       value: ThemeMode.system,
-                      label: Text(S.themeSystem),
+                      label: _segment(S.themeSystem),
                     ),
                   ],
                   selected: {viewModel.themeMode},
@@ -191,7 +191,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     for (final code in LanguageRepository.codes)
                       ButtonSegment(
                         value: code,
-                        label: Text(LanguageRepository.names[code]!),
+                        label: _segment(LanguageRepository.names[code]!),
                       ),
                   ],
                   selected: {context.watch<LanguageRepository>().code},
@@ -356,3 +356,9 @@ class _HeaderColors extends StatelessWidget {
     );
   }
 }
+
+/// Підпис кнопки з кількох сегментів: не переноситься посеред слова.
+Widget _segment(String text) => FittedBox(
+  fit: BoxFit.scaleDown,
+  child: Text(text, maxLines: 1),
+);

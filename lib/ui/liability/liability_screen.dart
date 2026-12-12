@@ -53,7 +53,11 @@ class _LiabilityScreenState extends State<LiabilityScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(S.menuLiability),
+        // Довга назва з великим шрифтом зменшується, а не обрізається.
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(S.menuLiability),
+        ),
         actions: const [NotificationBell()],
         bottom: const SectionTabs(current: Routes.liability),
       ),

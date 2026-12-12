@@ -16,6 +16,7 @@ import '../../utils/result.dart';
 import '../core/app_drawer.dart';
 import '../core/reload_on_sync.dart';
 import '../core/notification_bell.dart';
+import '../core/section_tabs.dart';
 import '../core/widgets.dart';
 import 'vehicles_view_model.dart';
 
@@ -156,7 +157,10 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         appBar: AppBar(
           title: Text(S.menuVehicles),
           actions: const [NotificationBell()],
+          // З великим шрифтом вкладки прокручуються, а не обрізаються.
           bottom: TabBar(
+            isScrollable: largeText(context),
+            tabAlignment: largeText(context) ? TabAlignment.start : null,
             tabs: [
               Tab(text: S.vehiclesMine),
               Tab(text: S.menuTransfers),
