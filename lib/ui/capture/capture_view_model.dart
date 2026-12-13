@@ -403,7 +403,8 @@ class CaptureViewModel extends ChangeNotifier {
         }
       }
       if (_waitingJob != draft.jobId || _disposed) return null;
-      if (status.state == DetectionJobState.failed) {
+      if (status.state == DetectionJobState.failed ||
+          status.state == DetectionJobState.cancelled) {
         await _forget();
         return _fail(S.detectionFailed);
       }
@@ -430,7 +431,10 @@ class CaptureViewModel extends ChangeNotifier {
     DetectionJobStatus status,
     DetectionResult Function(List<Detection> detections) build,
   ) {
-    if (status.state == DetectionJobState.failed) return _fail(S.detectionFailed);
+    if (status.state == DetectionJobState.failed ||
+        status.state == DetectionJobState.cancelled) {
+      return _fail(S.detectionFailed);
+    }
     if (status.detections.isEmpty) return _fail(S.nothingDetected);
     photos.clear();
     return build(status.detections);

@@ -235,6 +235,20 @@ void main() {
     expect(find.text(S.toHome), findsOneWidget);
   });
 
+  testWidgets('дотик по push скасованого розпізнавання — «скасовано»', (
+    tester,
+  ) async {
+    server.jobStatuses = ['cancelled'];
+    await pumpApp(tester, server: server, biometrics: FakeBiometricService());
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+
+    router.go(detectionRoute('job-1'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.detectionCancelled), findsOneWidget);
+    expect(find.text(S.toHome), findsOneWidget);
+  });
+
   testWidgets('денний ліміт: ручний вибір і пояснення', (tester) async {
     server
       ..detectionQueue = false

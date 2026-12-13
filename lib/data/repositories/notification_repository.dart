@@ -40,6 +40,9 @@ class NotificationRepository {
     await _local.init();
     await _push.init(
       onForeground: (message) {
+        if (message.reminderId case final id?) {
+          unawaited(_local.dropReminder(id));
+        }
         onPush?.call();
         // Push про екран, який користувач уже бачить (наприклад, «результат
         // готовий», поки екран розпізнавання відкритий), не показуємо.

@@ -1,6 +1,21 @@
+import 'dart:ui';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import 'notification_service.dart';
+
+/// Push, що прийшов, коли застосунок у фоні чи закритий. Саме повідомлення показує
+/// система; тут лише прибираємо своє локальне нагадування про той самий термін.
+@pragma('vm:entry-point')
+Future<void> _onBackgroundPush(RemoteMessage message) async {
+  if (message.data['reminder'] case final String assignmentId) {
+    WidgetsFlutterBinding.ensureInitialized();
+    DartPluginRegistrant.ensureInitialized();
+    await NotificationService().dropReminder(assignmentId);
+  }
+}
 
 /// Push-повідомлення, готове до показу.
 class PushMessage {
@@ -8,7 +23,11 @@ class PushMessage {
     required this.title,
     required this.body,
     required this.route,
+    this.reminderId,
   });
+
+  /// Видача, про термін якої нагадує сервер.
+  final String? reminderId;
 
   final String title;
   final String body;
@@ -50,6 +69,8 @@ class PushService {
       return;
     }
 
+    FirebaseMessaging.onBackgroundMessage(_onBackgroundPush);
+
     FirebaseMessaging.onMessage.listen((message) {
       final notification = message.notification;
       if (notification == null) return;
@@ -58,6 +79,7 @@ class PushService {
           title: notification.title ?? '',
           body: notification.body ?? '',
           route: _route(message),
+          reminderId: message.data['reminder'] as String?,
         ),
       );
     });

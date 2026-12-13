@@ -1,5 +1,6 @@
 import '../../config/strings.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Нагадування про термін повернення одного інструмента.
@@ -133,6 +134,27 @@ class NotificationService {
     }
   }
 
+  /// Видачі, про термін яких уже прийшов push із сервера (останні 50).
+  static const _pushedKey = 'pushed_reminders';
+
+  /// Прийшов push про термін: прибираємо своє нагадування про нього ж (заплановане
+  /// чи вже показане) й більше не плануємо. Інакше працівник бачив би його двічі.
+  Future<void> dropReminder(String assignmentId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      // Запис міг зробити фоновий ізолят.
+      await prefs.reload();
+      final pushed = [...?prefs.getStringList(_pushedKey), assignmentId];
+      await prefs.setStringList(
+        _pushedKey,
+        pushed.length > 50 ? pushed.sublist(pushed.length - 50) : pushed,
+      );
+      await _plugin.cancel(id: _idFor(assignmentId));
+    } on Exception {
+      // У гіршому разі лишиться два нагадування.
+    }
+  }
+
   /// Замінює всі заплановані нагадування на актуальний набір.
   Future<void> syncDeadlineReminders(
     List<DeadlineReminder> reminders, {
@@ -143,8 +165,12 @@ class NotificationService {
     try {
       await _plugin.cancelAllPendingNotifications();
       await _scheduleSession();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      final pushed = {...?prefs.getStringList(_pushedKey)};
       final now = DateTime.now();
       for (final reminder in reminders) {
+        if (pushed.contains(reminder.assignmentId)) continue;
         final at = reminderTime(reminder.dueAt, now);
         if (at == null) continue;
         await _plugin.zonedSchedule(

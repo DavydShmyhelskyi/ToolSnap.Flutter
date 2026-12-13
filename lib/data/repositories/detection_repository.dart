@@ -205,7 +205,8 @@ class DetectionRepository {
     final detections = json['detections'];
     final state = switch (json['status'] as String?) {
       'queued' || 'processing' => DetectionJobState.pending,
-      'failed' || 'dead' || 'cancelled' => DetectionJobState.failed,
+      'cancelled' => DetectionJobState.cancelled,
+      'failed' || 'dead' => DetectionJobState.failed,
       // Старий сервер і відповідь 200 статусу не мають — лише результат.
       _ when detections is List => DetectionJobState.ready,
       'succeeded' => DetectionJobState.ready,
