@@ -147,6 +147,8 @@ abstract final class S {
 
   static String get noticeReportRejected => _t('noticeReportRejected', () => l.noticeReportRejected);
 
+  static String get tooManyAttempts => _t('err_too_many_attempts', () => l.err_too_many_attempts);
+
   static String get noticeCriticalTool => _t('noticeCriticalTool', () => l.noticeCriticalTool);
 
   static String get noticeCriticalVehicle => _t('noticeCriticalVehicle', () => l.noticeCriticalVehicle);

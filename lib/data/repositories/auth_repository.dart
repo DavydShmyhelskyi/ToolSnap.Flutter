@@ -166,8 +166,12 @@ class AuthRepository extends ChangeNotifier {
       );
       return Ok(await _startSession(json));
     } on ApiException catch (e) {
-      final wrongCredentials = e.statusCode == 400 || e.statusCode == 401;
-      return Err(wrongCredentials ? S.loginWrongCredentials : S.loginFailed);
+      return Err(switch (e.statusCode) {
+        400 || 401 => S.loginWrongCredentials,
+        // Вхід тимчасово заблоковано після невдач: інакше людина пробувала б далі.
+        429 => S.tooManyAttempts,
+        _ => S.loginFailed,
+      });
     } on Exception {
       return Err(S.noConnection);
     }
