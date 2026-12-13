@@ -50,7 +50,20 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
   Future<void> _load() async {
     final draft = _drafts.load();
     if (draft == null || draft.jobId != widget.jobId) {
-      setState(() => _error = S.detectionDraftMissing);
+      // Чернетки вже немає. Дотик по старому push має показати, що сталося насправді.
+      final status = await context.read<DetectionRepository>().jobStatus(
+        widget.jobId,
+      );
+      if (_disposed) return;
+      final cancelled =
+          _drafts.pendingCancels.contains(widget.jobId) ||
+          status is Ok<DetectionJobStatus> &&
+              status.value.state == DetectionJobState.cancelled;
+      setState(
+        () => _error = cancelled
+            ? S.detectionCancelled
+            : S.detectionDraftMissing,
+      );
       return;
     }
     if (draft.ready) {
@@ -73,6 +86,9 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
         case Ok(value: final status)
             when status.state == DetectionJobState.failed:
           return _fail(S.detectionFailed);
+        case Ok(value: final status)
+            when status.state == DetectionJobState.cancelled:
+          return _fail(S.detectionCancelled);
         case Ok():
           await delay(const Duration(seconds: 3));
         case Err(:final message) when message == S.noConnection:

@@ -50,7 +50,20 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
       tools: context.read(),
       photos: context.read(),
       drafts: _drafts,
-    )..load();
+    );
+    _viewModel.load().then((_) => _reopenReport());
+  }
+
+  /// Репорт, заповнення якого перервав PIN, повертаємо поверх підтвердження — лише
+  /// якщо він про інструмент із цього списку.
+  void _reopenReport() {
+    if (!mounted) return;
+    final saved = _drafts.savedReport;
+    if (saved != null &&
+        saved['stage'] == (_viewModel.isTake ? 'take' : 'return') &&
+        _viewModel.items.any((i) => i.tool?.id == saved['toolId'])) {
+      openDamageReport(context, DamageTarget.fromJson(saved));
+    }
   }
 
   @override

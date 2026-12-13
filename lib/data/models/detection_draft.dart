@@ -1,7 +1,7 @@
 import 'detection_models.dart';
 
 /// Стан завдання розпізнавання на сервері (`GET detection-jobs/{id}`).
-enum DetectionJobState { pending, ready, failed }
+enum DetectionJobState { pending, ready, failed, cancelled }
 
 /// Відповідь сервера про розпізнавання: готовий результат або «ще триває».
 class DetectionJobStatus {

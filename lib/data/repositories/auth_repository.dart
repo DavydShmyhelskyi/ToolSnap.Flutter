@@ -285,6 +285,15 @@ class AuthRepository extends ChangeNotifier {
   /// Лише в пам'яті: після перезапуску застосунок відкривається з головної.
   String? resumeLocation;
 
+  /// Екран зі сповіщення, натиснутого при закритій сесії: відкривається одразу після
+  /// входу. Неправильний PIN його не чіпає; вихід чи інший користувач — очищає.
+  String? notificationTarget;
+
+  /// Натиснуто сповіщення. Без сесії нічого не запам'ятовуємо.
+  void openFromNotification(String route) {
+    if (_status == AuthStatus.locked) notificationTarget = route;
+  }
+
   /// Закриває застосунок до введення PIN (після довгої паузи у фоні).
   void lock() {
     if (_status != AuthStatus.signedIn || !_hasPin) return;
@@ -294,6 +303,7 @@ class AuthRepository extends ChangeNotifier {
 
   Future<void> logout() async {
     resumeLocation = null;
+    notificationTarget = null;
     final userId = _user?.id;
     if (userId != null) await onBeforeLogout?.call(userId);
     final refreshToken = await _tokens.readRefreshToken();
@@ -314,6 +324,9 @@ class AuthRepository extends ChangeNotifier {
 
   Future<void> _clearQuickLogin() async {
     await _lock.clear();
+    // Ні після виходу, ні іншому користувачу чужий екран не відкриваємо.
+    resumeLocation = null;
+    notificationTarget = null;
     _hasPin = false;
     _biometricEnabled = false;
   }

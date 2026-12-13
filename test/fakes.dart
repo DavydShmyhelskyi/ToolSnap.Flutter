@@ -90,7 +90,13 @@ class FakeNotificationService extends NotificationService {
     required String route,
     required String title,
     required String Function(DeadlineReminder) body,
-  }) async => scheduled = reminders;
+    Duration before = NotificationService.remindBefore,
+  }) async {
+    scheduled = reminders;
+    scheduledBefore = before;
+  }
+
+  Duration? scheduledBefore;
 
   DateTime? sessionReminderAt;
 
@@ -1049,6 +1055,7 @@ Future<void> pumpApp(
   bool phoneSurface = true,
   bool autoPin = true,
   FakePhotoPickerService? photos,
+  DateTime Function()? clock,
 }) async {
   // Екран телефона (411×914 логічних пікселів) замість типових 800×600.
   if (phoneSurface) {
@@ -1104,7 +1111,7 @@ Future<void> pumpApp(
         connectivity: connectivity ?? FakeConnectivity(),
         appIcons: appIcons ?? FakeAppIconService(),
       ),
-      child: const ToolSnapApp(),
+      child: ToolSnapApp(clock: clock ?? DateTime.now),
     ),
   );
   await tester.pumpAndSettle();

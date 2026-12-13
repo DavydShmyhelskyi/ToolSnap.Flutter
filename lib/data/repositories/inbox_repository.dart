@@ -16,7 +16,7 @@ import 'liability_repository.dart';
 import 'transfer_repository.dart';
 import 'vehicle_repository.dart';
 
-enum NoticeKind { debt, receiptAccepted, receiptRejected, transfer }
+enum NoticeKind { debt, receiptAccepted, receiptRejected, transfer, accident }
 
 /// Одне сповіщення в списку під дзвіночком.
 class Notice {
@@ -49,11 +49,15 @@ class InboxRepository extends ChangeNotifier {
     required this._vehicles,
     required this._prefs,
     required this._store,
+    this._manager,
   }) {
     _store.addListener(_onData);
   }
 
   final LocalStore _store;
+
+  /// Замовник чи адміністратор: їм приходять push про ДТП.
+  final bool Function()? _manager;
 
   void _onData() {
     final userId = _store.userId;
@@ -107,6 +111,26 @@ class InboxRepository extends ChangeNotifier {
           at: DateTime.now().toUtc(),
           route: Routes.workTime,
         ),
+      // ДТП і «не працює», ще не розглянуті: сюди веде push замовнику й адміністратору.
+      if (_manager?.call() ?? false)
+        for (final record in _store.section(Sections.damageReports))
+          if (record['status'] == 'new' &&
+              (record['type'] == 'accident' || record['severity'] == 'broken'))
+            Notice(
+              key:
+                  '${record['type'] == 'accident' ? 'accident' : 'critical'}-${record['id']}',
+              kind: NoticeKind.accident,
+              title: record['type'] == 'accident'
+                  ? S.damageTypeName('accident')
+                  : record['vehicleId'] != null
+                  ? S.noticeCriticalVehicle
+                  : S.noticeCriticalTool,
+              text: record['description']! as String,
+              at: parseUtc(record['occurredAt']! as String),
+              route: record['vehicleId'] != null
+                  ? Routes.vehicleSearch
+                  : Routes.notifications,
+            ),
       // Рішення по репорту: і підтвердження, і відхилення.
       for (final record in _store.section(Sections.damageReports))
         if (DamageReport.fromJson(record) case final report

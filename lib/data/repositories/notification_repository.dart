@@ -40,6 +40,9 @@ class NotificationRepository {
     await _local.init();
     await _push.init(
       onForeground: (message) {
+        if (message.reminderId case final id?) {
+          unawaited(_local.dropReminder(id));
+        }
         onPush?.call();
         // Push про екран, який користувач уже бачить (наприклад, «результат
         // готовий», поки екран розпізнавання відкритий), не показуємо.
@@ -115,13 +118,16 @@ class NotificationRepository {
         body: S.sessionReminderBody(formatDateTime(endsAt)),
       );
 
-  /// Планує локальні нагадування за годину до кожного терміну.
-  /// Працює і без Firebase, і без серверної розсилки.
+  /// Планує локальні нагадування перед кожним терміном: без push — за годину, з push —
+  /// пізніше, як запасні. Працює і без Firebase, і без серверної розсилки.
   Future<void> syncDeadlines(List<DeadlineReminder> reminders) =>
       _local.syncDeadlineReminders(
         reminders,
-        route: Routes.myTools,
+        route: Routes.returnTool,
         title: S.reminderTitle,
         body: (r) => S.reminderBody(r.toolTitle, formatDateTime(r.dueAt)),
+        before: _push.ready
+            ? NotificationService.fallbackBefore
+            : NotificationService.remindBefore,
       );
 }

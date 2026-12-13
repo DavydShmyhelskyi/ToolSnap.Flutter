@@ -7,7 +7,9 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/damage_repository.dart';
+import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
 import '../../utils/result.dart';
@@ -22,6 +24,20 @@ class DamageTarget {
     this.toolId,
     this.vehicleId,
   });
+
+  factory DamageTarget.fromJson(Map<String, Object?> json) => DamageTarget(
+    title: json['title']! as String,
+    stage: json['stage']! as String,
+    toolId: json['toolId'] as String?,
+    vehicleId: json['vehicleId'] as String?,
+  );
+
+  Map<String, Object?> toJson() => {
+    'title': title,
+    'stage': stage,
+    'toolId': toolId,
+    'vehicleId': vehicleId,
+  };
 
   final String title;
 
@@ -59,8 +75,54 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
 
   bool get _vehicle => widget.target.vehicleId != null;
 
+  late final DetectionDraftStore _drafts;
+  late final AuthRepository _auth;
+
+  @override
+  void initState() {
+    super.initState();
+    // Читаємо тут: у dispose звертатися до context уже не можна.
+    _drafts = context.read();
+    _auth = context.read();
+    _restore();
+    for (final controller in [_description, _place, _usage]) {
+      controller.addListener(_save);
+    }
+    _save();
+  }
+
+  /// Форму, перервану PIN-кодом, відновлюємо для того самого інструмента чи техніки.
+  void _restore() {
+    final saved = _drafts.savedReport;
+    final target = widget.target;
+    if (saved == null ||
+        saved['stage'] != target.stage ||
+        saved['toolId'] != target.toolId ||
+        saved['vehicleId'] != target.vehicleId) {
+      _drafts.clearReport();
+      return;
+    }
+    _severity = saved['severity']! as String;
+    _type = saved['type']! as String;
+    _description.text = saved['description']! as String;
+    _place.text = saved['place']! as String;
+    _usage.text = saved['usage']! as String;
+    _photos.addAll(_drafts.reportPhotos);
+  }
+
+  void _save() => _drafts.saveReport({
+    ...widget.target.toJson(),
+    'severity': _severity,
+    'type': _type,
+    'description': _description.text,
+    'place': _place.text,
+    'usage': _usage.text,
+  });
+
   @override
   void dispose() {
+    // Під час блокування PIN форму лишаємо: після нього повернемося сюди ж.
+    if (_auth.status != AuthStatus.locked) _drafts.clearReport();
     _description.dispose();
     _place.dispose();
     _usage.dispose();
@@ -78,6 +140,12 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
         picker,
         camera: () => picker.withOutline(context, outline, widget.target.title),
       );
+      if (result.photo case final photo?) {
+        // Одразу в базу: поки працювала камера, екран міг закритися за PIN-кодом.
+        _drafts.saveReportPhotos(
+          mounted ? [..._photos, photo] : [..._drafts.reportPhotos, photo],
+        );
+      }
       if (!mounted) return;
       setState(() {
         _message = result.message;
@@ -114,9 +182,11 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
     if (!mounted) return;
     switch (result) {
       case Ok():
+        _drafts.clearReport();
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(S.damageSent)));
-        context.pop();
+        // Після PIN екран може стояти в стеку сам.
+        context.canPop() ? context.pop() : context.go(Routes.home);
       case Err(:final message):
         setState(() {
           _sending = false;
@@ -147,14 +217,20 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                   child: Text(S.damageTypeName(type)),
                 ),
             ],
-            onChanged: (value) => _type = value ?? _type,
+            onChanged: (value) {
+              _type = value ?? _type;
+              _save();
+            },
           ),
           const SizedBox(height: 16),
         ],
         Text(S.severityTitle),
         RadioGroup<String>(
           groupValue: _severity,
-          onChanged: (value) => setState(() => _severity = value ?? _severity),
+          onChanged: (value) {
+            setState(() => _severity = value ?? _severity);
+            _save();
+          },
           child: Column(
             children: [
               for (final severity in const ['minor', 'partial', 'broken'])
@@ -208,7 +284,10 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                       child: IconButton(
                         tooltip: S.removePhoto,
                         icon: const Icon(Icons.close),
-                        onPressed: () => setState(() => _photos.remove(photo)),
+                        onPressed: () {
+                          setState(() => _photos.remove(photo));
+                          _drafts.saveReportPhotos(_photos);
+                        },
                       ),
                     ),
                   ],

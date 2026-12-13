@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/repositories/auth_repository.dart';
@@ -7,6 +8,7 @@ import '../ui/auth/login_screen.dart';
 import '../ui/auth/register_screen.dart';
 import '../ui/auth/temporary_password_screen.dart';
 import '../ui/capture/capture_screen.dart';
+import '../ui/core/home_back_scope.dart';
 import '../ui/confirm/confirm_screen.dart';
 import '../ui/confirm/detection_resume_screen.dart';
 import '../ui/history/history_screen.dart';
@@ -58,8 +60,16 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
         // збережено в чернетці (docs/ui-ux.md, К1).
         // Екрани зйомки й підтвердження відкриваються через push(), а redirect бачить
         // лише базовий маршрут, тож верхній екран беремо з поточного стеку.
-        final top = _topLocation(router);
-        if (_resumable(top)) auth.resumeLocation = top;
+        var top = _topLocation(router);
+        if (top == Routes.damageReport) {
+          // Репорт поверх зйомки чи підтвердження: повертаємось туди, а той екран
+          // сам відкриє репорт із чернетки. Інакше — одразу на репорт.
+          final below = _below(router);
+          if (_resumable(below)) top = below;
+        }
+        if (_resumable(top) || top == Routes.damageReport) {
+          auth.resumeLocation = top;
+        }
         return Routes.lock;
       case AuthStatus.signedIn:
         // Спершу тимчасовий пароль: доки він є, сервер нічого іншого не дає.
@@ -73,9 +83,11 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
           return location == Routes.pinSetup ? null : Routes.pinSetup;
         }
         if (location == Routes.lock) {
-          final resume = auth.resumeLocation;
+          // Натиснуте сповіщення важливіше за екран, на якому застосунок закрився.
+          final target = auth.notificationTarget ?? auth.resumeLocation;
+          auth.notificationTarget = null;
           auth.resumeLocation = null;
-          return resume ?? Routes.home;
+          return target ?? Routes.home;
         }
         if (location == Routes.login ||
             location == Routes.register ||
@@ -126,7 +138,7 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     ),
     GoRoute(
       path: Routes.myTools,
-      builder: (context, state) => const MyToolsScreen(),
+      builder: (context, state) => _backHome(const MyToolsScreen()),
     ),
     GoRoute(
       path: Routes.toolDetails,
@@ -136,9 +148,16 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     GoRoute(
       path: Routes.damageReport,
       redirect: (context, state) =>
-          state.extra is DamageTarget ? null : Routes.home,
-      builder: (context, state) =>
-          DamageReportScreen(target: state.extra! as DamageTarget),
+          state.extra is DamageTarget || drafts.savedReport != null
+          ? null
+          : Routes.home,
+      builder: (context, state) => _backHome(
+        DamageReportScreen(
+          target:
+              state.extra as DamageTarget? ??
+              DamageTarget.fromJson(drafts.savedReport!),
+        ),
+      ),
     ),
     GoRoute(
       path: Routes.transferCreate,
@@ -147,7 +166,7 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     ),
     GoRoute(
       path: Routes.transfers,
-      builder: (context, state) => const TransfersScreen(),
+      builder: (context, state) => _backHome(const TransfersScreen()),
     ),
     GoRoute(
       path: Routes.take,
@@ -172,11 +191,11 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     ),
     GoRoute(
       path: Routes.vehicles,
-      builder: (context, state) => const VehiclesScreen(),
+      builder: (context, state) => _backHome(const VehiclesScreen()),
     ),
     GoRoute(
       path: Routes.vehicleSearch,
-      builder: (context, state) => const VehicleSearchScreen(),
+      builder: (context, state) => _backHome(const VehicleSearchScreen()),
     ),
     GoRoute(
       path: Routes.fuelLog,
@@ -185,7 +204,7 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     ),
     GoRoute(
       path: Routes.subscription,
-      builder: (context, state) => const SubscriptionScreen(),
+      builder: (context, state) => _backHome(const SubscriptionScreen()),
     ),
     GoRoute(
       path: Routes.appIcon,
@@ -203,11 +222,11 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     GoRoute(path: Routes.map, builder: (context, state) => const MapScreen()),
     GoRoute(
       path: Routes.liability,
-      builder: (context, state) => const LiabilityScreen(),
+      builder: (context, state) => _backHome(const LiabilityScreen()),
     ),
     GoRoute(
       path: Routes.workTime,
-      builder: (context, state) => const WorkTimeScreen(),
+      builder: (context, state) => _backHome(const WorkTimeScreen()),
     ),
     GoRoute(
       path: Routes.workReports,
@@ -223,7 +242,7 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     ),
     GoRoute(
       path: Routes.notifications,
-      builder: (context, state) => const NotificationsScreen(),
+      builder: (context, state) => _backHome(const NotificationsScreen()),
     ),
     GoRoute(
       path: Routes.history,
@@ -233,12 +252,22 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
 );
 }
 
+/// Екран зі сповіщення стоїть у стеку сам: системна «Назад» веде з нього на головну,
+/// а не закриває застосунок.
+Widget _backHome(Widget screen) => HomeBackScope(builder: (_, _) => screen);
+
 /// Екрани, до яких повертаємось після PIN: їхній стан переживає блокування.
 bool _resumable(String location) =>
     location == Routes.take ||
     location == Routes.returnTool ||
     location == Routes.confirm ||
     location.startsWith('/detection/');
+
+/// Адреса екрана під верхнім.
+String _below(GoRouter router) {
+  final matches = router.routerDelegate.currentConfiguration.matches;
+  return matches.length < 2 ? '' : matches[matches.length - 2].matchedLocation;
+}
 
 /// Адреса верхнього екрана стеку (з урахуванням відкритих через push()).
 String _topLocation(GoRouter router) {

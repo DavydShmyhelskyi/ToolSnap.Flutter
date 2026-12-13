@@ -9,6 +9,7 @@ import '../../data/repositories/detection_draft_store.dart';
 import '../../data/repositories/detection_repository.dart';
 import '../../data/repositories/tool_repository.dart';
 import '../../data/services/device_services.dart';
+import '../../data/sync/pending_action.dart';
 import '../../utils/result.dart';
 
 /// Один розпізнаний інструмент разом з вибором користувача.
@@ -30,7 +31,13 @@ class ConfirmItem {
   bool restored = false;
   String? restoredToolId;
 
+  /// Під цим ключем у локальній базі лежить фото пошкодження.
+  String damageKey = newUuid();
+
   Map<String, Object?> toJson() => {
+    'damaged': damaged,
+    'damageNote': damageNote,
+    'damageKey': damageKey,
     'detection': detection.toJson(),
     'typeId': type?.id,
     'brandId': brand?.id,
@@ -200,7 +207,14 @@ class ConfirmViewModel extends ChangeNotifier {
           ..hasDeadline = json['hasDeadline']! as bool
           ..deadline = DateTime.parse(json['deadline']! as String).toLocal()
           ..restored = true
-          ..restoredToolId = json['toolId'] as String?;
+          ..restoredToolId = json['toolId'] as String?
+          ..damaged = json['damaged'] as bool? ?? false
+          ..damageNote = json['damageNote'] as String? ?? '';
+    if (json['damageKey'] case final String key) {
+      item
+        ..damageKey = key
+        ..damagePhoto = _drafts?.damagePhoto(result.mode, key);
+    }
     item.model = byId(
       catalog.modelsFor(item.type?.id, item.brand?.id),
       json['modelId'],
@@ -258,6 +272,8 @@ class ConfirmViewModel extends ChangeNotifier {
       final photo = await (camera ?? _photos.fromCamera)();
       if (photo == null) return;
       item.damagePhoto = photo;
+      // Одразу в базу: поки працювала камера, екран міг закритися за PIN-кодом.
+      _drafts?.setDamagePhoto(result.mode, item.damageKey, photo);
       error = null;
     } on Exception {
       error = S.cameraFailed;
@@ -267,12 +283,14 @@ class ConfirmViewModel extends ChangeNotifier {
 
   void removeDamagePhoto(ConfirmItem item) {
     item.damagePhoto = null;
+    _drafts?.setDamagePhoto(result.mode, item.damageKey, null);
     _notify();
   }
 
   /// Прибирає хибне розпізнавання зі списку.
   void remove(ConfirmItem item) {
     items.remove(item);
+    _drafts?.setDamagePhoto(result.mode, item.damageKey, null);
     _notify();
   }
 
@@ -436,12 +454,14 @@ class ConfirmViewModel extends ChangeNotifier {
   }
 
   void _notify() {
-    if (_disposed) return;
+    // Зберігаємо й після закриття екрана: знімок з камери міг прийти вже після
+    // блокування. Якщо екран закрили самі, зберігати вже нема куди.
     if (_ready && !_saving) {
       _drafts?.saveConfirmItems(result, [
         for (final item in items) item.toJson(),
       ]);
     }
+    if (_disposed) return;
     notifyListeners();
   }
 

@@ -1699,6 +1699,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticeReportRejected => 'Damage report rejected';
 
   @override
+  String get noticeCriticalTool => 'A tool is out of order';
+
+  @override
+  String get noticeCriticalVehicle => 'Critical vehicle fault';
+
+  @override
   String get paidMark => 'Paid';
 
   @override
@@ -1990,6 +1996,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_email_taken => 'This email is already taken.';
+
+  @override
+  String get err_email_same => 'This is already your email.';
+
+  @override
+  String get err_email_invalid => 'Enter a valid email.';
+
+  @override
+  String get err_current_password_wrong => 'The current password is wrong.';
+
+  @override
+  String get err_email_change_limit =>
+      'Too many email change requests. Try again in an hour.';
+
+  @override
+  String get err_email_change_missing => 'There is no email change request.';
+
+  @override
+  String get err_own_email_needs_confirmation =>
+      'Change your own email in the profile: with your password and a confirmation letter.';
+
+  @override
+  String get err_email_not_sent =>
+      'The letter could not be sent. Try again later.';
 
   @override
   String get err_file_empty => 'The file is empty.';

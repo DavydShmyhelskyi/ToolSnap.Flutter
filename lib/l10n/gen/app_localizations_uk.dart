@@ -1699,6 +1699,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noticeReportRejected => 'Репорт про пошкодження відхилено';
 
   @override
+  String get noticeCriticalTool => 'Інструмент не працює';
+
+  @override
+  String get noticeCriticalVehicle => 'Критична несправність техніки';
+
+  @override
   String get paidMark => 'Сплачено';
 
   @override
@@ -1985,6 +1991,30 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_email_taken => 'Такий email уже зайнятий.';
+
+  @override
+  String get err_email_same => 'Це вже ваша пошта.';
+
+  @override
+  String get err_email_invalid => 'Вкажіть коректну пошту.';
+
+  @override
+  String get err_current_password_wrong => 'Неправильний чинний пароль.';
+
+  @override
+  String get err_email_change_limit =>
+      'Забагато запитів на зміну пошти. Спробуйте за годину.';
+
+  @override
+  String get err_email_change_missing => 'Немає запиту на зміну пошти.';
+
+  @override
+  String get err_own_email_needs_confirmation =>
+      'Власну пошту змінюють у профілі: з паролем і листом підтвердження.';
+
+  @override
+  String get err_email_not_sent =>
+      'Не вдалося надіслати лист. Спробуйте пізніше.';
 
   @override
   String get err_file_empty => 'Файл порожній.';

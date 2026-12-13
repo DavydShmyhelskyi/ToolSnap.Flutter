@@ -147,6 +147,10 @@ abstract final class S {
 
   static String get noticeReportRejected => _t('noticeReportRejected', () => l.noticeReportRejected);
 
+  static String get noticeCriticalTool => _t('noticeCriticalTool', () => l.noticeCriticalTool);
+
+  static String get noticeCriticalVehicle => _t('noticeCriticalVehicle', () => l.noticeCriticalVehicle);
+
   static String get paidMark => _t('paidMark', () => l.paidMark);
 
   static String severityName(String severity) => switch (severity) {

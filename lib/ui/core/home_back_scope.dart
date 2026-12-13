@@ -20,7 +20,13 @@ class HomeBackScope extends StatelessWidget {
     return PopScope(
       canPop: !alone,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) goHome();
+        if (didPop) return;
+        // Відкрите бічне меню «Назад» спершу закриває.
+        if (ModalRoute.of(context)?.willHandlePopInternally ?? false) {
+          Navigator.of(context).pop();
+        } else {
+          goHome();
+        }
       },
       child: builder(context, alone ? BackButton(onPressed: goHome) : null),
     );
