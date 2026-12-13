@@ -263,6 +263,9 @@ class FakeServer {
   /// Невирішені репорти про пошкодження.
   final List<Map<String, Object?>> damageReports = [];
 
+  /// Вхід тимчасово заблоковано після невдач.
+  bool loginLocked = false;
+
   /// Кличка, задана адміністратором.
   void nickname(String id, String value) => _tools[id]!['nickname'] = value;
 
@@ -617,6 +620,7 @@ class FakeServer {
       case ('POST', '/sync'):
         return _sync(body);
       case ('POST', '/auth/login'):
+        if (loginLocked) return http.Response('', 429);
         if (body['password'] != password) return http.Response('', 401);
         return jsonResponse(
           temporaryPassword

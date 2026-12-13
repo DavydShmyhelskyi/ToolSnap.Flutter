@@ -63,10 +63,12 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'secret');
 
     bool hidden() => tester
-        .widget<TextField>(find.descendant(
-          of: find.byType(TextFormField).at(1),
-          matching: find.byType(TextField),
-        ))
+        .widget<TextField>(
+          find.descendant(
+            of: find.byType(TextFormField).at(1),
+            matching: find.byType(TextField),
+          ),
+        )
         .obscureText;
 
     final startsHidden = hidden();
@@ -98,6 +100,18 @@ void main() {
     await signIn(tester, 'wrong');
 
     expect(find.text(S.loginWrongCredentials), findsOneWidget);
+    expect(find.text(S.pinCreate), findsNothing);
+  });
+
+  testWidgets('блокування після невдач пояснюється, а не «не вдалося увійти»', (
+    tester,
+  ) async {
+    await start(tester);
+    server.loginLocked = true;
+
+    await signIn(tester, 'wrong');
+
+    expect(find.text(S.tooManyAttempts), findsOneWidget);
     expect(find.text(S.pinCreate), findsNothing);
   });
 
