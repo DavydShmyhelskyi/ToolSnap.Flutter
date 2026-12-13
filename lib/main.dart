@@ -135,6 +135,7 @@ List<SingleChildWidget> buildProviders({
     vehicles: vehicles,
     prefs: prefs,
     store: store,
+    manager: () => const ['owner', 'admin'].contains(auth.user?.role),
   );
   final drafts = DetectionDraftStore(
     prefs: prefs,
@@ -299,7 +300,10 @@ List<SingleChildWidget> buildProviders({
 }
 
 class ToolSnapApp extends StatefulWidget {
-  const ToolSnapApp({super.key});
+  const ToolSnapApp({super.key, this.clock = DateTime.now});
+
+  /// Для тестів паузи у фоні.
+  final DateTime Function() clock;
 
   @override
   State<ToolSnapApp> createState() => _ToolSnapAppState();
@@ -317,7 +321,7 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
     super.initState();
     // Натискання на сповіщення відкриває екран з його payload.
     // Без сесії маршрутизатор сам перенаправить на вхід.
-    context.read<NotificationService>().onOpen = _router.go;
+    context.read<NotificationService>().onOpen = _openFromNotification;
     WidgetsBinding.instance.addObserver(this);
     _language = context.read<LanguageRepository>()..addListener(_rebuildAll);
     if (context.read<AuthRepository>().user != null) {
@@ -337,6 +341,22 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
     (context as Element).visitChildren(mark);
   }
 
+  void _openFromNotification(String route) {
+    // Після довгої паузи натискання приходить раніше за «resumed»: спершу блокуємо,
+    // інакше екран відкрився б і одразу загубився за PIN-кодом.
+    _lockIfStale();
+    context.read<AuthRepository>().openFromNotification(route);
+    _router.go(route);
+  }
+
+  void _lockIfStale() {
+    final pausedAt = _pausedAt;
+    if (pausedAt != null &&
+        AppLockService.shouldLock(widget.clock().difference(pausedAt))) {
+      context.read<AuthRepository>().lock();
+    }
+  }
+
   DateTime? _pausedAt;
 
   /// Повертаючись після довгої перерви, оновлюємо дані.
@@ -347,14 +367,10 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.paused:
-        _pausedAt = DateTime.now();
+        _pausedAt = widget.clock();
       case AppLifecycleState.resumed:
-        final pausedAt = _pausedAt;
+        _lockIfStale();
         _pausedAt = null;
-        if (pausedAt != null &&
-            AppLockService.shouldLock(DateTime.now().difference(pausedAt))) {
-          context.read<AuthRepository>().lock();
-        }
         final sync = context.read<SyncService>();
         final last = sync.lastSyncAt;
         if (last == null || DateTime.now().difference(last) > _staleAfter) {

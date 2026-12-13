@@ -153,7 +153,62 @@ class DetectionDraftStore {
 
   void _dropConfirm(CaptureMode mode) {
     _clearPhotos(_confirmPhotosKey(mode));
+    final raw = _database?.call().meta(_confirmKey(mode));
+    if (raw != null) {
+      final items = (jsonDecode(raw) as Map<String, Object?>)['items'];
+      for (final item in (items as List<Object?>?) ?? const []) {
+        if ((item! as Map<String, Object?>)['damageKey'] case final String key) {
+          setDamagePhoto(mode, key, null);
+        }
+      }
+    }
     _database?.call().setMeta(_confirmKey(mode), null);
+  }
+
+  static String _damageKey(CaptureMode mode, String key) =>
+      'confirm:${mode.name}:damage:$key';
+
+  /// Фото пошкодження на екрані підтвердження; `null` — прибрати.
+  void setDamagePhoto(CaptureMode mode, String key, PickedPhoto? photo) =>
+      photo == null
+      ? _clearPhotos(_damageKey(mode, key))
+      : _savePhotos(_damageKey(mode, key), [photo]);
+
+  PickedPhoto? damagePhoto(CaptureMode mode, String key) =>
+      _loadPhotos(_damageKey(mode, key)).firstOrNull;
+
+  // ------------------------------------------- репорт про пошкодження
+
+  static const _reportKey = 'damage_report';
+  static const _reportPhotosKey = 'damage_report:photos';
+
+  /// Заповнювана форма репорту (без фото); `null` — її немає чи вона застаріла.
+  Map<String, Object?>? get savedReport {
+    final raw = _database?.call().meta(_reportKey);
+    if (raw == null) return null;
+    final saved = jsonDecode(raw) as Map<String, Object?>;
+    final age = _clock().difference(
+      DateTime.parse(saved['savedAt']! as String),
+    );
+    if (age <= DetectionDraft.lifetime) return saved;
+    clearReport();
+    return null;
+  }
+
+  void saveReport(Map<String, Object?> form) => _database?.call().setMeta(
+    _reportKey,
+    jsonEncode({...form, 'savedAt': _clock().toUtc().toIso8601String()}),
+  );
+
+  void saveReportPhotos(List<PickedPhoto> photos) =>
+      _savePhotos(_reportPhotosKey, photos);
+
+  List<PickedPhoto> get reportPhotos => _loadPhotos(_reportPhotosKey);
+
+  /// Репорт надіслано або форму закрили самі.
+  void clearReport() {
+    _clearPhotos(_reportPhotosKey);
+    _database?.call().setMeta(_reportKey, null);
   }
 
   /// Відкрито екран підтвердження: запам'ятовуємо, з чим, разом із фото. Для того

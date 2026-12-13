@@ -120,7 +120,7 @@ class NotificationRepository {
   Future<void> syncDeadlines(List<DeadlineReminder> reminders) =>
       _local.syncDeadlineReminders(
         reminders,
-        route: Routes.myTools,
+        route: Routes.returnTool,
         title: S.reminderTitle,
         body: (r) => S.reminderBody(r.toolTitle, formatDateTime(r.dueAt)),
       );

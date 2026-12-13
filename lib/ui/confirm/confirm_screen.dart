@@ -51,6 +51,15 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
       photos: context.read(),
       drafts: _drafts,
     )..load();
+    // Репорт, заповнення якого перервав PIN, повертаємо поверх підтвердження.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final saved = _drafts.savedReport;
+      if (saved != null &&
+          saved['stage'] == (_viewModel.isTake ? 'take' : 'return')) {
+        openDamageReport(context, DamageTarget.fromJson(saved));
+      }
+    });
   }
 
   @override

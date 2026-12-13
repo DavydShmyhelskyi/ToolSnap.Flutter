@@ -62,6 +62,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ? colors.secondaryContainer
                     : null,
                 leading: switch (notice.kind) {
+                  NoticeKind.accident => Icon(
+                    Icons.car_crash_outlined,
+                    color: colors.error,
+                  ),
                   NoticeKind.debt => Icon(
                     Icons.account_balance_wallet_outlined,
                     color: colors.error,

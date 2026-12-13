@@ -1049,6 +1049,7 @@ Future<void> pumpApp(
   bool phoneSurface = true,
   bool autoPin = true,
   FakePhotoPickerService? photos,
+  DateTime Function()? clock,
 }) async {
   // Екран телефона (411×914 логічних пікселів) замість типових 800×600.
   if (phoneSurface) {
@@ -1104,7 +1105,7 @@ Future<void> pumpApp(
         connectivity: connectivity ?? FakeConnectivity(),
         appIcons: appIcons ?? FakeAppIconService(),
       ),
-      child: const ToolSnapApp(),
+      child: ToolSnapApp(clock: clock ?? DateTime.now),
     ),
   );
   await tester.pumpAndSettle();
