@@ -89,6 +89,34 @@ String? serverErrorText(
     'edit_policy_range' => t('err_edit_policy_range', () => l.err_edit_policy_range),
     'email_already_exists' => t('err_email_already_exists', () => l.err_email_already_exists),
     'email_taken' => t('err_email_taken', () => l.err_email_taken),
+    'email_same' => t(
+      'err_email_same',
+      () => l.err_email_same,
+    ),
+    'email_invalid' => t(
+      'err_email_invalid',
+      () => l.err_email_invalid,
+    ),
+    'current_password_wrong' => t(
+      'err_current_password_wrong',
+      () => l.err_current_password_wrong,
+    ),
+    'email_change_limit' => t(
+      'err_email_change_limit',
+      () => l.err_email_change_limit,
+    ),
+    'email_change_missing' => t(
+      'err_email_change_missing',
+      () => l.err_email_change_missing,
+    ),
+    'own_email_needs_confirmation' => t(
+      'err_own_email_needs_confirmation',
+      () => l.err_own_email_needs_confirmation,
+    ),
+    'email_not_sent' => t(
+      'err_email_not_sent',
+      () => l.err_email_not_sent,
+    ),
     'file_empty' => t('err_file_empty', () => l.err_file_empty),
     'file_empty_or_too_large' => t('err_file_empty_or_too_large', () => l.err_file_empty_or_too_large),
     'file_images_only' => t('err_file_images_only', () => l.err_file_images_only),

@@ -3668,6 +3668,48 @@ abstract class AppLocalizations {
   /// **'Такий email уже зайнятий.'**
   String get err_email_taken;
 
+  /// No description provided for @err_email_same.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це вже ваша пошта.'**
+  String get err_email_same;
+
+  /// No description provided for @err_email_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть коректну пошту.'**
+  String get err_email_invalid;
+
+  /// No description provided for @err_current_password_wrong.
+  ///
+  /// In uk, this message translates to:
+  /// **'Неправильний чинний пароль.'**
+  String get err_current_password_wrong;
+
+  /// No description provided for @err_email_change_limit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Забагато запитів на зміну пошти. Спробуйте за годину.'**
+  String get err_email_change_limit;
+
+  /// No description provided for @err_email_change_missing.
+  ///
+  /// In uk, this message translates to:
+  /// **'Немає запиту на зміну пошти.'**
+  String get err_email_change_missing;
+
+  /// No description provided for @err_own_email_needs_confirmation.
+  ///
+  /// In uk, this message translates to:
+  /// **'Власну пошту змінюють у профілі: з паролем і листом підтвердження.'**
+  String get err_own_email_needs_confirmation;
+
+  /// No description provided for @err_email_not_sent.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося надіслати лист. Спробуйте пізніше.'**
+  String get err_email_not_sent;
+
   /// No description provided for @err_file_empty.
   ///
   /// In uk, this message translates to:
