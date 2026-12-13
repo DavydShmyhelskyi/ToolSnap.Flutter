@@ -136,7 +136,10 @@ List<SingleChildWidget> buildProviders({
     prefs: prefs,
     store: store,
   );
-  final drafts = DetectionDraftStore(prefs: prefs);
+  final drafts = DetectionDraftStore(
+    prefs: prefs,
+    database: () => store.database,
+  );
   final detection = DetectionRepository(api: api, store: store, sync: sync);
   final notificationRepository = NotificationRepository(
     local: notifications,
@@ -304,7 +307,10 @@ class ToolSnapApp extends StatefulWidget {
 
 class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
   // Маршрутизатор створюється один раз, інакше зміна теми скидала б навігацію.
-  late final GoRouter _router = createRouter(context.read<AuthRepository>());
+  late final GoRouter _router = createRouter(
+    context.read<AuthRepository>(),
+    context.read<DetectionDraftStore>(),
+  );
 
   @override
   void initState() {

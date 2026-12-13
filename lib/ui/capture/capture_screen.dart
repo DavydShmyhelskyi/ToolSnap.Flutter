@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
+import '../core/home_back_scope.dart';
 import '../core/widgets.dart';
 import 'capture_view_model.dart';
 
@@ -24,17 +26,22 @@ class CaptureScreen extends StatefulWidget {
 
 class _CaptureScreenState extends State<CaptureScreen> {
   late final CaptureViewModel _viewModel;
+  late final DetectionDraftStore _drafts;
+  late final AuthRepository _auth;
 
   @override
   void initState() {
     super.initState();
+    // Читаємо тут: у dispose звертатися до context уже не можна.
+    _drafts = context.read();
+    _auth = context.read();
     _viewModel = CaptureViewModel(
       mode: widget.mode,
       geolocation: context.read(),
       picker: context.read(),
       detection: context.read(),
       subscription: context.read(),
-      drafts: context.read(),
+      drafts: _drafts,
     );
     // Повернулися після блокування PIN чи виходу з екрана: чекаємо далі ту саму зйомку.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -45,6 +52,13 @@ class _CaptureScreenState extends State<CaptureScreen> {
   @override
   void dispose() {
     _viewModel.dispose();
+    // Екран закрили самі — фото більше не потрібні. Лишаємо їх під час блокування PIN
+    // і поки сервер ще розпізнає (тоді їх поверне «Скасувати»).
+    final job = _drafts.load();
+    final waiting = job != null && job.mode == widget.mode && !job.ready;
+    if (_auth.status != AuthStatus.locked && !waiting) {
+      _drafts.clearPhotos(widget.mode);
+    }
     super.dispose();
   }
 
@@ -70,127 +84,132 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: FieldLabel(switch (widget.mode) {
-          CaptureMode.take => S.takeTitle,
-          CaptureMode.return_ => S.returnTitle,
-        }),
-      ),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          final vm = _viewModel;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              // Помилка — угорі й оголошується скрінрідером (docs/ui-ux.md, В2).
-              if (vm.error case final error?) ...[
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    error,
-                    style: TextStyle(color: theme.colorScheme.error),
+    return HomeBackScope(
+      builder: (context, leading) => Scaffold(
+        appBar: AppBar(
+          leading: leading,
+          title: FieldLabel(switch (widget.mode) {
+            CaptureMode.take => S.takeTitle,
+            CaptureMode.return_ => S.returnTitle,
+          }),
+        ),
+        body: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, _) {
+            final vm = _viewModel;
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                // Помилка — угорі й оголошується скрінрідером (docs/ui-ux.md, В2).
+                if (vm.error case final error?) ...[
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      error,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
                   ),
-                ),
-                // Далеко від локації: відстань, точність GPS і нове вимірювання (В1).
-                if (vm.far case final far?) ...[
-                  const SizedBox(height: 8),
-                  Text(far.text),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: vm.busy ? null : vm.refreshLocation,
-                    icon: const Icon(Icons.my_location),
-                    label: Text(S.refreshLocation),
-                  ),
-                ],
-                const SizedBox(height: 16),
-              ],
-              if (vm.info case final info?) ...[
-                Semantics(liveRegion: true, child: Text(info)),
-                const SizedBox(height: 16),
-              ],
-              Text(S.captureHint),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: vm.busy
-                    ? null
-                    : () => vm.addFromCamera(
-                        camera: () => context
-                            .read<PhotoPickerService>()
-                            .withOutline(context, genericToolOutline, S.tool),
-                      ),
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(S.camera),
-              ),
-              const SizedBox(height: 16),
-              if (vm.photos.isNotEmpty)
-                GridView.count(
-                  crossAxisCount: 3,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  children: [
-                    for (final photo in vm.photos)
-                      Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            // Плитка — третина ширини екрана (В5).
-                            child: Image.memory(
-                              photo.bytes,
-                              fit: BoxFit.cover,
-                              cacheWidth: decodeWidth(
-                                context,
-                                MediaQuery.sizeOf(context).width / 3,
-                              ),
-                            ),
-                          ),
-                          if (!vm.busy)
-                            Align(
-                              alignment: Alignment.topRight,
-                              child: IconButton.filledTonal(
-                                tooltip: S.removePhoto,
-                                visualDensity: VisualDensity.compact,
-                                onPressed: () => vm.remove(photo),
-                                icon: const Icon(Icons.close, size: 18),
-                              ),
-                            ),
-                        ],
-                      ),
+                  // Далеко від локації: відстань, точність GPS і нове вимірювання (В1).
+                  if (vm.far case final far?) ...[
+                    const SizedBox(height: 8),
+                    Text(far.text),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: vm.busy ? null : vm.refreshLocation,
+                      icon: const Icon(Icons.my_location),
+                      label: Text(S.refreshLocation),
+                    ),
                   ],
+                  const SizedBox(height: 16),
+                ],
+                if (vm.info case final info?) ...[
+                  Semantics(liveRegion: true, child: Text(info)),
+                  const SizedBox(height: 16),
+                ],
+                Text(S.captureHint),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: vm.busy
+                      ? null
+                      : () => vm.addFromCamera(
+                          camera: () => context
+                              .read<PhotoPickerService>()
+                              .withOutline(context, genericToolOutline, S.tool),
+                        ),
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: Text(S.camera),
                 ),
-              const SizedBox(height: 24),
-              if (vm.stage case final stage?) ...[
-                const LinearProgressIndicator(),
-                const SizedBox(height: 8),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(stage, textAlign: TextAlign.center),
-                ),
-                if (vm.canCancel) ...[
+                const SizedBox(height: 16),
+                if (vm.photos.isNotEmpty)
+                  GridView.count(
+                    crossAxisCount: 3,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    children: [
+                      for (final photo in vm.photos)
+                        Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              // Плитка — третина ширини екрана (В5).
+                              child: Image.memory(
+                                photo.bytes,
+                                fit: BoxFit.cover,
+                                cacheWidth: decodeWidth(
+                                  context,
+                                  MediaQuery.sizeOf(context).width / 3,
+                                ),
+                              ),
+                            ),
+                            if (!vm.busy)
+                              Align(
+                                alignment: Alignment.topRight,
+                                child: IconButton.filledTonal(
+                                  tooltip: S.removePhoto,
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: () => vm.remove(photo),
+                                  icon: const Icon(Icons.close, size: 18),
+                                ),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: 24),
+                if (vm.stage case final stage?) ...[
+                  const LinearProgressIndicator(),
                   const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: vm.cancel,
-                    child: Text(S.cancelDetection),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(stage, textAlign: TextAlign.center),
+                  ),
+                  if (vm.canCancel) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: vm.cancel,
+                      child: Text(S.cancelDetection),
+                    ),
+                  ],
+                ] else ...[
+                  FilledButton(
+                    onPressed: vm.canRecognize
+                        ? () => _open(vm.recognize)
+                        : null,
+                    child: Text(S.recognize),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => _open(vm.chooseManually),
+                    child: Text(S.chooseManually),
                   ),
                 ],
-              ] else ...[
-                FilledButton(
-                  onPressed: vm.canRecognize ? () => _open(vm.recognize) : null,
-                  child: Text(S.recognize),
-                ),
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: () => _open(vm.chooseManually),
-                  child: Text(S.chooseManually),
-                ),
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

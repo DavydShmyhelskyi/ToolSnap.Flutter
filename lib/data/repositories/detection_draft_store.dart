@@ -4,18 +4,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../config/strings.dart';
 import '../../utils/result.dart';
+import '../local/local_database.dart';
 import '../models/detection_draft.dart';
+import '../models/detection_models.dart';
 
 /// Одна чернетка розпізнавання на телефоні (остання зйомка). Зберігається локально,
 /// тож результат не губиться після блокування PIN, виходу з екрана чи перезапуску.
 class DetectionDraftStore {
-  DetectionDraftStore({required this._prefs, DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  DetectionDraftStore({
+    required this._prefs,
+    this._database,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   static const _key = 'detection_draft';
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
+
+  /// Зашифрована локальна база для фото зйомки; без неї фото живуть лише на екрані.
+  final LocalDatabase Function()? _database;
 
   /// Завдання, чий результат зараз на екрані або очікується на ньому: push «результат
   /// готовий» для нього не показуємо.
@@ -26,7 +34,9 @@ class DetectionDraftStore {
     final raw = _prefs.getString(_key);
     if (raw == null) return null;
     try {
-      final draft = DetectionDraft.fromJson(jsonDecode(raw) as Map<String, Object?>);
+      final draft = DetectionDraft.fromJson(
+        jsonDecode(raw) as Map<String, Object?>,
+      );
       if (!draft.isExpired(_clock())) return draft;
     } on Object {
       // Пошкоджений запис (інша версія застосунку) — просто забуваємо.
@@ -35,26 +45,243 @@ class DetectionDraftStore {
     return null;
   }
 
-  Future<void> save(DetectionDraft draft) => _prefs.setString(_key, jsonEncode(draft.toJson()));
+  Future<void> save(DetectionDraft draft) =>
+      _prefs.setString(_key, jsonEncode(draft.toJson()));
 
   Future<void> clear() => _prefs.remove(_key);
+
+  static String _photosKey(CaptureMode mode) => 'capture:${mode.name}';
+
+  /// Зберігає фото зйомки, щоб вони пережили блокування PIN. Вихід з облікового запису
+  /// стирає їх разом з іншими даними на телефоні.
+  void savePhotos(CaptureMode mode, List<PickedPhoto> photos) =>
+      _savePhotos(_photosKey(mode), photos);
+
+  /// Збережені фото зйомки; застарілі (як і чернетку) забуває.
+  List<PickedPhoto> loadPhotos(CaptureMode mode) =>
+      _loadPhotos(_photosKey(mode));
+
+  void clearPhotos(CaptureMode mode) => _clearPhotos(_photosKey(mode));
+
+  void _savePhotos(String key, List<PickedPhoto> photos) {
+    final database = _database?.call();
+    if (database == null) return;
+    _clearPhotos(key);
+    if (photos.isEmpty) return;
+    database.transaction(() {
+      for (final (index, photo) in photos.indexed) {
+        database.putPhoto('$key:$index', photo.bytes);
+      }
+      database.setMeta(
+        key,
+        jsonEncode({
+          'savedAt': _clock().toUtc().toIso8601String(),
+          'photos': [
+            for (final photo in photos)
+              {'name': photo.name, 'lowQuality': photo.lowQuality},
+          ],
+        }),
+      );
+    });
+  }
+
+  List<PickedPhoto> _loadPhotos(String key) {
+    final database = _database?.call();
+    final raw = database?.meta(key);
+    if (database == null || raw == null) return const [];
+    final saved = jsonDecode(raw) as Map<String, Object?>;
+    final age = _clock().difference(
+      DateTime.parse(saved['savedAt']! as String),
+    );
+    if (age > DetectionDraft.lifetime) {
+      _clearPhotos(key);
+      return const [];
+    }
+    return [
+      for (final (index, item) in (saved['photos']! as List<Object?>).indexed)
+        if (database.photo('$key:$index').$2 case final bytes?)
+          PickedPhoto(
+            name: (item! as Map<String, Object?>)['name']! as String,
+            bytes: bytes,
+            lowQuality: (item as Map<String, Object?>)['lowQuality']! as bool,
+          ),
+    ];
+  }
+
+  void _clearPhotos(String key) {
+    final database = _database?.call();
+    final raw = database?.meta(key);
+    if (database == null || raw == null) return;
+    final count =
+        ((jsonDecode(raw) as Map<String, Object?>)['photos']! as List<Object?>)
+            .length;
+    database.transaction(() {
+      for (var index = 0; index < count; index++) {
+        database.putPhoto('$key:$index', null);
+      }
+      database.setMeta(key, null);
+    });
+  }
+
+  // ------------------------------------------------- екран підтвердження
+
+  static String _confirmKey(CaptureMode mode) => 'confirm:${mode.name}';
+
+  static String _confirmPhotosKey(CaptureMode mode) =>
+      'confirm:${mode.name}:photos';
+
+  static String _confirmId(DetectionResult result) =>
+      result.jobId ?? result.session?.id ?? 'manual';
+
+  Map<String, Object?>? _confirm(CaptureMode mode) {
+    final database = _database?.call();
+    final raw = database?.meta(_confirmKey(mode));
+    if (database == null || raw == null) return null;
+    final saved = jsonDecode(raw) as Map<String, Object?>;
+    final age = _clock().difference(
+      DateTime.parse(saved['savedAt']! as String),
+    );
+    if (age > DetectionDraft.lifetime) {
+      _dropConfirm(mode);
+      return null;
+    }
+    return saved;
+  }
+
+  void _writeConfirm(CaptureMode mode, Map<String, Object?> saved) =>
+      _database?.call().setMeta(_confirmKey(mode), jsonEncode(saved));
+
+  void _dropConfirm(CaptureMode mode) {
+    _clearPhotos(_confirmPhotosKey(mode));
+    _database?.call().setMeta(_confirmKey(mode), null);
+  }
+
+  /// Відкрито екран підтвердження: запам'ятовуємо, з чим, разом із фото. Для того
+  /// самого результату вже збережений вибір лишається.
+  void startConfirm(DetectionResult result) {
+    if (_confirm(result.mode)?['id'] == _confirmId(result)) return;
+    _dropConfirm(result.mode);
+    _savePhotos(_confirmPhotosKey(result.mode), result.photos);
+    final location = result.location;
+    _writeConfirm(result.mode, {
+      'savedAt': _clock().toUtc().toIso8601String(),
+      'id': _confirmId(result),
+      'submitted': false,
+      'items': null,
+      'result': {
+        'jobId': result.jobId,
+        'session': result.session?.toJson(),
+        'location': location.toJson(),
+        'latitude': result.latitude,
+        'longitude': result.longitude,
+        'mocked': result.mocked,
+        'lowQuality': result.lowQuality,
+        'detections': [for (final d in result.detections) d.toJson()],
+      },
+    });
+  }
+
+  /// Вибір на екрані підтвердження (інструменти, терміни).
+  void saveConfirmItems(
+    DetectionResult result,
+    List<Map<String, Object?>> items,
+  ) {
+    final saved = _confirm(result.mode);
+    if (saved == null || saved['id'] != _confirmId(result)) return;
+    _writeConfirm(result.mode, {...saved, 'submitted': false, 'items': items});
+  }
+
+  /// Дію відправлено: вдруге пропонувати її після PIN не можна.
+  void markConfirmSubmitted(DetectionResult result) {
+    final saved = _confirm(result.mode);
+    if (saved == null || saved['id'] != _confirmId(result)) return;
+    _writeConfirm(result.mode, {...saved, 'submitted': true});
+  }
+
+  /// Збережений вибір для цього результату; `null` — його немає.
+  List<Map<String, Object?>>? confirmItems(DetectionResult result) {
+    final saved = _confirm(result.mode);
+    if (saved == null ||
+        saved['id'] != _confirmId(result) ||
+        saved['submitted'] == true) {
+      return null;
+    }
+    return (saved['items'] as List<Object?>?)?.cast<Map<String, Object?>>();
+  }
+
+  /// Чи є незавершене підтвердження, до якого треба повернутися після PIN.
+  bool get hasPendingConfirm =>
+      CaptureMode.values.any((mode) => _confirm(mode)?['submitted'] == false);
+
+  /// Результат останнього відкритого екрана підтвердження.
+  DetectionResult? get savedConfirm {
+    CaptureMode? latest;
+    Map<String, Object?>? saved;
+    for (final mode in CaptureMode.values) {
+      final found = _confirm(mode);
+      if (found == null) continue;
+      if (saved == null ||
+          (found['savedAt']! as String).compareTo(saved['savedAt']! as String) >
+              0) {
+        latest = mode;
+        saved = found;
+      }
+    }
+    if (latest == null || saved == null) return null;
+    final result = saved['result']! as Map<String, Object?>;
+    return DetectionResult(
+      mode: latest,
+      jobId: result['jobId'] as String?,
+      session: switch (result['session']) {
+        final Map<String, Object?> session => PhotoSession.fromJson(session),
+        _ => null,
+      },
+      location: Location.fromJson(result['location']! as Map<String, Object?>),
+      latitude: (result['latitude'] as num?)?.toDouble(),
+      longitude: (result['longitude'] as num?)?.toDouble(),
+      mocked: result['mocked']! as bool,
+      lowQuality: result['lowQuality']! as bool,
+      detections: [
+        for (final d in result['detections']! as List<Object?>)
+          Detection.fromJson(d! as Map<String, Object?>),
+      ],
+      photos: _loadPhotos(_confirmPhotosKey(latest)),
+    );
+  }
+
+  /// Екран підтвердження закрили самі: вибір більше не потрібен.
+  void clearConfirm(DetectionResult result) {
+    if (_confirm(result.mode)?['id'] == _confirmId(result)) {
+      _dropConfirm(result.mode);
+    }
+  }
+
+  /// Нова зйомка: попередні підтвердження вже неактуальні.
+  void clearConfirms() {
+    for (final mode in CaptureMode.values) {
+      _dropConfirm(mode);
+    }
+  }
 
   static const _cancelKey = 'detection_cancel_pending';
 
   /// Скасування, які не дійшли до сервера (не було мережі).
-  List<String> get pendingCancels => _prefs.getStringList(_cancelKey) ?? const [];
+  List<String> get pendingCancels =>
+      _prefs.getStringList(_cancelKey) ?? const [];
 
-  Future<void> queueCancel(String jobId) => _prefs.setStringList(
-    _cancelKey,
-    {...pendingCancels, jobId}.toList(),
-  );
+  Future<void> queueCancel(String jobId) =>
+      _prefs.setStringList(_cancelKey, {...pendingCancels, jobId}.toList());
 
   /// Відправляє відкладені скасування; знову без мережі — лишає на наступний раз. Відповідь
   /// сервера з помилкою (завдання вже немає) теж прибирає запис: повторювати нема чого.
-  Future<void> flushCancels(Future<Result<void>> Function(String jobId) cancel) async {
+  Future<void> flushCancels(
+    Future<Result<void>> Function(String jobId) cancel,
+  ) async {
     for (final jobId in pendingCancels) {
       final result = await cancel(jobId);
-      if (result case Err(:final message) when message == S.noConnection) continue;
+      if (result case Err(:final message) when message == S.noConnection) {
+        continue;
+      }
       await _prefs.setStringList(
         _cancelKey,
         pendingCancels.where((id) => id != jobId).toList(),

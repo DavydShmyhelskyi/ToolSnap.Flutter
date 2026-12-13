@@ -19,7 +19,16 @@ class CaptureViewModel extends ChangeNotifier {
     required this._subscription,
     required this._drafts,
     Future<void> Function(Duration)? delay,
-  }) : _delay = delay ?? Future<void>.delayed;
+  }) : _delay = delay ?? Future<void>.delayed {
+    // Повернення після PIN: фото беремо зі сховища. Якщо їх уже відправлено й
+    // чекаємо результат, на екран вони повернуться лише після «Скасувати».
+    final saved = _drafts.loadPhotos(mode);
+    if (_drafts.load()?.mode == mode) {
+      _sent = saved;
+    } else {
+      photos.addAll(saved);
+    }
+  }
 
   final CaptureMode mode;
   final GeolocationService _geolocation;
@@ -42,8 +51,13 @@ class CaptureViewModel extends ChangeNotifier {
 
   /// Поточне завдання, яке очікуємо на цьому екрані.
   String? _waitingJob;
-  bool _cancelled = false;
   bool _disposed = false;
+
+  /// Фото, відправлені на розпізнавання: після «Скасувати» повертаємо їх на екран.
+  List<PickedPhoto> _sent = const [];
+
+  /// Номер запуску: скасований запуск, що ще добігає, не чіпає стан нового.
+  int _run = 0;
 
   /// Можна скасувати очікування розпізнавання.
   bool get canCancel => _waitingJob != null;
@@ -72,7 +86,11 @@ class CaptureViewModel extends ChangeNotifier {
   }) async {
     try {
       final result = await _gate.shoot(_picker, camera: camera);
-      if (result.photo case final photo?) photos.add(photo);
+      if (result.photo case final photo?) {
+        photos.add(photo);
+        // Навіть якщо екран уже закрило блокування, знімок не губиться.
+        _drafts.savePhotos(mode, photos);
+      }
       error = result.message;
     } on Exception {
       error = S.cameraFailed;
@@ -86,15 +104,20 @@ class CaptureViewModel extends ChangeNotifier {
 
   void remove(PickedPhoto photo) {
     photos.remove(photo);
+    _drafts.savePhotos(mode, photos);
     notifyListeners();
   }
 
   /// Проходить увесь ланцюжок до результату розпізнавання. Без мережі
   /// повертає результат для ручного вибору. `null` і [error] — крок не вдався.
-  Future<DetectionResult?> recognize() => _guarded(_recognize);
+  Future<DetectionResult?> recognize() {
+    _drafts.clearConfirms();
+    return _guarded(_recognize);
+  }
 
   /// Без розпізнавання: лише місце, а інструмент обирають зі списку.
   Future<DetectionResult?> chooseManually() => _guarded(() async {
+    _drafts.clearConfirms();
     if (photos.isEmpty) return _fail(S.takePhotoFirst);
     final place = await _place();
     return place == null ? null : _manual(place);
@@ -106,8 +129,9 @@ class CaptureViewModel extends ChangeNotifier {
     error = null;
     far = null;
     info = null;
+    final number = ++_run;
     final result = await run();
-    if (_disposed) return null;
+    if (_disposed || number != _run) return null;
     stage = null;
     notifyListeners();
     return result;
@@ -307,6 +331,7 @@ class CaptureViewModel extends ChangeNotifier {
       lowQuality: low,
     );
     await _drafts.save(draft);
+    _sent = [...photos];
     photos.clear();
     return _wait(draft, started);
   }
@@ -317,14 +342,13 @@ class CaptureViewModel extends ChangeNotifier {
     final draft = _drafts.load();
     if (draft == null || draft.mode != mode) return null;
     if (draft.ready) return draft.toResult();
-    error = null;
-    final result = await _wait(
-      draft,
-      DetectionJobStatus(jobId: draft.jobId, state: DetectionJobState.pending),
+    // Через _guarded: екран могли вже закрити або почати нову зйомку.
+    return _guarded(
+      () => _wait(
+        draft,
+        DetectionJobStatus(jobId: draft.jobId, state: DetectionJobState.pending),
+      ),
     );
-    stage = null;
-    notifyListeners();
-    return result;
   }
 
   /// Перестає чекати, забуває чернетку й скасовує завдання на сервері (тоді Gemini не працює
@@ -333,12 +357,14 @@ class CaptureViewModel extends ChangeNotifier {
   Future<void> cancel() async {
     final jobId = _waitingJob;
     if (jobId == null) return;
-    _cancelled = true;
+    _waitingJob = null;
     _drafts.activeJobId = null;
     await _drafts.clear();
+    photos
+      ..clear()
+      ..addAll(_sent);
     error = S.detectionCancelled;
     stage = null;
-    _waitingJob = null;
     notifyListeners();
     if (await _detection.cancelJob(jobId) case Err(:final message)
         when message == S.noConnection) {
@@ -351,7 +377,6 @@ class CaptureViewModel extends ChangeNotifier {
     DetectionJobStatus first,
   ) async {
     _waitingJob = draft.jobId;
-    _cancelled = false;
     _drafts.activeJobId = draft.jobId;
     _setStage(S.stageDetectWaiting);
     try {
@@ -365,7 +390,7 @@ class CaptureViewModel extends ChangeNotifier {
         }
         await _delay(pollPauses[attempt < pollPauses.length ? attempt : pollPauses.length - 1]);
         attempt++;
-        if (_cancelled || _disposed) return null;
+        if (_waitingJob != draft.jobId || _disposed) return null;
         switch (await _detection.jobStatus(draft.jobId)) {
           case Ok(:final value):
             status = value;
@@ -373,26 +398,32 @@ class CaptureViewModel extends ChangeNotifier {
             // Зв'язок зник — пробуємо далі, чернетка збережена.
             continue;
           case Err(:final message):
-            await _drafts.clear();
+            await _forget();
             return _fail(message);
         }
       }
-      if (_cancelled || _disposed) return null;
+      if (_waitingJob != draft.jobId || _disposed) return null;
       if (status.state == DetectionJobState.failed) {
-        await _drafts.clear();
+        await _forget();
         return _fail(S.detectionFailed);
       }
       if (status.detections.isEmpty) {
-        await _drafts.clear();
+        await _forget();
         return _fail(S.nothingDetected);
       }
       final ready = draft.withDetections(status.detections);
       await _drafts.save(ready);
       return ready.toResult();
     } finally {
-      _waitingJob = null;
+      if (_waitingJob == draft.jobId) _waitingJob = null;
       if (_disposed && _drafts.activeJobId == draft.jobId) _drafts.activeJobId = null;
     }
+  }
+
+  /// Розпізнавання не вдалося: прибираємо і чернетку, і фото зйомки.
+  Future<void> _forget() async {
+    _drafts.clearPhotos(mode);
+    await _drafts.clear();
   }
 
   DetectionResult? _finish(

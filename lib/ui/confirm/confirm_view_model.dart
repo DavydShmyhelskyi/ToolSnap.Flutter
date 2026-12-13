@@ -5,6 +5,7 @@ import '../../data/models/detection_models.dart';
 import '../../data/models/tool_models.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/catalog_repository.dart';
+import '../../data/repositories/detection_draft_store.dart';
 import '../../data/repositories/detection_repository.dart';
 import '../../data/repositories/tool_repository.dart';
 import '../../data/services/device_services.dart';
@@ -25,6 +26,20 @@ class ConfirmItem {
   Tool? tool;
   bool loadingTools = false;
 
+  /// Вибір, відновлений після PIN: замість самостійної підстановки беремо його.
+  bool restored = false;
+  String? restoredToolId;
+
+  Map<String, Object?> toJson() => {
+    'detection': detection.toJson(),
+    'typeId': type?.id,
+    'brandId': brand?.id,
+    'modelId': model?.id,
+    'toolId': tool?.id,
+    'hasDeadline': hasDeadline,
+    'deadline': deadline.toUtc().toIso8601String(),
+  };
+
   /// Пошкодження — лише коли інструмент повертають.
   bool damaged = false;
   String damageNote = '';
@@ -43,6 +58,7 @@ class ConfirmViewModel extends ChangeNotifier {
     required this._detection,
     required this._tools,
     required this._photos,
+    this._drafts,
   });
 
   final DetectionResult result;
@@ -51,6 +67,12 @@ class ConfirmViewModel extends ChangeNotifier {
   final DetectionRepository _detection;
   final ToolRepository _tools;
   final PhotoPickerService _photos;
+
+  /// Зберігає вибір, щоб він пережив блокування PIN.
+  final DetectionDraftStore? _drafts;
+
+  /// Список інструментів зібрано: лише тоді його можна зберігати.
+  bool _ready = false;
 
   bool get isTake => result.mode == CaptureMode.take;
 
@@ -106,10 +128,14 @@ class ConfirmViewModel extends ChangeNotifier {
     };
     final catalog = _catalog;
     if (catalog != null && error == null) {
-      items = result.manual
+      final saved = _drafts?.confirmItems(result);
+      items = saved != null
+          ? [for (final json in saved) _restore(json, catalog)]
+          : result.manual
           ? [ConfirmItem(_manual)]
           : [for (final d in result.detections) _preselect(d, catalog)];
       await Future.wait(items.map(_refreshTools));
+      _ready = true;
     }
     _loading = false;
     _notify();
@@ -154,6 +180,32 @@ class ConfirmViewModel extends ChangeNotifier {
         }
       }
     }
+    return item;
+  }
+
+  ConfirmItem _restore(Map<String, Object?> json, Catalog catalog) {
+    T? byId<T>(Iterable<T> list, Object? id, String Function(T) of) {
+      for (final entry in list) {
+        if (of(entry) == id) return entry;
+      }
+      return null;
+    }
+
+    final item =
+        ConfirmItem(
+            Detection.fromJson(json['detection']! as Map<String, Object?>),
+          )
+          ..type = byId(catalog.toolTypes, json['typeId'], (t) => t.id)
+          ..brand = byId(catalog.brands, json['brandId'], (b) => b.id)
+          ..hasDeadline = json['hasDeadline']! as bool
+          ..deadline = DateTime.parse(json['deadline']! as String).toLocal()
+          ..restored = true
+          ..restoredToolId = json['toolId'] as String?;
+    item.model = byId(
+      catalog.modelsFor(item.type?.id, item.brand?.id),
+      json['modelId'],
+      (m) => m.id,
+    );
     return item;
   }
 
@@ -282,7 +334,15 @@ class ConfirmViewModel extends ChangeNotifier {
     for (final tool in item.tools) {
       if (tool.id == previous) keep = tool;
     }
-    item.tool = keep ?? _suggest(item);
+    if (item.restored) {
+      item.restored = false;
+      for (final tool in item.tools) {
+        if (tool.id == item.restoredToolId) keep = tool;
+      }
+      item.tool = keep;
+    } else {
+      item.tool = keep ?? _suggest(item);
+    }
     _notify();
   }
 
@@ -304,6 +364,7 @@ class ConfirmViewModel extends ChangeNotifier {
     }
 
     _saving = true;
+    _drafts?.markConfirmSubmitted(result);
     error = null;
     _notify();
 
@@ -375,7 +436,13 @@ class ConfirmViewModel extends ChangeNotifier {
   }
 
   void _notify() {
-    if (!_disposed) notifyListeners();
+    if (_disposed) return;
+    if (_ready && !_saving) {
+      _drafts?.saveConfirmItems(result, [
+        for (final item in items) item.toJson(),
+      ]);
+    }
+    notifyListeners();
   }
 
   @override
