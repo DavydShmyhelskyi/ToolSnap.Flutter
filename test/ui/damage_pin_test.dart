@@ -179,6 +179,37 @@ void main() {
     );
   });
 
+  testWidgets('стара чернетка репорту про інший інструмент не відкривається', (
+    tester,
+  ) async {
+    await start(tester);
+    await choose(tester, S.returnTool);
+    await selectType(tester);
+    final drafts = tester
+        .element(find.byType(ConfirmScreen))
+        .read<DetectionDraftStore>();
+    // Застосунок закрила система, поки заповнювали репорт: чернетка лишилась.
+    drafts.saveReport({
+      'title': 'Чужий',
+      'stage': 'return',
+      'toolId': 'other-tool',
+      'vehicleId': null,
+      'severity': 'broken',
+      'type': 'failure',
+      'description': 'старе',
+      'place': '',
+      'usage': '',
+    });
+
+    await lockAndUnlock(tester);
+
+    expect(find.byType(ConfirmScreen), findsOneWidget);
+    expect(find.byType(DamageReportScreen), findsNothing);
+    // Нова зйомка чернетку прибирає.
+    drafts.clearConfirms();
+    expect(drafts.savedReport, isNull);
+  });
+
   testWidgets('репорт з картки інструмента після PIN', (tester) async {
     await start(tester);
     await openFromDrawer(tester, S.menuMyTools);

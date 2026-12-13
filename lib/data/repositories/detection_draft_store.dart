@@ -313,6 +313,7 @@ class DetectionDraftStore {
 
   /// Нова зйомка: попередні підтвердження вже неактуальні.
   void clearConfirms() {
+    clearReport();
     for (final mode in CaptureMode.values) {
       _dropConfirm(mode);
     }

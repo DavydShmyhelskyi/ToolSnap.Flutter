@@ -90,7 +90,13 @@ class FakeNotificationService extends NotificationService {
     required String route,
     required String title,
     required String Function(DeadlineReminder) body,
-  }) async => scheduled = reminders;
+    Duration before = NotificationService.remindBefore,
+  }) async {
+    scheduled = reminders;
+    scheduledBefore = before;
+  }
+
+  Duration? scheduledBefore;
 
   DateTime? sessionReminderAt;
 

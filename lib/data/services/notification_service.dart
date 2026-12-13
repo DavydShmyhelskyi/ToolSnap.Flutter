@@ -24,6 +24,10 @@ class NotificationService {
   /// За скільки до терміну нагадувати — як серверне нагадування.
   static const remindBefore = Duration(hours: 1);
 
+  /// Коли працює push, своє нагадування — запасне: сервер ставить нагадування за
+  /// 60–55 хвилин до терміну, і телефон чекає довше, щоб push встиг його скасувати.
+  static const fallbackBefore = Duration(minutes: 50);
+
   static final _details = NotificationDetails(
     android: AndroidNotificationDetails(
       'deadlines',
@@ -161,6 +165,7 @@ class NotificationService {
     required String route,
     required String title,
     required String Function(DeadlineReminder) body,
+    Duration before = remindBefore,
   }) async {
     try {
       await _plugin.cancelAllPendingNotifications();
@@ -171,7 +176,7 @@ class NotificationService {
       final now = DateTime.now();
       for (final reminder in reminders) {
         if (pushed.contains(reminder.assignmentId)) continue;
-        final at = reminderTime(reminder.dueAt, now);
+        final at = reminderTime(reminder.dueAt, now, before);
         if (at == null) continue;
         await _plugin.zonedSchedule(
           id: _idFor(reminder.assignmentId),
@@ -221,8 +226,12 @@ class NotificationService {
 
   /// Коли нагадати про термін [dueAt]; `null`, якщо цей момент уже минув
   /// (про прострочене нагадувати запізно — його видно у списку).
-  static DateTime? reminderTime(DateTime dueAt, DateTime now) {
-    final at = dueAt.toUtc().subtract(remindBefore);
+  static DateTime? reminderTime(
+    DateTime dueAt,
+    DateTime now, [
+    Duration before = remindBefore,
+  ]) {
+    final at = dueAt.toUtc().subtract(before);
     return at.isAfter(now.toUtc()) ? at : null;
   }
 
