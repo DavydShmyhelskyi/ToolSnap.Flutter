@@ -110,10 +110,14 @@ class CaptureViewModel extends ChangeNotifier {
 
   /// Проходить увесь ланцюжок до результату розпізнавання. Без мережі
   /// повертає результат для ручного вибору. `null` і [error] — крок не вдався.
-  Future<DetectionResult?> recognize() => _guarded(_recognize);
+  Future<DetectionResult?> recognize() {
+    _drafts.clearConfirms();
+    return _guarded(_recognize);
+  }
 
   /// Без розпізнавання: лише місце, а інструмент обирають зі списку.
   Future<DetectionResult?> chooseManually() => _guarded(() async {
+    _drafts.clearConfirms();
     if (photos.isEmpty) return _fail(S.takePhotoFirst);
     final place = await _place();
     return place == null ? null : _manual(place);

@@ -10,7 +10,9 @@ import '../core/widgets.dart' show decodeWidth, FieldLabel;
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/tool_models.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/catalog_repository.dart';
+import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
@@ -29,10 +31,17 @@ class ConfirmScreen extends StatefulWidget {
 
 class _ConfirmScreenState extends State<ConfirmScreen> {
   late final ConfirmViewModel _viewModel;
+  late final DetectionDraftStore _drafts;
+  late final AuthRepository _auth;
 
   @override
   void initState() {
     super.initState();
+    // Читаємо тут: у dispose звертатися до context уже не можна.
+    _drafts = context.read();
+    _auth = context.read();
+    // Одразу, ще до завантаження: блокування може статися будь-якої миті.
+    _drafts.startConfirm(widget.result);
     _viewModel = ConfirmViewModel(
       result: widget.result,
       auth: context.read(),
@@ -40,12 +49,15 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
       detection: context.read(),
       tools: context.read(),
       photos: context.read(),
+      drafts: _drafts,
     )..load();
   }
 
   @override
   void dispose() {
     _viewModel.dispose();
+    // Під час блокування PIN вибір лишаємо: після нього повернемося сюди ж.
+    if (_auth.status != AuthStatus.locked) _drafts.clearConfirm(widget.result);
     super.dispose();
   }
 

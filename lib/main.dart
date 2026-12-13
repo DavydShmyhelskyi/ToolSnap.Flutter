@@ -307,7 +307,10 @@ class ToolSnapApp extends StatefulWidget {
 
 class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
   // Маршрутизатор створюється один раз, інакше зміна теми скидала б навігацію.
-  late final GoRouter _router = createRouter(context.read<AuthRepository>());
+  late final GoRouter _router = createRouter(
+    context.read<AuthRepository>(),
+    context.read<DetectionDraftStore>(),
+  );
 
   @override
   void initState() {

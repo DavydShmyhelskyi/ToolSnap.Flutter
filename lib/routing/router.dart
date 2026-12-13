@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/detection_draft_store.dart';
 import '../data/models/detection_models.dart';
 import '../ui/auth/login_screen.dart';
 import '../ui/auth/register_screen.dart';
@@ -38,7 +39,7 @@ import 'routes.dart';
 
 /// Маршрути застосунку. Перенаправлення залежить від стану сесії:
 /// без входу доступний лише екран логіну, із закритою сесією — екран PIN.
-GoRouter createRouter(AuthRepository auth) {
+GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
   late final GoRouter router;
   return router = GoRouter(
   initialLocation: Routes.home,
@@ -93,7 +94,12 @@ GoRouter createRouter(AuthRepository auth) {
     }
     // Підтвердження неможливе без результату розпізнавання.
     final needsResult = location == Routes.confirm;
-    return needsResult && state.extra is! DetectionResult ? Routes.home : null;
+    // Після PIN результат береться зі сховища: extra маршрут не переживає.
+    return needsResult &&
+            state.extra is! DetectionResult &&
+            !drafts.hasPendingConfirm
+        ? Routes.home
+        : null;
   },
   routes: [
     GoRoute(
@@ -155,7 +161,9 @@ GoRouter createRouter(AuthRepository auth) {
     GoRoute(
       path: Routes.confirm,
       builder: (context, state) =>
-          ConfirmScreen(result: state.extra! as DetectionResult),
+          ConfirmScreen(
+            result: state.extra as DetectionResult? ?? drafts.savedConfirm!,
+          ),
     ),
     GoRoute(
       path: Routes.detection,
@@ -229,6 +237,7 @@ GoRouter createRouter(AuthRepository auth) {
 bool _resumable(String location) =>
     location == Routes.take ||
     location == Routes.returnTool ||
+    location == Routes.confirm ||
     location.startsWith('/detection/');
 
 /// Адреса верхнього екрана стеку (з урахуванням відкритих через push()).
