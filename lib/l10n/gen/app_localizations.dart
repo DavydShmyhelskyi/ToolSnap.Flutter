@@ -3152,6 +3152,18 @@ abstract class AppLocalizations {
   /// **'Репорт про пошкодження відхилено'**
   String get noticeReportRejected;
 
+  /// No description provided for @noticeCriticalTool.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент не працює'**
+  String get noticeCriticalTool;
+
+  /// No description provided for @noticeCriticalVehicle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Критична несправність техніки'**
+  String get noticeCriticalVehicle;
+
   /// No description provided for @paidMark.
   ///
   /// In uk, this message translates to:

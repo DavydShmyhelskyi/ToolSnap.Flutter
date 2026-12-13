@@ -1699,6 +1699,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticeReportRejected => 'Damage report rejected';
 
   @override
+  String get noticeCriticalTool => 'A tool is out of order';
+
+  @override
+  String get noticeCriticalVehicle => 'Critical vehicle fault';
+
+  @override
   String get paidMark => 'Paid';
 
   @override

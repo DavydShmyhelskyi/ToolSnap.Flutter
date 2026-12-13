@@ -561,6 +561,8 @@
   "myReports": "My reports",
   "noticeReportConfirmed": "Damage report confirmed",
   "noticeReportRejected": "Damage report rejected",
+  "noticeCriticalTool": "A tool is out of order",
+  "noticeCriticalVehicle": "Critical vehicle fault",
   "paidMark": "Paid",
   "takeShot": "Take the shot",
   "editSent": "Changes sent.",

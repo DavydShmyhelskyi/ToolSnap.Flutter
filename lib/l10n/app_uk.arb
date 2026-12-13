@@ -880,6 +880,8 @@
   "myReports": "Мої репорти",
   "noticeReportConfirmed": "Репорт про пошкодження підтверджено",
   "noticeReportRejected": "Репорт про пошкодження відхилено",
+  "noticeCriticalTool": "Інструмент не працює",
+  "noticeCriticalVehicle": "Критична несправність техніки",
   "paidMark": "Сплачено",
   "takeShot": "Зробити знімок",
   "editSent": "Зміни надіслано.",

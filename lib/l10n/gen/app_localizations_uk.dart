@@ -1699,6 +1699,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noticeReportRejected => 'Репорт про пошкодження відхилено';
 
   @override
+  String get noticeCriticalTool => 'Інструмент не працює';
+
+  @override
+  String get noticeCriticalVehicle => 'Критична несправність техніки';
+
+  @override
   String get paidMark => 'Сплачено';
 
   @override

@@ -111,17 +111,25 @@ class InboxRepository extends ChangeNotifier {
           at: DateTime.now().toUtc(),
           route: Routes.workTime,
         ),
-      // ДТП, ще не розглянуті: сюди веде push замовнику й адміністратору.
+      // ДТП і «не працює», ще не розглянуті: сюди веде push замовнику й адміністратору.
       if (_manager?.call() ?? false)
         for (final record in _store.section(Sections.damageReports))
-          if (record['type'] == 'accident' && record['status'] == 'new')
+          if (record['status'] == 'new' &&
+              (record['type'] == 'accident' || record['severity'] == 'broken'))
             Notice(
-              key: 'accident-${record['id']}',
+              key:
+                  '${record['type'] == 'accident' ? 'accident' : 'critical'}-${record['id']}',
               kind: NoticeKind.accident,
-              title: S.damageTypeName('accident'),
+              title: record['type'] == 'accident'
+                  ? S.damageTypeName('accident')
+                  : record['vehicleId'] != null
+                  ? S.noticeCriticalVehicle
+                  : S.noticeCriticalTool,
               text: record['description']! as String,
               at: parseUtc(record['occurredAt']! as String),
-              route: Routes.vehicleSearch,
+              route: record['vehicleId'] != null
+                  ? Routes.vehicleSearch
+                  : Routes.notifications,
             ),
       // Рішення по репорту: і підтвердження, і відхилення.
       for (final record in _store.section(Sections.damageReports))
