@@ -9,6 +9,7 @@ import '../../data/services/device_services.dart';
 import '../../data/sync/pending_action.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
+import '../core/search_picker.dart';
 import '../core/widgets.dart';
 
 /// Показує, чим закінчилось збереження: надіслано, чернетка чи відмова.
@@ -180,15 +181,12 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         if (widget.shift == null)
-          DropdownButtonFormField<String>(
-            isExpanded: true,
-            initialValue: _location,
-            decoration: InputDecoration(label: FieldLabel(S.shiftChooseLocation)),
-            items: [
-              for (final MapEntry(:key, :value) in widget.locations.entries)
-                DropdownMenuItem(value: key, child: Text(value)),
-            ],
-            onChanged: (value) => _location = value,
+          SearchPickerField<String>(
+            label: S.shiftChooseLocation,
+            value: _location,
+            options: widget.locations.keys.toList(),
+            title: (id) => widget.locations[id] ?? '—',
+            onChanged: (id) => setState(() => _location = id),
           ),
         _moment(S.shiftFrom, _start, (v) => _start = v),
         _moment(S.shiftTo, _end, (v) => _end = v),

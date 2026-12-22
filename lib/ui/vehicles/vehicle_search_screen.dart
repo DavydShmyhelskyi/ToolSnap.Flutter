@@ -8,6 +8,7 @@ import '../../config/strings.dart';
 import '../../data/repositories/damage_repository.dart';
 import '../damage/report_screen.dart';
 import '../../data/models/evidence.dart';
+import '../core/search_picker.dart';
 import '../core/evidence.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/vehicle_models.dart';
@@ -371,14 +372,11 @@ class _TakeSheetState extends State<_TakeSheet> {
           if (locations.isEmpty)
             Text(S.mapNoLocations)
           else
-            DropdownButtonFormField<Location>(
-              initialValue: _location,
-              isExpanded: true,
-              decoration: InputDecoration(label: FieldLabel(S.vehicleTakeWhere)),
-              items: [
-                for (final location in locations)
-                  DropdownMenuItem(value: location, child: Text(location.name)),
-              ],
+            SearchPickerField<Location>(
+              label: S.vehicleTakeWhere,
+              value: _location,
+              options: locations,
+              title: (location) => location.name,
               onChanged: (value) => setState(() => _location = value),
             ),
           SwitchListTile(
