@@ -74,6 +74,46 @@ class ToolThumbnail extends StatelessWidget {
   }
 }
 
+/// Вміст картки на кольоровому фоні: текст і піктограми одного кольору [color], який
+/// читається саме на цьому фоні. Стилі для вмісту беруться з [tintedTheme].
+class OnTint extends StatelessWidget {
+  const OnTint({super.key, required this.color, required this.child});
+
+  /// `null` — фон звичайний, нічого не змінюємо.
+  final Color? color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => color == null
+      ? child
+      : Theme(
+          data: tintedTheme(Theme.of(context), color),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: color),
+            child: IconTheme.merge(
+              data: IconThemeData(color: color),
+              child: child,
+            ),
+          ),
+        );
+}
+
+/// Тема, у якій усі стилі тексту й текстові кнопки мають колір [on].
+ThemeData tintedTheme(ThemeData theme, Color? on) => on == null
+    ? theme
+    : theme.copyWith(
+        textTheme: theme.textTheme.apply(bodyColor: on, displayColor: on),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(foregroundColor: on),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: on,
+            side: BorderSide(color: on),
+          ),
+        ),
+      );
+
 /// Кольорова позначка статусу передачі.
 class TransferStatusChip extends StatelessWidget {
   const TransferStatusChip(this.status, {super.key});

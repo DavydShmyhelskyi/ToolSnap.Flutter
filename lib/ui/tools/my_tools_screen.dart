@@ -102,22 +102,26 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final theme = tintedTheme(Theme.of(context), colors.onPrimaryContainer);
     return Card(
-      color: theme.colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(S.totalLiability, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 4),
-            Text(
-              total > 0 ? formatPrice(total) : S.priceText('0.00'),
-              style: theme.textTheme.headlineSmall,
-            ),
-            Text(S.toolCount(count)),
-          ],
+      color: colors.primaryContainer,
+      child: OnTint(
+        color: colors.onPrimaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(S.totalLiability, style: theme.textTheme.labelLarge),
+              const SizedBox(height: 4),
+              Text(
+                total > 0 ? formatPrice(total) : S.priceText('0.00'),
+                style: theme.textTheme.headlineSmall,
+              ),
+              Text(S.toolCount(count)),
+            ],
+          ),
         ),
       ),
     );
@@ -132,11 +136,16 @@ class _ToolCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
     final assignment = item.assignment;
     final overdue = assignment?.isOverdue ?? false;
     final dueSoon = assignment?.isDueSoon ?? false;
+    final on = overdue
+        ? colors.onErrorContainer
+        : dueSoon
+        ? colors.onTertiaryContainer
+        : null;
+    final theme = tintedTheme(Theme.of(context), on);
     final due = assignment?.dueAt;
 
     return Card(
@@ -147,51 +156,53 @@ class _ToolCard extends StatelessWidget {
           ? colors.tertiaryContainer
           : null,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              ToolThumbnail(photo: item.photo),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item.title, style: theme.textTheme.titleMedium),
-                    if (item.subtitle.isNotEmpty) Text(item.subtitle),
-                    Text(
-                      S.serial(item.tool.serialNumber),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    if (due != null)
+      child: OnTint(
+        color: on,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                ToolThumbnail(photo: item.photo),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.title, style: theme.textTheme.titleMedium),
+                      if (item.subtitle.isNotEmpty) Text(item.subtitle),
                       Text(
-                        S.dueAt(formatDateTime(due)),
+                        S.serial(item.tool.serialNumber),
                         style: theme.textTheme.bodySmall,
                       ),
-                    if (overdue || dueSoon)
-                      Text(
-                        overdue ? S.overdue : S.dueSoon,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: overdue ? colors.error : colors.tertiary,
-                          fontWeight: FontWeight.bold,
+                      if (due != null)
+                        Text(
+                          S.dueAt(formatDateTime(due)),
+                          style: theme.textTheme.bodySmall,
                         ),
-                      ),
-                  ],
+                      if (overdue || dueSoon)
+                        Text(
+                          overdue ? S.overdue : S.dueSoon,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              // З великим шрифтом ціна зменшується, а не виходить за картку.
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.sizeOf(context).width * 0.3,
+                // З великим шрифтом ціна зменшується, а не виходить за картку.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.3,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(formatPrice(item.tool.price)),
+                  ),
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(formatPrice(item.tool.price)),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

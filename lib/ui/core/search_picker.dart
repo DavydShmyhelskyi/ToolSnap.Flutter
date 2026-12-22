@@ -16,11 +16,18 @@ class SearchPickerField<T> extends StatelessWidget {
     this.hint,
     this.subtitle,
     this.searchText,
+    this.anyLabel,
+    this.enabled = true,
   });
 
   final String label;
   final List<T> options;
   final T? value;
+
+  /// Перший пункт «Будь-який»: вибір без обмеження. `null` — поле обов'язкове.
+  final String? anyLabel;
+
+  final bool enabled;
   final String? hint;
   final String Function(T) title;
   final String? Function(T)? subtitle;
@@ -31,40 +38,53 @@ class SearchPickerField<T> extends StatelessWidget {
   final ValueChanged<T?> onChanged;
 
   Future<void> _open(BuildContext context) async {
-    final picked = await showModalBottomSheet<T>(
+    // Обгортка відрізняє «Будь-який» (значення немає) від закритого аркуша.
+    final picked = await showModalBottomSheet<(T?,)>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => _PickerSheet<T>(
         label: label,
+        anyLabel: anyLabel,
         options: options,
         title: title,
         subtitle: subtitle,
-        searchText: searchText ?? (o) => '${title(o)} ${subtitle?.call(o) ?? ''}',
+        searchText:
+            searchText ?? (o) => '${title(o)} ${subtitle?.call(o) ?? ''}',
       ),
     );
-    if (picked != null) onChanged(picked);
+    if (picked case (final value,)) onChanged(value);
   }
 
   @override
   Widget build(BuildContext context) {
     final selected = value;
+    final text = selected == null ? anyLabel : title(selected);
+    final colors = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: selected == null ? label : '$label: ${title(selected)}',
+      enabled: enabled,
+      label: text == null ? label : '$label: $text',
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => _open(context),
+        onTap: enabled ? () => _open(context) : null,
         child: InputDecorator(
           decoration: InputDecoration(
             label: FieldLabel(label),
             suffixIcon: const Icon(Icons.search),
+            enabled: enabled,
+            // Підказка стоїть там, де лежав би підпис порожнього поля: тримаємо його вгорі.
+            floatingLabelBehavior: hint == null
+                ? FloatingLabelBehavior.auto
+                : FloatingLabelBehavior.always,
           ),
-          isEmpty: selected == null,
+          isEmpty: text == null && hint == null,
           child: Text(
-            selected == null ? (hint ?? '') : title(selected),
-            style: selected == null
-                ? TextStyle(color: Theme.of(context).hintColor)
+            text ?? hint ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text == null
+                ? TextStyle(color: colors.onSurfaceVariant)
                 : null,
           ),
         ),
@@ -76,6 +96,7 @@ class SearchPickerField<T> extends StatelessWidget {
 class _PickerSheet<T> extends StatefulWidget {
   const _PickerSheet({
     required this.label,
+    required this.anyLabel,
     required this.options,
     required this.title,
     required this.subtitle,
@@ -83,6 +104,7 @@ class _PickerSheet<T> extends StatefulWidget {
   });
 
   final String label;
+  final String? anyLabel;
   final List<T> options;
   final String Function(T) title;
   final String? Function(T)? subtitle;
@@ -95,6 +117,9 @@ class _PickerSheet<T> extends StatefulWidget {
 class _PickerSheetState<T> extends State<_PickerSheet<T>> {
   String _query = '';
 
+  /// У короткому списку клавіатура лише закривала б варіанти.
+  static const _short = 8;
+
   @override
   Widget build(BuildContext context) {
     final needle = _query.trim().toLowerCase();
@@ -102,8 +127,11 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
         ? widget.options
         : [
             for (final option in widget.options)
-              if (widget.searchText(option).toLowerCase().contains(needle)) option,
+              if (widget.searchText(option).toLowerCase().contains(needle))
+                option,
           ];
+
+    final any = needle.isEmpty ? widget.anyLabel : null;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -114,7 +142,7 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: TextField(
-                autofocus: true,
+                autofocus: widget.options.length > _short,
                 decoration: InputDecoration(
                   label: FieldLabel(S.searchIn(widget.label)),
                   prefixIcon: const Icon(Icons.search),
@@ -123,17 +151,23 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
               ),
             ),
             Expanded(
-              child: shown.isEmpty
+              child: shown.isEmpty && any == null
                   ? Center(child: Text(S.nothingFound))
                   : ListView.builder(
-                      itemCount: shown.length,
+                      itemCount: shown.length + (any == null ? 0 : 1),
                       itemBuilder: (context, index) {
-                        final option = shown[index];
+                        if (any != null && index == 0) {
+                          return ListTile(
+                            title: Text(any),
+                            onTap: () => Navigator.of(context).pop((null,)),
+                          );
+                        }
+                        final option = shown[any == null ? index : index - 1];
                         final subtitle = widget.subtitle?.call(option);
                         return ListTile(
                           title: Text(widget.title(option)),
                           subtitle: subtitle == null ? null : Text(subtitle),
-                          onTap: () => Navigator.of(context).pop(option),
+                          onTap: () => Navigator.of(context).pop((option,)),
                         );
                       },
                     ),

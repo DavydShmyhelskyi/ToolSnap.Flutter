@@ -179,7 +179,7 @@ void main() {
 
       await tapVisible(
         tester,
-        find.byType(DropdownButtonFormField<TitledItem?>).first,
+        find.byType(SearchPickerField<TitledItem>).first,
       );
       await tester.tap(find.text('перфоратор').last);
       await tester.pumpAndSettle();

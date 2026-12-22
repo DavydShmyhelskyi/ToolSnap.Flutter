@@ -47,10 +47,7 @@ void main() {
   /// Ручний вибір: тип, конкретний інструмент і термін повернення.
   Future<void> chooseByHand(WidgetTester tester) async {
     await tapVisible(tester, find.text(S.chooseManually));
-    await tapVisible(
-      tester,
-      find.byType(DropdownButtonFormField<TitledItem?>).first,
-    );
+    await tapVisible(tester, find.byType(SearchPickerField<TitledItem>).first);
     await tester.tap(find.text('перфоратор').last);
     await tester.pumpAndSettle();
     await tapVisible(tester, find.byType(SearchPickerField<Tool>));

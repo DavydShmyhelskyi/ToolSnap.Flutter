@@ -61,6 +61,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 tileColor: _fresh.contains(notice.key)
                     ? colors.secondaryContainer
                     : null,
+                textColor: _fresh.contains(notice.key)
+                    ? colors.onSecondaryContainer
+                    : null,
                 leading: switch (notice.kind) {
                   NoticeKind.accident => Icon(
                     Icons.car_crash_outlined,
