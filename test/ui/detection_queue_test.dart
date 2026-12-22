@@ -146,6 +146,21 @@ void main() {
     expect(server.jobPolls, polls);
   });
 
+  testWidgets('розпізнавання не вдалося: фото лишається для ручного вибору', (
+    tester,
+  ) async {
+    server.jobStatuses = ['processing', 'dead'];
+    await startRecognition(tester);
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 5));
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.detectionFailed), findsOneWidget);
+    expect(find.byTooltip(S.removePhoto), findsOneWidget);
+    expect(find.text(S.manualNeedsPhoto), findsNothing);
+  });
+
   testWidgets('«Скасувати» без мережі: екран закривається, скасування піде пізніше', (
     tester,
   ) async {

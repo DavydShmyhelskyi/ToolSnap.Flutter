@@ -418,7 +418,11 @@ class CaptureViewModel extends ChangeNotifier {
       if (_waitingJob != draft.jobId || _disposed) return null;
       if (status.state == DetectionJobState.failed ||
           status.state == DetectionJobState.cancelled) {
-        await _forget();
+        // Винен не знімок: лишаємо його, щоб повторити або обрати вручну.
+        await _drafts.clear();
+        photos
+          ..clear()
+          ..addAll(_sent);
         return _fail(S.detectionFailed);
       }
       if (status.detections.isEmpty) {
