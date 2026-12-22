@@ -251,6 +251,7 @@ class _ItemSheetState extends State<_ItemSheet> {
                 _photo!.bytes,
                 height: 160,
                 fit: BoxFit.cover,
+                cacheHeight: decodeWidth(context, 160),
               ),
             ),
           OutlinedButton.icon(

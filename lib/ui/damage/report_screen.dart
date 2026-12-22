@@ -283,6 +283,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                       width: 88,
                       height: 88,
                       fit: BoxFit.cover,
+                      cacheWidth: decodeWidth(context, 118),
                     ),
                     Positioned(
                       right: 0,
@@ -390,6 +391,7 @@ class _ReportPhoto extends StatelessWidget {
           bytes,
           height: 120,
           fit: BoxFit.cover,
+          cacheHeight: decodeWidth(context, 120),
           semanticLabel: S.damagePhotoLabel,
         ),
       ),

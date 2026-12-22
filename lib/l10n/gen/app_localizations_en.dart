@@ -248,7 +248,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordTooShort =>
-      'At least 6 characters with an uppercase and a lowercase Latin letter and a digit';
+      'At least 8 characters with an uppercase and a lowercase Latin letter and a digit';
 
   @override
   String get passwordsDiffer => 'Passwords do not match';

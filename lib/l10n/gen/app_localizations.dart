@@ -551,7 +551,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordTooShort.
   ///
   /// In uk, this message translates to:
-  /// **'Щонайменше 6 символів, велика й мала латинські літери та цифра'**
+  /// **'Щонайменше 8 символів, велика й мала латинські літери та цифра'**
   String get passwordTooShort;
 
   /// No description provided for @passwordsDiffer.
