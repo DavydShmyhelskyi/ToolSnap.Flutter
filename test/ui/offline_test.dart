@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:toolsnap_mobile/ui/core/search_picker.dart';
 import 'package:toolsnap_mobile/data/local/local_database.dart';
 import 'package:toolsnap_mobile/data/models/tool_models.dart';
+import 'package:toolsnap_mobile/data/sync/pending_action.dart';
 
 import '../fakes.dart';
 
@@ -144,6 +146,72 @@ void main() {
 
     await tapVisible(tester, find.text(S.queueDismiss));
     expect(find.text(S.queueEmpty), findsOneWidget);
+  });
+
+  /// Черга, що зависла до оновлення: квитанція в PDF, залежна від неї дія
+  /// та дві звичайні дії після них.
+  void seedStuckQueue() {
+    PendingAction action(String id, String type, {String? dependsOn}) =>
+        PendingAction(
+          id: id,
+          userId: meId,
+          type: type,
+          occurredAt: DateTime.now().toUtc(),
+          data: const {},
+          label: id,
+          dependsOn: dependsOn,
+        );
+    database
+      ..addAction(action('квитанція', ActionType.liabilityClaim), [
+        ActionFile(
+          kind: ActionFile.receipt,
+          name: 'r.pdf',
+          contentType: 'application/pdf',
+          bytes: Uint8List.fromList(utf8.encode('%PDF-1.7')),
+        ),
+      ])
+      ..addAction(
+        action('залежна', ActionType.reportComment, dependsOn: 'квитанція'),
+        const [],
+      )
+      ..addAction(action('зміна', ActionType.shiftStart), const [])
+      ..addAction(action('перерва', ActionType.breakStart), const []);
+  }
+
+  testWidgets('завислу чергу розблоковано: відхилено лише погану дію', (
+    tester,
+  ) async {
+    seedStuckQueue();
+    server.batchBreakers.add(ActionType.liabilityClaim);
+
+    await start(tester);
+
+    expect(
+      server.actionTypes,
+      containsAllInOrder([ActionType.shiftStart, ActionType.breakStart]),
+    );
+    final left = {for (final a in database.actions(meId)) a.id: a};
+    expect(left.keys, unorderedEquals(['квитанція', 'залежна']));
+    expect(left.values.every((a) => a.failed), isTrue);
+    expect(
+      left['квитанція']!.error,
+      'Приймаються лише фото JPEG, PNG або WebP.',
+    );
+    // Відхилену дію можна прибрати, тож черга знову чиста.
+    await tapVisible(tester, find.text(S.bannerFailed(2)));
+    expect(find.text(S.queueDismiss), findsNWidgets(2));
+  });
+
+  testWidgets('сервер відмовляє навіть без дій: чергу не чіпаємо', (
+    tester,
+  ) async {
+    seedStuckQueue();
+    server.refusesEverySync = true;
+
+    await start(tester);
+
+    expect(database.actions(meId), hasLength(4));
+    expect(database.actions(meId).any((a) => a.failed), isFalse);
   });
 
   testWidgets('розпізнавання без мережі переходить у ручний вибір', (

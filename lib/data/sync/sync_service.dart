@@ -99,29 +99,56 @@ class SyncService extends ChangeNotifier {
     }
     _store.bindTo(user.id);
 
+    // Сервер відкинув увесь пакет: шлемо по одній, щоб знайти винну дію.
+    var single = false;
+    // Дії, які в цьому проході більше не шлемо.
+    final skipped = <String>{};
+    final refused = <PendingAction, String>{};
+
     try {
       while (true) {
-        final batch = _nextBatch();
+        final batch = _nextBatch(single ? 1 : _batchActions, skipped);
         final cursor = _store.database.meta(LocalStore.cursorKey);
-        final response = await _api.post(
-          'sync',
-          body: {
-            'cursor': cursor == null ? null : int.parse(cursor),
-            'actions': [for (final a in batch) _toJson(a)],
-          },
-          timeout: ApiClient.longTimeout,
-        ) as Map<String, Object?>;
+        final Map<String, Object?> response;
+        try {
+          response = await _api.post(
+            'sync',
+            body: {
+              'cursor': cursor == null ? null : int.parse(cursor),
+              'actions': [for (final a in batch) _toJson(a)],
+            },
+            timeout: ApiClient.longTimeout,
+          ) as Map<String, Object?>;
+        } on ApiException catch (e) {
+          final badRequest = e.statusCode == 400 || e.statusCode == 413;
+          if (!badRequest || batch.isEmpty) rethrow;
+          if (_auth.user?.id != user.id) return false;
+          if (batch.length == 1) {
+            skipped.add(batch.single.id);
+            refused[batch.single] = S.serverErrorBody(e.body) ?? S.requestFailed;
+          }
+          single = true;
+          continue;
+        }
         // Поки чекали, користувач міг вийти.
         if (_auth.user?.id != user.id) return false;
 
+        // Інший запит пройшов, отже винна сама дія, а не сервер.
+        refused.forEach(_reject);
+        refused.clear();
         final retry = _applyResults(response['results'] as List<Object?>);
+        if (single) skipped.addAll(batch.map((a) => a.id));
         _store.applyChanges(response);
         if (response['subscription'] case final Map<String, Object?> status) {
           _subscription.apply(status);
         }
         _store.changed();
         // Відкладену сервером дію пробуємо наступного разу, а не по колу.
-        if (retry || batch.isEmpty || _nextBatch().isEmpty) break;
+        if ((retry && !single) ||
+            batch.isEmpty ||
+            _nextBatch(1, skipped).isEmpty) {
+          break;
+        }
       }
       _offline = false;
       _error = null;
@@ -138,15 +165,26 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  List<PendingAction> _nextBatch() {
+  /// Відхиляє дію на телефоні. Сервер про неї не знає, тож ті, що від неї
+  /// залежать, чекали б вічно: їх відхиляємо разом із нею.
+  void _reject(PendingAction action, String error) {
+    _store.database.updateAction(action.rejected(error: error));
+    for (final next in _store.actions) {
+      if (next.failed || next.dependsOn != action.id) continue;
+      _reject(next, S.serverError('dependency_failed', null) ?? S.requestFailed);
+    }
+  }
+
+  List<PendingAction> _nextBatch(int limit, Set<String> skipped) {
     final batch = <PendingAction>[];
     var bytes = 0;
-    for (final action in _store.actions.where((a) => !a.failed)) {
+    for (final action in _store.actions) {
+      if (action.failed || skipped.contains(action.id)) continue;
       final size = _store.database
           .actionFiles(action.id)
           .fold<int>(0, (sum, f) => sum + f.bytes.length);
       if (batch.isNotEmpty &&
-          (batch.length >= _batchActions || bytes + size > _batchBytes)) {
+          (batch.length >= limit || bytes + size > _batchBytes)) {
         break;
       }
       batch.add(action);
