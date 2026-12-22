@@ -116,9 +116,7 @@ class _MapScreenState extends State<MapScreen> {
       case Ok(:final value) when value.isNotEmpty:
         places = value;
       case Ok():
-        messenger.showSnackBar(
-          SnackBar(content: Text(S.mapAddressNotFound)),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(S.mapAddressNotFound)));
         return;
       case Err(:final message):
         messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -369,8 +367,10 @@ class _MapScreenState extends State<MapScreen> {
               ],
             ),
             if (tiles != null)
-              const SimpleAttributionWidget(
-                source: Text('OpenStreetMap contributors'),
+              SimpleAttributionWidget(
+                source: const Text('OpenStreetMap contributors'),
+                // Без цього фон завжди світлий: бібліотека не бачить нашої теми.
+                backgroundColor: Theme.of(context).colorScheme.surface,
               ),
           ],
         ),

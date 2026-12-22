@@ -112,6 +112,17 @@ void main() {
     expect(find.text(S.takeTool), findsNothing);
   });
 
+  testWidgets('колега взяв щойно: сканер бачить це без ручного оновлення', (
+    tester,
+  ) async {
+    await start(tester);
+    server.toolPlaces[spareDrillId] = {'holderId': ivanId};
+    await scan(tester, label(spareDrillId));
+
+    expect(find.text(S.toolDetails), findsOneWidget);
+    expect(find.text('Іван Петренко'), findsOneWidget);
+  });
+
   testWidgets('чужий код і невідомий інструмент пояснюємо', (tester) async {
     await start(tester);
     await scan(tester, 'https://example.com');

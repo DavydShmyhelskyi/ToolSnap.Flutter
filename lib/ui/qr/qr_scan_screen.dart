@@ -68,40 +68,59 @@ class _QrScanScreenState extends State<QrScanScreen> {
             ),
           ),
         ),
-        const IgnorePointer(
-          child: Center(
-            child: SizedBox.square(
-              dimension: 240,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.fromBorderSide(
-                    BorderSide(color: Colors.white, width: 3),
-                  ),
-                  borderRadius: BorderRadius.all(Radius.circular(20)),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: SafeArea(
-            child: Container(
-              margin: const EdgeInsets.all(24),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.black87,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                S.qrHint,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-          ),
+        // Без камери рамка й підказка лише закривали б пояснення.
+        ValueListenableBuilder(
+          valueListenable: _controller,
+          builder: (context, state, child) =>
+              state.error == null ? child! : const SizedBox.shrink(),
+          child: const _Aim(),
         ),
       ],
     ),
+  );
+}
+
+/// Рамка й підказка поверх кадру.
+class _Aim extends StatelessWidget {
+  const _Aim();
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      const IgnorePointer(
+        child: Center(
+          child: SizedBox.square(
+            dimension: 240,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.fromBorderSide(
+                  BorderSide(color: Colors.white, width: 3),
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+              ),
+            ),
+          ),
+        ),
+      ),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: SafeArea(
+          child: Container(
+            margin: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.black87,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              S.qrHint,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    ],
   );
 }

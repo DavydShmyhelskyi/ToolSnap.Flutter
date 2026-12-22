@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -8,16 +10,22 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/services/device_services.dart';
+import '../../data/sync/sync_service.dart';
 import '../../routing/routes.dart';
 import '../../utils/tool_qr.dart';
 import '../where/where_view_model.dart';
 
 /// Сканує наліпку й відкриває те, що з цим інструментом можна зробити: вільний — узяти,
 /// свій — повернути, решту — картку з тим, у кого він. Інструмент шукаємо в копії на
-/// телефоні, тож ні мережа, ні розпізнавання не потрібні.
+/// телефоні, тож ні мережа, ні розпізнавання не потрібні. Поки людина наводить камеру,
+/// копію оновлюємо: інструмент міг щойно взяти хтось інший.
 Future<void> scanTool(BuildContext context) async {
+  final fresh = context.read<SyncService>().sync();
   final raw = await context.read<PhotoPickerService>().scanQr(context);
   if (raw == null || !context.mounted) return;
+  // Слабкий зв'язок не затримує: через три секунди беремо те, що є.
+  await fresh.timeout(const Duration(seconds: 3), onTimeout: () => false);
+  if (!context.mounted) return;
 
   final places = WhereViewModel(store: context.read(), catalog: context.read());
   await places.load();
@@ -56,11 +64,9 @@ CaptureMode? nextStep(BuildContext context, ToolPlace place) {
 void startWithTool(BuildContext context, ToolPlace place, CaptureMode mode) {
   context.read<DetectionDraftStore>().saveScanned(mode, (
     toolId: place.tool.id,
-    title: [
-      place.title,
-      if (place.subtitle.isNotEmpty) place.subtitle,
-      S.serial(place.tool.serialNumber),
-    ].join(' · '),
+    // Номер — з нового рядка: інакше «S/N» розривалося б посередині.
+    title:
+        '${[place.title, if (place.subtitle.isNotEmpty) place.subtitle].join(' · ')}\n${S.serial(place.tool.serialNumber)}',
   ));
   context.push(mode == CaptureMode.take ? Routes.take : Routes.returnTool);
 }
