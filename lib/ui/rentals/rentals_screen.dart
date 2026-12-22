@@ -115,56 +115,60 @@ class _RentalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
+    final on = rental.isOverdue ? colors.onErrorContainer : null;
+    final theme = tintedTheme(Theme.of(context), on);
     return Card(
       color: rental.isOverdue ? colors.errorContainer : null,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(rental.renterName, style: theme.textTheme.titleMedium),
-            Text(
-              [
-                S.rentalDue(formatDateTime(rental.dueAt)),
-                if (rental.isOverdue) S.rentalOverdue,
-              ].join(' · '),
-              style: theme.textTheme.bodySmall,
-            ),
-            for (final item in rental.items) ...[
-              const Divider(),
-              Text(
-                item.title.isEmpty ? '—' : item.title,
-                style: theme.textTheme.titleSmall,
-              ),
+      child: OnTint(
+        color: on,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(rental.renterName, style: theme.textTheme.titleMedium),
               Text(
                 [
-                  item.returnedAt != null
-                      ? S.rentalReturned
-                      : item.handedOverAt != null
-                      ? S.rentalHanded
-                      : S.rentalWaiting,
-                  if (item.pending) S.shiftPending,
+                  S.rentalDue(formatDateTime(rental.dueAt)),
+                  if (rental.isOverdue) S.rentalOverdue,
                 ].join(' · '),
                 style: theme.textTheme.bodySmall,
               ),
-              // Дія — окремим рядком: на вузькому екрані кнопка не тисне назву.
-              if (item.returnedAt == null)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: item.handedOverAt == null
-                      ? TextButton(
-                          onPressed: () => onHandOver(item),
-                          child: Text(S.rentalHandover),
-                        )
-                      : FilledButton.tonal(
-                          onPressed: () => onReturn(item),
-                          child: Text(S.rentalReturn),
-                        ),
+              for (final item in rental.items) ...[
+                const Divider(),
+                Text(
+                  item.title.isEmpty ? '—' : item.title,
+                  style: theme.textTheme.titleSmall,
                 ),
+                Text(
+                  [
+                    item.returnedAt != null
+                        ? S.rentalReturned
+                        : item.handedOverAt != null
+                        ? S.rentalHanded
+                        : S.rentalWaiting,
+                    if (item.pending) S.shiftPending,
+                  ].join(' · '),
+                  style: theme.textTheme.bodySmall,
+                ),
+                // Дія — окремим рядком: на вузькому екрані кнопка не тисне назву.
+                if (item.returnedAt == null)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: item.handedOverAt == null
+                        ? TextButton(
+                            onPressed: () => onHandOver(item),
+                            child: Text(S.rentalHandover),
+                          )
+                        : FilledButton.tonal(
+                            onPressed: () => onReturn(item),
+                            child: Text(S.rentalReturn),
+                          ),
+                  ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

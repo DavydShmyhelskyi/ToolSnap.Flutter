@@ -45,7 +45,16 @@ class _TourScreenState extends State<TourScreen> {
     return Scaffold(
       appBar: AppBar(
         title: FieldLabel(S.tourTitle),
-        actions: [TextButton(onPressed: _close, child: Text(S.tourSkip))],
+        actions: [
+          TextButton(
+            // На кольоровій шапці — колір її тексту, інакше кнопка зливається з фоном.
+            style: TextButton.styleFrom(
+              foregroundColor: theme.appBarTheme.foregroundColor,
+            ),
+            onPressed: _close,
+            child: Text(S.tourSkip),
+          ),
+        ],
       ),
       body: Column(
         children: [

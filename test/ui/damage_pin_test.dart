@@ -41,10 +41,7 @@ void main() {
 
   /// Ручний вибір типу; єдиний виданий інструмент підставляється сам, при взятті — ні.
   Future<void> selectType(WidgetTester tester) async {
-    await tapVisible(
-      tester,
-      find.byType(DropdownButtonFormField<TitledItem?>).first,
-    );
+    await tapVisible(tester, find.byType(SearchPickerField<TitledItem>).first);
     await tester.tap(find.text('перфоратор').last);
     await tester.pumpAndSettle();
     if (find.byIcon(Icons.report_problem_outlined).evaluate().isEmpty &&

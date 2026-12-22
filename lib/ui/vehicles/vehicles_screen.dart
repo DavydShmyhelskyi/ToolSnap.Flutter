@@ -215,8 +215,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                       S.incoming,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    if (vm.incoming.isEmpty)
-                      EmptyListMessage(S.noIncoming),
+                    if (vm.incoming.isEmpty) EmptyListMessage(S.noIncoming),
                     for (final item in vm.incoming)
                       _TransferCard(
                         item: item,
@@ -241,8 +240,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                       S.outgoing,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    if (vm.outgoing.isEmpty)
-                      EmptyListMessage(S.noOutgoing),
+                    if (vm.outgoing.isEmpty) EmptyListMessage(S.noOutgoing),
                     for (final item in vm.outgoing)
                       _TransferCard(
                         item: item,
@@ -259,8 +257,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                       ),
                   ]),
                   tab([
-                    if (vm.fuelLogs.isEmpty)
-                      EmptyListMessage(S.noFuelLogs),
+                    if (vm.fuelLogs.isEmpty) EmptyListMessage(S.noFuelLogs),
                     for (final item in vm.fuelLogs) _FuelLogTile(item: item),
                   ]),
                 ],
@@ -292,80 +289,83 @@ class _VehicleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
     final overdue = item.assignment.isOverdue;
+    final on = overdue ? colors.onErrorContainer : null;
+    final theme = tintedTheme(Theme.of(context), on);
     final due = item.assignment.dueAt;
 
     return Card(
       color: overdue ? colors.errorContainer : null,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                ToolThumbnail(photo: item.photo, size: 72),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item.title, style: theme.textTheme.titleMedium),
-                      Text(item.category),
-                      Text(item.plate, style: theme.textTheme.titleSmall),
-                      if (due != null)
-                        Text(
-                          S.dueAt(formatDateTime(due)),
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      if (overdue)
-                        Text(
-                          S.overdue,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colors.error,
-                            fontWeight: FontWeight.bold,
+      child: OnTint(
+        color: on,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  ToolThumbnail(photo: item.photo, size: 72),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.title, style: theme.textTheme.titleMedium),
+                        Text(item.category),
+                        Text(item.plate, style: theme.textTheme.titleSmall),
+                        if (due != null)
+                          Text(
+                            S.dueAt(formatDateTime(due)),
+                            style: theme.textTheme.bodySmall,
                           ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            OverflowBar(
-              alignment: MainAxisAlignment.end,
-              spacing: 4,
-              children: [
-                TextButton.icon(
-                  onPressed: enabled ? onFuel : null,
-                  icon: const Icon(Icons.local_gas_station_outlined),
-                  label: Text(S.fuelAdd),
-                ),
-                TextButton.icon(
-                  onPressed: () => openDamageReport(
-                    context,
-                    DamageTarget(
-                      title: item.title,
-                      stage: 'card',
-                      vehicleId: item.vehicle.id,
+                        if (overdue)
+                          Text(
+                            S.overdue,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  icon: const Icon(Icons.report_problem_outlined),
-                  label: Text(S.reportDamage),
-                ),
-                TextButton.icon(
-                  onPressed: enabled && canTransfer ? onTransfer : null,
-                  icon: const Icon(Icons.swap_horiz),
-                  label: Text(S.transferTool),
-                ),
-                FilledButton.tonal(
-                  onPressed: enabled ? onReturn : null,
-                  child: Text(S.vehicleReturn),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+              OverflowBar(
+                alignment: MainAxisAlignment.end,
+                spacing: 4,
+                children: [
+                  TextButton.icon(
+                    onPressed: enabled ? onFuel : null,
+                    icon: const Icon(Icons.local_gas_station_outlined),
+                    label: Text(S.fuelAdd),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => openDamageReport(
+                      context,
+                      DamageTarget(
+                        title: item.title,
+                        stage: 'card',
+                        vehicleId: item.vehicle.id,
+                      ),
+                    ),
+                    icon: const Icon(Icons.report_problem_outlined),
+                    label: Text(S.reportDamage),
+                  ),
+                  TextButton.icon(
+                    onPressed: enabled && canTransfer ? onTransfer : null,
+                    icon: const Icon(Icons.swap_horiz),
+                    label: Text(S.transferTool),
+                  ),
+                  FilledButton.tonal(
+                    onPressed: enabled ? onReturn : null,
+                    child: Text(S.vehicleReturn),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

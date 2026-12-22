@@ -80,7 +80,7 @@ class _WorkTimeScreenState extends State<WorkTimeScreen> {
     appBar: AppBar(
       title: FieldLabel(S.menuWorkTime),
       actions: const [NotificationBell()],
-        bottom: const SectionTabs(current: Routes.workTime),
+      bottom: const SectionTabs(current: Routes.workTime),
     ),
     drawer: const AppDrawer(),
     body: ReloadOnSync(
@@ -131,9 +131,14 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
     final open = viewModel.open;
+    final on = open == null
+        ? null
+        : open.onBreak
+        ? colors.onTertiaryContainer
+        : colors.onPrimaryContainer;
+    final theme = tintedTheme(Theme.of(context), on);
     final busy = viewModel.busy;
     final now = DateTime.now().toUtc();
 
@@ -143,90 +148,95 @@ class _StatusCard extends StatelessWidget {
           : open.onBreak
           ? colors.tertiaryContainer
           : colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              open == null
-                  ? S.shiftNotStarted
-                  : open.onBreak
-                  ? S.shiftOnBreak
-                  : S.shiftSince(
-                      _time(open.startedAt),
-                      viewModel.locationName(open.locationId),
-                    ),
-              style: theme.textTheme.titleMedium,
-            ),
-            if (open != null) ...[
-              const SizedBox(height: 8),
+      child: OnTint(
+        color: on,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(
-                formatDuration(open.worked(now)),
-                style: theme.textTheme.displaySmall,
-              ),
-              Text(S.shiftWorked, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: busy ? null : onBreak,
-                icon: Icon(open.onBreak ? Icons.play_arrow : Icons.coffee_outlined),
-                label: Text(open.onBreak ? S.breakEnd : S.breakStart),
-              ),
-              const SizedBox(height: 8),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.error,
-                  foregroundColor: colors.onError,
-                  minimumSize: const Size.fromHeight(52),
-                ),
-                onPressed: busy ? null : onEnd,
-                icon: const Icon(Icons.stop_circle_outlined),
-                label: Text(S.shiftEnd),
-              ),
-            ] else ...[
-              const SizedBox(height: 12),
-              if (viewModel.locations.isEmpty)
-                Text(S.shiftNoLocations)
-              else
-                DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: viewModel.selectedLocationId,
-                  decoration: InputDecoration(
-                    label: FieldLabel(S.shiftChooseLocation),
-                    border: OutlineInputBorder(),
-                  ),
-                  items: [
-                    for (final location in viewModel.locations)
-                      DropdownMenuItem(
-                        value: location.id,
-                        child: Text(
-                          location.name,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                open == null
+                    ? S.shiftNotStarted
+                    : open.onBreak
+                    ? S.shiftOnBreak
+                    : S.shiftSince(
+                        _time(open.startedAt),
+                        viewModel.locationName(open.locationId),
                       ),
-                  ],
-                  onChanged: busy ? null : viewModel.selectLocation,
-                ),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
-                onPressed: busy || viewModel.selectedLocationId == null
-                    ? null
-                    : onStart,
-                icon: busy
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.play_circle_outline),
-                label: Text(S.shiftStart),
+                style: theme.textTheme.titleMedium,
               ),
-              const SizedBox(height: 8),
-              Text(S.shiftLocationHint, style: theme.textTheme.bodySmall),
+              if (open != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  formatDuration(open.worked(now)),
+                  style: theme.textTheme.displaySmall,
+                ),
+                Text(S.shiftWorked, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: busy ? null : onBreak,
+                  icon: Icon(
+                    open.onBreak ? Icons.play_arrow : Icons.coffee_outlined,
+                  ),
+                  label: Text(open.onBreak ? S.breakEnd : S.breakStart),
+                ),
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.error,
+                    foregroundColor: colors.onError,
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: busy ? null : onEnd,
+                  icon: const Icon(Icons.stop_circle_outlined),
+                  label: Text(S.shiftEnd),
+                ),
+              ] else ...[
+                const SizedBox(height: 12),
+                if (viewModel.locations.isEmpty)
+                  Text(S.shiftNoLocations)
+                else
+                  DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    initialValue: viewModel.selectedLocationId,
+                    decoration: InputDecoration(
+                      label: FieldLabel(S.shiftChooseLocation),
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      for (final location in viewModel.locations)
+                        DropdownMenuItem(
+                          value: location.id,
+                          child: Text(
+                            location.name,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: busy ? null : viewModel.selectLocation,
+                  ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: busy || viewModel.selectedLocationId == null
+                      ? null
+                      : onStart,
+                  icon: busy
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.play_circle_outline),
+                  label: Text(S.shiftStart),
+                ),
+                const SizedBox(height: 8),
+                Text(S.shiftLocationHint, style: theme.textTheme.bodySmall),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -241,10 +251,8 @@ class _Timesheet extends StatelessWidget {
   void _open(BuildContext context, WorkShift? shift) =>
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ShiftEditScreen(
-            shift: shift,
-            locations: viewModel.locationNames,
-          ),
+          builder: (_) =>
+              ShiftEditScreen(shift: shift, locations: viewModel.locationNames),
         ),
       );
 
@@ -288,7 +296,8 @@ class _Timesheet extends StatelessWidget {
                 [
                   '${_time(shift.startedAt)} – '
                       '${shift.endedAt == null ? S.shiftOpen : _time(shift.endedAt!)}',
-                  if (shift.breaks.isNotEmpty) S.shiftBreaks(shift.breaks.length),
+                  if (shift.breaks.isNotEmpty)
+                    S.shiftBreaks(shift.breaks.length),
                   if (shift.pending) S.shiftPending,
                   if (shift.needsReview) S.shiftForgotten,
                   if (shift.manual) S.markManual,

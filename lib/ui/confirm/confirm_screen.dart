@@ -205,8 +205,8 @@ class _ItemCard extends StatelessWidget {
   final ConfirmViewModel viewModel;
   final VoidCallback onPickDeadline;
 
-  /// Випадний список з необов'язковим пунктом «Будь-який».
-  Widget _dropdown<T>({
+  /// Вибір із пошуком; необов'язкове поле має пункт «Будь-який».
+  Widget _picker<T>({
     required String label,
     required T? value,
     required List<T> options,
@@ -215,18 +215,12 @@ class _ItemCard extends StatelessWidget {
     bool optional = true,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: DropdownButtonFormField<T?>(
-      // Список пересоздаємо при зміні набору варіантів, інакше поле
-      // тримало б значення, якого в новому наборі вже немає.
-      key: ValueKey((label, value, options.length)),
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(label: FieldLabel(label)),
-      items: [
-        if (optional) DropdownMenuItem(child: Text(S.any)),
-        for (final option in options)
-          DropdownMenuItem(value: option, child: Text(title(option))),
-      ],
+    child: SearchPickerField<T>(
+      label: label,
+      value: value,
+      options: options,
+      title: title,
+      anyLabel: optional ? S.any : null,
       onChanged: onChanged,
     ),
   );
@@ -277,7 +271,7 @@ class _ItemCard extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 12),
-            _dropdown<TitledItem>(
+            _picker<TitledItem>(
               label: S.toolType,
               value: item.type,
               options: catalog.toolTypes,
@@ -285,14 +279,14 @@ class _ItemCard extends StatelessWidget {
               onChanged: (value) => vm.setType(item, value),
               optional: false,
             ),
-            _dropdown<TitledItem>(
+            _picker<TitledItem>(
               label: S.brand,
               value: item.brand,
               options: catalog.brands,
               title: (b) => b.title,
               onChanged: (value) => vm.setBrand(item, value),
             ),
-            _dropdown<ToolModel>(
+            _picker<ToolModel>(
               label: S.model,
               value: item.model,
               options: catalog.modelsFor(item.type?.id, item.brand?.id),

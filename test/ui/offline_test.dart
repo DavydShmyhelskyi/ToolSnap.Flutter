@@ -51,10 +51,7 @@ void main() {
     await tapVisible(tester, find.text(S.returnTool));
     await tapVisible(tester, find.text(S.camera));
     await tapVisible(tester, find.text(S.chooseManually));
-    await tapVisible(
-      tester,
-      find.byType(DropdownButtonFormField<TitledItem?>).first,
-    );
+    await tapVisible(tester, find.byType(SearchPickerField<TitledItem>).first);
     await tester.tap(find.text('перфоратор').last);
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text(S.confirm));
@@ -224,10 +221,7 @@ void main() {
     await tapVisible(tester, find.text(S.recognize));
 
     expect(find.text(S.manualHint), findsOneWidget);
-    await tapVisible(
-      tester,
-      find.byType(DropdownButtonFormField<TitledItem?>).first,
-    );
+    await tapVisible(tester, find.byType(SearchPickerField<TitledItem>).first);
     await tester.tap(find.text('перфоратор').last);
     await tester.pumpAndSettle();
     // Інструмент тепер обирають з пошуком (U4), а не з випадного списку.
