@@ -3025,6 +3025,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The coupling is already closed.';
 
   @override
+  String get err_vehicle_coupling_holder_only =>
+      'Only the person who has the tractor or an administrator can change the coupling.';
+
+  @override
   String get err_vehicle_coupling_not_found => 'Coupling not found.';
 
   @override

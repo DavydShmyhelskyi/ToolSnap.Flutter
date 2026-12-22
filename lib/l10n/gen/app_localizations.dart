@@ -5426,6 +5426,12 @@ abstract class AppLocalizations {
   /// **'Зчіпку вже закрито.'**
   String get err_vehicle_coupling_already_closed;
 
+  /// No description provided for @err_vehicle_coupling_holder_only.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зчіпку змінює лише той, за ким тягач, або адміністратор.'**
+  String get err_vehicle_coupling_holder_only;
+
   /// No description provided for @err_vehicle_coupling_not_found.
   ///
   /// In uk, this message translates to:

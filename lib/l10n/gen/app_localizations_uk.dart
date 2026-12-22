@@ -2997,6 +2997,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get err_vehicle_coupling_already_closed => 'Зчіпку вже закрито.';
 
   @override
+  String get err_vehicle_coupling_holder_only =>
+      'Зчіпку змінює лише той, за ким тягач, або адміністратор.';
+
+  @override
   String get err_vehicle_coupling_not_found => 'Зчіпку не знайдено.';
 
   @override

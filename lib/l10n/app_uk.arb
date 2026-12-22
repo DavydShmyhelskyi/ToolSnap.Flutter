@@ -1425,6 +1425,7 @@
   "err_vehicle_category_not_found": "Категорію техніки не знайдено.",
   "err_vehicle_category_not_found_for_model": "Категорію техніки не знайдено.",
   "err_vehicle_coupling_already_closed": "Зчіпку вже закрито.",
+  "err_vehicle_coupling_holder_only": "Зчіпку змінює лише той, за ким тягач, або адміністратор.",
   "err_vehicle_coupling_not_found": "Зчіпку не знайдено.",
   "err_vehicle_document_not_found": "Документ техніки не знайдено.",
   "err_vehicle_document_type_already_exists": "Такий запис уже є.",
