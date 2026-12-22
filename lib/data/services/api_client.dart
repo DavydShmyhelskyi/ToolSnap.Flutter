@@ -52,6 +52,12 @@ class ApiClient {
   /// Сервер відповів «потрібна оплата»: стан підписки на телефоні застарів.
   void Function()? onPaymentRequired;
 
+  /// Людина з презентації, від імені якої йдуть запити; `null` — звичайний режим.
+  String? showcaseUser;
+
+  /// Сервер каже, що презентацію скинули чи вимкнули деінде.
+  void Function()? onShowcaseEnded;
+
   // Спільне оновлення токенів: паралельні 401 чекають один і той самий запит,
   // бо refresh-токен на сервері одноразовий.
   Future<bool>? _refreshing;
@@ -60,14 +66,17 @@ class ApiClient {
 
   /// [authorized] = false — для `auth/login`, де токена ще немає.
   /// [timeout] збільшуємо для довгих операцій (розпізнавання фото).
+  /// [asSelf] — від власника сесії навіть у режимі презентації.
   Future<Object?> post(
     String path, {
     Object? body,
     bool authorized = true,
+    bool asSelf = false,
     Duration timeout = _timeout,
   }) => _send(
     () => _json('POST', path, body),
     authorized: authorized,
+    asSelf: asSelf,
     timeout: timeout,
   );
 
@@ -136,11 +145,13 @@ class ApiClient {
   Future<Object?> _send(
     http.BaseRequest Function() build, {
     bool authorized = true,
+    bool asSelf = false,
     Duration timeout = _timeout,
   }) async {
     final response = await _fetch(
       build,
       authorized: authorized,
+      asSelf: asSelf,
       timeout: timeout,
     );
     if (response.bodyBytes.isEmpty) return null;
@@ -154,18 +165,27 @@ class ApiClient {
   Future<http.Response> _fetch(
     http.BaseRequest Function() build, {
     bool authorized = true,
+    bool asSelf = false,
     Duration timeout = _timeout,
   }) async {
+    // Запам'ятовуємо до першого очікування: запит, зібраний у звичайному режимі, не може
+    // піти в презентацію, і навпаки.
+    final showcase = authorized && !asSelf ? showcaseUser : null;
     final token = authorized ? await _tokens.readAccessToken() : null;
-    var response = await _request(build(), token, timeout);
+    var response = await _request(build(), token, timeout, showcase);
 
     if (response.statusCode == 401 && authorized && await _refreshTokens()) {
       final newToken = await _tokens.readAccessToken();
-      response = await _request(build(), newToken, timeout);
+      response = await _request(build(), newToken, timeout, showcase);
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       if (response.statusCode == 402) onPaymentRequired?.call();
+      if (showcase != null &&
+          response.statusCode == 409 &&
+          response.body.contains('"showcase_ended"')) {
+        onShowcaseEnded?.call();
+      }
       throw ApiException(response.statusCode, response.body);
     }
     return response;
@@ -174,9 +194,11 @@ class ApiClient {
   Future<http.Response> _request(
     http.BaseRequest request,
     String? token,
-    Duration timeout,
-  ) async {
+    Duration timeout, [
+    String? showcase,
+  ]) async {
     request.headers['Accept'] = 'application/json';
+    if (showcase != null) request.headers['X-Showcase-User'] = showcase;
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     final streamed = await _http.send(request).timeout(timeout);
     return http.Response.fromStream(streamed);

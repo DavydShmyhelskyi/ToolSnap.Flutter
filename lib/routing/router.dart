@@ -23,6 +23,7 @@ import '../ui/damage/report_screen.dart';
 import '../ui/queue/queue_screen.dart';
 import '../ui/admin_login/admin_login_screen.dart';
 import '../ui/app_icon/app_icon_screen.dart';
+import '../ui/showcase/showcase_screen.dart';
 import '../ui/subscription/subscription_screen.dart';
 import '../ui/tour/tour_screen.dart';
 import '../ui/tools/my_tools_screen.dart';
@@ -140,6 +141,10 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     GoRoute(
       path: Routes.myTools,
       builder: (context, state) => _backHome(const MyToolsScreen()),
+    ),
+    GoRoute(
+      path: Routes.showcase,
+      builder: (context, state) => _backHome(const ShowcaseScreen()),
     ),
     GoRoute(
       path: Routes.where,

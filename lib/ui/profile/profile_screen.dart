@@ -8,6 +8,7 @@ import '../core/theme.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../data/repositories/language_repository.dart';
 import '../../data/repositories/app_icon_repository.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
@@ -214,6 +215,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     'admin',
                     'appdeveloper',
                   ].contains(user.role) &&
+                  !context.watch<AuthRepository>().inShowcase &&
                   !context.watch<LocalStore>().demo)
                 ListTile(
                   leading: const Icon(Icons.computer_outlined),
@@ -221,7 +223,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(Routes.adminLogin),
                 ),
-              if (user.role == 'owner')
+              // Перемикач належить власникові сесії, хоч би від чийого імені йшов показ.
+              if ((context.watch<AuthRepository>().account?.isManager ??
+                      false) &&
+                  !context.watch<LocalStore>().demo)
+                ListTile(
+                  leading: const Icon(Icons.slideshow),
+                  title: Text(S.showcaseTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.showcase),
+                ),
+              if (user.role == 'owner' &&
+                  !context.watch<AuthRepository>().inShowcase)
                 ListTile(
                   leading: const Icon(Icons.workspace_premium_outlined),
                   title: Text(S.menuSubscription),
@@ -252,6 +265,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   value: viewModel.biometricEnabled,
                   onChanged: viewModel.setBiometricEnabled,
                 ),
+              if (!context.watch<AuthRepository>().inShowcase)
               ExpansionTile(
                 title: Text(S.changePassword),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),

@@ -1814,6 +1814,39 @@ class AppLocalizationsUk extends AppLocalizations {
   String get qrFound => 'Знайдено за наліпкою';
 
   @override
+  String get showcaseTitle => 'Режим презентації';
+
+  @override
+  String get showcasePreparing => 'Готуємо приклади…';
+
+  @override
+  String get showcaseBanner => 'Презентація: дані вигадані';
+
+  @override
+  String get showcaseManage => 'Керувати';
+
+  @override
+  String get showcaseAbout =>
+      'Застосунок покаже вигадану компанію: інструменти й техніку з фото, видачі, борги, оренду. Можна брати, повертати й передавати по-справжньому.';
+
+  @override
+  String get showcaseSafe =>
+      'Ваші дані й невідправлені дії не змінюються. Потрібен зв\'язок. Перезапуск застосунку вимикає режим.';
+
+  @override
+  String get showcaseAs => 'Показувати від імені';
+
+  @override
+  String get showcaseReset => 'Скинути приклади';
+
+  @override
+  String get showcaseResetTitle => 'Скинути приклади?';
+
+  @override
+  String get showcaseResetText =>
+      'Усе, що змінили під час показу, зникне. Справжніх даних це не стосується.';
+
+  @override
   String get homeAll => 'Уся історія';
 
   @override
@@ -2781,6 +2814,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_showcase_missing => 'Презентації ще немає.';
+
+  @override
+  String get err_comparison_limit_reached =>
+      'Денний ліміт перевірок ШІ вичерпано.';
+
+  @override
+  String get err_comparison_photos_invalid =>
+      'Виберіть два різні знімки з цього репорту.';
+
+  @override
+  String get err_comparison_failed =>
+      'Порівняти фото не вдалося. Спробуйте пізніше.';
 
   @override
   String get err_subscription_required =>

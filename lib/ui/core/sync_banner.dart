@@ -52,7 +52,17 @@ class SyncBanner extends StatelessWidget {
     // Лише одна смужка — з найважливішим станом (порядок нижче — за важливістю), а не до
     // п'яти одна над одною (docs/ui-ux.md, В9). Решту видно в «Черзі».
     final lines = <Widget>[
-        if (store.demo)
+        if (auth.inShowcase)
+          line(
+            Icons.slideshow,
+            S.showcaseBanner,
+            colors.secondaryContainer,
+            action: TextButton(
+              onPressed: () => context.push(Routes.showcase),
+              child: Text(S.showcaseManage),
+            ),
+          )
+        else if (store.demo)
           line(
             Icons.science_outlined,
             S.demoBanner,

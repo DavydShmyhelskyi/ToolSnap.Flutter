@@ -34,6 +34,9 @@ class NotificationRepository {
   /// `true` — маршрут push веде на екран, відкритий зараз: такий push не показуємо.
   bool Function(String route)? hideWhileShowing;
 
+  /// Режим презентації: терміни вигадані, тож нагадувань про них не плануємо.
+  bool Function()? paused;
+
   /// Викликається один раз при старті застосунку. [onPush] — надійшов push: у
   /// ньому сказано, що на сервері є щось нове, тож застосунок синхронізується.
   Future<void> init({void Function()? onPush}) async {
@@ -121,7 +124,9 @@ class NotificationRepository {
   /// Планує локальні нагадування перед кожним терміном: без push — за годину, з push —
   /// пізніше, як запасні. Працює і без Firebase, і без серверної розсилки.
   Future<void> syncDeadlines(List<DeadlineReminder> reminders) =>
-      _local.syncDeadlineReminders(
+      (paused?.call() ?? false)
+      ? Future.value()
+      : _local.syncDeadlineReminders(
         reminders,
         route: Routes.returnTool,
         title: S.reminderTitle,

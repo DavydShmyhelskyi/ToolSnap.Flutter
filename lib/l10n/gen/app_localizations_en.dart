@@ -1813,6 +1813,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrFound => 'Found by its label';
 
   @override
+  String get showcaseTitle => 'Presentation mode';
+
+  @override
+  String get showcasePreparing => 'Preparing examples…';
+
+  @override
+  String get showcaseBanner => 'Presentation: made-up data';
+
+  @override
+  String get showcaseManage => 'Manage';
+
+  @override
+  String get showcaseAbout =>
+      'The app will show a made-up company: tools and vehicles with photos, issues, debts, rentals. You can really take, return and transfer.';
+
+  @override
+  String get showcaseSafe =>
+      'Your data and unsent actions stay unchanged. A connection is required. Restarting the app turns the mode off.';
+
+  @override
+  String get showcaseAs => 'Show as';
+
+  @override
+  String get showcaseReset => 'Reset examples';
+
+  @override
+  String get showcaseResetTitle => 'Reset the examples?';
+
+  @override
+  String get showcaseResetText =>
+      'Everything changed during the show will be gone. Real data is not affected.';
+
+  @override
   String get homeAll => 'Full history';
 
   @override
@@ -2800,6 +2833,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_showcase_missing => 'There is no presentation yet.';
+
+  @override
+  String get err_comparison_limit_reached =>
+      'The daily AI check limit has been reached.';
+
+  @override
+  String get err_comparison_photos_invalid =>
+      'Choose two different photos from this report.';
+
+  @override
+  String get err_comparison_failed =>
+      'The photos could not be compared. Try again later.';
 
   @override
   String get err_subscription_required =>
