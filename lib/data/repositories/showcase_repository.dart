@@ -47,6 +47,8 @@ class ShowcaseRepository {
     try {
       json = await _api.post(
         'showcase',
+        // Вмикає режим замовник, а не вигаданий працівник: у того прав на це немає.
+        asSelf: true,
         body: {'latitude': place.latitude, 'longitude': place.longitude},
         // Перше наповнення прикладами триває довше за звичайний запит.
         timeout: ApiClient.longTimeout,
@@ -90,6 +92,7 @@ class ShowcaseRepository {
     try {
       final json = await _api.post(
         'showcase/reset',
+        asSelf: true,
         timeout: ApiClient.longTimeout,
       );
       final users = ((json! as Map<String, Object?>)['users']! as List<Object?>)

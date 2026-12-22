@@ -66,14 +66,17 @@ class ApiClient {
 
   /// [authorized] = false — для `auth/login`, де токена ще немає.
   /// [timeout] збільшуємо для довгих операцій (розпізнавання фото).
+  /// [asSelf] — від власника сесії навіть у режимі презентації.
   Future<Object?> post(
     String path, {
     Object? body,
     bool authorized = true,
+    bool asSelf = false,
     Duration timeout = _timeout,
   }) => _send(
     () => _json('POST', path, body),
     authorized: authorized,
+    asSelf: asSelf,
     timeout: timeout,
   );
 
@@ -142,11 +145,13 @@ class ApiClient {
   Future<Object?> _send(
     http.BaseRequest Function() build, {
     bool authorized = true,
+    bool asSelf = false,
     Duration timeout = _timeout,
   }) async {
     final response = await _fetch(
       build,
       authorized: authorized,
+      asSelf: asSelf,
       timeout: timeout,
     );
     if (response.bodyBytes.isEmpty) return null;
@@ -160,11 +165,12 @@ class ApiClient {
   Future<http.Response> _fetch(
     http.BaseRequest Function() build, {
     bool authorized = true,
+    bool asSelf = false,
     Duration timeout = _timeout,
   }) async {
     // Запам'ятовуємо до першого очікування: запит, зібраний у звичайному режимі, не може
     // піти в презентацію, і навпаки.
-    final showcase = authorized ? showcaseUser : null;
+    final showcase = authorized && !asSelf ? showcaseUser : null;
     final token = authorized ? await _tokens.readAccessToken() : null;
     var response = await _request(build(), token, timeout, showcase);
 

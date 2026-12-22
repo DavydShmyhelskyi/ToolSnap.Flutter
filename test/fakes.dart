@@ -656,6 +656,10 @@ class FakeServer {
       return http.Response('', 401);
     }
 
+    // Керує режимом лише замовник чи адміністратор: від імені вигаданого працівника — 403.
+    if (path.startsWith('/showcase') && (person?.startsWith('show-') ?? false)) {
+      return http.Response('', 403);
+    }
     if (path == '/showcase/reset') showcaseRound++;
     if (path == '/showcase' || path == '/showcase/reset') {
       return jsonResponse(_showcase);
