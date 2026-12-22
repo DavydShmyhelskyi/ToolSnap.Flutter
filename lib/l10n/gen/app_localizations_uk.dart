@@ -1712,6 +1712,28 @@ class AppLocalizationsUk extends AppLocalizations {
   String get takeShot => 'Зробити знімок';
 
   @override
+  String get shotFailed => 'Знімок не вдався. Спробуйте ще раз.';
+
+  @override
+  String get torchOn => 'Увімкнути ліхтарик';
+
+  @override
+  String get torchOff => 'Вимкнути ліхтарик';
+
+  @override
+  String get torchFailed => 'Ліхтарик недоступний.';
+
+  @override
+  String get retakeShot => 'Перезняти';
+
+  @override
+  String get keepShot => 'Залишити';
+
+  @override
+  String get rotatePhoneHint =>
+      'Поверніть телефон горизонтально: контур стане більшим.';
+
+  @override
   String get editSent => 'Зміни надіслано.';
 
   @override

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../ui/core/outline_camera.dart';
 import '../models/detection_models.dart';
 import 'photo_quality.dart';
+import 'photo_resize.dart';
 
 /// Чому не вдалося отримати координати.
 enum LocationFailure { serviceDisabled, permissionDenied, unavailable }
@@ -102,8 +103,8 @@ class GeolocationService {
 class PhotoPickerService {
   PhotoPickerService([ImagePicker? picker]) : _picker = picker ?? ImagePicker();
 
-  static const _maxSide = 1600.0;
-  static const _quality = 85;
+  static const _maxSide = photoMaxSide * 1.0;
+  static const _quality = photoQuality;
 
   final ImagePicker _picker;
 
@@ -121,14 +122,16 @@ class PhotoPickerService {
   Future<PickedPhoto?> withOutline(
     BuildContext context,
     String outline,
-    String label,
-  ) async {
+    String label, {
+    bool vehicle = false,
+  }) async {
     var unavailable = false;
     final photo = await Navigator.of(context).push<PickedPhoto>(
       MaterialPageRoute(
         builder: (_) => OutlineCameraScreen(
           outline: outline,
           label: label,
+          vehicle: vehicle,
           onUnavailable: () => unavailable = true,
         ),
       ),

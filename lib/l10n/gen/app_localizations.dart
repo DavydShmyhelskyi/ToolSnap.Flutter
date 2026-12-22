@@ -3176,6 +3176,48 @@ abstract class AppLocalizations {
   /// **'Зробити знімок'**
   String get takeShot;
 
+  /// No description provided for @shotFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Знімок не вдався. Спробуйте ще раз.'**
+  String get shotFailed;
+
+  /// No description provided for @torchOn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Увімкнути ліхтарик'**
+  String get torchOn;
+
+  /// No description provided for @torchOff.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вимкнути ліхтарик'**
+  String get torchOff;
+
+  /// No description provided for @torchFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ліхтарик недоступний.'**
+  String get torchFailed;
+
+  /// No description provided for @retakeShot.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перезняти'**
+  String get retakeShot;
+
+  /// No description provided for @keepShot.
+  ///
+  /// In uk, this message translates to:
+  /// **'Залишити'**
+  String get keepShot;
+
+  /// No description provided for @rotatePhoneHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Поверніть телефон горизонтально: контур стане більшим.'**
+  String get rotatePhoneHint;
+
   /// No description provided for @editSent.
   ///
   /// In uk, this message translates to:

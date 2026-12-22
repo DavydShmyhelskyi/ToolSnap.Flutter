@@ -214,21 +214,34 @@ class FakePhotoPickerService extends PhotoPickerService {
   Future<PickedPhoto?> withOutline(
     BuildContext context,
     String outline,
-    String label,
-  ) {
+    String label, {
+    bool vehicle = false,
+  }) {
     outlines.add(label);
     return fromCamera();
   }
 
-  @override
-  Future<PickedPhoto?> fromCamera() async =>
-      PickedPhoto(name: 'camera.jpg', bytes: _pixel);
+  /// Камера чи галерея недоступні: наприклад, немає дозволу.
+  bool denied = false;
+
+  void _check() {
+    if (denied) throw PlatformException(code: 'camera_access_denied');
+  }
 
   @override
-  Future<List<PickedPhoto>> fromGallery() async => [
-    PickedPhoto(name: 'one.jpg', bytes: _pixel),
-    PickedPhoto(name: 'two.png', bytes: _pixel),
-  ];
+  Future<PickedPhoto?> fromCamera() async {
+    _check();
+    return PickedPhoto(name: 'camera.jpg', bytes: _pixel);
+  }
+
+  @override
+  Future<List<PickedPhoto>> fromGallery() async {
+    _check();
+    return [
+      PickedPhoto(name: 'one.jpg', bytes: _pixel),
+      PickedPhoto(name: 'two.png', bytes: _pixel),
+    ];
+  }
 }
 
 /// Підроблений сервер ToolSnap зі станом у пам'яті.

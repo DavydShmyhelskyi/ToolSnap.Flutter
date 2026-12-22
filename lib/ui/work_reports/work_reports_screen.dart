@@ -289,7 +289,14 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
   }
 
   Future<void> _add(Future<List<PickedPhoto>> Function() pick) async {
-    final picked = await pick();
+    final messenger = ScaffoldMessenger.of(context);
+    final List<PickedPhoto> picked;
+    try {
+      picked = await pick();
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(S.cameraFailed)));
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _photos.addAll(

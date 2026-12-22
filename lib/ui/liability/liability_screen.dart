@@ -268,7 +268,13 @@ class _MyReports extends StatelessWidget {
   Future<void> _invoice(BuildContext context, DamageReport report) async {
     final messenger = ScaffoldMessenger.of(context);
     final repository = context.read<DamageRepository>();
-    final photo = await context.read<PhotoPickerService>().fromCamera();
+    final PickedPhoto? photo;
+    try {
+      photo = await context.read<PhotoPickerService>().fromCamera();
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(S.cameraFailed)));
+      return;
+    }
     if (photo == null) return;
     final result = await repository.addInvoice(report.id, photo);
     messenger.showSnackBar(

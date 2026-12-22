@@ -1712,6 +1712,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takeShot => 'Take the shot';
 
   @override
+  String get shotFailed => 'The shot failed. Try again.';
+
+  @override
+  String get torchOn => 'Turn the torch on';
+
+  @override
+  String get torchOff => 'Turn the torch off';
+
+  @override
+  String get torchFailed => 'The torch is not available.';
+
+  @override
+  String get retakeShot => 'Retake';
+
+  @override
+  String get keepShot => 'Keep';
+
+  @override
+  String get rotatePhoneHint =>
+      'Turn the phone sideways to make the outline larger.';
+
+  @override
   String get editSent => 'Changes sent.';
 
   @override

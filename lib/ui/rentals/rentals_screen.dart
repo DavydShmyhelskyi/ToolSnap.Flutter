@@ -194,6 +194,7 @@ class _ItemSheetState extends State<_ItemSheet> {
   final _note = TextEditingController();
   PickedPhoto? _photo;
   bool _damaged = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -202,12 +203,20 @@ class _ItemSheetState extends State<_ItemSheet> {
   }
 
   Future<void> _shoot() async {
-    final photo = await context.read<PhotoPickerService>().withOutline(
-      context,
-      genericToolOutline,
-      S.tool,
-    );
-    if (photo != null && mounted) setState(() => _photo = photo);
+    try {
+      final photo = await context.read<PhotoPickerService>().withOutline(
+        context,
+        genericToolOutline,
+        S.tool,
+      );
+      if (!mounted) return;
+      setState(() {
+        _error = null;
+        if (photo != null) _photo = photo;
+      });
+    } on Exception {
+      if (mounted) setState(() => _error = S.cameraFailed);
+    }
   }
 
   @override
@@ -247,6 +256,14 @@ class _ItemSheetState extends State<_ItemSheet> {
               _photo == null ? S.rentalTakePhoto : S.rentalRetakePhoto,
             ),
           ),
+          if (_error case final error?)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
           if (!widget.handover) ...[
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,

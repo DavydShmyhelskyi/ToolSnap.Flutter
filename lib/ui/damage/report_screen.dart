@@ -138,7 +138,12 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           : context.read<DamageRepository>().toolOutline(toolId);
       final result = await _gate.shoot(
         picker,
-        camera: () => picker.withOutline(context, outline, widget.target.title),
+        camera: () => picker.withOutline(
+          context,
+          outline,
+          widget.target.title,
+          vehicle: _vehicle,
+        ),
       );
       if (result.photo case final photo?) {
         // Одразу в базу: поки працювала камера, екран міг закритися за PIN-кодом.
