@@ -132,6 +132,10 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
   late final Path _path = outlinePath(widget.outline);
 
   CameraController? _camera;
+
+  /// Закриття попередньої камери: плагін відв'язує всі камери разом, тож нову
+  /// відкриваємо лише після нього.
+  Future<void> _closing = Future.value();
   bool _opening = false;
   bool _resumedWhileOpening = false;
   bool _busy = false;
@@ -173,6 +177,10 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
       if (_camera == null) _open();
       return;
     }
+    _release();
+  }
+
+  void _release() {
     final camera = _camera;
     if (camera == null) return;
     setState(() {
@@ -182,7 +190,13 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
       // Перерваний знімок може так і не завершитися.
       _busy = false;
     });
-    camera.dispose();
+    _closing = camera.dispose().catchError((Object _) {});
+  }
+
+  /// Після невдалого відкриття на екрані зі знімком камери вже немає.
+  void _retake() {
+    setState(() => _shot = null);
+    if (_camera == null) _open();
   }
 
   Future<void> _open() async {
@@ -193,6 +207,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
     _opening = true;
     CameraController? controller;
     try {
+      await _closing;
       final cameras = await availableCameras();
       final back = cameras.firstWhere(
         (c) => c.lensDirection == CameraLensDirection.back,
@@ -209,7 +224,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
       if (!mounted || !_active) return await controller.dispose();
       setState(() => _camera = controller);
     } on Object catch (error) {
-      controller?.dispose().ignore();
+      _closing = controller?.dispose().catchError((Object _) {}) ?? _closing;
       // Збій у згорнутому застосунку — не вирок: після повернення спробуємо
       // ще. Відмову в дозволі повторно не питаємо.
       final denied =
@@ -246,6 +261,12 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
       // Камеру могли відібрати посеред знімка (згортання, дзвінок).
       if (mounted && _camera == camera) {
         setState(() => _message = S.shotFailed);
+        // Завислий знімок плагін вважає незавершеним і нових не робить:
+        // відкриваємо камеру заново.
+        if (camera.value.isTakingPicture) {
+          _release();
+          _open();
+        }
       }
     } finally {
       if (mounted && _camera == camera) setState(() => _busy = false);
@@ -356,7 +377,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
                 foregroundColor: Colors.white,
                 minimumSize: const Size(140, 52),
               ),
-              onPressed: () => setState(() => _shot = null),
+              onPressed: _retake,
               icon: const Icon(Icons.refresh),
               label: Text(S.retakeShot),
             ),

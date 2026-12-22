@@ -236,8 +236,34 @@ void main() {
     expect(enabled(tester), isFalse);
 
     await tester.pump(const Duration(seconds: 16));
+    await tester.pump();
     expect(find.text(S.shotFailed), findsOneWidget);
+    expect((camera.opened, camera.closed), (2, 1));
     expect(enabled(tester), isTrue);
+
+    camera.pending = null;
+    await shoot(tester);
+    expect(find.text(S.keepShot), findsOneWidget);
+  });
+
+  testWidgets('камера зникла, поки дивилися знімок: «Перезняти» не зависає', (tester) async {
+    await open(tester);
+    await shoot(tester);
+    camera.denied = true;
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+      await tester.pump();
+    }
+    // Зроблений знімок лишається.
+    expect(find.text(S.keepShot), findsOneWidget);
+
+    await tester.tap(find.text(S.retakeShot));
+    await tester.pumpAndSettle();
+    expect(unavailable, isTrue);
+    expect(find.byType(OutlineCameraScreen), findsNothing);
   });
 
   testWidgets('без дозволу екран закривається, далі працює системна камера', (tester) async {
