@@ -209,6 +209,86 @@ class EmptyListMessage extends StatelessWidget {
   );
 }
 
+/// Картка зі смужкою стану зліва: прострочене видно, а текст лишається на звичайному тлі.
+class StripeCard extends StatelessWidget {
+  const StripeCard({super.key, this.stripe, this.onTap, required this.child});
+
+  /// `null` — звичайна картка без смужки.
+  final Color? stripe;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: stripe == null
+              ? null
+              : BorderDirectional(start: BorderSide(color: stripe!, width: 5)),
+        ),
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// Позначка стану: «Прострочено», «Скоро термін».
+class StatusPill extends StatelessWidget {
+  const StatusPill(this.text, {super.key, required this.alert});
+
+  final String text;
+
+  /// `true` — уже погано, `false` — лише попередження.
+  final bool alert;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: alert ? colors.errorContainer : colors.tertiaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: alert ? colors.onErrorContainer : colors.onTertiaryContainer,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+/// Дві рівноцінні відповіді поруч («Відхилити» й «Прийняти»); з великим шрифтом — стовпчиком.
+class ActionPair extends StatelessWidget {
+  const ActionPair({super.key, required this.first, required this.second});
+
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 13.5
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [first, const SizedBox(height: 8), second],
+        )
+      : Row(
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: 8),
+            Expanded(child: second),
+          ],
+        );
+}
+
 /// Ширина декодування фото для показу в [logicalWidth] логічних пікселів (з урахуванням
 /// щільності екрана): мініатюра не тримає в пам'яті повне фото (docs/ui-ux.md, В5).
 int decodeWidth(BuildContext context, double logicalWidth) =>

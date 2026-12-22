@@ -137,70 +137,54 @@ class _ToolCard extends StatelessWidget {
     final assignment = item.assignment;
     final overdue = assignment?.isOverdue ?? false;
     final dueSoon = assignment?.isDueSoon ?? false;
-    final on = overdue
-        ? colors.onErrorContainer
-        : dueSoon
-        ? colors.onTertiaryContainer
-        : null;
-    final theme = tintedTheme(Theme.of(context), on);
+    final theme = Theme.of(context);
     final due = assignment?.dueAt;
 
-    return Card(
-      // Прострочені та «гарячі» картки виділяємо, як у MAUI-версії.
-      color: overdue
-          ? colors.errorContainer
+    return StripeCard(
+      // Прострочені та «гарячі» виділяє смужка з позначкою, а не заливка всієї картки.
+      stripe: overdue
+          ? colors.error
           : dueSoon
-          ? colors.tertiaryContainer
+          ? colors.tertiary
           : null,
-      clipBehavior: Clip.antiAlias,
-      child: OnTint(
-        color: on,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                ToolThumbnail(photo: item.photo),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item.title, style: theme.textTheme.titleMedium),
-                      if (item.subtitle.isNotEmpty) Text(item.subtitle),
-                      Text(
-                        S.serial(item.tool.serialNumber),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      if (due != null)
-                        Text(
-                          S.dueAt(formatDateTime(due)),
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      if (overdue || dueSoon)
-                        Text(
-                          overdue ? S.overdue : S.dueSoon,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                    ],
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            ToolThumbnail(photo: item.photo),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.title, style: theme.textTheme.titleMedium),
+                  if (item.subtitle.isNotEmpty) Text(item.subtitle),
+                  Text(
+                    S.serial(item.tool.serialNumber),
+                    style: theme.textTheme.bodySmall,
                   ),
-                ),
-                // З великим шрифтом ціна зменшується, а не виходить за картку.
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(context).width * 0.3,
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(formatPrice(item.tool.price)),
-                  ),
-                ),
-              ],
+                  if (due != null)
+                    Text(
+                      S.dueAt(formatDateTime(due)),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  if (overdue || dueSoon)
+                    StatusPill(overdue ? S.overdue : S.dueSoon, alert: overdue),
+                ],
+              ),
             ),
-          ),
+            // З великим шрифтом ціна зменшується, а не виходить за картку.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.3,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(formatPrice(item.tool.price)),
+              ),
+            ),
+          ],
         ),
       ),
     );

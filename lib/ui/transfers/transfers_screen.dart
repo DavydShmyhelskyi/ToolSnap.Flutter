@@ -108,13 +108,13 @@ class _TransfersScreenState extends State<TransfersScreen> {
                       item: item,
                       userLine: S.fromUser(item.otherUserName),
                       actions: [
-                        TextButton(
+                        OutlinedButton(
                           onPressed: vm.busyId == null
                               ? () => _run(() => vm.reject(item))
                               : null,
                           child: Text(S.reject),
                         ),
-                        FilledButton.tonal(
+                        FilledButton(
                           onPressed:
                               vm.busyId == null &&
                                   context
@@ -195,10 +195,15 @@ class _TransferCard extends StatelessWidget {
               ],
             ),
             if (actions.isNotEmpty)
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                spacing: 8,
-                children: actions,
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: switch (actions) {
+                  [final no, final yes] => ActionPair(first: no, second: yes),
+                  _ => Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: actions.single,
+                  ),
+                },
               ),
           ],
         ),

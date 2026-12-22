@@ -1847,6 +1847,13 @@ class AppLocalizationsUk extends AppLocalizations {
       'Усе, що змінили під час показу, зникне. Справжніх даних це не стосується.';
 
   @override
+  String get manualNeedsPhoto =>
+      'Обрати вручну можна після фото: без нього дію не приймаємо.';
+
+  @override
+  String get notificationNew => 'Нове';
+
+  @override
   String get homeAll => 'Уся історія';
 
   @override

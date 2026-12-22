@@ -160,11 +160,13 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           // З великим шрифтом вкладки прокручуються, а не обрізаються.
           bottom: TabBar(
             isScrollable: largeText(context),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 12),
             tabAlignment: largeText(context) ? TabAlignment.start : null,
             tabs: [
-              Tab(text: S.vehiclesMine),
-              Tab(text: S.menuTransfers),
-              Tab(text: S.fuelLogs),
+              // Довгий підпис трохи зменшується, а не обрізається.
+              Tab(child: FieldLabel(S.vehiclesMine)),
+              Tab(child: FieldLabel(S.menuTransfers)),
+              Tab(child: FieldLabel(S.fuelLogs)),
             ],
           ),
         ),
@@ -221,13 +223,13 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                         item: item,
                         userLine: S.fromUser(item.otherUserName),
                         actions: [
-                          TextButton(
+                          OutlinedButton(
                             onPressed: vm.busy
                                 ? null
                                 : () => _run(() => vm.reject(item)),
                             child: Text(S.reject),
                           ),
-                          FilledButton.tonal(
+                          FilledButton(
                             onPressed: vm.busy || !canCreate
                                 ? null
                                 : () => _acceptVehicle(vm, item),
@@ -291,81 +293,70 @@ class _VehicleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final overdue = item.assignment.isOverdue;
-    final on = overdue ? colors.onErrorContainer : null;
-    final theme = tintedTheme(Theme.of(context), on);
+    final theme = Theme.of(context);
     final due = item.assignment.dueAt;
 
-    return Card(
-      color: overdue ? colors.errorContainer : null,
-      child: OnTint(
-        color: on,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  ToolThumbnail(photo: item.photo, size: 72),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.title, style: theme.textTheme.titleMedium),
-                        Text(item.category),
-                        Text(item.plate, style: theme.textTheme.titleSmall),
-                        if (due != null)
-                          Text(
-                            S.dueAt(formatDateTime(due)),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        if (overdue)
-                          Text(
-                            S.overdue,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                      ],
-                    ),
+    return StripeCard(
+      stripe: overdue ? colors.error : null,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                ToolThumbnail(photo: item.photo, size: 72),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.title, style: theme.textTheme.titleMedium),
+                      Text(item.category),
+                      Text(item.plate, style: theme.textTheme.titleSmall),
+                      if (due != null)
+                        Text(
+                          S.dueAt(formatDateTime(due)),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      if (overdue) StatusPill(S.overdue, alert: true),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // Щоденні дії — поруч, головна — на всю ширину, про поломку — окремо внизу.
+            ActionPair(
+              first: OutlinedButton.icon(
+                onPressed: enabled ? onFuel : null,
+                icon: const Icon(Icons.local_gas_station_outlined),
+                label: FieldLabel(S.fuelAdd),
               ),
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                spacing: 4,
-                children: [
-                  TextButton.icon(
-                    onPressed: enabled ? onFuel : null,
-                    icon: const Icon(Icons.local_gas_station_outlined),
-                    label: Text(S.fuelAdd),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => openDamageReport(
-                      context,
-                      DamageTarget(
-                        title: item.title,
-                        stage: 'card',
-                        vehicleId: item.vehicle.id,
-                      ),
-                    ),
-                    icon: const Icon(Icons.report_problem_outlined),
-                    label: Text(S.reportDamage),
-                  ),
-                  TextButton.icon(
-                    onPressed: enabled && canTransfer ? onTransfer : null,
-                    icon: const Icon(Icons.swap_horiz),
-                    label: Text(S.transferTool),
-                  ),
-                  FilledButton.tonal(
-                    onPressed: enabled ? onReturn : null,
-                    child: Text(S.vehicleReturn),
-                  ),
-                ],
+              second: OutlinedButton.icon(
+                onPressed: enabled && canTransfer ? onTransfer : null,
+                icon: const Icon(Icons.swap_horiz),
+                label: FieldLabel(S.transferTool),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: enabled ? onReturn : null,
+              child: Text(S.vehicleReturn),
+            ),
+            TextButton.icon(
+              onPressed: () => openDamageReport(
+                context,
+                DamageTarget(
+                  title: item.title,
+                  stage: 'card',
+                  vehicleId: item.vehicle.id,
+                ),
+              ),
+              icon: const Icon(Icons.report_problem_outlined),
+              label: Text(S.reportDamage),
+            ),
+          ],
         ),
       ),
     );
@@ -415,10 +406,15 @@ class _TransferCard extends StatelessWidget {
               ],
             ),
             if (actions.isNotEmpty)
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                spacing: 8,
-                children: actions,
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: switch (actions) {
+                  [final no, final yes] => ActionPair(first: no, second: yes),
+                  _ => Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: actions.single,
+                  ),
+                },
               ),
           ],
         ),

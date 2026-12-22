@@ -610,6 +610,8 @@
   "showcaseReset": "Reset examples",
   "showcaseResetTitle": "Reset the examples?",
   "showcaseResetText": "Everything changed during the show will be gone. Real data is not affected.",
+  "manualNeedsPhoto": "You can choose manually after taking a photo: actions need one.",
+  "notificationNew": "New",
   "homeAll": "Full history",
   "homeShiftOff": "Shift not started",
   "homeShiftOn": "Shift in progress",

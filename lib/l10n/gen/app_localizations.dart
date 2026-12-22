@@ -3416,6 +3416,18 @@ abstract class AppLocalizations {
   /// **'Усе, що змінили під час показу, зникне. Справжніх даних це не стосується.'**
   String get showcaseResetText;
 
+  /// No description provided for @manualNeedsPhoto.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обрати вручну можна після фото: без нього дію не приймаємо.'**
+  String get manualNeedsPhoto;
+
+  /// No description provided for @notificationNew.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нове'**
+  String get notificationNew;
+
   /// No description provided for @homeAll.
   ///
   /// In uk, this message translates to:

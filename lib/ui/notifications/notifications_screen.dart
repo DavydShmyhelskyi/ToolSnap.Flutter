@@ -58,11 +58,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             if (items.isEmpty) EmptyListMessage(S.noNotifications),
             for (final notice in items)
               ListTile(
+                // Нове видно з легкого тла, крапки й жирнішого заголовка.
                 tileColor: _fresh.contains(notice.key)
-                    ? colors.secondaryContainer
+                    ? colors.primary.withValues(alpha: 0.06)
                     : null,
-                textColor: _fresh.contains(notice.key)
-                    ? colors.onSecondaryContainer
+                trailing: _fresh.contains(notice.key)
+                    ? Icon(
+                        Icons.circle,
+                        size: 10,
+                        color: colors.primary,
+                        semanticLabel: S.notificationNew,
+                      )
                     : null,
                 leading: switch (notice.kind) {
                   NoticeKind.accident => Icon(
@@ -86,7 +92,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     color: colors.tertiary,
                   ),
                 },
-                title: Text(notice.title),
+                title: Text(
+                  notice.title,
+                  style: _fresh.contains(notice.key)
+                      ? const TextStyle(fontWeight: FontWeight.w800)
+                      : null,
+                ),
                 subtitle: Text('${notice.text}\n${formatDateTime(notice.at)}'),
                 isThreeLine: true,
                 onTap: () => context.go(notice.route),
