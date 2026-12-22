@@ -361,6 +361,12 @@ class FakeServer {
   /// Тип дії → причина, з якою сервер її відхиляє.
   final Map<String, String> rejections = {};
 
+  /// Типи дій, через які старий сервер відповідає 400 на весь `POST sync`.
+  final Set<String> batchBreakers = {};
+
+  /// Сервер відповідає 400 на кожен `POST sync`, навіть порожній.
+  bool refusesEverySync = false;
+
   /// Скільки разів телефон синхронізувався.
   int syncs = 0;
 
@@ -703,10 +709,25 @@ class FakeServer {
 
   http.Response _sync(Map<String, Object?> body) {
     if (failLocations) return http.Response('', 500);
+    final broken = (body['actions']! as List<Object?>).any(
+      (a) => batchBreakers.contains((a! as Map)['type']),
+    );
+    if (broken || refusesEverySync) {
+      return http.Response(
+        jsonEncode({'code': 'file_not_image', 'message': 'x'}),
+        400,
+      );
+    }
     syncs++;
     final results = <Map<String, Object?>>[];
     for (final entry in body['actions']! as List<Object?>) {
       final action = entry! as Map<String, Object?>;
+      // Попередня дія серверу невідома — ця чекає, як і на справжньому сервері.
+      if (action['dependsOn'] case final dependsOn?
+          when !actions.any((a) => a['id'] == dependsOn)) {
+        results.add({'id': action['id'], 'status': 'retry'});
+        continue;
+      }
       actions.add(action);
       final type = action['type']! as String;
       final error = rejections[type] ?? _apply(action);
