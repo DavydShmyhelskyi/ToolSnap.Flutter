@@ -38,7 +38,12 @@ List<Record> _apply(
 
   switch ((action.type, section)) {
     case (ActionType.toolTake, Sections.tools):
-      return change(isTool, {'holderId': me, 'locationId': null});
+      return change(isTool, {
+        'holderId': me,
+        'locationId': null,
+        'takenLocationId': data['locationId'],
+        'dueAt': data['dueAt'],
+      });
     case (ActionType.toolTake, Sections.assignments):
       return add({
         'id': action.id,
@@ -54,6 +59,8 @@ List<Record> _apply(
       return change(isTool, {
         'holderId': null,
         'locationId': data['locationId'],
+        'takenLocationId': null,
+        'dueAt': null,
       });
     case (ActionType.toolReturn, Sections.assignments):
       return change(

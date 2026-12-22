@@ -84,6 +84,7 @@ class AppDrawer extends StatelessWidget {
             Routes.myTools,
             badge: pending,
           ),
+          item(Icons.travel_explore, S.whereTitle, Routes.where),
           item(Icons.local_shipping_outlined, S.menuVehicles, Routes.vehicles),
           if (work.isNotEmpty)
             item(Icons.schedule_outlined, S.menuWork, work.first.route),

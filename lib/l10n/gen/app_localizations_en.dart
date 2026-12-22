@@ -1732,6 +1732,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeRecent => 'Recent activity';
 
   @override
+  String get whereTitle => 'Where is a tool';
+
+  @override
+  String get whereHint => 'Who has it and when it frees up';
+
+  @override
+  String get whereSearch => 'Tool, number, person or site';
+
+  @override
+  String get whereNothing => 'Nothing found';
+
+  @override
+  String get whereUnknown => 'There is no such tool in your company';
+
+  @override
+  String get whereFree => 'Available';
+
+  @override
+  String get whereService => 'In service';
+
+  @override
+  String get whereLost => 'Lost';
+
+  @override
+  String get whereWrittenOff => 'Written off';
+
+  @override
+  String get whereNoTerm => 'No return date set';
+
+  @override
+  String whereFreeAt(String place) {
+    return 'Available · $place';
+  }
+
+  @override
+  String whereRented(String name) {
+    return 'Rented out: $name';
+  }
+
+  @override
+  String whereFreeOn(String date) {
+    return 'Frees up $date';
+  }
+
+  @override
+  String whereLate(String date) {
+    return 'Was due back $date';
+  }
+
+  @override
   String get homeAll => 'Full history';
 
   @override

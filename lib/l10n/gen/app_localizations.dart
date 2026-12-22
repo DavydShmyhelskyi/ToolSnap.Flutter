@@ -3212,6 +3212,90 @@ abstract class AppLocalizations {
   /// **'Останні події'**
   String get homeRecent;
 
+  /// No description provided for @whereTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Де інструмент'**
+  String get whereTitle;
+
+  /// No description provided for @whereHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Хто тримає й коли звільниться'**
+  String get whereHint;
+
+  /// No description provided for @whereSearch.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент, номер, людина або об\'єкт'**
+  String get whereSearch;
+
+  /// No description provided for @whereNothing.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нічого не знайдено'**
+  String get whereNothing;
+
+  /// No description provided for @whereUnknown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Такого інструмента у вашій компанії немає'**
+  String get whereUnknown;
+
+  /// No description provided for @whereFree.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вільний'**
+  String get whereFree;
+
+  /// No description provided for @whereService.
+  ///
+  /// In uk, this message translates to:
+  /// **'На обслуговуванні'**
+  String get whereService;
+
+  /// No description provided for @whereLost.
+  ///
+  /// In uk, this message translates to:
+  /// **'Втрачений'**
+  String get whereLost;
+
+  /// No description provided for @whereWrittenOff.
+  ///
+  /// In uk, this message translates to:
+  /// **'Списаний'**
+  String get whereWrittenOff;
+
+  /// No description provided for @whereNoTerm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Термін повернення не вказано'**
+  String get whereNoTerm;
+
+  /// No description provided for @whereFreeAt.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вільний · {place}'**
+  String whereFreeAt(String place);
+
+  /// No description provided for @whereRented.
+  ///
+  /// In uk, this message translates to:
+  /// **'В оренді: {name}'**
+  String whereRented(String name);
+
+  /// No description provided for @whereFreeOn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Звільниться {date}'**
+  String whereFreeOn(String date);
+
+  /// No description provided for @whereLate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мали повернути {date}'**
+  String whereLate(String date);
+
   /// No description provided for @homeAll.
   ///
   /// In uk, this message translates to:

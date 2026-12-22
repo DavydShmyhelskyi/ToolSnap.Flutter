@@ -35,6 +35,7 @@ import '../ui/vehicles/vehicle_search_screen.dart';
 import '../ui/vehicles/vehicles_screen.dart';
 import '../ui/vehicles/vehicles_view_model.dart';
 import '../ui/rentals/rentals_screen.dart';
+import '../ui/where/where_screen.dart';
 import '../ui/work_reports/work_reports_screen.dart';
 import '../ui/work_time/work_time_screen.dart';
 import 'routes.dart';
@@ -139,6 +140,15 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     GoRoute(
       path: Routes.myTools,
       builder: (context, state) => _backHome(const MyToolsScreen()),
+    ),
+    GoRoute(
+      path: Routes.where,
+      builder: (context, state) => _backHome(const WhereScreen()),
+    ),
+    GoRoute(
+      path: Routes.toolPlace,
+      builder: (context, state) =>
+          ToolPlaceScreen(toolId: state.pathParameters['toolId']!),
     ),
     GoRoute(
       path: Routes.toolDetails,

@@ -56,7 +56,7 @@ class ToolDetailsScreen extends StatelessWidget {
                 ),
               ),
             ),
-          _Holders(toolId: item.tool.id),
+          LastHolders(toolId: item.tool.id),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: OutlinedButton.icon(
@@ -96,16 +96,16 @@ class ToolDetailsScreen extends StatelessWidget {
 }
 
 /// Троє останніх, хто тримав: показується, коли є зв'язок.
-class _Holders extends StatefulWidget {
-  const _Holders({required this.toolId});
+class LastHolders extends StatefulWidget {
+  const LastHolders({super.key, required this.toolId});
 
   final String toolId;
 
   @override
-  State<_Holders> createState() => _HoldersState();
+  State<LastHolders> createState() => _LastHoldersState();
 }
 
-class _HoldersState extends State<_Holders> {
+class _LastHoldersState extends State<LastHolders> {
   late final Future<Result<List<({String name, DateTime takenAt})>>> _holders =
       context.read<DamageRepository>().holders(widget.toolId);
 
