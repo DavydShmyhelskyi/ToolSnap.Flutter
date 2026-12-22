@@ -60,8 +60,8 @@ void main() {
     // Назви від Gemini («Перфоратор», «BOSCH», «GBH 180») зіставлено
     // з довідниками без урахування регістру.
     expect(find.text(S.atLocation('Головний склад')), findsOneWidget);
-    expect(find.text('перфоратор'), findsOneWidget);
-    expect(find.text('bosch gbh 180'), findsOneWidget);
+    expect(find.text('Перфоратор'), findsOneWidget);
+    expect(find.text('Bosch GBH 180'), findsOneWidget);
     expect(find.text(S.confidence(92)), findsOneWidget);
 
     // Інструмент при взятті сам не обирається — без нього не пускаємо.
@@ -71,7 +71,7 @@ void main() {
 
     // Інструмент тепер обирають з пошуком (U4), а не з випадного списку.
     await tapVisible(tester, find.byType(SearchPickerField<Tool>));
-    await tester.tap(find.text('S/N: BSH-0099 · 5000.00 грн').last);
+    await tester.tap(find.text('S/N: BSH-0099 · 5\u00A0000\u00A0₴').last);
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text(S.confirm));
 
@@ -94,22 +94,23 @@ void main() {
     expect(find.text(S.totalLiability), findsOneWidget);
   });
 
-  testWidgets('впізнана кличка підставляє інструмент, а працівник підтверджує', (
-    tester,
-  ) async {
-    server.nickname(spareDrillId, 'Жовтий');
-    server.detections = [
-      {...server.detections.first, 'nickname': 'жовтий'},
-    ];
-    await start(tester);
-    await captureAndRecognize(tester, S.takeTool);
+  testWidgets(
+    'впізнана кличка підставляє інструмент, а працівник підтверджує',
+    (tester) async {
+      server.nickname(spareDrillId, 'Жовтий');
+      server.detections = [
+        {...server.detections.first, 'nickname': 'жовтий'},
+      ];
+      await start(tester);
+      await captureAndRecognize(tester, S.takeTool);
 
-    expect(find.text('Жовтий · S/N: BSH-0099'), findsOneWidget);
-    expect(server.actions, isEmpty);
-    await tapVisible(tester, find.text(S.confirm));
+      expect(find.text('Жовтий · S/N: BSH-0099'), findsOneWidget);
+      expect(server.actions, isEmpty);
+      await tapVisible(tester, find.text(S.confirm));
 
-    expect(server.data('tool.take'), containsPair('toolId', spareDrillId));
-  });
+      expect(server.data('tool.take'), containsPair('toolId', spareDrillId));
+    },
+  );
 
   testWidgets('єдиний у компанії інструмент моделі підставляється без клички', (
     tester,
@@ -118,34 +119,35 @@ void main() {
     await start(tester);
     await captureAndRecognize(tester, S.takeTool);
 
-    expect(find.text('S/N: BSH-0013 · 7400.00 грн'), findsOneWidget);
+    expect(find.text('S/N: BSH-0013 · 7\u00A0400\u00A0₴'), findsOneWidget);
     expect(server.actions, isEmpty);
   });
 
-  testWidgets('взяття пошкодженого: критичність, опис і фото до підтвердження', (
-    tester,
-  ) async {
-    server.onlyOneDrill();
-    server.damageReports.add({
-      'id': 'dr-1',
-      'toolId': drillId,
-      'severity': 'partial',
-      'description': 'тріснув патрон',
-      'status': 'new',
-      'occurredAt': '2026-09-07T10:00:00Z',
-      'photoSessionId': 'damage-session',
-    });
-    await start(tester);
-    await captureAndRecognize(tester, S.takeTool);
-    await tapVisible(tester, find.text(S.confirm));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'взяття пошкодженого: критичність, опис і фото до підтвердження',
+    (tester) async {
+      server.onlyOneDrill();
+      server.damageReports.add({
+        'id': 'dr-1',
+        'toolId': drillId,
+        'severity': 'partial',
+        'description': 'тріснув патрон',
+        'status': 'new',
+        'occurredAt': '2026-09-07T10:00:00Z',
+        'photoSessionId': 'damage-session',
+      });
+      await start(tester);
+      await captureAndRecognize(tester, S.takeTool);
+      await tapVisible(tester, find.text(S.confirm));
+      await tester.pumpAndSettle();
 
-    expect(find.text(S.damagedWarningTitle), findsOneWidget);
-    expect(find.textContaining('тріснув патрон'), findsOneWidget);
-    expect(find.bySemanticsLabel(S.damagePhotoLabel), findsOneWidget);
-    expect(find.text(S.continueTaking), findsOneWidget);
-    expect(find.text(S.cancel), findsOneWidget);
-  });
+      expect(find.text(S.damagedWarningTitle), findsOneWidget);
+      expect(find.textContaining('тріснув патрон'), findsOneWidget);
+      expect(find.bySemanticsLabel(S.damagePhotoLabel), findsOneWidget);
+      expect(find.text(S.continueTaking), findsOneWidget);
+      expect(find.text(S.cancel), findsOneWidget);
+    },
+  );
 
   testWidgets('повернути: єдиний інструмент на руках обирається сам', (
     tester,
@@ -153,7 +155,7 @@ void main() {
     await start(tester);
     await captureAndRecognize(tester, S.returnTool);
 
-    expect(find.text('S/N: BSH-0013 · 7400.00 грн'), findsOneWidget);
+    expect(find.text('S/N: BSH-0013 · 7\u00A0400\u00A0₴'), findsOneWidget);
     // Термін повернення має сенс лише при взятті.
     expect(find.text(S.setDeadline), findsNothing);
 

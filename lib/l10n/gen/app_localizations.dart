@@ -1835,7 +1835,7 @@ abstract class AppLocalizations {
   /// No description provided for @fuelAmount.
   ///
   /// In uk, this message translates to:
-  /// **'Сума, грн'**
+  /// **'Сума, ₴'**
   String get fuelAmount;
 
   /// No description provided for @fuelUsage.
@@ -2957,7 +2957,7 @@ abstract class AppLocalizations {
   /// No description provided for @priceAmount.
   ///
   /// In uk, this message translates to:
-  /// **'{value} грн'**
+  /// **'{value} ₴'**
   String priceAmount(String value);
 
   /// No description provided for @menuWork.
@@ -3169,6 +3169,24 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Сплачено'**
   String get paidMark;
+
+  /// No description provided for @genericModel.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}, модель не вказано'**
+  String genericModel(String name);
+
+  /// No description provided for @genericBrand.
+  ///
+  /// In uk, this message translates to:
+  /// **'Без бренду'**
+  String get genericBrand;
+
+  /// No description provided for @decimalMark.
+  ///
+  /// In uk, this message translates to:
+  /// **','**
+  String get decimalMark;
 
   /// No description provided for @takeShot.
   ///
@@ -4529,7 +4547,7 @@ abstract class AppLocalizations {
   /// No description provided for @err_rental_tool_unavailable.
   ///
   /// In uk, this message translates to:
-  /// **'Інструмент {serial} втрачено або він на обслуговуванні.'**
+  /// **'Інструмент {serial} втрачено, списано або він на обслуговуванні.'**
   String err_rental_tool_unavailable(String serial);
 
   /// No description provided for @err_renter_name_required.
@@ -5213,13 +5231,13 @@ abstract class AppLocalizations {
   /// No description provided for @err_tool_unavailable.
   ///
   /// In uk, this message translates to:
-  /// **'Інструмент втрачено або він на обслуговуванні.'**
+  /// **'Інструмент втрачено, списано або він на обслуговуванні.'**
   String get err_tool_unavailable;
 
   /// No description provided for @err_tool_unavailable_for_transfer.
   ///
   /// In uk, this message translates to:
-  /// **'Інструмент втрачено або він на обслуговуванні.'**
+  /// **'Інструмент втрачено, списано або він на обслуговуванні.'**
   String get err_tool_unavailable_for_transfer;
 
   /// No description provided for @err_transfer_not_for_you.

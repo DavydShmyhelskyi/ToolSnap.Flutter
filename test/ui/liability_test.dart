@@ -37,10 +37,10 @@ void main() {
 
     await tester.tap(bell);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(S.noticeDebt('740.00 грн')));
+    await tester.tap(find.text(S.noticeDebt('740\u00A0₴')));
     await tester.pumpAndSettle();
 
-    expect(find.text(S.debtTotal('740.00 грн')), findsOneWidget);
+    expect(find.text(S.debtTotal('740\u00A0₴')), findsOneWidget);
     // Прочитане більше не рахується.
     expect(find.descendant(of: bell, matching: find.text('1')), findsNothing);
   });

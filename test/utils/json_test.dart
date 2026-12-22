@@ -13,7 +13,10 @@ void main() {
   });
 
   test('ціна: два знаки після коми, нуль — прочерк', () {
-    expect(formatPrice(7400), '7400.00 грн');
+    expect(formatPrice(7400), '7\u00A0400\u00A0₴');
+    expect(formatPrice(1234567.5), '1\u00A0234\u00A0567,50\u00A0₴');
+    expect(formatPrice(999), '999\u00A0₴');
+    expect(formatMoney(0), '0\u00A0₴');
     expect(formatPrice(0), '—');
   });
 

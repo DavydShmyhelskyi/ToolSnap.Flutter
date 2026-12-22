@@ -135,7 +135,7 @@ List<SingleChildWidget> buildProviders({
     vehicles: vehicles,
     prefs: prefs,
     store: store,
-    manager: () => const ['owner', 'admin'].contains(auth.user?.role),
+    manager: () => auth.user?.isManager ?? false,
   );
   final drafts = DetectionDraftStore(
     prefs: prefs,

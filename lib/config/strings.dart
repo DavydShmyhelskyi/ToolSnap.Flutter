@@ -170,6 +170,10 @@ abstract final class S {
   };
 
   static String get takeShot => _t('takeShot', () => l.takeShot);
+  static String get genericBrand => _t('genericBrand', () => l.genericBrand);
+  static String get decimalMark => _t('decimalMark', () => l.decimalMark);
+  static String genericModel(String name) =>
+      _t('genericModel', () => l.genericModel(name), {'name': name});
   static String get shotFailed => _t('shotFailed', () => l.shotFailed);
   static String get torchOn => _t('torchOn', () => l.torchOn);
   static String get torchOff => _t('torchOff', () => l.torchOff);

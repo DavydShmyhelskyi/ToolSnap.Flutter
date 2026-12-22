@@ -45,7 +45,7 @@ void main() {
   ) async {
     await openVehicles(tester);
 
-    expect(find.text('Man tgs'), findsOneWidget);
+    expect(find.text('MAN TGS'), findsOneWidget);
     expect(find.text('Самоскид'), findsOneWidget);
     expect(find.text('AA1247OP'), findsOneWidget);
     // Транспорт Івана у «Моєму транспорті» не показуємо.
@@ -139,7 +139,7 @@ void main() {
     });
 
     await tapAndSettle(tester, find.widgetWithText(Tab, S.menuTransfers));
-    expect(find.text('Man tgs · AA1247OP'), findsOneWidget);
+    expect(find.text('MAN TGS · AA1247OP'), findsOneWidget);
     expect(find.text(S.toUser('Іван Петренко')), findsOneWidget);
 
     await tapAndSettle(tester, find.text(S.cancelTransfer));
@@ -170,8 +170,8 @@ void main() {
     await openVehicles(tester);
     await tapAndSettle(tester, find.widgetWithText(Tab, S.menuTransfers));
 
-    expect(find.text('Man tgs · BC0001AA'), findsOneWidget);
-    expect(find.text('Man tgs · KA5521BX'), findsNothing);
+    expect(find.text('MAN TGS · BC0001AA'), findsOneWidget);
+    expect(find.text('MAN TGS · KA5521BX'), findsNothing);
 
     await tapAndSettle(tester, find.text(S.accept));
     await passEvidence(tester);
@@ -212,7 +212,7 @@ void main() {
 
     // Повернулись до транспорту; запис є у вкладці заправок.
     await tapAndSettle(tester, find.widgetWithText(Tab, S.fuelLogs));
-    expect(find.text('Man tgs · AA1247OP'), findsOneWidget);
+    expect(find.text('MAN TGS · AA1247OP'), findsOneWidget);
     expect(find.text(S.fuelPending), findsOneWidget);
   });
 

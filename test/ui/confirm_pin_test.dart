@@ -48,7 +48,7 @@ void main() {
   Future<void> chooseByHand(WidgetTester tester) async {
     await tapVisible(tester, find.text(S.chooseManually));
     await tapVisible(tester, find.byType(SearchPickerField<TitledItem>).first);
-    await tester.tap(find.text('перфоратор').last);
+    await tester.tap(find.text('Перфоратор').last);
     await tester.pumpAndSettle();
     await tapVisible(tester, find.byType(SearchPickerField<Tool>));
     await tester.tap(find.textContaining('BSH-0099').last);

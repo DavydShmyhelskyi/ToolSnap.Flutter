@@ -1,4 +1,5 @@
 import '../../utils/json.dart';
+import '../../utils/names.dart';
 import 'transfer_models.dart';
 
 /// Модель транспорту (`VehicleModelDto`): зв'язує бренд і категорію.
@@ -13,7 +14,7 @@ class VehicleModel {
 
   factory VehicleModel.fromJson(Map<String, Object?> json) => VehicleModel(
     id: json['id'] as String,
-    title: json['title'] as String,
+    title: prettyModel(json['title'] as String),
     brandId: json['vehicleBrandId'] as String,
     categoryId: json['vehicleCategoryId'] as String,
     isGeneric: json['isGeneric'] as bool? ?? false,

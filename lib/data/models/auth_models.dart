@@ -95,6 +95,9 @@ class SessionUser {
 
   /// Назва ролі з сервера: `owner`, `admin` або `worker`.
   final String role;
+
+  /// Замовник або адміністратор.
+  bool get isManager => role == 'owner' || role == 'admin';
   final bool isActive;
   final bool emailConfirmed;
   final String companyId;

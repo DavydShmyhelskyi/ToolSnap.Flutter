@@ -16,6 +16,7 @@ import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
+import '../../utils/names.dart';
 import 'confirm_view_model.dart';
 
 /// Підтвердження розпізнаного: користувач уточнює тип, бренд, модель
@@ -244,9 +245,11 @@ class _ItemCard extends StatelessWidget {
                     vm.result.manual
                         ? S.manualItem
                         : [
-                            detection.toolType,
-                            ?detection.brand,
-                            ?detection.model,
+                            prettyTitle(detection.toolType),
+                            if (detection.brand case final brand?)
+                              prettyModel(brand),
+                            if (detection.model case final model?)
+                              prettyModel(model),
                           ].join(' · '),
                     style: theme.textTheme.titleSmall,
                   ),
@@ -275,7 +278,7 @@ class _ItemCard extends StatelessWidget {
               label: S.toolType,
               value: item.type,
               options: catalog.toolTypes,
-              title: (t) => S.dictName(t.id, t.title),
+              title: (t) => prettyTitle(S.dictName(t.id, t.title)),
               onChanged: (value) => vm.setType(item, value),
               optional: false,
             ),
