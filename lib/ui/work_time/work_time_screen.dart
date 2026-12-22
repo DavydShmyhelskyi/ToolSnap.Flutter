@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
 import 'edit_screens.dart';
+import '../../data/models/detection_models.dart';
 import '../../data/models/work_models.dart';
 import '../../utils/json.dart';
+import '../core/search_picker.dart';
 import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
 import '../core/reload_on_sync.dart';
@@ -197,24 +199,16 @@ class _StatusCard extends StatelessWidget {
                 if (viewModel.locations.isEmpty)
                   Text(S.shiftNoLocations)
                 else
-                  DropdownButtonFormField<String>(
-                    isExpanded: true,
-                    initialValue: viewModel.selectedLocationId,
-                    decoration: InputDecoration(
-                      label: FieldLabel(S.shiftChooseLocation),
-                      border: OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final location in viewModel.locations)
-                        DropdownMenuItem(
-                          value: location.id,
-                          child: Text(
-                            location.name,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: busy ? null : viewModel.selectLocation,
+                  SearchPickerField<Location>(
+                    label: S.shiftChooseLocation,
+                    enabled: !busy,
+                    value: viewModel.locations
+                        .where((l) => l.id == viewModel.selectedLocationId)
+                        .firstOrNull,
+                    options: viewModel.locations,
+                    title: (location) => location.name,
+                    onChanged: (location) =>
+                        viewModel.selectLocation(location?.id),
                   ),
                 const SizedBox(height: 12),
                 FilledButton.icon(

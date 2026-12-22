@@ -12,6 +12,7 @@ import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
+import '../core/search_picker.dart';
 import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
 import '../core/reload_on_sync.dart';
@@ -79,7 +80,7 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
     appBar: AppBar(
       title: FieldLabel(S.menuWorkReports),
       actions: const [NotificationBell()],
-        bottom: const SectionTabs(current: Routes.workReports),
+      bottom: const SectionTabs(current: Routes.workReports),
     ),
     drawer: const AppDrawer(),
     floatingActionButton: FloatingActionButton.extended(
@@ -344,21 +345,12 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          DropdownButtonFormField<String>(
-            isExpanded: true,
-            initialValue: _locationId,
-            decoration: InputDecoration(
-              label: FieldLabel(S.shiftChooseLocation),
-              border: OutlineInputBorder(),
-            ),
-            items: [
-              for (final l in _locations)
-                DropdownMenuItem(
-                  value: l.id,
-                  child: Text(l.name, overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: (id) => setState(() => _locationId = id),
+          SearchPickerField<Location>(
+            label: S.shiftChooseLocation,
+            value: _locations.where((l) => l.id == _locationId).firstOrNull,
+            options: _locations,
+            title: (l) => l.name,
+            onChanged: (l) => setState(() => _locationId = l?.id),
           ),
           const SizedBox(height: 12),
           TextField(
