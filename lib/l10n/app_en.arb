@@ -75,7 +75,7 @@
   "newPassword": "New password",
   "confirmPassword": "Repeat new password",
   "fieldRequired": "Fill in the field",
-  "passwordTooShort": "At least 6 characters with an uppercase and a lowercase Latin letter and a digit",
+  "passwordTooShort": "At least 8 characters with an uppercase and a lowercase Latin letter and a digit",
   "passwordsDiffer": "Passwords do not match",
   "passwordChanged": "Password changed.",
   "passwordChangeFailed": "Failed to change the password. Check the current password.",

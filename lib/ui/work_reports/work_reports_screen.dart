@@ -379,6 +379,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
                         width: 88,
                         height: 88,
                         fit: BoxFit.cover,
+                        cacheWidth: decodeWidth(context, 118),
                       ),
                     ),
                     Positioned(

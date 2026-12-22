@@ -225,6 +225,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                       receipt.bytes,
                       height: 160,
                       fit: BoxFit.cover,
+                      cacheHeight: decodeWidth(context, 160),
                     ),
                   ),
                 Row(

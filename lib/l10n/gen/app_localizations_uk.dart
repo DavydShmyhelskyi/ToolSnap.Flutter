@@ -249,7 +249,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get passwordTooShort =>
-      'Щонайменше 6 символів, велика й мала латинські літери та цифра';
+      'Щонайменше 8 символів, велика й мала латинські літери та цифра';
 
   @override
   String get passwordsDiffer => 'Паролі не збігаються';

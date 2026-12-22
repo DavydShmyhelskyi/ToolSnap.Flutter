@@ -40,8 +40,8 @@ void main() {
       'Петро Замовник',
       'Будова',
       'petro@example.com',
-      'Secret1',
-      'Secret1',
+      'Secret12',
+      'Secret12',
     ]);
     await tapVisible(
       tester,
@@ -60,8 +60,8 @@ void main() {
       'Петро',
       '',
       'taken@example.com',
-      'Secret1',
-      'Secret1',
+      'Secret12',
+      'Secret12',
     ]);
     await tapVisible(
       tester,
