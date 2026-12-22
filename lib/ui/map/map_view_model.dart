@@ -55,7 +55,7 @@ class MapViewModel extends ChangeNotifier {
   List<Location> _all = const [];
   Map<String, int> _toolCounts = const {};
 
-  /// Колеги, чиє місце відоме серверу.
+  /// Колеги, чиє місце відоме серверу; лише для адміністрації, працівник їх не бачить.
   List<AppUser> coworkers = const [];
 
   GeoPoint? _myPosition;
@@ -149,12 +149,13 @@ class MapViewModel extends ChangeNotifier {
       Err() => const {},
     };
     final me = _auth.user?.id;
+    final manager = _auth.user?.isManager ?? false;
     coworkers = switch (users) {
-      Ok(:final value) => [
+      Ok(:final value) when manager => [
         for (final u in value)
           if (u.id != me && u.isActive && u.latitude != null) u,
       ],
-      Err() => const [],
+      _ => const [],
     };
     _loading = false;
     _notify();

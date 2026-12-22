@@ -133,8 +133,27 @@ class LocalStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Де зараз колеги, бачить лише адміністрація.
+  bool get _seesPlaces => _auth.user?.isManager ?? false;
+
+  /// Запис без координат чужої людини: працівникові їх не зберігаємо, навіть якщо їх
+  /// надіслав старіший сервер.
+  Record _withoutPlace(String section, Record record) =>
+      section != Sections.users || _seesPlaces || record['id'] == userId
+      ? record
+      : ({...record}
+          ..remove('latitude')
+          ..remove('longitude'));
+
   /// Дані іншого користувача на цьому телефоні прибираються перед своїми.
   void bindTo(String user) {
+    // Координати колег, які лишилися від попередніх версій застосунку.
+    for (final record in _database.records(Sections.users)) {
+      final clean = _withoutPlace(Sections.users, record);
+      if (clean.length != record.length) {
+        _database.putRecord(Sections.users, clean);
+      }
+    }
     if (_database.meta(_userKey) == user) return;
     _database.clearCache();
     _database.setMeta(_userKey, user);
@@ -162,7 +181,7 @@ class LocalStore extends ChangeNotifier {
       }
       for (final name in Sections.all) {
         for (final record in changed[name] as List<Object?>? ?? const []) {
-          _database.putRecord(name, record! as Record);
+          _database.putRecord(name, _withoutPlace(name, record! as Record));
         }
         for (final id in deleted[name] as List<Object?>? ?? const []) {
           _database.deleteRecord(name, id! as String);

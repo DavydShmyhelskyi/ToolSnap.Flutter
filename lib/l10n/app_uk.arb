@@ -483,7 +483,7 @@
   "fuelAdd": "Заправка",
   "fuelKindLabel": "Вид пального",
   "fuelLiters": "Літри",
-  "fuelAmount": "Сума, грн",
+  "fuelAmount": "Сума, ₴",
   "fuelUsage": "Пробіг або мотогодини (необов'язково)",
   "fuelUsageInvalid": "Введіть ціле число",
   "fuelNumberRequired": "Введіть число більше нуля",
@@ -840,7 +840,7 @@
   },
   "deadlineChannel": "Терміни повернення",
   "deadlineChannelHint": "Нагадування про повернення інструменту",
-  "priceAmount": "{value} грн",
+  "priceAmount": "{value}\u00A0₴",
   "@priceAmount": {
     "placeholders": {
       "value": {
@@ -883,6 +883,10 @@
   "noticeCriticalTool": "Інструмент не працює",
   "noticeCriticalVehicle": "Критична несправність техніки",
   "paidMark": "Сплачено",
+  "genericModel": "{name}, модель не вказано",
+  "@genericModel": {"placeholders": {"name": {"type": "String"}}},
+  "genericBrand": "Без бренду",
+  "decimalMark": ",",
   "takeShot": "Зробити знімок",
   "shotFailed": "Знімок не вдався. Спробуйте ще раз.",
   "torchOn": "Увімкнути ліхтарик",
@@ -1247,7 +1251,7 @@
       }
     }
   },
-  "err_rental_tool_unavailable": "Інструмент {serial} втрачено або він на обслуговуванні.",
+  "err_rental_tool_unavailable": "Інструмент {serial} втрачено, списано або він на обслуговуванні.",
   "@err_rental_tool_unavailable": {
     "placeholders": {
       "serial": {
@@ -1389,8 +1393,8 @@
   "err_tool_type_not_found_for_model": "Тип інструмента не знайдено.",
   "err_tool_type_not_found_for_tool": "Тип інструмента не знайдено.",
   "err_tool_type_required": "ToolTypeId є обов'язковим.",
-  "err_tool_unavailable": "Інструмент втрачено або він на обслуговуванні.",
-  "err_tool_unavailable_for_transfer": "Інструмент втрачено або він на обслуговуванні.",
+  "err_tool_unavailable": "Інструмент втрачено, списано або він на обслуговуванні.",
+  "err_tool_unavailable_for_transfer": "Інструмент втрачено, списано або він на обслуговуванні.",
   "err_transfer_not_for_you": "Ця передача адресована не вам.",
   "err_transfer_not_found": "Передачу не знайдено.",
   "err_transfer_to_self": "Не можна передати техніку самому собі.",

@@ -960,7 +960,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fuelLiters => 'Літри';
 
   @override
-  String get fuelAmount => 'Сума, грн';
+  String get fuelAmount => 'Сума, ₴';
 
   @override
   String get fuelUsage => 'Пробіг або мотогодини (необов\'язково)';
@@ -1600,7 +1600,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String priceAmount(String value) {
-    return '$value грн';
+    return '$value ₴';
   }
 
   @override
@@ -1707,6 +1707,17 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get paidMark => 'Сплачено';
+
+  @override
+  String genericModel(String name) {
+    return '$name, модель не вказано';
+  }
+
+  @override
+  String get genericBrand => 'Без бренду';
+
+  @override
+  String get decimalMark => ',';
 
   @override
   String get takeShot => 'Зробити знімок';
@@ -2481,7 +2492,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String err_rental_tool_unavailable(String serial) {
-    return 'Інструмент $serial втрачено або він на обслуговуванні.';
+    return 'Інструмент $serial втрачено, списано або він на обслуговуванні.';
   }
 
   @override
@@ -2876,11 +2887,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_tool_unavailable =>
-      'Інструмент втрачено або він на обслуговуванні.';
+      'Інструмент втрачено, списано або він на обслуговуванні.';
 
   @override
   String get err_tool_unavailable_for_transfer =>
-      'Інструмент втрачено або він на обслуговуванні.';
+      'Інструмент втрачено, списано або він на обслуговуванні.';
 
   @override
   String get err_transfer_not_for_you => 'Ця передача адресована не вам.';

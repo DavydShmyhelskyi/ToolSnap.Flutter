@@ -46,6 +46,18 @@ String formatDate(DateTime value) {
 String formatNumber(num value) =>
     value == value.roundToDouble() ? '${value.round()}' : '$value';
 
-/// Сума в гривнях: `1250.00 грн`; нуль показуємо як прочерк.
-String formatPrice(num value) =>
-    value > 0 ? S.priceText(value.toStringAsFixed(2)) : '—';
+/// Сума в гривнях, як у панелі: `7 400 ₴`, з копійками — `740,50 ₴`; нуль — прочерк.
+String formatPrice(num value) => value > 0 ? formatMoney(value) : '—';
+
+/// Те саме, але нуль лишається нулем: `0 ₴`. Пробіли нерозривні.
+String formatMoney(num value) {
+  final cents = (value * 100).round();
+  final whole = '${cents ~/ 100}'.replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+$)'),
+    (_) => '\u00A0',
+  );
+  final rest = cents % 100;
+  return S.priceText(
+    rest == 0 ? whole : '$whole${S.decimalMark}${'$rest'.padLeft(2, '0')}',
+  );
+}

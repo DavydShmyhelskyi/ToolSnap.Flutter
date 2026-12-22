@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../../config/strings.dart';
 import '../models/evidence.dart';
 import '../../utils/json.dart';
+import '../../utils/names.dart';
 import '../../utils/result.dart';
 import '../models/detection_models.dart';
 import '../models/tool_models.dart';
@@ -22,9 +23,10 @@ class VehicleCatalog {
     required List<TitledItem> categories,
     this._withoutCounter = const {},
   }) : _models = {for (final m in models) m.id: m},
-       _brands = {for (final b in brands) b.id: b.title},
+       _brands = {for (final b in brands) b.id: prettyModel(b.title)},
        _categories = {
-         for (final c in categories) c.id: S.dictName(c.id, c.title),
+         for (final c in categories)
+           c.id: prettyTitle(S.dictName(c.id, c.title)),
        };
 
   final Map<String, VehicleModel> _models;
@@ -36,10 +38,6 @@ class VehicleCatalog {
   bool hasCounter(String modelId) =>
       !_withoutCounter.contains(_models[modelId]?.categoryId);
 
-  // Сервер зберігає назви довідників малими літерами.
-  static String _capitalize(String text) =>
-      text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
-
   /// «Caterpillar 320d»; для службової моделі — назва категорії.
   String title(String modelId) {
     final model = _models[modelId];
@@ -49,13 +47,13 @@ class VehicleCatalog {
     final hasBrand =
         brand == null ||
         model.title.toLowerCase().startsWith(brand.toLowerCase());
-    return _capitalize(hasBrand ? model.title : '$brand ${model.title}');
+    return hasBrand ? model.title : '$brand ${model.title}';
   }
 
   /// Категорія: «Екскаватор», «Причіп»...
   String category(String modelId) {
     final title = _categories[_models[modelId]?.categoryId];
-    return title == null ? S.unknownVehicle : _capitalize(title);
+    return title ?? S.unknownVehicle;
   }
 }
 

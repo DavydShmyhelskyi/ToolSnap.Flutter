@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../utils/json.dart';
+import '../../utils/names.dart';
 
 /// Запис довідника з назвою: тип інструменту або бренд
 /// (`ToolTypeDto`, `BrandDto`).
@@ -9,6 +10,12 @@ class TitledItem {
 
   factory TitledItem.fromJson(Map<String, Object?> json) =>
       TitledItem(id: json['id'] as String, title: json['title'] as String);
+
+  /// Бренд: назва як у виробника.
+  factory TitledItem.modelNamed(Map<String, Object?> json) => TitledItem(
+    id: json['id'] as String,
+    title: prettyModel(json['title'] as String),
+  );
 
   final String id;
   final String title;
@@ -28,7 +35,7 @@ class ToolModel {
 
   factory ToolModel.fromJson(Map<String, Object?> json) => ToolModel(
     id: json['id'] as String,
-    title: json['title'] as String,
+    title: prettyModel(json['title'] as String),
     brandId: json['brandId'] as String,
     toolTypeId: json['toolTypeId'] as String,
     isGeneric: json['isGeneric'] as bool? ?? false,

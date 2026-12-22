@@ -36,12 +36,12 @@ void main() {
     await openFromDrawer(tester, S.menuMyTools);
 
     expect(find.text('Перфоратор'), findsOneWidget);
-    expect(find.text('Bosch gbh 180'), findsOneWidget);
+    expect(find.text('Bosch GBH 180'), findsOneWidget);
     expect(find.text('S/N: BSH-0013'), findsOneWidget);
     expect(find.text(S.overdue), findsOneWidget);
     expect(find.text(S.toolCount(1)), findsOneWidget);
     // Сума у підсумку та ціна на картці.
-    expect(find.text('7400.00 грн'), findsNWidgets(2));
+    expect(find.text('7\u00A0400\u00A0₴'), findsNWidgets(2));
   });
 
   testWidgets('деталі → передача: лише активні колеги, запит іде на сервер', (
@@ -189,7 +189,9 @@ void main() {
     final after = find.textContaining('Показати ще');
     final remaining = after.evaluate().isEmpty
         ? 0
-        : int.parse(RegExp(r'\d+').firstMatch(tester.widget<Text>(after).data!)![0]!);
+        : int.parse(
+            RegExp(r'\d+').firstMatch(tester.widget<Text>(after).data!)![0]!,
+          );
     expect(remaining, left > 100 ? left - 100 : 0);
   });
 

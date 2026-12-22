@@ -1,5 +1,6 @@
 import '../../config/strings.dart';
 import '../../utils/json.dart';
+import '../../utils/names.dart';
 import '../../utils/result.dart';
 import '../models/tool_models.dart';
 import '../sync/local_store.dart';
@@ -8,7 +9,9 @@ import '../sync/sections.dart';
 /// Довідники для підписів: типи, бренди, моделі.
 class Catalog {
   Catalog({required this.toolTypes, required this.brands, required this.models})
-    : _toolTypes = {for (final t in toolTypes) t.id: S.dictName(t.id, t.title)},
+    : _toolTypes = {
+        for (final t in toolTypes) t.id: prettyTitle(S.dictName(t.id, t.title)),
+      },
       _brands = {for (final b in brands) b.id: b.title},
       _models = {for (final m in models) m.id: m};
 
@@ -34,12 +37,8 @@ class Catalog {
   String typeTitle(Tool tool) {
     final title = _toolTypes[tool.toolTypeId];
     if (title == null || title.isEmpty) return S.unknownTool;
-    return _capitalize(title);
+    return title;
   }
-
-  // Сервер зберігає назви довідників малими літерами.
-  static String _capitalize(String text) =>
-      text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
   /// «Бренд Модель»; службові (generic) записи пропускаємо.
   String brandAndModel(Tool tool) {
@@ -50,7 +49,7 @@ class Catalog {
     final hasBrand =
         brand == null ||
         model.title.toLowerCase().startsWith(brand.toLowerCase());
-    return _capitalize(hasBrand ? model.title : '$brand ${model.title}');
+    return hasBrand ? model.title : '$brand ${model.title}';
   }
 }
 
@@ -66,7 +65,7 @@ class CatalogRepository {
         _store.section(Sections.toolTypes),
         TitledItem.fromJson,
       ),
-      brands: parseList(_store.section(Sections.brands), TitledItem.fromJson),
+      brands: parseList(_store.section(Sections.brands), TitledItem.modelNamed),
       models: parseList(_store.section(Sections.models), ToolModel.fromJson),
     ),
   );

@@ -960,7 +960,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fuelLiters => 'Litres';
 
   @override
-  String get fuelAmount => 'Amount, UAH';
+  String get fuelAmount => 'Amount, ₴';
 
   @override
   String get fuelUsage => 'Mileage or engine hours (optional)';
@@ -1600,7 +1600,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String priceAmount(String value) {
-    return '$value UAH';
+    return '$value ₴';
   }
 
   @override
@@ -1707,6 +1707,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paidMark => 'Paid';
+
+  @override
+  String genericModel(String name) {
+    return '$name, model not specified';
+  }
+
+  @override
+  String get genericBrand => 'No brand';
+
+  @override
+  String get decimalMark => '.';
 
   @override
   String get takeShot => 'Take the shot';
@@ -2498,7 +2509,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String err_rental_tool_unavailable(String serial) {
-    return 'Tool $serial is lost or in maintenance.';
+    return 'Tool $serial is lost, written off or in maintenance.';
   }
 
   @override
@@ -2900,11 +2911,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_tool_type_required => 'ToolTypeId is required.';
 
   @override
-  String get err_tool_unavailable => 'The tool is lost or in maintenance.';
+  String get err_tool_unavailable =>
+      'The tool is lost, written off or in maintenance.';
 
   @override
   String get err_tool_unavailable_for_transfer =>
-      'The tool is lost or in maintenance.';
+      'The tool is lost, written off or in maintenance.';
 
   @override
   String get err_transfer_not_for_you =>
