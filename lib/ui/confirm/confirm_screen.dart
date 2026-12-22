@@ -488,7 +488,12 @@ class _Match extends StatelessWidget {
                   if (matched case final matched?)
                     prettyModel(matched.title)
                   else ...[
-                    if (detection.brand case final brand?) prettyModel(brand),
+                    // Назва моделі зазвичай уже починається з бренду.
+                    if (detection.brand case final brand?
+                        when !(detection.model ?? '').toLowerCase().startsWith(
+                          brand.toLowerCase(),
+                        ))
+                      prettyModel(brand),
                     if (detection.model case final model?) prettyModel(model),
                   ],
                 ].join(' · '),
