@@ -233,8 +233,13 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
   }
 
   Future<void> _add() async {
-    final photo = await context.read<PhotoPickerService>().fromCamera();
-    if (photo != null && mounted) setState(() => _added.add(photo));
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final photo = await context.read<PhotoPickerService>().fromCamera();
+      if (photo != null && mounted) setState(() => _added.add(photo));
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(S.cameraFailed)));
+    }
   }
 
   Future<void> _save() async {

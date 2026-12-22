@@ -170,6 +170,13 @@ abstract final class S {
   };
 
   static String get takeShot => _t('takeShot', () => l.takeShot);
+  static String get shotFailed => _t('shotFailed', () => l.shotFailed);
+  static String get torchOn => _t('torchOn', () => l.torchOn);
+  static String get torchOff => _t('torchOff', () => l.torchOff);
+  static String get torchFailed => _t('torchFailed', () => l.torchFailed);
+  static String get retakeShot => _t('retakeShot', () => l.retakeShot);
+  static String get keepShot => _t('keepShot', () => l.keepShot);
+  static String get rotatePhoneHint => _t('rotatePhoneHint', () => l.rotatePhoneHint);
 
   static String get editSent => _t('editSent', () => l.editSent);
 

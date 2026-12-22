@@ -125,7 +125,12 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
         picker,
         camera: outline == null
             ? null
-            : () => picker.withOutline(context, outline, slot.label),
+            : () => picker.withOutline(
+                context,
+                outline,
+                slot.label,
+                vehicle: kind != 'photo',
+              ),
       );
       if (!mounted) return;
       setState(() {
