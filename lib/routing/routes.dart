@@ -9,6 +9,11 @@ abstract final class Routes {
   static const profile = '/profile';
   static const myTools = '/tools';
   static const toolDetails = '/tools/details';
+
+  /// «Де інструмент»: пошук і картка будь-якого інструмента компанії.
+  static const where = '/where';
+  static const toolPlace = '/where/:toolId';
+  static String toolPlaceOf(String toolId) => '/where/$toolId';
   static const transferCreate = '/tools/transfer';
   static const transfers = '/transfers';
   static const history = '/history';

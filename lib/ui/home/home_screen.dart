@@ -137,8 +137,23 @@ class _HomeScreenState extends State<HomeScreen> {
                       textAlign: TextAlign.center,
                     ),
                   ],
+                  const SizedBox(height: 16),
+                  Card(
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.travel_explore,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(S.whereTitle),
+                      subtitle: Text(S.whereHint),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(Routes.where),
+                    ),
+                  ),
                   if (workTime) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
                     _ShiftCard(since: _viewModel.shiftSince),
                   ],
                   if (_viewModel.recent.isNotEmpty) ...[

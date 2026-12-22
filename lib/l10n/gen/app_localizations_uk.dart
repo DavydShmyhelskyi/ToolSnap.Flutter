@@ -1732,6 +1732,56 @@ class AppLocalizationsUk extends AppLocalizations {
   String get homeRecent => 'Останні події';
 
   @override
+  String get whereTitle => 'Де інструмент';
+
+  @override
+  String get whereHint => 'Хто тримає й коли звільниться';
+
+  @override
+  String get whereSearch => 'Інструмент, номер, людина або об\'єкт';
+
+  @override
+  String get whereNothing => 'Нічого не знайдено';
+
+  @override
+  String get whereUnknown => 'Такого інструмента у вашій компанії немає';
+
+  @override
+  String get whereFree => 'Вільний';
+
+  @override
+  String get whereService => 'На обслуговуванні';
+
+  @override
+  String get whereLost => 'Втрачений';
+
+  @override
+  String get whereWrittenOff => 'Списаний';
+
+  @override
+  String get whereNoTerm => 'Термін повернення не вказано';
+
+  @override
+  String whereFreeAt(String place) {
+    return 'Вільний · $place';
+  }
+
+  @override
+  String whereRented(String name) {
+    return 'В оренді: $name';
+  }
+
+  @override
+  String whereFreeOn(String date) {
+    return 'Звільниться $date';
+  }
+
+  @override
+  String whereLate(String date) {
+    return 'Мали повернути $date';
+  }
+
+  @override
   String get homeAll => 'Уся історія';
 
   @override

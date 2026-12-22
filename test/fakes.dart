@@ -249,6 +249,12 @@ class FakePhotoPickerService extends PhotoPickerService {
 /// Користувач «Олена» тримає один прострочений перфоратор; правильний
 /// пароль — `secret`. Формати відповідей зняті з живого API.
 class FakeServer {
+  /// Поля місця інструмента поверх типових: чужий на руках, позначка тощо.
+  final Map<String, Map<String, Object?>> toolPlaces = {};
+
+  /// Позначки, з якими телефон приходив по зміни; `null` — просив усе.
+  final List<Object?> syncCursors = [];
+
   static Map<String, Object?> _tool(String id, String serial, double price) => {
     'id': id,
     'toolTypeId': 'type-1',
@@ -732,6 +738,7 @@ class FakeServer {
       );
     }
     syncs++;
+    syncCursors.add(body['cursor']);
     final results = <Map<String, Object?>>[];
     for (final entry in body['actions']! as List<Object?>) {
       final action = entry! as Map<String, Object?>;
@@ -997,7 +1004,11 @@ class FakeServer {
       ],
       'tools': [
         for (final tool in _tools.values)
-          {...tool, 'holderId': held.contains(tool['id']) ? meId : null},
+          {
+            ...tool,
+            'holderId': held.contains(tool['id']) ? meId : null,
+            ...?toolPlaces[tool['id']],
+          },
         // Два інструменти іншого типу лежать на головному складі.
         for (final id in ['tool-9', 'tool-8'])
           {

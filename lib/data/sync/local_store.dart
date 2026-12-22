@@ -48,6 +48,16 @@ class LocalStore extends ChangeNotifier {
   /// Ключ `meta` з позначкою синхронізації.
   static const cursorKey = 'cursor';
 
+  /// Набір полів у записах. Коли його розширено, телефон один раз забирає все заново:
+  /// інакше старі записи лишилися б без нових полів, доки не зміняться на сервері.
+  static const _format = '2';
+  static const _formatKey = 'format';
+
+  /// Позначка для наступного запиту; `null` — потрібен повний набір.
+  int? get syncCursor => _database.meta(_formatKey) == _format
+      ? int.tryParse(_database.meta(cursorKey) ?? '')
+      : null;
+
   /// Ключ `meta` з бібліотекою контурів і вибором компанії.
   static const contoursKey = 'contours';
 
@@ -188,6 +198,7 @@ class LocalStore extends ChangeNotifier {
         }
       }
       _database.setMeta(cursorKey, '${response['cursor']}');
+      if (full) _database.setMeta(_formatKey, _format);
     });
   }
 

@@ -108,13 +108,12 @@ class SyncService extends ChangeNotifier {
     try {
       while (true) {
         final batch = _nextBatch(single ? 1 : _batchActions, skipped);
-        final cursor = _store.database.meta(LocalStore.cursorKey);
         final Map<String, Object?> response;
         try {
           response = await _api.post(
             'sync',
             body: {
-              'cursor': cursor == null ? null : int.parse(cursor),
+              'cursor': _store.syncCursor,
               'actions': [for (final a in batch) _toJson(a)],
             },
             timeout: ApiClient.longTimeout,
