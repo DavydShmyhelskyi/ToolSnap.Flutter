@@ -125,15 +125,23 @@ class _HistoryListState extends State<_HistoryList> {
               child: Text(date, style: Theme.of(context).textTheme.titleSmall),
             ),
           ),
-          final HistoryItem item => _tile(item),
+          final HistoryItem item => HistoryTile(item),
           _ => const SizedBox.shrink(),
         };
       },
     );
   }
+}
 
-  Widget _tile(HistoryItem item) {
-    final colors = widget.colors;
+/// Одна подія: значок, що сталося, з чим і коли.
+class HistoryTile extends StatelessWidget {
+  const HistoryTile(this.item, {super.key});
+
+  final HistoryItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return ListTile(
       leading: switch (item.kind) {
         _ when item.vehicle => Icon(

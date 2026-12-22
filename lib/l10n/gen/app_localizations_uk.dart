@@ -1720,6 +1720,33 @@ class AppLocalizationsUk extends AppLocalizations {
   String get decimalMark => ',';
 
   @override
+  String get homeHello => 'Вітаємо!';
+
+  @override
+  String get homeHeld => 'На руках';
+
+  @override
+  String get homeOverdue => 'Прострочено';
+
+  @override
+  String get homeTransfers => 'Запити';
+
+  @override
+  String get homeRecent => 'Останні події';
+
+  @override
+  String get homeAll => 'Уся історія';
+
+  @override
+  String get homeShiftOff => 'Зміну не розпочато';
+
+  @override
+  String get homeShiftOn => 'Зміна триває';
+
+  @override
+  String get confirmOther => 'Це інший інструмент';
+
+  @override
   String get takeShot => 'Зробити знімок';
 
   @override

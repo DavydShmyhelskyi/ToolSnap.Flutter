@@ -59,7 +59,7 @@ void main() {
     // PIN обов'язковий; сам швидкий вхід перевіряє pin_login_test.dart.
     await enterPin(tester, testPin);
     await enterPin(tester, testPin);
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
 
     // --- Взяти запасний перфоратор
     await captureAndChoose(S.takeTool, 'S/N: BSH-0099 · 5000.00 грн');

@@ -1720,6 +1720,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decimalMark => '.';
 
   @override
+  String get homeHello => 'Welcome!';
+
+  @override
+  String get homeHeld => 'In hand';
+
+  @override
+  String get homeOverdue => 'Overdue';
+
+  @override
+  String get homeTransfers => 'Requests';
+
+  @override
+  String get homeRecent => 'Recent activity';
+
+  @override
+  String get homeAll => 'Full history';
+
+  @override
+  String get homeShiftOff => 'Shift not started';
+
+  @override
+  String get homeShiftOn => 'Shift in progress';
+
+  @override
+  String get confirmOther => 'It is another tool';
+
+  @override
   String get takeShot => 'Take the shot';
 
   @override

@@ -99,7 +99,7 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
 
     notifications.open('/tools');
     await tester.pumpAndSettle();

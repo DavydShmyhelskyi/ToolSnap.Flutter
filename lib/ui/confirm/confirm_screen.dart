@@ -192,7 +192,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
   }
 }
 
-class _ItemCard extends StatelessWidget {
+class _ItemCard extends StatefulWidget {
   const _ItemCard({
     super.key,
     required this.item,
@@ -205,6 +205,21 @@ class _ItemCard extends StatelessWidget {
   final Catalog catalog;
   final ConfirmViewModel viewModel;
   final VoidCallback onPickDeadline;
+
+  @override
+  State<_ItemCard> createState() => _ItemCardState();
+}
+
+class _ItemCardState extends State<_ItemCard> {
+  /// Розпізнане збіглося з довідником: тип, бренд і модель показуємо одним рядком, а
+  /// поля — лише якщо це інший інструмент.
+  late bool _details =
+      widget.viewModel.result.manual || widget.item.model == null;
+
+  ConfirmItem get item => widget.item;
+  Catalog get catalog => widget.catalog;
+  ConfirmViewModel get viewModel => widget.viewModel;
+  VoidCallback get onPickDeadline => widget.onPickDeadline;
 
   /// Вибір із пошуком; необов'язкове поле має пункт «Будь-який».
   Widget _picker<T>({
@@ -231,6 +246,11 @@ class _ItemCard extends StatelessWidget {
     final theme = Theme.of(context);
     final detection = item.detection;
     final vm = viewModel;
+    final remove = IconButton(
+      tooltip: S.removeItem,
+      onPressed: () => vm.remove(item),
+      icon: const Icon(Icons.delete_outline),
+    );
 
     return Card(
       child: Padding(
@@ -238,33 +258,23 @@ class _ItemCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    vm.result.manual
-                        ? S.manualItem
-                        : [
-                            prettyTitle(detection.toolType),
-                            if (detection.brand case final brand?)
-                              prettyModel(brand),
-                            if (detection.model case final model?)
-                              prettyModel(model),
-                          ].join(' · '),
-                    style: theme.textTheme.titleSmall,
+            if (vm.result.manual)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      S.manualItem,
+                      style: theme.textTheme.titleSmall,
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: S.removeItem,
-                  onPressed: () => vm.remove(item),
-                  icon: const Icon(Icons.delete_outline),
-                ),
-              ],
-            ),
-            if (!vm.result.manual)
-              Text(
-                S.confidence((detection.confidence * 100).round()),
-                style: theme.textTheme.bodySmall,
+                  remove,
+                ],
+              )
+            else
+              _Match(
+                detection: detection,
+                photo: vm.result.photos.firstOrNull,
+                trailing: remove,
               ),
             if (detection.redFlagged)
               Text(
@@ -274,28 +284,30 @@ class _ItemCard extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 12),
-            _picker<TitledItem>(
-              label: S.toolType,
-              value: item.type,
-              options: catalog.toolTypes,
-              title: (t) => prettyTitle(S.dictName(t.id, t.title)),
-              onChanged: (value) => vm.setType(item, value),
-              optional: false,
-            ),
-            _picker<TitledItem>(
-              label: S.brand,
-              value: item.brand,
-              options: catalog.brands,
-              title: (b) => b.title,
-              onChanged: (value) => vm.setBrand(item, value),
-            ),
-            _picker<ToolModel>(
-              label: S.model,
-              value: item.model,
-              options: catalog.modelsFor(item.type?.id, item.brand?.id),
-              title: (m) => m.title,
-              onChanged: (value) => vm.setModel(item, value),
-            ),
+            if (_details) ...[
+              _picker<TitledItem>(
+                label: S.toolType,
+                value: item.type,
+                options: catalog.toolTypes,
+                title: (t) => prettyTitle(S.dictName(t.id, t.title)),
+                onChanged: (value) => vm.setType(item, value),
+                optional: false,
+              ),
+              _picker<TitledItem>(
+                label: S.brand,
+                value: item.brand,
+                options: catalog.brands,
+                title: (b) => b.title,
+                onChanged: (value) => vm.setBrand(item, value),
+              ),
+              _picker<ToolModel>(
+                label: S.model,
+                value: item.model,
+                options: catalog.modelsFor(item.type?.id, item.brand?.id),
+                title: (m) => m.title,
+                onChanged: (value) => vm.setModel(item, value),
+              ),
+            ],
             if (item.loadingTools)
               const LinearProgressIndicator()
             else if (item.tools.isEmpty)
@@ -320,6 +332,15 @@ class _ItemCard extends StatelessWidget {
                   subtitle: (t) =>
                       t.nickname == null ? null : formatPrice(t.price),
                   onChanged: (value) => vm.setTool(item, value),
+                ),
+              ),
+            if (!_details)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _details = true),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: Text(S.confirmOther),
                 ),
               ),
             if (!vm.isTake) ...[
@@ -402,6 +423,90 @@ class _ItemCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Що впізнав ШІ: знімок, «Bosch GBH 180» і кільце впевненості.
+class _Match extends StatelessWidget {
+  const _Match({
+    required this.detection,
+    required this.photo,
+    required this.trailing,
+  });
+
+  final Detection detection;
+  final PickedPhoto? photo;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final percent = (detection.confidence * 100).round();
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (photo case final photo?) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.memory(
+              photo.bytes,
+              width: 76,
+              height: 76,
+              fit: BoxFit.cover,
+              cacheWidth: decodeWidth(context, 76),
+            ),
+          ),
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                [
+                  prettyTitle(detection.toolType),
+                  if (detection.brand case final brand?) prettyModel(brand),
+                  if (detection.model case final model?) prettyModel(model),
+                ].join(' · '),
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  SizedBox.square(
+                    dimension: 22,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: detection.confidence),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 700),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, _) => CircularProgressIndicator(
+                        value: value,
+                        strokeWidth: 4,
+                        backgroundColor: colors.surfaceContainerHighest,
+                        color: detection.confidence >= 0.7
+                            ? colors.primary
+                            : colors.error,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      S.confidence(percent),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        trailing,
+      ],
     );
   }
 }

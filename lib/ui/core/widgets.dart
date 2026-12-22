@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/models/transfer_models.dart';
 import '../../data/sync/sync_service.dart';
+import 'theme.dart';
 
 /// Тіло екрана зі списком: індикатор, помилка з повтором або вміст
 /// з оновленням потягуванням.
@@ -310,14 +311,48 @@ class ErrorMessage extends StatelessWidget {
 
 /// Підпис поля: з великим шрифтом зменшується, щоб не обрізатися.
 class FieldLabel extends StatelessWidget {
-  const FieldLabel(this.text, {super.key});
+  const FieldLabel(this.text, {super.key, this.style});
 
   final String text;
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) => FittedBox(
     fit: BoxFit.scaleDown,
     alignment: AlignmentDirectional.centerStart,
-    child: Text(text),
+    child: Text(text, style: style),
+  );
+}
+
+/// Знак ToolSnap: білий силует інструмента на помаранчевому.
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.28),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF97316), AppTheme.brand],
+        ),
+        border: Border.all(color: const Color(0x33FFFFFF)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      // Силует займає середину піктограми: збільшуємо його до країв знака.
+      child: Transform.scale(
+        scale: 1.45,
+        child: Image.asset(
+          'assets/icon/icon_foreground.png',
+          cacheWidth: decodeWidth(context, size * 1.45),
+        ),
+      ),
+    ),
   );
 }

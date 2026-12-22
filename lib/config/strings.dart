@@ -170,6 +170,15 @@ abstract final class S {
   };
 
   static String get takeShot => _t('takeShot', () => l.takeShot);
+  static String get homeHello => _t('homeHello', () => l.homeHello);
+  static String get homeHeld => _t('homeHeld', () => l.homeHeld);
+  static String get homeOverdue => _t('homeOverdue', () => l.homeOverdue);
+  static String get homeTransfers => _t('homeTransfers', () => l.homeTransfers);
+  static String get homeRecent => _t('homeRecent', () => l.homeRecent);
+  static String get homeAll => _t('homeAll', () => l.homeAll);
+  static String get homeShiftOff => _t('homeShiftOff', () => l.homeShiftOff);
+  static String get homeShiftOn => _t('homeShiftOn', () => l.homeShiftOn);
+  static String get confirmOther => _t('confirmOther', () => l.confirmOther);
   static String get genericBrand => _t('genericBrand', () => l.genericBrand);
   static String get decimalMark => _t('decimalMark', () => l.decimalMark);
   static String genericModel(String name) =>

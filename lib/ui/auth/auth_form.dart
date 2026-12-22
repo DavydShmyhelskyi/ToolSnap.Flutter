@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/strings.dart';
+import '../core/widgets.dart';
 
 /// Каркас екранів входу: заголовок, поля по центру, помилка та головна кнопка.
 class AuthForm extends StatelessWidget {
@@ -44,6 +45,8 @@ class AuthForm extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const Center(child: BrandMark(size: 88)),
+                    const SizedBox(height: 16),
                     Text(
                       S.appName,
                       style: textTheme.displaySmall,
