@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../ui/core/outline_camera.dart';
+import '../../ui/qr/qr_scan_screen.dart';
 import '../models/detection_models.dart';
 import 'photo_quality.dart';
 import 'photo_resize.dart';
@@ -139,6 +140,10 @@ class PhotoPickerService {
     // Користувач, що натиснув «Назад», системну камеру не просив.
     return unavailable ? await fromCamera() : photo;
   }
+
+  /// Текст QR-коду з камери; `null` — сканування закрили.
+  Future<String?> scanQr(BuildContext context) => Navigator.of(context)
+      .push<String>(MaterialPageRoute(builder: (_) => const QrScanScreen()));
 
   /// Чим знімок не годиться як доказ; `null` — годиться.
   Future<PhotoProblem?> problem(PickedPhoto photo) =>

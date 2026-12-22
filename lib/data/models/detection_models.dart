@@ -250,7 +250,11 @@ class DetectionResult {
     this.jobId,
     this.mocked = false,
     this.lowQuality = false,
+    this.toolId,
   });
+
+  /// Інструмент із QR-наліпки: вибирати його на підтвердженні вже не треба.
+  final String? toolId;
 
   /// Телефон повідомив, що геопозиція підроблена.
   final bool mocked;

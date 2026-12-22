@@ -20,6 +20,7 @@ class CaptureViewModel extends ChangeNotifier {
     required this._drafts,
     Future<void> Function(Duration)? delay,
   }) : _delay = delay ?? Future<void>.delayed {
+    scanned = _drafts.scanned(mode);
     // Повернення після PIN: фото беремо зі сховища. Якщо їх уже відправлено й
     // чекаємо результат, на екран вони повернуться лише після «Скасувати».
     final saved = _drafts.loadPhotos(mode);
@@ -63,6 +64,16 @@ class CaptureViewModel extends ChangeNotifier {
   bool get canCancel => _waitingJob != null;
 
   final List<PickedPhoto> photos = [];
+
+  /// Інструмент з QR-наліпки; `null` — його ще треба розпізнати чи обрати.
+  ScannedTool? scanned;
+
+  /// Наліпку відсканували не ту: далі звичайна зйомка.
+  void forgetScanned() {
+    scanned = null;
+    _drafts.saveScanned(mode, null);
+    notifyListeners();
+  }
 
   /// Текст поточного кроку; `null` — нічого не виконується.
   String? stage;
@@ -241,6 +252,7 @@ class CaptureViewModel extends ChangeNotifier {
     longitude: place.longitude,
     mocked: place.mocked,
     lowQuality: _lowQuality,
+    toolId: scanned?.toolId,
   );
 
   Future<DetectionResult?> _recognize() async {
@@ -340,7 +352,8 @@ class CaptureViewModel extends ChangeNotifier {
   /// Готова чернетка одразу дає результат.
   Future<DetectionResult?> resumeDraft() async {
     final draft = _drafts.load();
-    if (draft == null || draft.mode != mode) return null;
+    // Відсканували інший інструмент: попереднє розпізнавання почекає.
+    if (draft == null || draft.mode != mode || scanned != null) return null;
     if (draft.ready) return draft.toResult();
     // Через _guarded: екран могли вже закрити або почати нову зйомку.
     return _guarded(

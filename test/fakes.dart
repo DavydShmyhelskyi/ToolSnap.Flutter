@@ -207,6 +207,12 @@ class FakePhotoPickerService extends PhotoPickerService {
     'hQGAhKmMIQAAAABJRU5ErkJggg==',
   );
 
+  /// Що «побачить» сканер QR; `null` — сканування закрили.
+  String? qr;
+
+  @override
+  Future<String?> scanQr(BuildContext context) async => qr;
+
   /// Підписи контурів, з якими відкривали камеру.
   final outlines = <String>[];
 

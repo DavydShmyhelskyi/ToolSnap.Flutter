@@ -59,6 +59,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
     final waiting = job != null && job.mode == widget.mode && !job.ready;
     if (_auth.status != AuthStatus.locked && !waiting) {
       _drafts.clearPhotos(widget.mode);
+      _drafts.saveScanned(widget.mode, null);
     }
     super.dispose();
   }
@@ -128,8 +129,25 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   const SizedBox(height: 16),
                 ],
                 // Під час розпізнавання на екрані лише знімок і промінь.
+                if (vm.scanned case final scanned?) ...[
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: const Icon(Icons.qr_code_2),
+                      title: Text(scanned.title),
+                      trailing: vm.busy
+                          ? null
+                          : IconButton(
+                              tooltip: S.qrForget,
+                              onPressed: vm.forgetScanned,
+                              icon: const Icon(Icons.close),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 if (!vm.busy) ...[
-                  Text(S.captureHint),
+                  Text(vm.scanned == null ? S.captureHint : S.qrPhotoHint),
                   const SizedBox(height: 16),
                   _CameraButton(
                     first: vm.photos.isEmpty,
@@ -198,7 +216,14 @@ class _CaptureScreenState extends State<CaptureScreen> {
                       child: Text(S.cancelDetection),
                     ),
                   ],
-                ] else ...[
+                ] else if (vm.scanned != null)
+                  FilledButton(
+                    onPressed: vm.canRecognize
+                        ? () => _open(vm.chooseManually)
+                        : null,
+                    child: Text(S.qrNext),
+                  )
+                else ...[
                   FilledButton(
                     onPressed: vm.canRecognize
                         ? () => _open(vm.recognize)

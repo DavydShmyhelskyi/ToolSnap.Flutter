@@ -1782,6 +1782,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get qrScan => 'Scan QR';
+
+  @override
+  String get qrScanHint => 'Label on a tool: take or return it';
+
+  @override
+  String get qrTorch => 'Flashlight';
+
+  @override
+  String get qrHint => 'Point the camera at the tool\'s QR label';
+
+  @override
+  String get qrDenied => 'No camera access. Allow it in the phone settings.';
+
+  @override
+  String get qrForeign => 'This is not a ToolSnap label';
+
+  @override
+  String get qrForget => 'Different tool';
+
+  @override
+  String get qrPhotoHint =>
+      'The label identifies the tool. Just take one photo, no recognition needed.';
+
+  @override
+  String get qrNext => 'Next';
+
+  @override
+  String get qrFound => 'Found by its label';
+
+  @override
   String get homeAll => 'Full history';
 
   @override
