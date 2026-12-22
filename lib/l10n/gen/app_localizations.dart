@@ -422,12 +422,6 @@ abstract class AppLocalizations {
   /// **'Профіль'**
   String get menuProfile;
 
-  /// No description provided for @homeSubtitle.
-  ///
-  /// In uk, this message translates to:
-  /// **'Оберіть дію'**
-  String get homeSubtitle;
-
   /// No description provided for @takeTool.
   ///
   /// In uk, this message translates to:
@@ -4909,6 +4903,24 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Період: month, quarter або year.'**
   String get err_subscription_period_invalid;
+
+  /// No description provided for @err_showcase_action_unavailable.
+  ///
+  /// In uk, this message translates to:
+  /// **'У режимі презентації ця дія недоступна.'**
+  String get err_showcase_action_unavailable;
+
+  /// No description provided for @err_showcase_ended.
+  ///
+  /// In uk, this message translates to:
+  /// **'Режим презентації завершено. Увімкніть його знову.'**
+  String get err_showcase_ended;
+
+  /// No description provided for @err_showcase_missing.
+  ///
+  /// In uk, this message translates to:
+  /// **'Презентації ще немає.'**
+  String get err_showcase_missing;
 
   /// No description provided for @err_subscription_required.
   ///

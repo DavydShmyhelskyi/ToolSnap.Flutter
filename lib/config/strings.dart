@@ -336,7 +336,6 @@ abstract final class S {
   static String get menuProfile => _t('menuProfile', () => l.menuProfile);
 
   // Головна
-  static String get homeSubtitle => _t('homeSubtitle', () => l.homeSubtitle);
   static String get takeTool => _t('takeTool', () => l.takeTool);
   static String get returnTool => _t('returnTool', () => l.returnTool);
 

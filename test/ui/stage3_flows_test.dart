@@ -60,7 +60,7 @@ void main() {
     // Назви від Gemini («Перфоратор», «BOSCH», «GBH 180») зіставлено
     // з довідниками без урахування регістру.
     expect(find.text(S.atLocation('Головний склад')), findsOneWidget);
-    expect(find.textContaining('Перфоратор · '), findsOneWidget);
+    expect(find.text('Перфоратор · Bosch GBH 180'), findsOneWidget);
     // Збіглося з довідником: полів немає, доки не скажуть, що це інший інструмент.
     expect(find.byType(SearchPickerField<ToolModel>), findsNothing);
     await tapVisible(tester, find.text(S.confirmOther));

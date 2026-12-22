@@ -184,9 +184,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuProfile => 'Profile';
 
   @override
-  String get homeSubtitle => 'Choose an action';
-
-  @override
   String get takeTool => 'Take a tool';
 
   @override
@@ -2711,6 +2708,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_subscription_period_invalid =>
       'The period is month, quarter or year.';
+
+  @override
+  String get err_showcase_action_unavailable =>
+      'This action is not available in presentation mode.';
+
+  @override
+  String get err_showcase_ended =>
+      'Presentation mode has ended. Turn it on again.';
+
+  @override
+  String get err_showcase_missing => 'There is no presentation yet.';
 
   @override
   String get err_subscription_required =>

@@ -273,6 +273,7 @@ class _ItemCardState extends State<_ItemCard> {
             else
               _Match(
                 detection: detection,
+                matched: _details ? null : item.model,
                 photo: vm.result.photos.firstOrNull,
                 trailing: remove,
               ),
@@ -283,7 +284,7 @@ class _ItemCardState extends State<_ItemCard> {
                   color: theme.colorScheme.error,
                 ),
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             if (_details) ...[
               _picker<TitledItem>(
                 label: S.toolType,
@@ -431,11 +432,13 @@ class _ItemCardState extends State<_ItemCard> {
 class _Match extends StatelessWidget {
   const _Match({
     required this.detection,
+    required this.matched,
     required this.photo,
     required this.trailing,
   });
 
   final Detection detection;
+  final ToolModel? matched;
   final PickedPhoto? photo;
   final Widget trailing;
 
@@ -467,8 +470,13 @@ class _Match extends StatelessWidget {
               Text(
                 [
                   prettyTitle(detection.toolType),
-                  if (detection.brand case final brand?) prettyModel(brand),
-                  if (detection.model case final model?) prettyModel(model),
+                  // Назва з довідника охайніша за сиру відповідь («BOSCH»).
+                  if (matched case final matched?)
+                    prettyModel(matched.title)
+                  else ...[
+                    if (detection.brand case final brand?) prettyModel(brand),
+                    if (detection.model case final model?) prettyModel(model),
+                  ],
                 ].join(' · '),
                 style: theme.textTheme.titleMedium,
               ),

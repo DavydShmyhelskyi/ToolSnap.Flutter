@@ -185,9 +185,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get menuProfile => 'Профіль';
 
   @override
-  String get homeSubtitle => 'Оберіть дію';
-
-  @override
   String get takeTool => 'Взяти інструмент';
 
   @override
@@ -2691,6 +2688,17 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get err_subscription_period_invalid =>
       'Період: month, quarter або year.';
+
+  @override
+  String get err_showcase_action_unavailable =>
+      'У режимі презентації ця дія недоступна.';
+
+  @override
+  String get err_showcase_ended =>
+      'Режим презентації завершено. Увімкніть його знову.';
+
+  @override
+  String get err_showcase_missing => 'Презентації ще немає.';
 
   @override
   String get err_subscription_required =>
