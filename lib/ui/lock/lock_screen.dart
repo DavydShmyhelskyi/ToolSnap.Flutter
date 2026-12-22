@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
 import '../core/pin_pad.dart';
+import '../core/widgets.dart';
 import 'lock_view_model.dart';
 
 /// Екран розблокування при відкритті застосунку. Пошта й пароль тут
@@ -44,6 +45,8 @@ class _LockScreenState extends State<LockScreen> {
                 final vm = _viewModel;
                 return Column(
                   children: [
+                    const BrandMark(size: 64),
+                    const SizedBox(height: 12),
                     Text(S.appName, style: theme.textTheme.displaySmall),
                     const SizedBox(height: 8),
                     if (vm.userName case final name?)

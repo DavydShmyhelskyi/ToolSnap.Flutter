@@ -1,5 +1,6 @@
 import '../../config/strings.dart';
 import '../../utils/json.dart';
+import '../../utils/names.dart';
 
 /// Додаткові модулі компанії — ті самі назви, що повертає сервер.
 abstract final class Modules {
@@ -207,7 +208,7 @@ class RentalItem {
     toolId: json['toolId'] as String,
     title: [
       json['serialNumber'] as String?,
-      json['toolTitle'] as String?,
+      if (json['toolTitle'] case final String title) prettyModel(title),
     ].nonNulls.where((x) => x.isNotEmpty).join(' · '),
     handedOverAt: parseUtcOrNull(json['handedOverAt']),
     returnedAt: parseUtcOrNull(json['returnedAt']),

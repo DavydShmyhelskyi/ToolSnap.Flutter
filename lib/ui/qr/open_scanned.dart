@@ -56,11 +56,9 @@ CaptureMode? nextStep(BuildContext context, ToolPlace place) {
 void startWithTool(BuildContext context, ToolPlace place, CaptureMode mode) {
   context.read<DetectionDraftStore>().saveScanned(mode, (
     toolId: place.tool.id,
-    title: [
-      place.title,
-      if (place.subtitle.isNotEmpty) place.subtitle,
-      S.serial(place.tool.serialNumber),
-    ].join(' · '),
+    // Номер — з нового рядка: інакше «S/N» розривалося б посередині.
+    title:
+        '${[place.title, if (place.subtitle.isNotEmpty) place.subtitle].join(' · ')}\n${S.serial(place.tool.serialNumber)}',
   ));
   context.push(mode == CaptureMode.take ? Routes.take : Routes.returnTool);
 }

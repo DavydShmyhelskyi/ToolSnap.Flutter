@@ -77,6 +77,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          const Center(child: BrandMark(size: 88)),
+                          const SizedBox(height: 16),
                           Text(
                             S.appName,
                             style: textTheme.displaySmall,

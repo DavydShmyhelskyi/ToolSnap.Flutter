@@ -12,6 +12,8 @@ void main() {
     'man tgs 33.400': 'MAN TGS 33.400',
     'mercedes-benz sprinter 316': 'Mercedes-Benz Sprinter 316',
     'jcb 3cx': 'JCB 3CX',
+    'black+decker cd121': 'Black+Decker CD121',
+    'oleo-mac gs 370': 'Oleo-Mac GS 370',
     'caterpillar 320d': 'Caterpillar 320D',
     'напівпричіп': 'Напівпричіп',
     'Hilti TE 6-A22': 'Hilti TE 6-A22',
