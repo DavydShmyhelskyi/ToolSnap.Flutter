@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/user_repository.dart';
+import '../../utils/password.dart';
 import '../../utils/result.dart';
 import 'auth_form.dart';
 import '../core/widgets.dart';
@@ -101,7 +102,7 @@ class _TemporaryPasswordScreenState extends State<TemporaryPasswordScreen> {
           AutofillHints.password,
         ),
         _field(_next, S.newPassword, (value) {
-          if (value.length < 6) return S.passwordTooShort;
+          if (!isStrongPassword(value)) return S.passwordTooShort;
           return value == _current.text ? S.passwordSameAsTemporary : null;
         }),
         _field(

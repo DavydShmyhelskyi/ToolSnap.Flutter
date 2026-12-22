@@ -557,7 +557,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordTooShort.
   ///
   /// In uk, this message translates to:
-  /// **'Щонайменше 6 символів'**
+  /// **'Щонайменше 6 символів, велика й мала латинські літери та цифра'**
   String get passwordTooShort;
 
   /// No description provided for @passwordsDiffer.
@@ -5425,6 +5425,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Зчіпку вже закрито.'**
   String get err_vehicle_coupling_already_closed;
+
+  /// No description provided for @err_vehicle_coupling_holder_only.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зчіпку змінює лише той, за ким тягач, або адміністратор.'**
+  String get err_vehicle_coupling_holder_only;
 
   /// No description provided for @err_vehicle_coupling_not_found.
   ///

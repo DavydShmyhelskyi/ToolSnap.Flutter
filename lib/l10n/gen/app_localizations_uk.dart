@@ -251,7 +251,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fieldRequired => 'Заповніть поле';
 
   @override
-  String get passwordTooShort => 'Щонайменше 6 символів';
+  String get passwordTooShort =>
+      'Щонайменше 6 символів, велика й мала латинські літери та цифра';
 
   @override
   String get passwordsDiffer => 'Паролі не збігаються';
@@ -2994,6 +2995,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_vehicle_coupling_already_closed => 'Зчіпку вже закрито.';
+
+  @override
+  String get err_vehicle_coupling_holder_only =>
+      'Зчіпку змінює лише той, за ким тягач, або адміністратор.';
 
   @override
   String get err_vehicle_coupling_not_found => 'Зчіпку не знайдено.';

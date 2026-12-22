@@ -401,6 +401,7 @@ String? serverErrorText(
     'vehicle_category_not_found' => t('err_vehicle_category_not_found', () => l.err_vehicle_category_not_found),
     'vehicle_category_not_found_for_model' => t('err_vehicle_category_not_found_for_model', () => l.err_vehicle_category_not_found_for_model),
     'vehicle_coupling_already_closed' => t('err_vehicle_coupling_already_closed', () => l.err_vehicle_coupling_already_closed),
+    'vehicle_coupling_holder_only' => t('err_vehicle_coupling_holder_only', () => l.err_vehicle_coupling_holder_only),
     'vehicle_coupling_not_found' => t('err_vehicle_coupling_not_found', () => l.err_vehicle_coupling_not_found),
     'vehicle_document_not_found' => t('err_vehicle_document_not_found', () => l.err_vehicle_document_not_found),
     'vehicle_document_type_already_exists' => t('err_vehicle_document_type_already_exists', () => l.err_vehicle_document_type_already_exists),

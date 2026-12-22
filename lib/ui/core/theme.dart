@@ -38,6 +38,7 @@ abstract final class AppTheme {
           ),
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),
+      errorMaxLines: 3,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),

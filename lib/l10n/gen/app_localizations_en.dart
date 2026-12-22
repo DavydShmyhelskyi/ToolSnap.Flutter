@@ -250,7 +250,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldRequired => 'Fill in the field';
 
   @override
-  String get passwordTooShort => 'At least 6 characters';
+  String get passwordTooShort =>
+      'At least 6 characters with an uppercase and a lowercase Latin letter and a digit';
 
   @override
   String get passwordsDiffer => 'Passwords do not match';
@@ -3022,6 +3023,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_vehicle_coupling_already_closed =>
       'The coupling is already closed.';
+
+  @override
+  String get err_vehicle_coupling_holder_only =>
+      'Only the person who has the tractor or an administrator can change the coupling.';
 
   @override
   String get err_vehicle_coupling_not_found => 'Coupling not found.';
