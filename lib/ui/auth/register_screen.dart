@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/models/auth_models.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../utils/password.dart';
 import '../../utils/result.dart';
 import 'auth_form.dart';
 import '../core/widgets.dart';
@@ -111,7 +112,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           autofillHints: const [AutofillHints.newPassword],
           textInputAction: TextInputAction.next,
           validator: (value) =>
-              (value ?? '').length < 6 ? S.passwordTooShort : null,
+              isStrongPassword(value ?? '') ? null : S.passwordTooShort,
         ),
         TextFormField(
           controller: _confirm,

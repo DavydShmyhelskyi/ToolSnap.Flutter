@@ -250,7 +250,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldRequired => 'Fill in the field';
 
   @override
-  String get passwordTooShort => 'At least 6 characters';
+  String get passwordTooShort =>
+      'At least 6 characters with an uppercase and a lowercase Latin letter and a digit';
 
   @override
   String get passwordsDiffer => 'Passwords do not match';

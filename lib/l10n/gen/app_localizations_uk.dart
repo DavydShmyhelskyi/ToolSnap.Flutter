@@ -251,7 +251,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fieldRequired => 'Заповніть поле';
 
   @override
-  String get passwordTooShort => 'Щонайменше 6 символів';
+  String get passwordTooShort =>
+      'Щонайменше 6 символів, велика й мала латинські літери та цифра';
 
   @override
   String get passwordsDiffer => 'Паролі не збігаються';

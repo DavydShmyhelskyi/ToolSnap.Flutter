@@ -40,8 +40,8 @@ void main() {
       'Петро Замовник',
       'Будова',
       'petro@example.com',
-      'secret1',
-      'secret1',
+      'Secret1',
+      'Secret1',
     ]);
     await tapVisible(
       tester,
@@ -60,8 +60,8 @@ void main() {
       'Петро',
       '',
       'taken@example.com',
-      'secret1',
-      'secret1',
+      'Secret1',
+      'Secret1',
     ]);
     await tapVisible(
       tester,
@@ -86,10 +86,10 @@ void main() {
     // Пристрій для push реєструється лише після зміни пароля.
     expect(server.writes, isEmpty);
 
-    await fill(tester, ['secret', 'my-own-pass', 'my-own-pass']);
+    await fill(tester, ['secret', 'My-own-pass1', 'My-own-pass1']);
     await tapVisible(tester, find.widgetWithText(FilledButton, S.savePassword));
 
-    expect(server.password, 'my-own-pass');
+    expect(server.password, 'My-own-pass1');
     expect(find.text(S.pinCreate), findsOneWidget);
   });
 }

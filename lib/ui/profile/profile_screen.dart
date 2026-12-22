@@ -11,6 +11,7 @@ import '../../data/repositories/app_icon_repository.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
+import '../../utils/password.dart';
 import '../core/app_drawer.dart';
 import '../core/notification_bell.dart';
 import 'profile_view_model.dart';
@@ -272,7 +273,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             _next,
                             S.newPassword,
                             (value) =>
-                                value.length < 6 ? S.passwordTooShort : null,
+                                isStrongPassword(value) ? null : S.passwordTooShort,
                           ),
                           _passwordField(
                             _confirm,

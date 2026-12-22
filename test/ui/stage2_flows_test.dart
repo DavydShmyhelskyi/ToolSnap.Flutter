@@ -215,10 +215,15 @@ void main() {
     expect(find.text(S.passwordsDiffer), findsOneWidget);
     expect(server.writes, isEmpty);
 
-    await fill('wrong', 'newpass1', 'newpass1');
+    // Ті самі вимоги, що й при реєстрації: шести символів замало.
+    await fill('secret', 'qwerty', 'qwerty');
+    expect(find.text(S.passwordTooShort), findsOneWidget);
+    expect(server.writes, isEmpty);
+
+    await fill('wrong', 'Newpass1', 'Newpass1');
     expect(find.text(S.passwordChangeFailed), findsOneWidget);
 
-    await fill('secret', 'newpass1', 'newpass1');
-    expect(server.password, 'newpass1');
+    await fill('secret', 'Newpass1', 'Newpass1');
+    expect(server.password, 'Newpass1');
   });
 }
