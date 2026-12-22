@@ -11,7 +11,7 @@ import '../../routing/routes.dart';
 
 /// Системний шрифт збільшено настільки, що рівні вкладки вже не вміщають підписів.
 bool largeText(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(10) > 13;
+    MediaQuery.textScalerOf(context).scale(10) > 12;
 
 typedef Section = ({String route, String label, int badge});
 

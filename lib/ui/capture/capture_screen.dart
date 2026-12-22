@@ -232,9 +232,18 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   ),
                   const SizedBox(height: 8),
                   TextButton(
-                    onPressed: () => _open(vm.chooseManually),
+                    // Без фото дію не приймуть: пояснюємо наперед, а не помилкою після дотику.
+                    onPressed: vm.canRecognize
+                        ? () => _open(vm.chooseManually)
+                        : null,
                     child: Text(S.chooseManually),
                   ),
+                  if (vm.photos.isEmpty)
+                    Text(
+                      S.manualNeedsPhoto,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
+                    ),
                 ],
               ],
             );

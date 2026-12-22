@@ -201,8 +201,8 @@ void main() {
       find.byType(FloatingActionButton),
     );
     expect(fab.onPressed, isNull);
-    final transfer = tester.widget<TextButton>(
-      find.widgetWithText(TextButton, S.transferTool),
+    final transfer = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, S.transferTool),
     );
     expect(transfer.onPressed, isNull);
     expect(find.widgetWithText(FilledButton, S.vehicleReturn), findsOneWidget);

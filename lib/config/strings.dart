@@ -209,6 +209,8 @@ abstract final class S {
   static String get showcaseReset => _t('showcaseReset', () => l.showcaseReset);
   static String get showcaseResetTitle => _t('showcaseResetTitle', () => l.showcaseResetTitle);
   static String get showcaseResetText => _t('showcaseResetText', () => l.showcaseResetText);
+  static String get manualNeedsPhoto => _t('manualNeedsPhoto', () => l.manualNeedsPhoto);
+  static String get notificationNew => _t('notificationNew', () => l.notificationNew);
   static String get homeAll => _t('homeAll', () => l.homeAll);
   static String get homeShiftOff => _t('homeShiftOff', () => l.homeShiftOff);
   static String get homeShiftOn => _t('homeShiftOn', () => l.homeShiftOn);

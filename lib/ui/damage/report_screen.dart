@@ -202,7 +202,11 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: FieldLabel(S.reportDamage)),
+    appBar: AppBar(
+      title: FieldLabel(S.reportDamage),
+      // Довга назва не впирається в край екрана.
+      actions: const [SizedBox(width: 16)],
+    ),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [

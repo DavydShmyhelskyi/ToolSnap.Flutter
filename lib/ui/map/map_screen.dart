@@ -294,6 +294,10 @@ class _MapScreenState extends State<MapScreen> {
                 urlTemplate: tiles,
                 // OpenStreetMap вимагає, щоб застосунок себе називав.
                 userAgentPackageName: AppConfig.applicationId,
+                // У темній темі плитки перефарбовуються: світла карта засліплювала б.
+                tileBuilder: Theme.of(context).brightness == Brightness.dark
+                    ? darkModeTileBuilder
+                    : null,
               ),
             MarkerLayer(
               markers: [

@@ -929,6 +929,8 @@
   "showcaseReset": "Скинути приклади",
   "showcaseResetTitle": "Скинути приклади?",
   "showcaseResetText": "Усе, що змінили під час показу, зникне. Справжніх даних це не стосується.",
+  "manualNeedsPhoto": "Обрати вручну можна після фото: без нього дію не приймаємо.",
+  "notificationNew": "Нове",
   "homeAll": "Уся історія",
   "homeShiftOff": "Зміну не розпочато",
   "homeShiftOn": "Зміна триває",

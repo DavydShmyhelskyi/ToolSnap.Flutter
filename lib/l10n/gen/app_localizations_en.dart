@@ -1846,6 +1846,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everything changed during the show will be gone. Real data is not affected.';
 
   @override
+  String get manualNeedsPhoto =>
+      'You can choose manually after taking a photo: actions need one.';
+
+  @override
+  String get notificationNew => 'New';
+
+  @override
   String get homeAll => 'Full history';
 
   @override
