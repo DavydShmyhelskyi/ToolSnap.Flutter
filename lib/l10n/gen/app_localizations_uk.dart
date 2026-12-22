@@ -1782,6 +1782,38 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get qrScan => 'Сканувати QR';
+
+  @override
+  String get qrScanHint => 'Наліпка на інструменті: взяти або повернути';
+
+  @override
+  String get qrTorch => 'Ліхтарик';
+
+  @override
+  String get qrHint => 'Наведіть камеру на QR-наліпку інструмента';
+
+  @override
+  String get qrDenied =>
+      'Немає доступу до камери. Дозвольте його в налаштуваннях телефона.';
+
+  @override
+  String get qrForeign => 'Це не наліпка ToolSnap';
+
+  @override
+  String get qrForget => 'Інший інструмент';
+
+  @override
+  String get qrPhotoHint =>
+      'Інструмент відомий з наліпки. Лишилося одне фото, розпізнавання не потрібне.';
+
+  @override
+  String get qrNext => 'Далі';
+
+  @override
+  String get qrFound => 'Знайдено за наліпкою';
+
+  @override
   String get homeAll => 'Уся історія';
 
   @override

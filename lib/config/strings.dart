@@ -189,6 +189,16 @@ abstract final class S {
   static String whereRented(String name) => _t('whereRented', () => l.whereRented(name), {'name': name});
   static String whereFreeOn(String date) => _t('whereFreeOn', () => l.whereFreeOn(date), {'date': date});
   static String whereLate(String date) => _t('whereLate', () => l.whereLate(date), {'date': date});
+  static String get qrScan => _t('qrScan', () => l.qrScan);
+  static String get qrScanHint => _t('qrScanHint', () => l.qrScanHint);
+  static String get qrTorch => _t('qrTorch', () => l.qrTorch);
+  static String get qrHint => _t('qrHint', () => l.qrHint);
+  static String get qrDenied => _t('qrDenied', () => l.qrDenied);
+  static String get qrForeign => _t('qrForeign', () => l.qrForeign);
+  static String get qrForget => _t('qrForget', () => l.qrForget);
+  static String get qrPhotoHint => _t('qrPhotoHint', () => l.qrPhotoHint);
+  static String get qrNext => _t('qrNext', () => l.qrNext);
+  static String get qrFound => _t('qrFound', () => l.qrFound);
   static String get homeAll => _t('homeAll', () => l.homeAll);
   static String get homeShiftOff => _t('homeShiftOff', () => l.homeShiftOff);
   static String get homeShiftOn => _t('homeShiftOn', () => l.homeShiftOn);

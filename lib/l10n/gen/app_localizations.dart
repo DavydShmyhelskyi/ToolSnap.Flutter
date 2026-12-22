@@ -3296,6 +3296,66 @@ abstract class AppLocalizations {
   /// **'Мали повернути {date}'**
   String whereLate(String date);
 
+  /// No description provided for @qrScan.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сканувати QR'**
+  String get qrScan;
+
+  /// No description provided for @qrScanHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Наліпка на інструменті: взяти або повернути'**
+  String get qrScanHint;
+
+  /// No description provided for @qrTorch.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ліхтарик'**
+  String get qrTorch;
+
+  /// No description provided for @qrHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Наведіть камеру на QR-наліпку інструмента'**
+  String get qrHint;
+
+  /// No description provided for @qrDenied.
+  ///
+  /// In uk, this message translates to:
+  /// **'Немає доступу до камери. Дозвольте його в налаштуваннях телефона.'**
+  String get qrDenied;
+
+  /// No description provided for @qrForeign.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це не наліпка ToolSnap'**
+  String get qrForeign;
+
+  /// No description provided for @qrForget.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інший інструмент'**
+  String get qrForget;
+
+  /// No description provided for @qrPhotoHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент відомий з наліпки. Лишилося одне фото, розпізнавання не потрібне.'**
+  String get qrPhotoHint;
+
+  /// No description provided for @qrNext.
+  ///
+  /// In uk, this message translates to:
+  /// **'Далі'**
+  String get qrNext;
+
+  /// No description provided for @qrFound.
+  ///
+  /// In uk, this message translates to:
+  /// **'Знайдено за наліпкою'**
+  String get qrFound;
+
   /// No description provided for @homeAll.
   ///
   /// In uk, this message translates to:

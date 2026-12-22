@@ -139,7 +139,7 @@ class ConfirmViewModel extends ChangeNotifier {
       items = saved != null
           ? [for (final json in saved) _restore(json, catalog)]
           : result.manual
-          ? [ConfirmItem(_manual)]
+          ? [_scanned(catalog) ?? ConfirmItem(_manual)]
           : [for (final d in result.detections) _preselect(d, catalog)];
       await Future.wait(items.map(_refreshTools));
       _ready = true;
@@ -153,6 +153,39 @@ class ConfirmViewModel extends ChangeNotifier {
     confidence: 0,
     redFlagged: false,
   );
+
+  /// Інструмент із QR-наліпки з усіма полями з довідника.
+  ConfirmItem? _scanned(Catalog catalog) {
+    for (final tool in _company) {
+      if (tool.id != result.toolId) continue;
+      final model = catalog.brandAndModel(tool);
+      return ConfirmItem(
+          Detection(
+            toolType: catalog.typeTitle(tool),
+            model: model.isEmpty ? null : model,
+            confidence: 1,
+            redFlagged: false,
+          ),
+        )
+        ..type = _byId(catalog.toolTypes, tool.toolTypeId, (t) => t.id)
+        ..brand = _byId(catalog.brands, tool.brandId, (b) => b.id)
+        ..model = _byId(
+          catalog.modelsFor(tool.toolTypeId, tool.brandId),
+          tool.modelId,
+          (m) => m.id,
+        )
+        ..restored = true
+        ..restoredToolId = tool.id;
+    }
+    return null;
+  }
+
+  static T? _byId<T>(Iterable<T> list, Object? id, String Function(T) of) {
+    for (final entry in list) {
+      if (of(entry) == id) return entry;
+    }
+    return null;
+  }
 
   /// Ще один інструмент при ручному виборі.
   void addItem() {
@@ -191,19 +224,12 @@ class ConfirmViewModel extends ChangeNotifier {
   }
 
   ConfirmItem _restore(Map<String, Object?> json, Catalog catalog) {
-    T? byId<T>(Iterable<T> list, Object? id, String Function(T) of) {
-      for (final entry in list) {
-        if (of(entry) == id) return entry;
-      }
-      return null;
-    }
-
     final item =
         ConfirmItem(
             Detection.fromJson(json['detection']! as Map<String, Object?>),
           )
-          ..type = byId(catalog.toolTypes, json['typeId'], (t) => t.id)
-          ..brand = byId(catalog.brands, json['brandId'], (b) => b.id)
+          ..type = _byId(catalog.toolTypes, json['typeId'], (t) => t.id)
+          ..brand = _byId(catalog.brands, json['brandId'], (b) => b.id)
           ..hasDeadline = json['hasDeadline']! as bool
           ..deadline = DateTime.parse(json['deadline']! as String).toLocal()
           ..restored = true
@@ -215,7 +241,7 @@ class ConfirmViewModel extends ChangeNotifier {
         ..damageKey = key
         ..damagePhoto = _drafts?.damagePhoto(result.mode, key);
     }
-    item.model = byId(
+    item.model = _byId(
       catalog.modelsFor(item.type?.id, item.brand?.id),
       json['modelId'],
       (m) => m.id,

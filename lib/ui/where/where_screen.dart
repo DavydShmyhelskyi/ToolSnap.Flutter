@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
+import '../../data/models/detection_models.dart';
 import '../../data/repositories/tool_repository.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
@@ -13,6 +14,7 @@ import '../core/notification_bell.dart';
 import '../core/reload_on_sync.dart';
 import '../core/sync_banner.dart';
 import '../core/widgets.dart';
+import '../qr/open_scanned.dart';
 import '../tools/tool_details_screen.dart';
 import 'where_view_model.dart';
 
@@ -40,7 +42,14 @@ class _WhereScreenState extends State<WhereScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: FieldLabel(S.whereTitle),
-      actions: const [NotificationBell()],
+      actions: [
+        IconButton(
+          tooltip: S.qrScan,
+          onPressed: () => scanTool(context),
+          icon: const Icon(Icons.qr_code_scanner),
+        ),
+        const NotificationBell(),
+      ],
     ),
     drawer: const AppDrawer(),
     bottomNavigationBar: const SafeArea(child: SyncBanner()),
@@ -302,6 +311,14 @@ class _ToolPlaceScreenState extends State<ToolPlaceScreen> {
           ),
         ),
         LastHolders(toolId: place.tool.id),
+        if (nextStep(context, place) case final mode?)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: FilledButton(
+              onPressed: () => startWithTool(context, place, mode),
+              child: Text(mode == CaptureMode.take ? S.takeTool : S.returnTool),
+            ),
+          ),
       ],
     );
   }

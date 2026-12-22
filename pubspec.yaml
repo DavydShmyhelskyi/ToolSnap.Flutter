@@ -61,6 +61,7 @@ dependencies:
   path_provider: ^2.1.6
   connectivity_plus: ^7.3.1
   camera: ^0.12.2
+  mobile_scanner: ^7.5.1
 dev_dependencies:
   # Підроблена камера в тестах.
   camera_platform_interface: ^2.15.1

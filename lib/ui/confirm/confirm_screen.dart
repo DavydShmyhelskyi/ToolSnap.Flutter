@@ -137,7 +137,8 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                if (vm.result.manual) Text(S.manualHint),
+                if (vm.result.manual && vm.result.toolId == null)
+                  Text(S.manualHint),
                 if (catalog != null)
                   for (final item in vm.items)
                     _ItemCard(
@@ -214,7 +215,13 @@ class _ItemCardState extends State<_ItemCard> {
   /// Розпізнане збіглося з довідником: тип, бренд і модель показуємо одним рядком, а
   /// поля — лише якщо це інший інструмент.
   late bool _details =
-      widget.viewModel.result.manual || widget.item.model == null;
+      !_scanned &&
+      (widget.viewModel.result.manual || widget.item.model == null);
+
+  /// Інструмент із QR-наліпки: він точний, тож без відсотка впевненості.
+  bool get _scanned =>
+      widget.viewModel.result.toolId != null &&
+      widget.item.detection.toolType.isNotEmpty;
 
   ConfirmItem get item => widget.item;
   Catalog get catalog => widget.catalog;
@@ -258,7 +265,7 @@ class _ItemCardState extends State<_ItemCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (vm.result.manual)
+            if (vm.result.manual && !_scanned)
               Row(
                 children: [
                   Expanded(
@@ -274,6 +281,7 @@ class _ItemCardState extends State<_ItemCard> {
               _Match(
                 detection: detection,
                 matched: _details ? null : item.model,
+                scanned: _scanned,
                 photo: vm.result.photos.firstOrNull,
                 trailing: remove,
               ),
@@ -434,12 +442,14 @@ class _Match extends StatelessWidget {
     required this.detection,
     required this.matched,
     required this.photo,
+    required this.scanned,
     required this.trailing,
   });
 
   final Detection detection;
   final ToolModel? matched;
   final PickedPhoto? photo;
+  final bool scanned;
   final Widget trailing;
 
   @override
@@ -481,35 +491,47 @@ class _Match extends StatelessWidget {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 6),
-              Row(
-                children: [
-                  SizedBox.square(
-                    dimension: 22,
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: detection.confidence),
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : const Duration(milliseconds: 700),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, value, _) => CircularProgressIndicator(
-                        value: value,
-                        strokeWidth: 4,
-                        backgroundColor: colors.surfaceContainerHighest,
-                        color: detection.confidence >= 0.7
-                            ? colors.primary
-                            : colors.error,
+              if (scanned)
+                Row(
+                  children: [
+                    Icon(Icons.qr_code_2, size: 20, color: colors.primary),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(S.qrFound, style: theme.textTheme.bodySmall),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  children: [
+                    SizedBox.square(
+                      dimension: 22,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: detection.confidence),
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 700),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, _) =>
+                            CircularProgressIndicator(
+                              value: value,
+                              strokeWidth: 4,
+                              backgroundColor: colors.surfaceContainerHighest,
+                              color: detection.confidence >= 0.7
+                                  ? colors.primary
+                                  : colors.error,
+                            ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      S.confidence(percent),
-                      style: theme.textTheme.bodySmall,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        S.confidence(percent),
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
         ),

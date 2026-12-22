@@ -8,6 +8,9 @@ import '../local/local_database.dart';
 import '../models/detection_draft.dart';
 import '../models/detection_models.dart';
 
+/// Інструмент, відомий з наліпки: номер і назва для екрана зйомки.
+typedef ScannedTool = ({String toolId, String title});
+
 /// Одна чернетка розпізнавання на телефоні (остання зйомка). Зберігається локально,
 /// тож результат не губиться після блокування PIN, виходу з екрана чи перезапуску.
 class DetectionDraftStore {
@@ -62,6 +65,38 @@ class DetectionDraftStore {
       _loadPhotos(_photosKey(mode));
 
   void clearPhotos(CaptureMode mode) => _clearPhotos(_photosKey(mode));
+
+  static String _scannedKey(CaptureMode mode) => 'scanned:${mode.name}';
+
+  /// Інструмент з QR-наліпки, з яким відкрито зйомку: переживає блокування PIN, як і фото.
+  void saveScanned(CaptureMode mode, ScannedTool? tool) =>
+      _database?.call().setMeta(
+        _scannedKey(mode),
+        tool == null
+            ? null
+            : jsonEncode({
+                'toolId': tool.toolId,
+                'title': tool.title,
+                'savedAt': _clock().toUtc().toIso8601String(),
+              }),
+      );
+
+  ScannedTool? scanned(CaptureMode mode) {
+    final raw = _database?.call().meta(_scannedKey(mode));
+    if (raw == null) return null;
+    final saved = jsonDecode(raw) as Map<String, Object?>;
+    final age = _clock().difference(
+      DateTime.parse(saved['savedAt']! as String),
+    );
+    if (age > DetectionDraft.lifetime) {
+      saveScanned(mode, null);
+      return null;
+    }
+    return (
+      toolId: saved['toolId']! as String,
+      title: saved['title']! as String,
+    );
+  }
 
   void _savePhotos(String key, List<PickedPhoto> photos) {
     final database = _database?.call();
@@ -231,6 +266,7 @@ class DetectionDraftStore {
         'longitude': result.longitude,
         'mocked': result.mocked,
         'lowQuality': result.lowQuality,
+        'toolId': result.toolId,
         'detections': [for (final d in result.detections) d.toJson()],
       },
     });
@@ -296,6 +332,7 @@ class DetectionDraftStore {
       longitude: (result['longitude'] as num?)?.toDouble(),
       mocked: result['mocked']! as bool,
       lowQuality: result['lowQuality']! as bool,
+      toolId: result['toolId'] as String?,
       detections: [
         for (final d in result['detections']! as List<Object?>)
           Detection.fromJson(d! as Map<String, Object?>),

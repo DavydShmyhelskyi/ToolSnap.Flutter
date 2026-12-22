@@ -20,6 +20,7 @@ import '../core/sync_banner.dart';
 import '../core/theme.dart';
 import '../history/history_screen.dart';
 import '../history/history_view_model.dart';
+import '../qr/open_scanned.dart';
 import '../tour/tour_screen.dart';
 import '../core/widgets.dart';
 import 'home_view_model.dart';
@@ -138,6 +139,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                   const SizedBox(height: 16),
+                  Card(
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.qr_code_scanner,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(S.qrScan),
+                      subtitle: Text(S.qrScanHint),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => scanTool(context),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   Card(
                     margin: EdgeInsets.zero,
                     clipBehavior: Clip.antiAlias,
