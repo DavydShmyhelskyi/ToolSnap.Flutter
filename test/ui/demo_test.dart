@@ -75,7 +75,7 @@ void main() {
     // Gemini не викликався: ні сесії, ні завантаження фото.
     expect(server.uploads, isEmpty);
     expect(server.bodies.containsKey('/photo-sessions'), isFalse);
-    expect(find.text('Шліфмашина'), findsOneWidget);
+    expect(find.textContaining('Шліфмашина · DeWalt'), findsOneWidget);
 
     // Інструмент тепер обирають з пошуком (U4), а не з випадного списку.
     await tapVisible(tester, find.byType(SearchPickerField<Tool>));

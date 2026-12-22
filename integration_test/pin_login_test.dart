@@ -47,7 +47,7 @@ void main() {
     expect(find.text(S.pinRepeat), findsOneWidget);
     await enterPin(tester, '2580');
 
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
     expect(await const AppLockService().hasPin(), isTrue);
 
     // --- «Перезапуск»: стара копія застосунку зникає, нова читає сховище
@@ -65,10 +65,10 @@ void main() {
       find.text(S.pinWrong(AppLockService.maxAttempts - 1)),
       findsOneWidget,
     );
-    expect(find.text(S.homeSubtitle), findsNothing);
+    expect(find.text(S.homeHello), findsNothing);
 
     await enterPin(tester, '2580');
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
 
     // Сесія справжня: екран із даними сервера відкривається.
     await openFromDrawer(tester, S.menuMyTools);

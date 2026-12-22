@@ -184,9 +184,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuProfile => 'Profile';
 
   @override
-  String get homeSubtitle => 'Choose an action';
-
-  @override
   String get takeTool => 'Take a tool';
 
   @override
@@ -1720,6 +1717,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decimalMark => '.';
 
   @override
+  String get homeHello => 'Welcome!';
+
+  @override
+  String get homeHeld => 'In hand';
+
+  @override
+  String get homeOverdue => 'Overdue';
+
+  @override
+  String get homeTransfers => 'Requests';
+
+  @override
+  String get homeRecent => 'Recent activity';
+
+  @override
+  String get homeAll => 'Full history';
+
+  @override
+  String get homeShiftOff => 'Shift not started';
+
+  @override
+  String get homeShiftOn => 'Shift in progress';
+
+  @override
+  String get confirmOther => 'It is another tool';
+
+  @override
   String get takeShot => 'Take the shot';
 
   @override
@@ -2684,6 +2708,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_subscription_period_invalid =>
       'The period is month, quarter or year.';
+
+  @override
+  String get err_showcase_action_unavailable =>
+      'This action is not available in presentation mode.';
+
+  @override
+  String get err_showcase_ended =>
+      'Presentation mode has ended. Turn it on again.';
+
+  @override
+  String get err_showcase_missing => 'There is no presentation yet.';
 
   @override
   String get err_subscription_required =>

@@ -422,12 +422,6 @@ abstract class AppLocalizations {
   /// **'Профіль'**
   String get menuProfile;
 
-  /// No description provided for @homeSubtitle.
-  ///
-  /// In uk, this message translates to:
-  /// **'Оберіть дію'**
-  String get homeSubtitle;
-
   /// No description provided for @takeTool.
   ///
   /// In uk, this message translates to:
@@ -3188,6 +3182,60 @@ abstract class AppLocalizations {
   /// **','**
   String get decimalMark;
 
+  /// No description provided for @homeHello.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вітаємо!'**
+  String get homeHello;
+
+  /// No description provided for @homeHeld.
+  ///
+  /// In uk, this message translates to:
+  /// **'На руках'**
+  String get homeHeld;
+
+  /// No description provided for @homeOverdue.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прострочено'**
+  String get homeOverdue;
+
+  /// No description provided for @homeTransfers.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запити'**
+  String get homeTransfers;
+
+  /// No description provided for @homeRecent.
+  ///
+  /// In uk, this message translates to:
+  /// **'Останні події'**
+  String get homeRecent;
+
+  /// No description provided for @homeAll.
+  ///
+  /// In uk, this message translates to:
+  /// **'Уся історія'**
+  String get homeAll;
+
+  /// No description provided for @homeShiftOff.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зміну не розпочато'**
+  String get homeShiftOff;
+
+  /// No description provided for @homeShiftOn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зміна триває'**
+  String get homeShiftOn;
+
+  /// No description provided for @confirmOther.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це інший інструмент'**
+  String get confirmOther;
+
   /// No description provided for @takeShot.
   ///
   /// In uk, this message translates to:
@@ -4855,6 +4903,24 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Період: month, quarter або year.'**
   String get err_subscription_period_invalid;
+
+  /// No description provided for @err_showcase_action_unavailable.
+  ///
+  /// In uk, this message translates to:
+  /// **'У режимі презентації ця дія недоступна.'**
+  String get err_showcase_action_unavailable;
+
+  /// No description provided for @err_showcase_ended.
+  ///
+  /// In uk, this message translates to:
+  /// **'Режим презентації завершено. Увімкніть його знову.'**
+  String get err_showcase_ended;
+
+  /// No description provided for @err_showcase_missing.
+  ///
+  /// In uk, this message translates to:
+  /// **'Презентації ще немає.'**
+  String get err_showcase_missing;
 
   /// No description provided for @err_subscription_required.
   ///

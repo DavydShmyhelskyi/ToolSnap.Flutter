@@ -142,7 +142,7 @@ void main() {
 
     // Біометрії на пристрої немає — питання про неї не ставимо.
     expect(find.text(S.biometricOfferTitle), findsNothing);
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
     expect(await lock.verify('1234'), PinCheck.correct);
   });
 
@@ -159,7 +159,7 @@ void main() {
     await tester.tap(find.text(S.yes));
     await tester.pumpAndSettle();
 
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
     expect(await lock.biometricEnabled(), isTrue);
   });
 
@@ -205,7 +205,7 @@ void main() {
     expect(find.text('Неправильний PIN. Залишилось спроб: 4'), findsOneWidget);
 
     await enterPin(tester, '1234');
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
   });
 
   testWidgets('5 неправильних PIN — на вхід поштою, все стерто', (
@@ -234,7 +234,7 @@ void main() {
 
     await start(tester);
 
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
   });
 
   testWidgets('біометрія не вдалася — PIN і кнопка повторити біометрію', (
@@ -252,7 +252,7 @@ void main() {
     biometrics.succeeds = true;
     await tester.tap(find.byTooltip(S.signInWithBiometrics));
     await tester.pumpAndSettle();
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
   });
 
   testWidgets('біометрію ввімкнено, але на пристрої вона зникла — лише PIN', (
@@ -264,7 +264,7 @@ void main() {
     expect(find.text(S.pinEnter), findsOneWidget);
     expect(find.byTooltip(S.signInWithBiometrics), findsNothing);
     await enterPin(tester, '1234');
-    expect(find.text(S.homeSubtitle), findsOneWidget);
+    expect(find.text(S.homeHello), findsOneWidget);
   });
 
   testWidgets('«Забули PIN?» — повний вихід і створення нового PIN', (

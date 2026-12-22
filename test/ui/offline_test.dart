@@ -244,6 +244,9 @@ void main() {
     await startThenGoOffline(tester);
     await returnDrill(tester);
 
+    // Повідомлення про повернення зникає саме й більше не закриває низ екрана.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await openFromDrawer(tester, S.menuProfile);
     await tapVisible(tester, find.text(S.signOut));
     expect(find.text(S.logoutPendingTitle), findsOneWidget);

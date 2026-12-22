@@ -3,6 +3,7 @@ import '../config/strings.dart';
 /// Сервер зберігає назви довідників малими літерами («dewalt dcd778», «осцпв»). Тут — як їх
 /// показувати людині. Ті самі правила в панелі: `ToolSnap.Admin/src/utils/names.js`.
 const _known = {
+  'kraz': 'KrAZ', 'краз': 'КрАЗ', 'dcv': 'DCV',
   'dewalt': 'DeWalt', 'jcb': 'JCB', 'man': 'MAN', 'daf': 'DAF', 'bmw': 'BMW', //
   'iveco': 'IVECO', 'stihl': 'STIHL', 'mercedes-benz': 'Mercedes-Benz',
   'осцпв': 'ОСЦПВ', 'каско': 'КАСКО', 'то': 'ТО', 'vin': 'VIN', 'gps': 'GPS',

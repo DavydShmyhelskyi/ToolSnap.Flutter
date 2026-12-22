@@ -12,6 +12,7 @@ import '../../routing/routes.dart';
 import '../core/home_back_scope.dart';
 import '../core/widgets.dart';
 import 'capture_view_model.dart';
+import 'scan_view.dart';
 
 /// Зйомка або вибір фото й запуск розпізнавання.
 /// Один екран для «взяти» та «повернути» — відрізняється лише [mode].
@@ -126,21 +127,21 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   Semantics(liveRegion: true, child: Text(info)),
                   const SizedBox(height: 16),
                 ],
-                Text(S.captureHint),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: vm.busy
-                      ? null
-                      : () => vm.addFromCamera(
-                          camera: () => context
-                              .read<PhotoPickerService>()
-                              .withOutline(context, genericToolOutline, S.tool),
-                        ),
-                  icon: const Icon(Icons.photo_camera_outlined),
-                  label: Text(S.camera),
-                ),
-                const SizedBox(height: 16),
-                if (vm.photos.isNotEmpty)
+                // Під час розпізнавання на екрані лише знімок і промінь.
+                if (!vm.busy) ...[
+                  Text(S.captureHint),
+                  const SizedBox(height: 16),
+                  _CameraButton(
+                    first: vm.photos.isEmpty,
+                    onPressed: () => vm.addFromCamera(
+                      camera: () => context
+                          .read<PhotoPickerService>()
+                          .withOutline(context, genericToolOutline, S.tool),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (!vm.busy && vm.photos.isNotEmpty)
                   GridView.count(
                     crossAxisCount: 3,
                     shrinkWrap: true,
@@ -180,12 +181,16 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   ),
                 const SizedBox(height: 24),
                 if (vm.stage case final stage?) ...[
-                  const LinearProgressIndicator(),
-                  const SizedBox(height: 8),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(stage, textAlign: TextAlign.center),
-                  ),
+                  if (vm.photos.firstOrNull case final photo?)
+                    ScanView(photo: photo, stage: stage)
+                  else ...[
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 8),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(stage, textAlign: TextAlign.center),
+                    ),
+                  ],
                   if (vm.canCancel) ...[
                     const SizedBox(height: 8),
                     OutlinedButton(
@@ -212,5 +217,22 @@ class _CaptureScreenState extends State<CaptureScreen> {
         ),
       ),
     );
+  }
+}
+
+/// Поки знімків немає, камера — головна дія екрана; далі головне — «Розпізнати».
+class _CameraButton extends StatelessWidget {
+  const _CameraButton({required this.first, required this.onPressed});
+
+  final bool first;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = const Icon(Icons.photo_camera_outlined);
+    final label = Text(S.camera);
+    return first
+        ? FilledButton.icon(onPressed: onPressed, icon: icon, label: label)
+        : OutlinedButton.icon(onPressed: onPressed, icon: icon, label: label);
   }
 }
