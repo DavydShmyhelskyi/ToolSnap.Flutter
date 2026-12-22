@@ -320,10 +320,14 @@ class _ItemCardState extends State<_ItemCard> {
             if (item.loadingTools)
               const LinearProgressIndicator()
             else if (item.tools.isEmpty)
-              Text(
-                S.noMatchingTools,
-                style: TextStyle(color: theme.colorScheme.error),
-              )
+              // Поки тип не обрано, шукати ще нічого: помилку не показуємо.
+              if (item.type != null)
+                Text(
+                  S.noMatchingTools,
+                  style: TextStyle(color: theme.colorScheme.error),
+                )
+              else
+                const SizedBox.shrink()
             else
               // Пошук за серійним номером: однакових інструментів може бути сотні (В3).
               Padding(
