@@ -92,6 +92,15 @@ class SubscriptionRepository extends ChangeNotifier {
     return until.difference(DateTime.now().toUtc()).inDays;
   }
 
+  /// Режим презентації: стан вигаданої компанії показуємо, але не зберігаємо, щоб після
+  /// виходу чи перезапуску повернувся справжній.
+  bool _showcase = false;
+  set showcase(bool value) {
+    if (_showcase == value) return;
+    _showcase = value;
+    if (!value) _restore();
+  }
+
   void _restore() {
     final saved = _prefs.getString(_key);
     if (saved != null) {
@@ -117,7 +126,7 @@ class SubscriptionRepository extends ChangeNotifier {
       for (final module in json['modules'] as List<Object?>? ?? const [])
         module! as String,
     };
-    if (save) unawaited(_prefs.setString(_key, jsonEncode(json)));
+    if (save && !_showcase) unawaited(_prefs.setString(_key, jsonEncode(json)));
     notifyListeners();
   }
 

@@ -22,9 +22,23 @@ class LocalStore extends ChangeNotifier {
   /// демо-дані ніколи не потрапляють у справжню базу чи на сервер.
   LocalDatabase? _demo;
 
-  bool get demo => _demo != null;
+  bool get demo => _showcase == null && _demo != null;
 
-  LocalDatabase get _database => _demo ?? _real;
+  /// Режим презентації: приклади з сервера в окремій базі в пам'яті. Справжня копія й черга
+  /// невідправлених дій тим часом чекають недоторканими.
+  LocalDatabase? _showcase;
+
+  void enterShowcase() {
+    _showcase?.close();
+    _showcase = LocalDatabase.inMemory();
+  }
+
+  void leaveShowcase() {
+    _showcase?.close();
+    _showcase = null;
+  }
+
+  LocalDatabase get _database => _showcase ?? _demo ?? _real;
 
   LocalDatabase get database => _database;
 

@@ -258,6 +258,43 @@ class FakeServer {
   /// Поля місця інструмента поверх типових: чужий на руках, позначка тощо.
   final Map<String, Map<String, Object?>> toolPlaces = {};
 
+  /// Режим презентації: номери людей міняються після скидання.
+  int showcaseRound = 1;
+  final List<Map<String, Object?>> showcaseActions = [];
+
+  /// Запити, що прийшли із заголовком презентації, і без нього (крім входу).
+  final List<String> showcaseCalls = [];
+  final List<String> realCalls = [];
+
+  Map<String, Object?> get _showcase => {
+    'createdAt': '2026-12-22T10:00:00Z',
+    'users': [
+      {'id': 'boss-$showcaseRound', 'fullName': 'Олена Ковальчук', 'role': 'owner'},
+      {'id': 'show-$showcaseRound', 'fullName': 'Андрій Мельник', 'role': 'worker'},
+    ],
+  };
+
+  http.Response _showcaseSync(String person, Map<String, Object?> body) {
+    final sent = (body['actions']! as List<Object?>).cast<Map<String, Object?>>();
+    showcaseActions.addAll(sent);
+    return jsonResponse({
+      'cursor': 1,
+      'full': true,
+      'results': [
+        for (final a in sent) {'id': a['id'], 'status': 'applied'},
+      ],
+      'subscription': {...subscription, 'state': 'active', 'modules': <String>[]},
+      'changed': {
+        ..._snapshot(),
+        'tools': [
+          {..._tool('show-tool', 'SHOW-1', 700), 'holderId': person, 'takenLocationId': 'loc-1'},
+        ],
+        'assignments': const <Object?>[],
+      },
+      'deleted': const <String, Object?>{},
+    });
+  }
+
   /// Позначки, з якими телефон приходив по зміни; `null` — просив усе.
   final List<Object?> syncCursors = [];
 
@@ -609,9 +646,25 @@ class FakeServer {
       writes.add('${request.method} $path');
     }
 
+    final person = request.headers['x-showcase-user'];
+    if (!path.startsWith('/auth/')) {
+      (person == null ? realCalls : showcaseCalls).add('${request.method} $path');
+    }
+
     // Токен доступу вимкненого пристрою вже не приймається.
     if ((disabled || expired) && path == '/sync') {
       return http.Response('', 401);
+    }
+
+    if (path == '/showcase/reset') showcaseRound++;
+    if (path == '/showcase' || path == '/showcase/reset') {
+      return jsonResponse(_showcase);
+    }
+    if (person != null) {
+      if (!person.endsWith('-$showcaseRound')) {
+        return http.Response('{"code":"showcase_ended"}', 409);
+      }
+      if (path == '/sync') return _showcaseSync(person, body);
     }
 
     switch ((request.method, path)) {

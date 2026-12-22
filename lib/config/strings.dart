@@ -199,6 +199,16 @@ abstract final class S {
   static String get qrPhotoHint => _t('qrPhotoHint', () => l.qrPhotoHint);
   static String get qrNext => _t('qrNext', () => l.qrNext);
   static String get qrFound => _t('qrFound', () => l.qrFound);
+  static String get showcaseTitle => _t('showcaseTitle', () => l.showcaseTitle);
+  static String get showcasePreparing => _t('showcasePreparing', () => l.showcasePreparing);
+  static String get showcaseBanner => _t('showcaseBanner', () => l.showcaseBanner);
+  static String get showcaseManage => _t('showcaseManage', () => l.showcaseManage);
+  static String get showcaseAbout => _t('showcaseAbout', () => l.showcaseAbout);
+  static String get showcaseSafe => _t('showcaseSafe', () => l.showcaseSafe);
+  static String get showcaseAs => _t('showcaseAs', () => l.showcaseAs);
+  static String get showcaseReset => _t('showcaseReset', () => l.showcaseReset);
+  static String get showcaseResetTitle => _t('showcaseResetTitle', () => l.showcaseResetTitle);
+  static String get showcaseResetText => _t('showcaseResetText', () => l.showcaseResetText);
   static String get homeAll => _t('homeAll', () => l.homeAll);
   static String get homeShiftOff => _t('homeShiftOff', () => l.homeShiftOff);
   static String get homeShiftOn => _t('homeShiftOn', () => l.homeShiftOn);

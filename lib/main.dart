@@ -25,6 +25,7 @@ import 'data/repositories/rental_repository.dart';
 import 'data/repositories/damage_repository.dart';
 import 'data/repositories/work_edit_repository.dart';
 import 'data/repositories/language_repository.dart';
+import 'data/repositories/showcase_repository.dart';
 import 'data/repositories/subscription_repository.dart';
 import 'data/repositories/work_report_repository.dart';
 import 'data/repositories/work_time_repository.dart';
@@ -111,10 +112,11 @@ List<SingleChildWidget> buildProviders({
     store: store,
     subscription: subscription,
   );
-  api.onSessionRevoked = sync.surrender;
   final language = LanguageRepository(api: api, prefs: prefs);
   auth.addListener(() {
-    if (auth.user != null && !store.demo) unawaited(language.sync());
+    if (auth.user != null && !store.demo && !auth.inShowcase) {
+      unawaited(language.sync());
+    }
   });
   final damage = DamageRepository(api: api, store: store, sync: sync);
   final workEdits = WorkEditRepository(
@@ -142,6 +144,22 @@ List<SingleChildWidget> buildProviders({
     database: () => store.database,
   );
   final detection = DetectionRepository(api: api, store: store, sync: sync);
+  final showcase = ShowcaseRepository(
+    api: api,
+    auth: auth,
+    store: store,
+    sync: sync,
+    subscription: subscription,
+    drafts: drafts,
+    geolocation: geolocation,
+  );
+  api.onShowcaseEnded = () => unawaited(showcase.leave());
+  auth.onDropShowcase = showcase.drop;
+  // Вимкнений пристрій здає справжню чергу, а не вигадану.
+  api.onSessionRevoked = (token) {
+    if (auth.inShowcase) showcase.drop();
+    return sync.surrender(token);
+  };
   final notificationRepository = NotificationRepository(
     local: notifications,
     push: push,
@@ -155,8 +173,9 @@ List<SingleChildWidget> buildProviders({
   bool ready() =>
       auth.status == AuthStatus.signedIn && !auth.mustChangePassword;
   void registerDevice() {
-    final userId = auth.user?.id;
-    if (ready() && userId != null) {
+    // Пристрій належить власникові сесії, а не людині з презентації.
+    final userId = auth.account?.id;
+    if (ready() && userId != null && !auth.inShowcase) {
       unawaited(notificationRepository.onSignedIn(userId));
     }
   }
@@ -164,6 +183,7 @@ List<SingleChildWidget> buildProviders({
   // Без оплати замовник бачить лише демо на телефоні; після оплати демо зникає
   // і застосунок працює зі справжніми даними.
   void applyMode() {
+    if (auth.inShowcase) return;
     final owner = auth.user?.role == 'owner';
     if (subscription.isDemo && owner && ready()) {
       store.enterDemo();
@@ -203,7 +223,9 @@ List<SingleChildWidget> buildProviders({
     }
   }
 
-  notificationRepository.hideWhileShowing = drafts.isShowing;
+  notificationRepository
+    ..hideWhileShowing = drafts.isShowing
+    ..paused = () => auth.inShowcase;
   unawaited(
     notificationRepository.init(onPush: () => unawaited(sync.sync())).then((_) {
       registerDevice();
@@ -233,8 +255,12 @@ List<SingleChildWidget> buildProviders({
   // Після кожної вдалої синхронізації донесемо серверу ідентифікатор пристрою,
   // якщо раніше не було зв'язку.
   sync.addListener(() {
-    final userId = auth.user?.id;
-    if (!sync.syncing && !sync.offline && userId != null && ready()) {
+    final userId = auth.account?.id;
+    if (!sync.syncing &&
+        !sync.offline &&
+        userId != null &&
+        !auth.inShowcase &&
+        ready()) {
       unawaited(notificationRepository.flush(userId));
       // Скасування розпізнавання, натиснуті без мережі.
       unawaited(drafts.flushCancels(detection.cancelJob));
@@ -291,6 +317,7 @@ List<SingleChildWidget> buildProviders({
     Provider.value(value: drafts),
     Provider.value(value: notifications),
     Provider.value(value: detection),
+    Provider.value(value: showcase),
     Provider(create: (_) => LocationRepository(store: store)),
     Provider.value(value: mapTiles),
     Provider.value(value: geocoding),

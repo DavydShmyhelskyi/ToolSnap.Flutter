@@ -3356,6 +3356,66 @@ abstract class AppLocalizations {
   /// **'Знайдено за наліпкою'**
   String get qrFound;
 
+  /// No description provided for @showcaseTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Режим презентації'**
+  String get showcaseTitle;
+
+  /// No description provided for @showcasePreparing.
+  ///
+  /// In uk, this message translates to:
+  /// **'Готуємо приклади…'**
+  String get showcasePreparing;
+
+  /// No description provided for @showcaseBanner.
+  ///
+  /// In uk, this message translates to:
+  /// **'Презентація: дані вигадані'**
+  String get showcaseBanner;
+
+  /// No description provided for @showcaseManage.
+  ///
+  /// In uk, this message translates to:
+  /// **'Керувати'**
+  String get showcaseManage;
+
+  /// No description provided for @showcaseAbout.
+  ///
+  /// In uk, this message translates to:
+  /// **'Застосунок покаже вигадану компанію: інструменти й техніку з фото, видачі, борги, оренду. Можна брати, повертати й передавати по-справжньому.'**
+  String get showcaseAbout;
+
+  /// No description provided for @showcaseSafe.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ваші дані й невідправлені дії не змінюються. Потрібен зв\'язок. Перезапуск застосунку вимикає режим.'**
+  String get showcaseSafe;
+
+  /// No description provided for @showcaseAs.
+  ///
+  /// In uk, this message translates to:
+  /// **'Показувати від імені'**
+  String get showcaseAs;
+
+  /// No description provided for @showcaseReset.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скинути приклади'**
+  String get showcaseReset;
+
+  /// No description provided for @showcaseResetTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скинути приклади?'**
+  String get showcaseResetTitle;
+
+  /// No description provided for @showcaseResetText.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усе, що змінили під час показу, зникне. Справжніх даних це не стосується.'**
+  String get showcaseResetText;
+
   /// No description provided for @homeAll.
   ///
   /// In uk, this message translates to:
@@ -5065,6 +5125,24 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Презентації ще немає.'**
   String get err_showcase_missing;
+
+  /// No description provided for @err_comparison_limit_reached.
+  ///
+  /// In uk, this message translates to:
+  /// **'Денний ліміт перевірок ШІ вичерпано.'**
+  String get err_comparison_limit_reached;
+
+  /// No description provided for @err_comparison_photos_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виберіть два різні знімки з цього репорту.'**
+  String get err_comparison_photos_invalid;
+
+  /// No description provided for @err_comparison_failed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Порівняти фото не вдалося. Спробуйте пізніше.'**
+  String get err_comparison_failed;
 
   /// No description provided for @err_subscription_required.
   ///

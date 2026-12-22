@@ -21,6 +21,7 @@ abstract final class Routes {
   static const queue = '/queue';
   static const damageReport = '/damage-report';
   static const subscription = '/subscription';
+  static const showcase = '/showcase';
   static const adminLogin = '/admin-login';
   static const appIcon = '/app-icon';
   static const tour = '/tour';

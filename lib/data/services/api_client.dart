@@ -52,6 +52,12 @@ class ApiClient {
   /// Сервер відповів «потрібна оплата»: стан підписки на телефоні застарів.
   void Function()? onPaymentRequired;
 
+  /// Людина з презентації, від імені якої йдуть запити; `null` — звичайний режим.
+  String? showcaseUser;
+
+  /// Сервер каже, що презентацію скинули чи вимкнули деінде.
+  void Function()? onShowcaseEnded;
+
   // Спільне оновлення токенів: паралельні 401 чекають один і той самий запит,
   // бо refresh-токен на сервері одноразовий.
   Future<bool>? _refreshing;
@@ -156,16 +162,24 @@ class ApiClient {
     bool authorized = true,
     Duration timeout = _timeout,
   }) async {
+    // Запам'ятовуємо до першого очікування: запит, зібраний у звичайному режимі, не може
+    // піти в презентацію, і навпаки.
+    final showcase = authorized ? showcaseUser : null;
     final token = authorized ? await _tokens.readAccessToken() : null;
-    var response = await _request(build(), token, timeout);
+    var response = await _request(build(), token, timeout, showcase);
 
     if (response.statusCode == 401 && authorized && await _refreshTokens()) {
       final newToken = await _tokens.readAccessToken();
-      response = await _request(build(), newToken, timeout);
+      response = await _request(build(), newToken, timeout, showcase);
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       if (response.statusCode == 402) onPaymentRequired?.call();
+      if (showcase != null &&
+          response.statusCode == 409 &&
+          response.body.contains('"showcase_ended"')) {
+        onShowcaseEnded?.call();
+      }
       throw ApiException(response.statusCode, response.body);
     }
     return response;
@@ -174,9 +188,11 @@ class ApiClient {
   Future<http.Response> _request(
     http.BaseRequest request,
     String? token,
-    Duration timeout,
-  ) async {
+    Duration timeout, [
+    String? showcase,
+  ]) async {
     request.headers['Accept'] = 'application/json';
+    if (showcase != null) request.headers['X-Showcase-User'] = showcase;
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     final streamed = await _http.send(request).timeout(timeout);
     return http.Response.fromStream(streamed);

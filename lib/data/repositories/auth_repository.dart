@@ -119,7 +119,31 @@ class AuthRepository extends ChangeNotifier {
   }
 
   SessionUser? _user;
-  SessionUser? get user => _user;
+
+  /// Від чийого імені працює застосунок; у режимі презентації — вигадана людина.
+  SessionUser? get user => _showcase ?? _user;
+
+  /// Власник сесії, навіть у режимі презентації.
+  SessionUser? get account => _user;
+
+  SessionUser? _showcase;
+  bool get inShowcase => _showcase != null;
+
+  /// Режим вмикає й вимикає лише `ShowcaseRepository`: він міняє ще й базу з підпискою.
+  void enterShowcase(SessionUser person) {
+    _showcase = person;
+    _api.showcaseUser = person.id;
+    notifyListeners();
+  }
+
+  void leaveShowcase() {
+    _showcase = null;
+    _api.showcaseUser = null;
+    notifyListeners();
+  }
+
+  /// Прибирає режим презентації перед кінцем сесії. Задає [ShowcaseRepository].
+  void Function()? onDropShowcase;
 
   bool _hasPin = false;
 
@@ -306,6 +330,7 @@ class AuthRepository extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    if (inShowcase) onDropShowcase?.call();
     resumeLocation = null;
     notificationTarget = null;
     final userId = _user?.id;
@@ -336,6 +361,7 @@ class AuthRepository extends ChangeNotifier {
   }
 
   Future<void> _clearSession() async {
+    if (inShowcase) onDropShowcase?.call();
     await _tokens.clear();
     await _prefs.remove(_userKey);
     await _clearQuickLogin();
