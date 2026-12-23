@@ -4,10 +4,10 @@
 // підроблені. Кожен знімок разом зі знайденими вадами (переповнення, обрізаний чи надто
 // зменшений текст, слабкий контраст) іде на SHOTS_SINK звичайним POST.
 //
-// flutter test integration_test/screens_test.dart -d <емулятор>
-//   --dart-define=SHOTS_API=http://10.0.2.2:5121 --dart-define=SHOTS_SINK=http://10.0.2.2:5122
-//   --dart-define=SHOTS_LOGIN=demo.worker1 --dart-define=SHOTS_PASSWORD=…
-//   --dart-define=SHOTS_SIZE=portrait|landscape|small|font --dart-define=SHOTS_ACCENTS=all|two
+// Збирають один раз, далі лише запускають: що знімати, застосунок питає в SHOTS_SINK/config
+// (login, password, size: portrait|landscape|small|font, accents: all|two|one, only):
+//   flutter build apk --debug -t integration_test/screens_test.dart
+//     --dart-define=SHOTS_API=http://10.0.2.2:5121 --dart-define=SHOTS_SINK=http://10.0.2.2:5122
 
 import 'dart:async';
 import 'dart:convert';
@@ -49,11 +49,11 @@ import '../test/fakes.dart';
 
 const _api = String.fromEnvironment('SHOTS_API');
 const _sink = String.fromEnvironment('SHOTS_SINK');
-const _login = String.fromEnvironment('SHOTS_LOGIN');
-const _password = String.fromEnvironment('SHOTS_PASSWORD');
-const _size = String.fromEnvironment('SHOTS_SIZE', defaultValue: 'portrait');
-const _accents = String.fromEnvironment('SHOTS_ACCENTS', defaultValue: 'all');
-const _only = String.fromEnvironment('SHOTS_ONLY');
+String _login = '';
+String _password = '';
+String _size = 'portrait';
+String _accents = 'all';
+String _only = '';
 
 /// Справжній тестовий сервер за [_api], крім того, що залежить від часу чи змінює вигляд.
 class _LiveServer extends FakeServer {
@@ -92,7 +92,15 @@ void main() {
     ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   if (_api.isEmpty || _sink.isEmpty) return;
 
-  testWidgets('екрани: $_login, $_size', (tester) async {
+  testWidgets('екрани', (tester) async {
+    final config =
+        jsonDecode((await http.get(Uri.parse('$_sink/config'))).body)
+            as Map<String, Object?>;
+    _login = config['login']! as String;
+    _password = config['password']! as String;
+    _size = config['size']! as String;
+    _accents = config['accents']! as String;
+    _only = config['only']! as String;
     await _Shots(tester).run();
   }, timeout: const Timeout(Duration(minutes: 60)));
   binding.reportData = {};
