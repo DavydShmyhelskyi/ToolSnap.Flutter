@@ -254,7 +254,7 @@ class SyncService extends ChangeNotifier {
   /// Відхиляє дію на телефоні. Сервер про неї не знає, тож ті, що від неї
   /// залежать, чекали б вічно: їх відхиляємо разом із нею.
   void _reject(PendingAction action, String error) {
-    _store.database.updateAction(action.rejected(error: error));
+    _store.database.updateAction(action.rejected(error: error, resendable: true));
     for (final next in _store.actions) {
       if (next.failed || next.dependsOn != action.id) continue;
       _reject(next, S.serverError('dependency_failed', null) ?? S.requestFailed);

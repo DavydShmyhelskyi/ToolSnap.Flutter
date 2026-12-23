@@ -1067,6 +1067,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queueDismiss => 'Remove';
 
   @override
+  String get queueResend => 'Send again';
+
+  @override
+  String get queueDismissTitle => 'Remove this action?';
+
+  @override
+  String get queueDismissText =>
+      'Its data and photos will be erased from the phone. The server did not accept this action, so you will have to do it again.';
+
+  @override
   String queueSyncedAt(String date) {
     return 'Updated $date';
   }

@@ -1180,6 +1180,7 @@ Future<void> pumpApp(
   bool autoPin = true,
   FakePhotoPickerService? photos,
   DateTime Function()? clock,
+  Widget Function(Widget app)? wrap,
 }) async {
   // Екран телефона (411×914 логічних пікселів) замість типових 800×600.
   if (phoneSurface) {
@@ -1215,8 +1216,7 @@ Future<void> pumpApp(
     await auth.unlockWithPin(testPin);
   }
 
-  await tester.pumpWidget(
-    MultiProvider(
+  final app = MultiProvider(
       providers: buildProviders(
         api: api,
         auth: auth,
@@ -1236,8 +1236,8 @@ Future<void> pumpApp(
         appIcons: appIcons ?? FakeAppIconService(),
       ),
       child: ToolSnapApp(clock: clock ?? DateTime.now),
-    ),
   );
+  await tester.pumpWidget(wrap?.call(app) ?? app);
   await tester.pumpAndSettle();
 }
 

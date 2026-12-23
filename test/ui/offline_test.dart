@@ -142,6 +142,8 @@ void main() {
     );
 
     await tapVisible(tester, find.text(S.queueDismiss));
+    await tester.tap(find.widgetWithText(FilledButton, S.queueDismiss));
+    await tester.pumpAndSettle();
     expect(find.text(S.queueEmpty), findsOneWidget);
   });
 

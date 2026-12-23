@@ -13,6 +13,32 @@ import '../core/widgets.dart';
 class QueueScreen extends StatelessWidget {
   const QueueScreen({super.key});
 
+  /// Разом із дією зникають її фото й текст, тож перепитуємо.
+  Future<void> _dismiss(
+    BuildContext context,
+    LocalStore store,
+    PendingAction action,
+  ) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(S.queueDismissTitle),
+        content: Text(S.queueDismissText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(S.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(S.queueDismiss),
+          ),
+        ],
+      ),
+    );
+    if (sure ?? false) store.dismiss(action.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = context.watch<LocalStore>();
@@ -41,9 +67,23 @@ class QueueScreen extends StatelessWidget {
         ].join('\n'),
       ),
       trailing: action.failed
-          ? TextButton(
-              onPressed: () => store.dismiss(action.id),
-              child: Text(S.queueDismiss),
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (action.resendable)
+                  IconButton(
+                    tooltip: S.queueResend,
+                    onPressed: () {
+                      store.requeue(action.id);
+                      sync.sync();
+                    },
+                    icon: const Icon(Icons.refresh),
+                  ),
+                TextButton(
+                  onPressed: () => _dismiss(context, store, action),
+                  child: Text(S.queueDismiss),
+                ),
+              ],
             )
           : null,
     );

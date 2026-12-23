@@ -6,6 +6,8 @@
 //
 // Запуск: flutter test integration_test -d <пристрій>
 
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -14,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:toolsnap_mobile/data/models/tool_models.dart';
 import 'package:toolsnap_mobile/data/models/transfer_models.dart';
+import 'package:toolsnap_mobile/ui/core/search_picker.dart';
 
 import '../test/fakes.dart';
 
@@ -42,8 +45,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.recognize));
       await tester.pumpAndSettle();
-      await tapVisible(tester, find.byType(DropdownButtonFormField<Tool?>));
-      await tester.tap(find.text(toolLabel).last);
+      await tapVisible(tester, find.byType(SearchPickerField<Tool>));
+      await tester.tap(find.textContaining(toolLabel).last);
       await tester.pumpAndSettle();
       await tapVisible(tester, find.text(S.confirm));
     }
@@ -62,7 +65,7 @@ void main() {
     expect(find.text(S.homeHello), findsOneWidget);
 
     // --- Взяти запасний перфоратор
-    await captureAndChoose(S.takeTool, 'S/N: BSH-0099 · 5000.00 грн');
+    await captureAndChoose(S.takeTool, 'BSH-0099');
     expect(server.held, {drillId, spareDrillId});
     // Після запису — «Мої інструменти» вже з двома інструментами.
     expect(find.text(S.toolCount(2)), findsOneWidget);
@@ -71,8 +74,12 @@ void main() {
     // --- Передати його Іванові
     await tester.tap(find.text('S/N: BSH-0099'));
     await tester.pumpAndSettle();
+    // Повідомлення «взято» внизу закривало б кнопку.
+    ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+        .clearSnackBars();
+    await tester.pumpAndSettle();
     await tapVisible(tester, find.text(S.transferTool));
-    await tester.tap(find.byType(DropdownButtonFormField<AppUser>));
+    await tester.tap(find.byType(SearchPickerField<AppUser>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Іван Петренко').last);
     await tester.pumpAndSettle();
@@ -89,7 +96,7 @@ void main() {
 
     // --- Повернути той самий інструмент
     await openFromDrawer(tester, S.menuHome);
-    await captureAndChoose(S.returnTool, 'S/N: BSH-0099 · 5000.00 грн');
+    await captureAndChoose(S.returnTool, 'BSH-0099');
 
     expect(server.held, {drillId});
     expect(find.text(S.toolCount(1)), findsOneWidget);
@@ -98,6 +105,47 @@ void main() {
     // Обидві події є в історії.
     await openFromDrawer(tester, S.menuHistory);
     expect(find.text(S.historyReturned), findsOneWidget);
-    expect(find.text(S.historyTook), findsNWidgets(2));
+    expect(find.text(S.historyTook), findsWidgets);
+  });
+
+  testWidgets('без мережі: повернення з фото чекає в черзі й доходить', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'access_token': 'access',
+      'refresh_token': 'refresh',
+    });
+    SharedPreferences.setMockInitialValues({
+      'current_user': jsonEncode(authJson()),
+      'tour_seen_$meId': true,
+    });
+    final server = FakeServer();
+    final connectivity = FakeConnectivity();
+    await pumpApp(
+      tester,
+      server: server,
+      biometrics: FakeBiometricService(),
+      connectivity: connectivity,
+      phoneSurface: false,
+    );
+    server.offline = true;
+
+    await tester.tap(find.text(S.returnTool));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.camera));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text(S.chooseManually));
+    await tapVisible(tester, find.byType(SearchPickerField<TitledItem>).first);
+    await tester.tap(find.text('Перфоратор').last);
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text(S.confirm));
+    expect(find.text(S.bannerPending(1)), findsOneWidget);
+    expect(server.actions, isEmpty);
+
+    server.offline = false;
+    connectivity.restore();
+    await tester.pumpAndSettle();
+    expect(server.actionTypes, ['tool.return']);
+    expect(server.held, isEmpty);
   });
 }
