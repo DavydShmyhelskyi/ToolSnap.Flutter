@@ -864,6 +864,8 @@ class _Shots {
       for (final mode in [ThemeMode.light, ThemeMode.dark]) {
         await settings.setThemeMode(mode);
         for (final color in colors) {
+          // Від кольору розмітка не залежить: англійською досить стандартного.
+          if (color != null && code != 'uk') continue;
           await settings.setHeaderColor(color);
           await settle(120);
           await _capture1(
