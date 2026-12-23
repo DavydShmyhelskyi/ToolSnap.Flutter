@@ -4,13 +4,14 @@
 // підроблені. Кожен знімок разом зі знайденими вадами (переповнення, обрізаний чи надто
 // зменшений текст, слабкий контраст) іде на SHOTS_SINK звичайним POST.
 //
-// flutter test integration_test/screens_test.dart -d <емулятор>
-//   --dart-define=SHOTS_API=http://10.0.2.2:5121 --dart-define=SHOTS_SINK=http://10.0.2.2:5122
-//   --dart-define=SHOTS_LOGIN=demo.worker1 --dart-define=SHOTS_PASSWORD=…
-//   --dart-define=SHOTS_SIZE=portrait|landscape|small|font --dart-define=SHOTS_ACCENTS=all|two
+// Збирають один раз, далі лише запускають: що знімати, застосунок питає в SHOTS_SINK/config
+// (login, password, size: portrait|landscape|small|font, accents: all|two|one, only):
+//   flutter build apk --debug -t integration_test/screens_test.dart
+//     --dart-define=SHOTS_API=http://10.0.2.2:5121 --dart-define=SHOTS_SINK=http://10.0.2.2:5122
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -48,11 +49,11 @@ import '../test/fakes.dart';
 
 const _api = String.fromEnvironment('SHOTS_API');
 const _sink = String.fromEnvironment('SHOTS_SINK');
-const _login = String.fromEnvironment('SHOTS_LOGIN');
-const _password = String.fromEnvironment('SHOTS_PASSWORD');
-const _size = String.fromEnvironment('SHOTS_SIZE', defaultValue: 'portrait');
-const _accents = String.fromEnvironment('SHOTS_ACCENTS', defaultValue: 'all');
-const _only = String.fromEnvironment('SHOTS_ONLY');
+String _login = '';
+String _password = '';
+String _size = 'portrait';
+String _accents = 'all';
+String _only = '';
 
 /// Справжній тестовий сервер за [_api], крім того, що залежить від часу чи змінює вигляд.
 class _LiveServer extends FakeServer {
@@ -70,13 +71,85 @@ class _LiveServer extends FakeServer {
     if (path == '/auth/preferences') return jsonResponse(const {});
     if (path.contains('fcm-token')) return http.Response('', 204);
     if (broken) return http.Response('', 503);
-    final copy = http.Request(
-      request.method,
-      Uri.parse('$_api$path${request.url.hasQuery ? '?${request.url.query}' : ''}'),
-    )
-      ..headers.addAll(request.headers)
-      ..bodyBytes = request.bodyBytes;
-    return http.Response.fromStream(await _http.send(copy));
+    final copy =
+        http.Request(
+            request.method,
+            Uri.parse(
+              '$_api$path${request.url.hasQuery ? '?${request.url.query}' : ''}',
+            ),
+          )
+          ..headers.addAll(request.headers)
+          ..bodyBytes = request.bodyBytes;
+    if (hang) await Completer<void>().future;
+    final answer = await http.Response.fromStream(await _http.send(copy));
+    return path == '/sync' && answer.statusCode == 200
+        ? jsonResponse(_enrich(jsonDecode(utf8.decode(answer.bodyBytes))))
+        : answer;
+  }
+
+  /// Відповіді не буде: екрани показують завантаження.
+  bool hang = false;
+
+  /// Стани, яких у прикладах сервера немає: борг, уточнення до звіту, оренда до видачі.
+  Object? _enrich(Object? body) {
+    final json = body! as Map<String, Object?>;
+    if (json['full'] != true) return json;
+    final changed = json['changed']! as Map<String, Object?>;
+    List<Object?> list(String name) => [
+      ...changed[name] as List<Object?>? ?? const [],
+    ];
+    final place = (list('locations').firstOrNull as Map?)?['id'];
+    final tool = (list('tools').firstOrNull as Map?)?['id'];
+    if (place == null || tool == null) return json;
+    return {
+      ...json,
+      'changed': {
+        ...changed,
+        'liabilities': [
+          ...list('liabilities'),
+          {...liability(id: 'li-shot'), 'toolId': tool},
+        ],
+        'workReports': [
+          ...list('workReports'),
+          {
+            'id': 'wr-shot',
+            'locationId': place,
+            'occurredAt': '2026-12-20T10:00:00Z',
+            'note': 'Прокладено кабель у коридорі',
+            'status': 'needs_info',
+            'photos': const <Object?>[],
+            'toolIds': const <Object?>[],
+            'comments': [
+              {
+                'id': 'c-shot',
+                'authorName': 'Тарас Бойко',
+                'text': 'Додайте фото щитка.',
+                'createdAt': '2026-12-20T12:00:00Z',
+              },
+            ],
+          },
+        ],
+        'rentals': [
+          ...list('rentals'),
+          {
+            'id': 'rent-shot',
+            'renterName': 'ФОП Коваленко',
+            'dueAt': '2027-01-10T10:00:00Z',
+            'isOverdue': false,
+            'items': [
+              {
+                'id': 'ri-shot',
+                'toolId': tool,
+                'serialNumber': 'MAK-1',
+                'toolTitle': 'Makita HR2811',
+                'handedOverAt': null,
+                'returnedAt': null,
+              },
+            ],
+          },
+        ],
+      },
+    };
   }
 }
 
@@ -91,7 +164,15 @@ void main() {
     ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   if (_api.isEmpty || _sink.isEmpty) return;
 
-  testWidgets('екрани: $_login, $_size', (tester) async {
+  testWidgets('екрани', (tester) async {
+    final config = jsonDecode(
+      (await http.get(Uri.parse('$_sink/config'))).body,
+    ) as Map<String, Object?>;
+    _login = config['login']! as String;
+    _password = config['password']! as String;
+    _size = config['size']! as String;
+    _accents = config['accents']! as String;
+    _only = config['only']! as String;
     await _Shots(tester).run();
   }, timeout: const Timeout(Duration(minutes: 60)));
   binding.reportData = {};
@@ -132,7 +213,11 @@ class _Shots {
     };
     tester.view
       ..devicePixelRatio = 1.5
-      ..physicalSize = Size(width * 1.5, height * 1.5);
+      ..physicalSize = Size(width * 1.5, height * 1.5)
+      // Рядок стану й смуга жестів, як на телефоні.
+      ..padding = const FakeViewPadding(top: 36, bottom: 24)
+      ..viewPadding = const FakeViewPadding(top: 36, bottom: 24);
+    WidgetsApp.debugAllowBannerOverride = false;
     tester.platformDispatcher.textScaleFactorTestValue = scale;
 
     await _signedOut();
@@ -188,7 +273,8 @@ class _Shots {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'login': _login, 'password': _password}),
     );
-    final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
+    final json =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
     _role = json['role']! as String;
     FlutterSecureStorage.setMockInitialValues({
       'access_token': json['accessToken']! as String,
@@ -230,9 +316,15 @@ class _Shots {
 
   Future<void> _go(String route, {Object? extra}) async {
     Navigator.of(context, rootNavigator: true).popUntil((r) => r is PageRoute);
+    for (final element in find.byType(Scaffold).evaluate()) {
+      ((element as StatefulElement).state as ScaffoldState).closeDrawer();
+    }
+    ScaffoldMessenger.of(context).clearSnackBars();
     GoRouter.of(context).go(Routes.home);
     await settle(200);
-    if (route != Routes.home) unawaited(GoRouter.of(context).push(route, extra: extra));
+    if (route != Routes.home) {
+      unawaited(GoRouter.of(context).push(route, extra: extra));
+    }
     await settle(900);
   }
 
@@ -247,11 +339,14 @@ class _Shots {
         if (state.position.axis == Axis.vertical &&
             state.position.maxScrollExtent > 40 &&
             (position == null ||
-                state.position.viewportDimension > position.viewportDimension)) {
+                state.position.viewportDimension >
+                    position.viewportDimension)) {
           position = state.position;
         }
       }
-      if (position == null || position.pixels >= position.maxScrollExtent - 4) return;
+      if (position == null || position.pixels >= position.maxScrollExtent - 4) {
+        return;
+      }
       position.jumpTo(
         (position.pixels + position.viewportDimension * 0.85).clamp(
           0,
@@ -285,7 +380,10 @@ class _Shots {
       try {
         await step();
       } on Object catch (e) {
-        await _send('failed', {'name': name, 'faults': ['$e'.split('\n').first]});
+        await _send('failed', {
+          'name': name,
+          'faults': ['$e'.split('\n').first],
+        });
       }
     }
   }
@@ -329,11 +427,12 @@ class _Shots {
     await _go(Routes.where);
     await _long('12-where', max: 2);
     final tools = read<LocalStore>().section('tools');
-    for (final (label, match) in <(String, bool Function(Map<String, Object?>))>[
-      ('free', (t) => t['holderId'] == null && t['mark'] == null),
-      ('held', (t) => t['holderId'] != null),
-      ('marked', (t) => t['mark'] != null),
-    ]) {
+    for (final (label, match)
+        in <(String, bool Function(Map<String, Object?>))>[
+          ('free', (t) => t['holderId'] == null && t['mark'] == null),
+          ('held', (t) => t['holderId'] != null),
+          ('marked', (t) => t['mark'] != null),
+        ]) {
       final tool = tools.where(match).firstOrNull;
       if (tool == null) continue;
       await _go(Routes.toolPlaceOf(tool['id']! as String));
@@ -449,7 +548,9 @@ class _Shots {
       ('fuel', S.fuelLogs),
     ]) {
       await _go(Routes.vehicles);
-      await _tap(find.descendant(of: find.byType(TabBar), matching: find.text(tab)));
+      await _tap(
+        find.descendant(of: find.byType(TabBar), matching: find.text(tab)),
+      );
       await _shoot('15-vehicles-$label');
     }
     final model = VehiclesViewModel(
@@ -563,9 +664,7 @@ class _Shots {
     );
     await _long('20-damage-vehicle', max: 2);
     // Попередження перед взяттям пошкодженого.
-    final open = read<DamageRepository>().all
-        .where((r) => r.open)
-        .firstOrNull;
+    final open = read<DamageRepository>().all.where((r) => r.open).firstOrNull;
     if (open != null) {
       await _go(Routes.home);
       unawaited(
@@ -622,8 +721,16 @@ class _Shots {
     if (_role == 'appdeveloper') return;
     final store = read<LocalStore>();
     _server.offline = true;
-    store.add(ActionType.reportComment, const {}, label: 'Взяти: Перфоратор · MAK-1084');
-    final refused = store.add(ActionType.fuelAdd, const {}, label: 'Заправка: AA1247OP');
+    store.add(
+      ActionType.reportComment,
+      const {},
+      label: 'Взяти: Перфоратор · MAK-1084',
+    );
+    final refused = store.add(
+      ActionType.fuelAdd,
+      const {},
+      label: 'Заправка: AA1247OP',
+    );
     store.database.updateAction(
       refused.rejected(
         error: 'Інструмент уже взято.',
@@ -693,16 +800,23 @@ class _Shots {
           _server.offline = true;
         },
       ),
+      (
+        'loading',
+        () {
+          store.database.clearCache();
+          _server
+            ..offline = false
+            ..hang = true;
+        },
+      ),
     ]) {
       prepare();
       for (final route in lists) {
-        if (label == 'error' && route == Routes.queue) continue;
+        if (label != 'empty' && route == Routes.queue) continue;
         await _go(route);
         await _shoot('23-$label${route.replaceAll('/', '-')}');
       }
     }
-    _server.offline = false;
-    await read<SyncService>().sync();
   }
 
   // ------------------------------------------------------------- знімок
@@ -754,23 +868,32 @@ class _Shots {
         _root.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 1.5);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    final raw = await image.toByteData();
+    _contrast(raw!, image.width, image.height, boundary);
     image.dispose();
     final faults = {..._faults}.take(12).toList();
     _faults.clear();
     _count++;
-    await _send(
-      'shot',
-      {
-        'name': name,
-        'role': _role,
-        'size': _size,
-        'theme': theme,
-        'accent': accent,
-        'language': language,
-        'faults': faults,
-      },
-      bytes!.buffer.asUint8List(),
+    await _send('shot', {
+      'name': name,
+      'role': _role,
+      'size': _size,
+      'theme': theme,
+      'accent': accent,
+      'language': language,
+      'faults': faults,
+    }, bytes!.buffer.asUint8List());
+  }
+
+  /// Напис справді видно: нижні екрани й те, що під вікном, не перевіряємо.
+  bool _onTop(RenderParagraph text) {
+    final result = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(
+      result,
+      text.localToGlobal(text.size.center(Offset.zero)),
+      tester.view.viewId,
     );
+    return result.path.any((entry) => identical(entry.target, text));
   }
 
   /// Обрізаний або надто зменшений текст.
@@ -783,7 +906,7 @@ class _Shots {
           own = scale * object.size.width / child.width;
         }
       }
-      if (object is RenderParagraph && object.hasSize) {
+      if (object is RenderParagraph && object.hasSize && _onTop(object)) {
         final text = object.text.toPlainText();
         if (object.didExceedMaxLines) _faults.add('обрізано: $text');
         if (own < 0.7) {
@@ -794,6 +917,60 @@ class _Shots {
     }
 
     visit(_root.currentContext!.findRenderObject()!, 1);
+  }
+
+  /// Контраст тексту з тим, що під ним: тло — найчастіший колір у межах напису.
+  void _contrast(ByteData raw, int width, int height, RenderObject root) {
+    double luminance(int rgb) => Color(0xFF000000 | rgb).computeLuminance();
+    void visit(RenderObject object) {
+      if (object is RenderParagraph &&
+          object.hasSize &&
+          !object.size.isEmpty &&
+          object.text.style?.fontFamily != 'MaterialIcons' &&
+          _onTop(object)) {
+        final style = object.text.style;
+        final color = style?.color;
+        final text = object.text.toPlainText().trim();
+        final area = MatrixUtils.transformRect(
+          object.getTransformTo(root),
+          Offset.zero & object.size,
+        );
+        final left = (area.left * 1.5).round().clamp(0, width);
+        final right = (area.right * 1.5).round().clamp(0, width);
+        final top = (area.top * 1.5).round().clamp(0, height);
+        final bottom = (area.bottom * 1.5).round().clamp(0, height);
+        if (color != null &&
+            text.isNotEmpty &&
+            right - left > 4 &&
+            bottom - top > 4) {
+          final seen = <int, int>{};
+          for (var y = top; y < bottom; y += 2) {
+            for (var x = left; x < right; x += 2) {
+              final i = (y * width + x) * 4;
+              final rgb =
+                  raw.getUint8(i) << 16 |
+                  raw.getUint8(i + 1) << 8 |
+                  raw.getUint8(i + 2);
+              seen[rgb] = (seen[rgb] ?? 0) + 1;
+            }
+          }
+          final back = seen.entries
+              .reduce((a, b) => a.value >= b.value ? a : b)
+              .key;
+          final ink = Color.alphaBlend(color, Color(0xFF000000 | back));
+          final a = ink.computeLuminance() + 0.05;
+          final b = luminance(back) + 0.05;
+          final ratio = a > b ? a / b : b / a;
+          final size = style?.fontSize ?? 14;
+          if (ratio < (size >= 24 ? 3 : 4.5)) {
+            _faults.add('контраст ${ratio.toStringAsFixed(1)}: $text');
+          }
+        }
+      }
+      object.visitChildren(visit);
+    }
+
+    visit(root);
   }
 
   Future<void> _send(String kind, Object? meta, [List<int>? png]) async {

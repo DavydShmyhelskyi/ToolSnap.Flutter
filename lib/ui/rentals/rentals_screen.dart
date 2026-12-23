@@ -60,11 +60,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
     if (outcome == null || !mounted) return;
     final repository = context.read<RentalRepository>();
     final result = handover
-        ? await repository.handOver(
-            item,
-            outcome.photo,
-            saved: outcome.saved,
-          )
+        ? await repository.handOver(item, outcome.photo, saved: outcome.saved)
         : await repository.returnItem(
             item,
             damaged: outcome.damaged,
@@ -123,13 +119,12 @@ class _RentalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final on = rental.isOverdue ? colors.onErrorContainer : null;
-    final theme = tintedTheme(Theme.of(context), on);
-    return Card(
-      color: rental.isOverdue ? colors.errorContainer : null,
-      child: OnTint(
-        color: on,
+    final theme = Theme.of(context);
+    // Як і прострочений інструмент: смужка з позначкою, а не заливка всієї картки.
+    return SizedBox(
+      width: double.infinity,
+      child: StripeCard(
+        stripe: rental.isOverdue ? theme.colorScheme.error : null,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -137,12 +132,10 @@ class _RentalCard extends StatelessWidget {
             children: [
               Text(rental.renterName, style: theme.textTheme.titleMedium),
               Text(
-                [
-                  S.rentalDue(formatDateTime(rental.dueAt)),
-                  if (rental.isOverdue) S.rentalOverdue,
-                ].join(' · '),
+                S.rentalDue(formatDateTime(rental.dueAt)),
                 style: theme.textTheme.bodySmall,
               ),
+              if (rental.isOverdue) StatusPill(S.overdue, alert: true),
               for (final item in rental.items) ...[
                 const Divider(),
                 Text(
@@ -161,6 +154,7 @@ class _RentalCard extends StatelessWidget {
                   style: theme.textTheme.bodySmall,
                 ),
                 // Дія — окремим рядком: на вузькому екрані кнопка не тисне назву.
+                if (item.returnedAt == null) const SizedBox(height: 8),
                 if (item.returnedAt == null)
                   Align(
                     alignment: Alignment.centerRight,

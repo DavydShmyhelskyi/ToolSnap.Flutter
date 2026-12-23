@@ -173,12 +173,12 @@ class _ReportCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final (label, color) = report.pending
-        ? (S.reportPending, colors.outline)
+    final status = report.pending
+        ? StatusChip.plain(S.reportPending, colors)
         : switch (report.status) {
-            WorkReport.accepted => (S.reportAccepted, Colors.green.shade700),
-            WorkReport.needsInfo => (S.reportNeedsInfo, colors.tertiary),
-            _ => (S.reportSubmitted, colors.primary),
+            WorkReport.accepted => StatusChip.good(S.reportAccepted, colors),
+            WorkReport.needsInfo => StatusChip.bad(S.reportNeedsInfo, colors),
+            _ => StatusChip.waiting(S.reportSubmitted, colors),
           };
 
     return Card(
@@ -195,13 +195,7 @@ class _ReportCard extends StatelessWidget {
                     style: theme.textTheme.titleSmall,
                   ),
                 ),
-                Text(
-                  label,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                status,
               ],
             ),
             const SizedBox(height: 4),
@@ -414,31 +408,10 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
             runSpacing: 8,
             children: [
               for (final (index, photo) in _photos.indexed)
-                Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.memory(
-                        photo.bytes,
-                        width: 88,
-                        height: 88,
-                        fit: BoxFit.cover,
-                        cacheWidth: decodeWidth(context, 118),
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: IconButton.filledTonal(
-                        visualDensity: VisualDensity.compact,
-                        iconSize: 16,
-                        onPressed: () => setState(
-                          () => _keep(_photos..removeAt(index)),
-                        ),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ),
-                  ],
+                PhotoTile(
+                  bytes: photo.bytes,
+                  onRemove: () =>
+                      setState(() => _keep(_photos..removeAt(index))),
                 ),
             ],
           ),

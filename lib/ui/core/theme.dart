@@ -123,6 +123,19 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       drawerTheme: DrawerThemeData(backgroundColor: scheme.surface),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: scheme.surfaceContainerLowest,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: scheme.surfaceContainerLowest,
+      ),
+      // Значення праворуч у рядку читається так само, як підпис ліворуч.
+      listTileTheme: ListTileThemeData(
+        leadingAndTrailingTextStyle: base.textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant),
     );
   }
@@ -161,6 +174,8 @@ abstract final class AppTheme {
         surfaceContainerHighest: const Color(0xFF29334F),
         outline: const Color(0xFF66718C),
         outlineVariant: const Color(0xFF29334F),
+        inverseSurface: const Color(0xFFE8EDF9),
+        onInverseSurface: const Color(0xFF1B2339),
       );
     }
     return base.copyWith(
@@ -182,6 +197,8 @@ abstract final class AppTheme {
       surfaceContainerHighest: const Color(0xFFDEE3ED),
       outline: const Color(0xFF7C879B),
       outlineVariant: const Color(0xFFDDE2EC),
+      inverseSurface: const Color(0xFF1F2A44),
+      onInverseSurface: const Color(0xFFF4F6FA),
     );
   }
 

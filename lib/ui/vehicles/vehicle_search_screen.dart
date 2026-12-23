@@ -224,15 +224,12 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
                 if (vm.searching) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                if (vm.error case final error?) {
-                  return EmptyListMessage(error);
-                }
-                if (results == null) {
-                  return EmptyListMessage(S.plateSearchStart);
-                }
-                if (results.isEmpty) {
-                  return EmptyListMessage(S.plateSearchEmpty);
-                }
+                // Прокручується: з відкритою клавіатурою місця лишається обмаль.
+                Widget message(String text) =>
+                    ListView(children: [EmptyListMessage(text)]);
+                if (vm.error case final error?) return message(error);
+                if (results == null) return message(S.plateSearchStart);
+                if (results.isEmpty) return message(S.plateSearchEmpty);
                 return ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [

@@ -10,6 +10,7 @@ import '../../data/services/device_services.dart';
 import '../../data/services/geocoding_service.dart';
 import '../../utils/geo.dart';
 import '../../utils/result.dart';
+import '../../utils/sorting.dart';
 
 export '../../utils/geo.dart' show GeoPoint, distanceMeters;
 
@@ -100,7 +101,7 @@ class MapViewModel extends ChangeNotifier {
           ),
     ];
     if (me == null) {
-      result.sort((a, b) => a.location.name.compareTo(b.location.name));
+      result.sort((a, b) => compareNames(a.location.name, b.location.name));
     } else {
       result.sort((a, b) => a.distanceMeters!.compareTo(b.distanceMeters!));
     }

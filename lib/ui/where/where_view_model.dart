@@ -7,6 +7,7 @@ import '../../data/sync/local_store.dart';
 import '../../data/sync/sections.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
+import '../../utils/sorting.dart';
 
 /// Де інструмент зараз. Позначка адміністратора важливіша за видачу — як і в панелі.
 enum ToolPlaceState { free, held, rented, service, lost, writtenOff }
@@ -129,7 +130,7 @@ class WhereViewModel extends ChangeNotifier {
         _place(r, catalog, users, locations, rented[r['id']]),
     ];
     return places..sort((a, b) {
-      final byTitle = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      final byTitle = compareNames(a.title, b.title);
       return byTitle != 0
           ? byTitle
           : (a.tool.serialNumber ?? '').compareTo(b.tool.serialNumber ?? '');
