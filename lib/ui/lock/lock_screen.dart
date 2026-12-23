@@ -40,13 +40,18 @@ class _LockScreenState extends State<LockScreen> {
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(
               horizontal: 24,
-              vertical: PinPad.sideBySide(context) ? 4 : 24,
+              vertical: PinPad.sideBySide(context)
+                  ? 4
+                  : PinPad.compact(context)
+                  ? 8
+                  : 24,
             ),
             child: ListenableBuilder(
               listenable: _viewModel,
               builder: (context, _) {
                 final vm = _viewModel;
                 final side = PinPad.sideBySide(context);
+                final compact = PinPad.compact(context);
                 return PinPad(
                   onCompleted: vm.submit,
                   errorCount: vm.errorCount,
@@ -59,18 +64,25 @@ class _LockScreenState extends State<LockScreen> {
                         )
                       : null,
                   header: [
-                    BrandMark(size: side ? 48 : 64),
-                    const SizedBox(height: 12),
-                    Text(S.appName, style: theme.textTheme.displaySmall),
+                    if (!compact) ...[
+                      BrandMark(size: side ? 48 : 64),
+                      const SizedBox(height: 12),
+                    ],
+                    Text(
+                      S.appName,
+                      style: compact
+                          ? theme.textTheme.headlineSmall
+                          : theme.textTheme.displaySmall,
+                    ),
                     const SizedBox(height: 8),
                     if (vm.userName case final name?)
                       Text(name, style: theme.textTheme.titleMedium),
-                    SizedBox(height: side ? 8 : 24),
+                    SizedBox(height: side || compact ? 8 : 24),
                     Text(S.pinEnter),
                     const SizedBox(height: 16),
                   ],
                   footer: [
-                    SizedBox(height: side ? 8 : 16),
+                    SizedBox(height: side || compact ? 8 : 16),
                     ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 24),
                       child: Text(
@@ -81,7 +93,7 @@ class _LockScreenState extends State<LockScreen> {
                     ),
                     TextButton(
                       onPressed: vm.forgotPin,
-                      child: Text(S.forgotPin),
+                      child: Text(S.forgotPin, textAlign: TextAlign.center),
                     ),
                   ],
                 );

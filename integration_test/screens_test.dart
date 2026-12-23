@@ -265,6 +265,7 @@ class _Shots {
         child: StartupFailure(onRetry: () {}, onStartOver: () {}),
       ),
     );
+    await settle();
     await _shoot('03-startup-failure', variants: false);
   }
 
@@ -868,6 +869,8 @@ class _Shots {
           if (color != null && code != 'uk') continue;
           await settings.setHeaderColor(color);
           await settle(120);
+          // Кнопки й написи перефарбовуються другою хвилею, коли тема вже змінилася.
+          if (color == null) await settle(400);
           await _capture1(
             name,
             mode.name,

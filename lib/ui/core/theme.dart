@@ -86,6 +86,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           textStyle: label,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -95,6 +96,7 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           textStyle: label,
           side: BorderSide(color: scheme.outline),
           shape: RoundedRectangleBorder(
