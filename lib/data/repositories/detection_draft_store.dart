@@ -17,17 +17,24 @@ typedef ScannedTool = ({String toolId, String title});
 class DetectionDraftStore {
   DetectionDraftStore({
     required this._prefs,
-    this._database,
+    required LocalDatabase Function() database,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  }) : _database = database,
+       _clock = clock ?? DateTime.now {
+    // Попередні версії тримали чернетку з координатами незашифрованою в налаштуваннях.
+    if (_prefs.getString(_key) case final old?) {
+      database().setMeta(_key, old);
+      _prefs.remove(_key);
+    }
+  }
 
   static const _key = 'detection_draft';
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
 
-  /// Зашифрована локальна база для фото зйомки; без неї фото живуть лише на екрані.
-  final LocalDatabase Function()? _database;
+  /// Зашифрована локальна база: вихід з облікового запису стирає чернетки разом з нею.
+  final LocalDatabase Function() _database;
 
   /// Завдання, чий результат зараз на екрані або очікується на ньому: push «результат
   /// готовий» для нього не показуємо.
@@ -35,7 +42,7 @@ class DetectionDraftStore {
 
   /// Чернетка, якщо є й не застаріла; застарілу прибирає.
   DetectionDraft? load() {
-    final raw = _prefs.getString(_key);
+    final raw = _database().meta(_key);
     if (raw == null) return null;
     try {
       final draft = DetectionDraft.fromJson(
@@ -45,14 +52,14 @@ class DetectionDraftStore {
     } on Object {
       // Пошкоджений запис (інша версія застосунку) — просто забуваємо.
     }
-    _prefs.remove(_key);
+    _database().setMeta(_key, null);
     return null;
   }
 
-  Future<void> save(DetectionDraft draft) =>
-      _prefs.setString(_key, jsonEncode(draft.toJson()));
+  Future<void> save(DetectionDraft draft) async =>
+      _database().setMeta(_key, jsonEncode(draft.toJson()));
 
-  Future<void> clear() => _prefs.remove(_key);
+  Future<void> clear() async => _database().setMeta(_key, null);
 
   static String _photosKey(CaptureMode mode) => 'capture:${mode.name}';
 
@@ -71,7 +78,7 @@ class DetectionDraftStore {
 
   /// Інструмент з QR-наліпки, з яким відкрито зйомку: переживає блокування PIN, як і фото.
   void saveScanned(CaptureMode mode, ScannedTool? tool) =>
-      _database?.call().setMeta(
+      _database().setMeta(
         _scannedKey(mode),
         tool == null
             ? null
@@ -83,7 +90,7 @@ class DetectionDraftStore {
       );
 
   ScannedTool? scanned(CaptureMode mode) {
-    final raw = _database?.call().meta(_scannedKey(mode));
+    final raw = _database().meta(_scannedKey(mode));
     if (raw == null) return null;
     final saved = jsonDecode(raw) as Map<String, Object?>;
     final age = _clock().difference(
@@ -100,8 +107,7 @@ class DetectionDraftStore {
   }
 
   void _savePhotos(String key, List<PickedPhoto> photos) {
-    final database = _database?.call();
-    if (database == null) return;
+    final database = _database();
     // Разом зі стиранням попередніх: закритий посередині застосунок не лишиться без жодного.
     database.transaction(() {
       _clearPhotos(key);
@@ -123,9 +129,9 @@ class DetectionDraftStore {
   }
 
   List<PickedPhoto> _loadPhotos(String key) {
-    final database = _database?.call();
-    final raw = database?.meta(key);
-    if (database == null || raw == null) return const [];
+    final database = _database();
+    final raw = database.meta(key);
+    if (raw == null) return const [];
     final saved = jsonDecode(raw) as Map<String, Object?>;
     final age = _clock().difference(
       DateTime.parse(saved['savedAt']! as String),
@@ -146,9 +152,9 @@ class DetectionDraftStore {
   }
 
   void _clearPhotos(String key) {
-    final database = _database?.call();
-    final raw = database?.meta(key);
-    if (database == null || raw == null) return;
+    final database = _database();
+    final raw = database.meta(key);
+    if (raw == null) return;
     final count =
         ((jsonDecode(raw) as Map<String, Object?>)['photos']! as List<Object?>)
             .length;
@@ -171,9 +177,9 @@ class DetectionDraftStore {
       result.jobId ?? result.session?.id ?? 'manual';
 
   Map<String, Object?>? _confirm(CaptureMode mode) {
-    final database = _database?.call();
-    final raw = database?.meta(_confirmKey(mode));
-    if (database == null || raw == null) return null;
+    final database = _database();
+    final raw = database.meta(_confirmKey(mode));
+    if (raw == null) return null;
     final saved = jsonDecode(raw) as Map<String, Object?>;
     final age = _clock().difference(
       DateTime.parse(saved['savedAt']! as String),
@@ -186,11 +192,11 @@ class DetectionDraftStore {
   }
 
   void _writeConfirm(CaptureMode mode, Map<String, Object?> saved) =>
-      _database?.call().setMeta(_confirmKey(mode), jsonEncode(saved));
+      _database().setMeta(_confirmKey(mode), jsonEncode(saved));
 
   void _dropConfirm(CaptureMode mode) {
     _clearPhotos(_confirmPhotosKey(mode));
-    final raw = _database?.call().meta(_confirmKey(mode));
+    final raw = _database().meta(_confirmKey(mode));
     if (raw != null) {
       final items = (jsonDecode(raw) as Map<String, Object?>)['items'];
       for (final item in (items as List<Object?>?) ?? const []) {
@@ -199,7 +205,7 @@ class DetectionDraftStore {
         }
       }
     }
-    _database?.call().setMeta(_confirmKey(mode), null);
+    _database().setMeta(_confirmKey(mode), null);
   }
 
   static String _damageKey(CaptureMode mode, String key) =>
@@ -221,7 +227,7 @@ class DetectionDraftStore {
 
   /// Заповнювана форма репорту (без фото); `null` — її немає чи вона застаріла.
   Map<String, Object?>? get savedReport {
-    final raw = _database?.call().meta(_reportKey);
+    final raw = _database().meta(_reportKey);
     if (raw == null) return null;
     final saved = jsonDecode(raw) as Map<String, Object?>;
     final age = _clock().difference(
@@ -232,7 +238,7 @@ class DetectionDraftStore {
     return null;
   }
 
-  void saveReport(Map<String, Object?> form) => _database?.call().setMeta(
+  void saveReport(Map<String, Object?> form) => _database().setMeta(
     _reportKey,
     jsonEncode({...form, 'savedAt': _clock().toUtc().toIso8601String()}),
   );
@@ -245,7 +251,7 @@ class DetectionDraftStore {
   /// Репорт надіслано або форму закрили самі.
   void clearReport() {
     _clearPhotos(_reportPhotosKey);
-    _database?.call().setMeta(_reportKey, null);
+    _database().setMeta(_reportKey, null);
   }
 
   /// Відкрито екран підтвердження: запам'ятовуємо, з чим, разом із фото. Для того
