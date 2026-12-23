@@ -107,6 +107,10 @@ GoRouter createRouter(
           return Routes.home;
         }
     }
+    // Режим презентації — лише для розробника застосунку, зокрема й за прямим маршрутом.
+    if (location == Routes.showcase && !(auth.account?.isDeveloper ?? false)) {
+      return Routes.home;
+    }
     // Екрани деталей і передачі отримують інструмент через extra;
     // без нього (наприклад, після відновлення стану) повертаємо до списку.
     final needsTool =

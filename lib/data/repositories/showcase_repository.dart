@@ -10,7 +10,8 @@ import 'detection_draft_store.dart';
 import 'subscription_repository.dart';
 
 /// Режим презентації: застосунок показує окрему компанію з прикладами від імені вигаданої
-/// людини (ToolSnap/docs/showcase.md).
+/// людини (ToolSnap/docs/showcase.md). Доступний лише розробникові застосунку; кому іншому
+/// сервер відповість відмовою.
 ///
 /// Приклади живуть в окремій базі в пам'яті, тож справжня копія даних і черга невідправлених
 /// дій лишаються недоторканими й чекають виходу з режиму. Перезапуск застосунку теж вертає
@@ -47,13 +48,15 @@ class ShowcaseRepository {
     try {
       json = await _api.post(
         'showcase',
-        // Вмикає режим замовник, а не вигаданий працівник: у того прав на це немає.
+        // Вмикає режим розробник, а не вигаданий працівник: у того прав на це немає.
         asSelf: true,
         body: {'latitude': place.latitude, 'longitude': place.longitude},
         // Перше наповнення прикладами триває довше за звичайний запит.
         timeout: ApiClient.longTimeout,
       );
     } on ApiException catch (e) {
+      // Права на режим забрали, поки він був увімкнений: вертаємось до справжніх даних.
+      if (e.statusCode == 403) await leave();
       return Err(S.serverErrorBody(e.body) ?? S.requestFailed);
     } on Exception {
       return Err(S.noConnection);
@@ -117,6 +120,8 @@ class ShowcaseRepository {
     if (!_auth.inShowcase) return;
     drop();
     await _drafts.clear();
+    // Розробникові дані компаній закриті: питати в сервера нічого.
+    if (_auth.user?.isDeveloper ?? false) return;
     await _subscription.refresh();
     await _sync.sync();
   }
