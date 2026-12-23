@@ -63,7 +63,7 @@ class SyncService extends ChangeNotifier {
   /// неї — щойно додана дія не чекатиме наступної нагоди.
   Future<bool> sync() {
     // Розробнику застосунку дані компаній закриті (сервер — 403): синхронізувати нічого.
-    if (_auth.user?.role == 'appdeveloper') return Future.value(true);
+    if (_auth.user?.isDeveloper ?? false) return Future.value(true);
     if (_running case final running?) {
       _again = true;
       return running;

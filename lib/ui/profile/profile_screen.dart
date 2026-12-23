@@ -223,10 +223,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(Routes.adminLogin),
                 ),
-              // Перемикач належить власникові сесії, хоч би від чийого імені йшов показ.
-              if ((context.watch<AuthRepository>().account?.isManager ??
-                      false) &&
-                  !context.watch<LocalStore>().demo)
+              // Лише для розробника застосунку — хоч би від чийого імені йшов показ.
+              if (context.watch<AuthRepository>().account?.isDeveloper ??
+                  false)
                 ListTile(
                   leading: const Icon(Icons.slideshow),
                   title: Text(S.showcaseTitle),

@@ -98,7 +98,20 @@ class SubscriptionRepository extends ChangeNotifier {
   set showcase(bool value) {
     if (_showcase == value) return;
     _showcase = value;
-    if (!value) _restore();
+    if (value) return;
+    // Спершу забуваємо стан вигаданої компанії: у розробника свого збереженого немає.
+    _reset();
+    _restore();
+    notifyListeners();
+  }
+
+  void _reset() {
+    _state = SubscriptionState.unknown;
+    _activeUntil = null;
+    _restrictedFrom = null;
+    _plans = const [];
+    _adminPanelUrl = null;
+    _modules = const {};
   }
 
   void _restore() {
@@ -150,12 +163,7 @@ class SubscriptionRepository extends ChangeNotifier {
   /// Після виходу чужий стан нікому не потрібен.
   Future<void> clear() async {
     await _prefs.remove(_key);
-    _state = SubscriptionState.unknown;
-    _activeUntil = null;
-    _restrictedFrom = null;
-    _plans = const [];
-    _adminPanelUrl = null;
-    _modules = const {};
+    _reset();
     notifyListeners();
   }
 }

@@ -269,6 +269,9 @@ class FakeServer {
 
   /// Режим презентації: номери людей міняються після скидання.
   int showcaseRound = 1;
+
+  /// Сервер більше не пускає в режим: власник сесії не розробник.
+  bool showcaseClosed = false;
   final List<Map<String, Object?>> showcaseActions = [];
 
   /// Запити, що прийшли із заголовком презентації, і без нього (крім входу).
@@ -665,7 +668,7 @@ class FakeServer {
       return http.Response('', 401);
     }
 
-    // Керує режимом лише замовник чи адміністратор: від імені вигаданого працівника — 403.
+    // Керує режимом лише власник сесії: від імені вигаданого працівника — 403.
     if (path.startsWith('/showcase') && (person?.startsWith('show-') ?? false)) {
       return http.Response('', 403);
     }
@@ -674,7 +677,7 @@ class FakeServer {
       return jsonResponse(_showcase);
     }
     if (person != null) {
-      if (!person.endsWith('-$showcaseRound')) {
+      if (showcaseClosed || !person.endsWith('-$showcaseRound')) {
         return http.Response('{"code":"showcase_ended"}', 409);
       }
       if (path == '/sync') return _showcaseSync(person, body);
