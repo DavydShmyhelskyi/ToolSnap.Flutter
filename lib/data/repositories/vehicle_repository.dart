@@ -168,6 +168,7 @@ class VehicleRepository {
       files: evidenceFiles(evidence),
     ),
     saved: evidence?.saved,
+    refused: evidence?.refused,
   );
 
   Future<Result<void>> returnVehicle({
@@ -192,6 +193,7 @@ class VehicleRepository {
         files: evidenceFiles(evidence),
       ),
       saved: evidence?.saved,
+      refused: evidence?.refused,
     );
   }
 
@@ -244,6 +246,7 @@ class VehicleRepository {
       ),
     ),
     saved: evidence?.saved,
+    refused: evidence?.refused,
   );
 
   // ------------------------------------------------------------ заправки

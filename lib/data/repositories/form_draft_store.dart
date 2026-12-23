@@ -161,7 +161,7 @@ class FormDraft {
 
   void _watch(Map<String, Object?> Function() fields) {
     _fields = fields;
-    void save() => this.save();
+    void save() => this.save(passing: true);
     _lifecycle = AppLifecycleListener(onInactive: save, onPause: save);
   }
 
@@ -199,7 +199,9 @@ class FormDraft {
     }),
   );
 
-  void save({bool force = false}) {
+  /// [passing] — застосунок лише згортається: форма, що чекає на системну камеру, лишається
+  /// головною, навіть якщо відкрито ще одну.
+  void save({bool force = false, bool passing = false}) {
     if (_finished || (!force && _empty && restored == null)) return;
     _guard(() {
       // Своя копія: якщо запис не вміститься, у базі лишиться попереднє, і ключі теж.
@@ -233,7 +235,10 @@ class FormDraft {
             ],
           }),
         );
-        _activate();
+        final active = _store._read(FormDraftStore._activeKey);
+        final otherWaits =
+            passing && active?['slot'] != null && active?['key'] != key;
+        if (!otherWaits) _activate();
       });
       _keys = keys;
     });

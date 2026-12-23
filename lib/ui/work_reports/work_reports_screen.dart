@@ -63,7 +63,8 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
   Future<void> _answer(WorkReport report) async {
     final text = await showDialog<String>(
       context: context,
-      builder: (context) => const _AnswerDialog(),
+      barrierDismissible: false,
+      builder: (context) => _AnswerDialog(reportId: report.id),
     );
     if (text == null || text.isEmpty || !mounted) return;
     final result = await context.read<WorkReportRepository>().comment(
@@ -121,7 +122,9 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
 /// Відповідь на «потрібні уточнення». Контролер живе разом із діалогом, тож не
 /// знищується, поки діалог ще закривається.
 class _AnswerDialog extends StatefulWidget {
-  const _AnswerDialog();
+  const _AnswerDialog({required this.reportId});
+
+  final String reportId;
 
   @override
   State<_AnswerDialog> createState() => _AnswerDialogState();
@@ -130,10 +133,33 @@ class _AnswerDialog extends StatefulWidget {
 class _AnswerDialogState extends State<_AnswerDialog> {
   final _controller = TextEditingController();
 
+  /// Чернетка: набране переживає блокування й закриття застосунку.
+  late final FormDraft _draft;
+  late final AuthRepository _auth;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = context.read();
+    _draft = context.read<FormDraftStore>().open(
+      'answer:${widget.reportId}',
+      route: Routes.workReports,
+      fields: () => {'text': _controller.text},
+    );
+    _controller.text = _draft.restored?['text'] as String? ?? '';
+    _draft.ready();
+  }
+
   @override
   void dispose() {
+    _draft.dispose(locked: _auth.status == AuthStatus.locked);
     _controller.dispose();
     super.dispose();
+  }
+
+  void _close([String? text]) {
+    _draft.finish();
+    Navigator.pop(context, text);
   }
 
   @override
@@ -146,12 +172,9 @@ class _AnswerDialogState extends State<_AnswerDialog> {
       decoration: InputDecoration(hintText: S.reportAnswerHint),
     ),
     actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(S.cancel),
-      ),
+      TextButton(onPressed: _close, child: Text(S.cancel)),
       FilledButton(
-        onPressed: () => Navigator.pop(context, _controller.text.trim()),
+        onPressed: () => _close(_controller.text.trim()),
         child: Text(S.reportAnswer),
       ),
     ],
@@ -380,91 +403,98 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
         leading: homeBackButton(context),
         title: ScreenTitle(S.reportNew),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          SearchPickerField<Location>(
-            label: S.shiftChooseLocation,
-            value: _locations.where((l) => l.id == _locationId).firstOrNull,
-            options: _locations,
-            title: (l) => l.name,
-            onChanged: (l) => setState(() => _locationId = l?.id),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _note,
-            maxLines: 4,
-            maxLength: 1000,
-            decoration: InputDecoration(
-              label: FieldLabel(S.reportNote),
-              hintText: S.reportNoteHint,
-              border: OutlineInputBorder(),
+      // Поки звіт відправляється, його вже записано: зміни в нього не потрапили б.
+      body: AbsorbPointer(
+        absorbing: _sending,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            SearchPickerField<Location>(
+              label: S.shiftChooseLocation,
+              value: _locations.where((l) => l.id == _locationId).firstOrNull,
+              options: _locations,
+              title: (l) => l.name,
+              onChanged: (l) => setState(() => _locationId = l?.id),
             ),
-          ),
-          Text(S.reportPhotos, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (index, photo) in _photos.indexed)
-                PhotoTile(
-                  bytes: photo.bytes,
-                  onRemove: () =>
-                      setState(() => _keep(_photos..removeAt(index))),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _note,
+              maxLines: 4,
+              maxLength: 1000,
+              decoration: InputDecoration(
+                label: FieldLabel(S.reportNote),
+                hintText: S.reportNoteHint,
+                border: OutlineInputBorder(),
+              ),
+            ),
+            Text(S.reportPhotos, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (index, photo) in _photos.indexed)
+                  PhotoTile(
+                    bytes: photo.bytes,
+                    onRemove: () =>
+                        setState(() => _keep(_photos..removeAt(index))),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: full
+                        ? null
+                        : () => _add(() async {
+                            final photo = await picker.fromCamera();
+                            return photo == null ? const [] : [photo];
+                          }),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(S.reportAddCamera),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: full ? null : () => _add(picker.fromGallery),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(S.reportAddGallery),
+                  ),
+                ),
+              ],
+            ),
+            if (_myTools.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                S.reportTools,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              for (final tool in _myTools)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _tools.contains(tool.id),
+                  title: Text(tool.title),
+                  onChanged: (on) => setState(
+                    () => on ?? false
+                        ? _tools.add(tool.id)
+                        : _tools.remove(tool.id),
+                  ),
                 ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: full
-                      ? null
-                      : () => _add(() async {
-                          final photo = await picker.fromCamera();
-                          return photo == null ? const [] : [photo];
-                        }),
-                  icon: const Icon(Icons.photo_camera_outlined),
-                  label: Text(S.reportAddCamera),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: full ? null : () => _add(picker.fromGallery),
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: Text(S.reportAddGallery),
-                ),
-              ),
-            ],
-          ),
-          if (_myTools.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text(S.reportTools, style: Theme.of(context).textTheme.titleSmall),
-            for (final tool in _myTools)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _tools.contains(tool.id),
-                title: Text(tool.title),
-                onChanged: (on) => setState(
-                  () => on ?? false
-                      ? _tools.add(tool.id)
-                      : _tools.remove(tool.id),
-                ),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
               ),
-          ],
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+              onPressed: _sending || _locationId == null ? null : _send,
+              icon: const Icon(Icons.send_outlined),
+              label: Text(S.reportSend),
             ),
-            onPressed: _sending || _locationId == null ? null : _send,
-            icon: const Icon(Icons.send_outlined),
-            label: Text(S.reportSend),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

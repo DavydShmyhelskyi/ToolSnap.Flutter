@@ -110,14 +110,19 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
     _photos.addAll(_drafts.reportPhotos);
   }
 
-  void _save() => _drafts.saveReport({
+  /// Поки репорт відправляється, він уже в черзі: чернетки немає й писати її не можна.
+  void _save() {
+    if (!_sending) _drafts.saveReport(_fields());
+  }
+
+  Map<String, Object?> _fields() => {
     ...widget.target.toJson(),
     'severity': _severity,
     'type': _type,
     'description': _description.text,
     'place': _place.text,
     'usage': _usage.text,
-  });
+  };
 
   @override
   void dispose() {
@@ -171,12 +176,21 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
       setState(() => _message = S.damagePhotoRequired);
       return;
     }
+    final form = _fields();
+    final photos = [..._photos];
     setState(() => _sending = true);
     final result = await context.read<DamageRepository>().report(
       stage: widget.target.stage,
       severity: _severity,
       description: _description.text.trim(),
-      photos: _photos,
+      photos: photos,
+      saved: _drafts.clearReport,
+      // Екран міг тим часом закритися за PIN-кодом: форма чекатиме на нього.
+      refused: () {
+        _drafts
+          ..saveReport(form)
+          ..saveReportPhotos(photos);
+      },
       toolId: widget.target.toolId,
       vehicleId: widget.target.vehicleId,
       type: _vehicle ? _type : null,

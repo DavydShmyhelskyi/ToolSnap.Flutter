@@ -332,7 +332,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get menuTransfers => 'Передачі';
 
   @override
-  String get transferTitle => 'Передача інструменту';
+  String get transferTitle => 'Передача інструмента';
 
   @override
   String get recipient => 'Отримувач';
@@ -592,7 +592,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get nothingDetected =>
-      'На фото не розпізнано жодного інструменту. Спробуйте інше фото або оберіть вручну.';
+      'На фото не розпізнано жодного інструмента. Спробуйте інше фото або оберіть вручну.';
 
   @override
   String get detectionLimitReached =>
@@ -758,7 +758,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get damageNote => 'Що саме пошкоджено';
 
   @override
-  String get damageNoteRequired => 'Опишіть пошкодження інструмента.';
+  String get damageNoteRequired => 'Опишіть пошкодження.';
 
   @override
   String get damageHint =>
@@ -1177,7 +1177,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get shiftEndConfirm =>
-      'Закінчити зміну? Час кінця запишеться зараз; виправити його зможе лише адміністратор.';
+      'Закінчити зміну? Час кінця запишеться зараз; пізніше її можна виправити в табелі.';
 
   @override
   String get shiftWorked => 'Відпрацьовано';
@@ -1314,7 +1314,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get rentalDamageNote => 'Що пошкоджено';
 
   @override
-  String get rentalPhotoHint => 'Сфотографуйте стан інструменту.';
+  String get rentalPhotoHint => 'Сфотографуйте стан інструмента.';
 
   @override
   String get rentalTakePhoto => 'Зробити фото';
@@ -1570,7 +1570,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get tourSteps10 =>
-      'У «Транспорті» беріть техніку за номером, повертайте її та вносьте заправки з фото чека.';
+      'У розділі «Техніка» беріть техніку за номером, повертайте її та вносьте заправки з фото чека.';
 
   @override
   String get tourSteps11 => 'Без інтернету';
@@ -1635,7 +1635,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get deadlineChannel => 'Терміни повернення';
 
   @override
-  String get deadlineChannelHint => 'Нагадування про повернення інструменту';
+  String get deadlineChannelHint => 'Нагадування про повернення інструмента';
 
   @override
   String priceAmount(String value) {
@@ -1957,6 +1957,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get editReasonRequired => 'Вкажіть причину.';
 
   @override
+  String get breakIncomplete => 'Вкажіть і початок, і кінець перерви.';
+
+  @override
+  String get editDiscardTitle => 'Прибрати правку?';
+
+  @override
+  String get editDiscardText => 'Її текст і нові фото буде стерто з телефона.';
+
+  @override
   String get shiftFrom => 'Початок';
 
   @override
@@ -2134,7 +2143,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get err_correction_reason_required => 'Вкажіть причину виправлення.';
 
   @override
-  String get err_damage_description_required => 'Опишіть пошкодження.';
+  String get err_damage_description_required =>
+      'Опишіть пошкодження інструмента.';
 
   @override
   String get err_damage_photo_required => 'Додайте фото пошкодження з камери.';

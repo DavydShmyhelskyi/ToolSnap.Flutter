@@ -124,7 +124,7 @@ class _Option extends StatelessWidget {
                   if (selected)
                     Icon(Icons.check_circle, size: 18, color: colors.primary),
                   if (selected) const SizedBox(width: 4),
-                  Text(title),
+                  Flexible(child: FieldLabel(title)),
                 ],
               ),
             ],

@@ -758,7 +758,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get damageNote => 'What exactly is damaged';
 
   @override
-  String get damageNoteRequired => 'Describe the tool damage.';
+  String get damageNoteRequired => 'Describe the damage.';
 
   @override
   String get damageHint =>
@@ -1177,7 +1177,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shiftEndConfirm =>
-      'End the shift? The end time is recorded now; only an administrator can correct it.';
+      'End the shift? The end time is recorded now; you can correct the shift later in the timesheet.';
 
   @override
   String get shiftWorked => 'Worked';
@@ -1913,13 +1913,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shotFailed => 'The shot failed. Try again.';
 
   @override
-  String get torchOn => 'Turn the torch on';
+  String get torchOn => 'Turn the flashlight on';
 
   @override
-  String get torchOff => 'Turn the torch off';
+  String get torchOff => 'Turn the flashlight off';
 
   @override
-  String get torchFailed => 'The torch is not available.';
+  String get torchFailed => 'The flashlight is not available.';
 
   @override
   String get retakeShot => 'Retake';
@@ -1954,6 +1954,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editReasonRequired => 'Enter a reason.';
+
+  @override
+  String get breakIncomplete =>
+      'Enter both the start and the end of the break.';
+
+  @override
+  String get editDiscardTitle => 'Remove this edit?';
+
+  @override
+  String get editDiscardText =>
+      'Its text and new photos will be erased from the phone.';
 
   @override
   String get shiftFrom => 'Start';
@@ -2138,7 +2149,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the reason for the correction.';
 
   @override
-  String get err_damage_description_required => 'Describe the damage.';
+  String get err_damage_description_required => 'Describe the tool damage.';
 
   @override
   String get err_damage_photo_required => 'Add a camera photo of the damage.';

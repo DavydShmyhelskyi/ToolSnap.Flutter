@@ -61,6 +61,7 @@ class RentalRepository {
     RentalItem item,
     PickedPhoto? photo, {
     void Function()? saved,
+    void Function()? refused,
   }) =>
       _sync.submit(
         () => _store.add(
@@ -70,6 +71,7 @@ class RentalRepository {
           files: _files(photo),
         ),
         saved: saved,
+        refused: refused,
       );
 
   Future<Result<void>> returnItem(
@@ -78,6 +80,7 @@ class RentalRepository {
     String? damageNote,
     PickedPhoto? photo,
     void Function()? saved,
+    void Function()? refused,
   }) => _sync.submit(
     () => _store.add(
       ActionType.rentalReturn,
@@ -91,5 +94,6 @@ class RentalRepository {
       files: _files(photo),
     ),
     saved: saved,
+    refused: refused,
   );
 }
