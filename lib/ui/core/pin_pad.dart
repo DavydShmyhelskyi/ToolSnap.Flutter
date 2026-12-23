@@ -35,6 +35,10 @@ class PinPad extends StatefulWidget {
   final List<Widget> header;
   final List<Widget> footer;
 
+  /// Малий екран: логотип і відступи поступаються місцем цифрам.
+  static bool compact(BuildContext context) =>
+      !sideBySide(context) && MediaQuery.sizeOf(context).height < 640;
+
   static bool sideBySide(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     return size.height < 500 && size.width > size.height;
@@ -92,6 +96,12 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
                       88) /
                   4)
               .clamp(48.0, 84.0)
+        : PinPad.compact(context)
+        ? ((MediaQuery.sizeOf(context).height -
+                      MediaQuery.viewPaddingOf(context).vertical -
+                      264) /
+                  4)
+              .clamp(52.0, 84.0)
         : 84.0;
 
     Widget key(String digit) => _Key(
@@ -173,7 +183,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
         : Column(
             children: [
               info,
-              const SizedBox(height: 32),
+              SizedBox(height: PinPad.compact(context) ? 16 : 32),
               keys,
               ...widget.footer,
             ],

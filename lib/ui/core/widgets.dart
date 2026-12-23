@@ -124,34 +124,13 @@ class TransferStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final (label, background, foreground) = switch (status) {
-      TransferStatus.pending => (
-        S.statusPending,
-        colors.tertiaryContainer,
-        colors.onTertiaryContainer,
-      ),
-      TransferStatus.accepted => (
-        S.statusAccepted,
-        colors.primaryContainer,
-        colors.onPrimaryContainer,
-      ),
-      TransferStatus.rejected => (
-        S.statusRejected,
-        colors.errorContainer,
-        colors.onErrorContainer,
-      ),
-      TransferStatus.cancelled => (
-        S.statusCancelled,
-        colors.surfaceContainerHighest,
-        colors.onSurfaceVariant,
-      ),
-      TransferStatus.unknown => (
-        S.statusUnknown,
-        colors.surfaceContainerHighest,
-        colors.onSurfaceVariant,
-      ),
+    return switch (status) {
+      TransferStatus.pending => StatusChip.waiting(S.statusPending, colors),
+      TransferStatus.accepted => StatusChip.good(S.statusAccepted, colors),
+      TransferStatus.rejected => StatusChip.bad(S.statusRejected, colors),
+      TransferStatus.cancelled => StatusChip.plain(S.statusCancelled, colors),
+      TransferStatus.unknown => StatusChip.plain(S.statusUnknown, colors),
     };
-    return StatusChip(label, background: background, foreground: foreground);
   }
 }
 
@@ -166,13 +145,13 @@ class StatusChip extends StatelessWidget {
 
   /// Чекає на когось.
   StatusChip.waiting(this.label, ColorScheme colors, {super.key})
-    : background = colors.tertiaryContainer,
-      foreground = colors.onTertiaryContainer;
+    : background = _color(colors, 0xFFF6E3A1, 0xFF4B3F0F),
+      foreground = _color(colors, 0xFF4A3B00, 0xFFF3DF95);
 
   /// Прийнято.
   StatusChip.good(this.label, ColorScheme colors, {super.key})
-    : background = colors.primaryContainer,
-      foreground = colors.onPrimaryContainer;
+    : background = _color(colors, 0xFFD5F0DB, 0xFF17402A),
+      foreground = _color(colors, 0xFF14532D, 0xFFBFE8CB);
 
   /// Відхилено.
   StatusChip.bad(this.label, ColorScheme colors, {super.key})
@@ -183,6 +162,11 @@ class StatusChip extends StatelessWidget {
   StatusChip.plain(this.label, ColorScheme colors, {super.key})
     : background = colors.surfaceContainerHighest,
       foreground = colors.onSurfaceVariant;
+
+  /// Сталі кольори: вибраний колір оформлення не повинен зробити «Очікує» схожим на
+  /// «Відхилено».
+  static Color _color(ColorScheme colors, int light, int dark) =>
+      Color(colors.brightness == Brightness.dark ? dark : light);
 
   final String label;
   final Color background;
@@ -485,16 +469,20 @@ class ScreenTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: constraints.maxWidth * 1.35),
-        child: Text(
-          text,
-          maxLines: 3,
-          softWrap: true,
-          style: const TextStyle(height: 1.15),
+    // Шапка висоти назви не обмежує: без цього три рядки обрізалися б.
+    builder: (context, constraints) => SizedBox(
+      height: kToolbarHeight - 6,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: constraints.maxWidth * 1.35),
+          child: Text(
+            text,
+            maxLines: 3,
+            softWrap: true,
+            style: const TextStyle(height: 1.15),
+          ),
         ),
       ),
     ),

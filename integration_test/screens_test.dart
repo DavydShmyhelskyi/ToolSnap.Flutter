@@ -265,6 +265,7 @@ class _Shots {
         child: StartupFailure(onRetry: () {}, onStartOver: () {}),
       ),
     );
+    await settle();
     await _shoot('03-startup-failure', variants: false);
   }
 
@@ -864,8 +865,12 @@ class _Shots {
       for (final mode in [ThemeMode.light, ThemeMode.dark]) {
         await settings.setThemeMode(mode);
         for (final color in colors) {
+          // Від кольору розмітка не залежить: англійською досить стандартного.
+          if (color != null && code != 'uk') continue;
           await settings.setHeaderColor(color);
           await settle(120);
+          // Кнопки й написи перефарбовуються другою хвилею, коли тема вже змінилася.
+          if (color == null) await settle(400);
           await _capture1(
             name,
             mode.name,

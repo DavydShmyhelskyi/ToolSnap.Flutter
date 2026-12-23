@@ -91,7 +91,11 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(
                 horizontal: 24,
-                vertical: PinPad.sideBySide(context) ? 4 : 24,
+                vertical: PinPad.sideBySide(context)
+                    ? 4
+                    : PinPad.compact(context)
+                    ? 8
+                    : 24,
               ),
               child: ListenableBuilder(
                 listenable: _viewModel,
@@ -114,10 +118,10 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(S.pinHint, textAlign: TextAlign.center),
-                      const SizedBox(height: 24),
+                      SizedBox(height: PinPad.compact(context) ? 12 : 24),
                     ],
                     footer: [
-                      const SizedBox(height: 16),
+                      SizedBox(height: PinPad.compact(context) ? 4 : 16),
                       ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 24),
                         child: Text(
