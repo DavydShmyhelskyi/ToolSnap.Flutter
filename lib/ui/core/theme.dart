@@ -60,7 +60,8 @@ abstract final class AppTheme {
       ),
       tabBarTheme: TabBarThemeData(
         labelColor: onBar,
-        unselectedLabelColor: onBar.withValues(alpha: 0.8),
+        // Прозоріший не дотягує до контрасту 4,5 на світліших шапках.
+        unselectedLabelColor: onBar.withValues(alpha: 0.95),
         indicatorColor: onBar,
         dividerColor: Colors.transparent,
         labelStyle: label,
@@ -113,6 +114,11 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surfaceContainerLowest,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        // Більший кегль розривав би довгі слова на вузькому екрані.
+        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+          fontSize: 20,
+          color: scheme.onSurface,
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surfaceContainerLowest,

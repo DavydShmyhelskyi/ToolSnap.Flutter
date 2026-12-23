@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
 import '../../data/models/detection_draft.dart';
+import '../../data/models/detection_models.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/repositories/detection_repository.dart';
 import '../../routing/routes.dart';
@@ -33,6 +34,9 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
   late final DetectionDraftStore _drafts;
   bool _leaving = false;
   DetectionDraft? _draft;
+
+  /// Збережене підтвердження: дію вже надсилали, але сервер її відхилив.
+  DetectionResult? _refused;
   String? _error;
   bool _disposed = false;
 
@@ -48,6 +52,13 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
   Future<void> _load() async {
     final draft = _drafts.load();
     if (draft == null || draft.jobId != widget.jobId) {
+      for (final mode in CaptureMode.values) {
+        final saved = _drafts.unfinishedConfirm(mode);
+        if (saved?.jobId == widget.jobId) {
+          setState(() => _refused = saved);
+          return;
+        }
+      }
       // Чернетки вже немає. Дотик по старому push має показати, що сталося насправді.
       final status = await context.read<DetectionRepository>().jobStatus(
         widget.jobId,
@@ -127,9 +138,9 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_draft case final draft?) {
+    if (_refused ?? _draft?.toResult() case final result?) {
       return ConfirmScreen(
-        result: draft.toResult(),
+        result: result,
         onLeave: () => _leaving = true,
       );
     }

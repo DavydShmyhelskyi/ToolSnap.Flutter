@@ -61,15 +61,17 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
   }
 
   Future<void> _answer(WorkReport report) async {
-    final text = await showDialog<String>(
+    final answer = await showDialog<({String text, FormDraft draft})>(
       context: context,
       barrierDismissible: false,
       builder: (context) => _AnswerDialog(reportId: report.id),
     );
-    if (text == null || text.isEmpty || !mounted) return;
+    if (answer == null || !mounted) return;
     final result = await context.read<WorkReportRepository>().comment(
       report.id,
-      text,
+      answer.text,
+      saved: answer.draft.finish,
+      refused: answer.draft.reopen,
     );
     if (!mounted) return;
     if (result case Err(:final message)) {
@@ -157,9 +159,16 @@ class _AnswerDialogState extends State<_AnswerDialog> {
     super.dispose();
   }
 
-  void _close([String? text]) {
+  void _cancel() {
     _draft.finish();
-    Navigator.pop(context, text);
+    Navigator.pop(context);
+  }
+
+  /// Чернетку стирає вже запис відповіді в чергу.
+  void _send() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return _cancel();
+    Navigator.pop(context, (text: text, draft: _draft));
   }
 
   @override
@@ -172,9 +181,9 @@ class _AnswerDialogState extends State<_AnswerDialog> {
       decoration: InputDecoration(hintText: S.reportAnswerHint),
     ),
     actions: [
-      TextButton(onPressed: _close, child: Text(S.cancel)),
+      TextButton(onPressed: _cancel, child: Text(S.cancel)),
       FilledButton(
-        onPressed: () => _close(_controller.text.trim()),
+        onPressed: _send,
         child: Text(S.reportAnswer),
       ),
     ],

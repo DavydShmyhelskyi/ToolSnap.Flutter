@@ -414,7 +414,14 @@ class SyncService extends ChangeNotifier {
       saved?.call();
       return [action];
     })).single;
-    if (result is Err) refused?.call();
+    if (result is Err) {
+      try {
+        refused?.call();
+      } on SqliteException catch (e) {
+        // Чернетка — запасна копія: форма на екрані має лишитися робочою.
+        debugPrint('Чернетка форми: код SQLite ${e.resultCode}');
+      }
+    }
     return result;
   }
 

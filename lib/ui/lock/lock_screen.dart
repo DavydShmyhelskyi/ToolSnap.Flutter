@@ -71,10 +71,11 @@ class _LockScreenState extends State<LockScreen> {
                   ],
                   footer: [
                     SizedBox(height: side ? 8 : 16),
-                    SizedBox(
-                      height: 24,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 24),
                       child: Text(
                         vm.error ?? '',
+                        textAlign: TextAlign.center,
                         style: TextStyle(color: theme.colorScheme.error),
                       ),
                     ),

@@ -95,7 +95,14 @@ class WorkReportRepository {
     saved: saved,
   );
 
-  Future<Result<void>> comment(String reportId, String text) => _sync.submit(
+  Future<Result<void>> comment(
+    String reportId,
+    String text, {
+    void Function()? saved,
+    void Function()? refused,
+  }) => _sync.submit(
+    saved: saved,
+    refused: refused,
     () => _store.add(ActionType.reportComment, {
       'reportId': reportId,
       'note': text,

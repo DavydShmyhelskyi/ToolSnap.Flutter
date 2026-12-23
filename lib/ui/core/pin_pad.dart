@@ -89,7 +89,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
     final size = side
         ? ((MediaQuery.sizeOf(context).height -
                       MediaQuery.viewPaddingOf(context).vertical -
-                      72) /
+                      88) /
                   4)
               .clamp(48.0, 84.0)
         : 84.0;

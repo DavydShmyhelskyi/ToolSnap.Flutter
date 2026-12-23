@@ -215,7 +215,9 @@ class _Shots {
       ..physicalSize = Size(width * 1.5, height * 1.5)
       // Рядок стану й смуга жестів, як на телефоні.
       ..padding = const FakeViewPadding(top: 36, bottom: 24)
-      ..viewPadding = const FakeViewPadding(top: 36, bottom: 24);
+      ..viewPadding = const FakeViewPadding(top: 36, bottom: 24)
+      // Справжня клавіатура емулятора має інший масштаб, ніж задане вікно.
+      ..viewInsets = FakeViewPadding.zero;
     WidgetsApp.debugAllowBannerOverride = false;
     tester.platformDispatcher.textScaleFactorTestValue = scale;
 

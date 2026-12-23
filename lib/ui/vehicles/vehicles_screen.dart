@@ -168,6 +168,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Три вкладки на вузькому екрані чи з великим шрифтом прокручуються, а не дрібнішають.
+    final scrollTabs =
+        largeText(context) || MediaQuery.sizeOf(context).width < 360;
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -176,9 +179,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           actions: const [NotificationBell()],
           // З великим шрифтом вкладки прокручуються, а не обрізаються.
           bottom: TabBar(
-            isScrollable: largeText(context),
+            isScrollable: scrollTabs,
             labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-            tabAlignment: largeText(context) ? TabAlignment.start : null,
+            tabAlignment: scrollTabs ? TabAlignment.start : null,
             tabs: [
               // Довгий підпис трохи зменшується, а не обрізається.
               Tab(child: FieldLabel(S.vehiclesMine)),

@@ -272,6 +272,16 @@ class FormDraft {
     _erase(_keys.values);
     _keys.clear();
     _finished = true;
+    // Форму закрило блокування посеред відправлення, а людина встигла відкрити її знову.
+    final again = _store._open[key];
+    if (again != null && !identical(again, this)) again._forget();
+  }
+
+  /// Те, що у формі зараз, уже відправлено: зберігати є що лише після нових змін.
+  void _forget() {
+    restored = null;
+    _keys.clear();
+    if (_fields != null) ready();
   }
 
   /// Дію одразу відхилено, форма лишилася на екрані.

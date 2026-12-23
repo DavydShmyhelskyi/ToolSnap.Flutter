@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../config/strings.dart';
 import '../../utils/result.dart';
@@ -157,7 +158,11 @@ class WorkEditRepository extends ChangeNotifier {
     await _sending[draft.id];
     final earlier = waiting(draft.id);
     final merged = _merge(earlier, draft);
-    _write(merged);
+    try {
+      _write(merged);
+    } on SqliteException {
+      return Err(S.notSavedOnPhone);
+    }
     final sent = <Object?>[];
     final result = await _start(merged, (photo) {
       sent.add(photo);
@@ -190,6 +195,8 @@ class WorkEditRepository extends ChangeNotifier {
   static Object? _content(Object? photo) =>
       (photo! as Map<String, Object?>)['content'];
 
+  /// Прибрані фото беремо лише з нової правки: форма починається з позначок попередньої, і
+  /// людина могла їх зняти.
   static EditDraft _merge(EditDraft? earlier, EditDraft draft) {
     if (earlier == null || draft.kind != EditDraft.report) return draft;
     List<Object?> list(EditDraft of, String key) =>
@@ -201,9 +208,6 @@ class WorkEditRepository extends ChangeNotifier {
         for (final photo in list(earlier, 'added'))
           if (!fresh.contains(_content(photo))) photo,
         ...list(draft, 'added'),
-      ],
-      'removed': [
-        ...{...list(earlier, 'removed'), ...list(draft, 'removed')},
       ],
     });
   }
