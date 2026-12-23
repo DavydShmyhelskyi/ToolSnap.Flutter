@@ -405,7 +405,8 @@ void main() {
           )
           .expectPhoto('photo');
       final photos = FakePhotoPickerService();
-      photos.lostPhotos = [(await photos.fromCamera())!];
+      // Android віддає знімок уже після запуску, а не одразу.
+    final late = (await photos.fromCamera())!;
 
       await pumpApp(
         tester,
@@ -416,7 +417,12 @@ void main() {
       );
       await lockAndUnlock(tester);
 
-      expect(find.text('щиток'), findsOneWidget);
+      photos.lostPhotos = [late];
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.text('щиток'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
     },
   );

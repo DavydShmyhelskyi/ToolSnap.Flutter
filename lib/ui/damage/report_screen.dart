@@ -14,6 +14,7 @@ import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
 import '../../utils/result.dart';
 import '../core/evidence.dart';
+import '../core/home_back_scope.dart';
 import '../core/widgets.dart';
 
 /// Про що репорт і на якому кроці його подають.
@@ -208,6 +209,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
 
   Widget _form(BuildContext context) => Scaffold(
     appBar: AppBar(
+      leading: homeBackButton(context),
       title: FieldLabel(S.reportDamage),
       // Довга назва не впирається в край екрана.
       actions: const [SizedBox(width: 16)],

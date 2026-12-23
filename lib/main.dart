@@ -174,7 +174,7 @@ List<SingleChildWidget> buildProviders({
   // Спершу повертаємо знімок, який зробили, поки Android закрив застосунок, і лише тоді
   // прибираємо тимчасові файли попередніх запусків.
   unawaited(
-    photoPicker.lost().then(forms.addLost).whenComplete(photoPicker.sweep),
+    forms.recover(photoPicker.lost).whenComplete(photoPicker.sweep),
   );
   final detection = DetectionRepository(api: api, store: store, sync: sync);
   final showcase = ShowcaseRepository(

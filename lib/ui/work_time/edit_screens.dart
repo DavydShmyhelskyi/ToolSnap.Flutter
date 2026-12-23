@@ -257,7 +257,9 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
       _note.text = saved['note'] as String? ?? _note.text;
       _removed.addAll((saved['removed'] as List<Object?>? ?? const []).cast());
     }
-    _draft.ready();
+    _draft
+      ..onRecovered = (() => setState(() {}))
+      ..ready();
   }
 
   @override

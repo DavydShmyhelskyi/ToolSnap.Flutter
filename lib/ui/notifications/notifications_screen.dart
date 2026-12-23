@@ -10,6 +10,7 @@ import '../../data/repositories/inbox_repository.dart';
 import '../../data/sync/sync_service.dart';
 import '../../utils/json.dart';
 import '../core/widgets.dart';
+import '../core/home_back_scope.dart';
 
 /// Список сповіщень. Відкриття екрана позначає їх прочитаними,
 /// але нові лишаються виділеними, доки екран відкритий.
@@ -47,7 +48,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.notifications)),
+      appBar: AppBar(
+        leading: homeBackButton(context),
+        title: FieldLabel(S.notifications),
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           await context.read<SyncService>().sync();

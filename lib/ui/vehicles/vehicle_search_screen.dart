@@ -10,6 +10,7 @@ import '../damage/report_screen.dart';
 import '../../data/models/evidence.dart';
 import '../core/search_picker.dart';
 import '../core/evidence.dart';
+import '../core/home_back_scope.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/vehicle_models.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -195,7 +196,10 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.vehicleTake)),
+      appBar: AppBar(
+        leading: homeBackButton(context),
+        title: FieldLabel(S.vehicleTake),
+      ),
       body: Column(
         children: [
           Padding(
