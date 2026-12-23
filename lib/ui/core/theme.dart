@@ -115,7 +115,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.surfaceContainerLowest,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         // Більший кегль розривав би довгі слова на вузькому екрані.
-        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+        titleTextStyle: _text(base.textTheme).headlineSmall?.copyWith(
           fontSize: 20,
           color: scheme.onSurface,
         ),
