@@ -71,7 +71,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.subscriptionTitle)),
+      appBar: AppBar(title: ScreenTitle(S.subscriptionTitle)),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),

@@ -198,7 +198,7 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: homeBackButton(context),
-        title: FieldLabel(S.vehicleTake),
+        title: ScreenTitle(S.vehicleTake),
       ),
       body: Column(
         children: [
@@ -367,7 +367,7 @@ class _TakeSheetState extends State<_TakeSheet> {
     final item = widget.item;
     final locations = widget.choice.locations;
 
-    return Padding(
+    return SingleChildScrollView(
       // Підіймаємо вміст над клавіатурою.
       padding: EdgeInsets.fromLTRB(
         16,

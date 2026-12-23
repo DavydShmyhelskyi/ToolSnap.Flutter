@@ -90,7 +90,7 @@ class QueueScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: FieldLabel(S.menuQueue),
+        title: ScreenTitle(S.menuQueue),
         actions: [
           IconButton(
             tooltip: S.queueSync,

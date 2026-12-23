@@ -44,7 +44,7 @@ class _TourScreenState extends State<TourScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: FieldLabel(S.tourTitle),
+        title: ScreenTitle(S.tourTitle),
         actions: [
           TextButton(
             // На кольоровій шапці — колір її тексту, інакше кнопка зливається з фоном.

@@ -163,7 +163,7 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: FieldLabel(S.menuMap),
+        title: ScreenTitle(S.menuMap),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),

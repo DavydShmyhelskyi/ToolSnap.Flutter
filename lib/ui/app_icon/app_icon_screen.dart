@@ -45,7 +45,7 @@ class AppIconScreen extends StatelessWidget {
     final repository = context.watch<AppIconRepository>();
 
     return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.appIconTitle)),
+      appBar: AppBar(title: ScreenTitle(S.appIconTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

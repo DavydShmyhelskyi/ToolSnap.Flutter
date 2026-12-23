@@ -465,7 +465,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
 
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(title: FieldLabel(widget.label)),
+      appBar: AppBar(title: ScreenTitle(widget.label)),
       body: SafeArea(
         child: Flex(
           direction: portrait ? Axis.vertical : Axis.horizontal,

@@ -212,7 +212,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
     const decimal = TextInputType.numberWithOptions(decimal: true);
 
     return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.fuelAdd)),
+      appBar: AppBar(title: ScreenTitle(S.fuelAdd)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {

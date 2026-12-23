@@ -81,7 +81,7 @@ class _WorkTimeScreenState extends State<WorkTimeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: FieldLabel(S.menuWorkTime),
+      title: ScreenTitle(S.menuWorkTime),
       actions: const [NotificationBell()],
       bottom: const SectionTabs(current: Routes.workTime),
     ),

@@ -46,7 +46,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: FieldLabel(S.menuHistory),
+        title: ScreenTitle(S.menuHistory),
         actions: const [NotificationBell()],
         bottom: const SectionTabs(current: Routes.history),
       ),

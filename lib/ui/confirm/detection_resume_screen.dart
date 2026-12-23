@@ -139,7 +139,7 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
       builder: (context, leading) => Scaffold(
         appBar: AppBar(
           leading: leading,
-          title: FieldLabel(S.detectionResumeTitle),
+          title: ScreenTitle(S.detectionResumeTitle),
         ),
         body: Padding(
           padding: const EdgeInsets.all(16),

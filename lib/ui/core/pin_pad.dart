@@ -18,6 +18,8 @@ class PinPad extends StatefulWidget {
     this.errorCount = 0,
     this.enabled = true,
     this.extraAction,
+    this.header = const [],
+    this.footer = const [],
   });
 
   final ValueChanged<String> onCompleted;
@@ -27,6 +29,16 @@ class PinPad extends StatefulWidget {
 
   /// Додаткова кнопка ліворуч від нуля (наприклад, біометрія).
   final Widget? extraAction;
+
+  /// Написи над кружечками й під клавіатурою. У низькому ландшафті вони стають ліворуч від
+  /// клавіатури, щоб усі цифри вміщалися без прокрутки.
+  final List<Widget> header;
+  final List<Widget> footer;
+
+  static bool sideBySide(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return size.height < 500 && size.width > size.height;
+  }
 
   @override
   State<PinPad> createState() => _PinPadState();
@@ -73,15 +85,26 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
+    final side = PinPad.sideBySide(context);
+    final size = side
+        ? ((MediaQuery.sizeOf(context).height -
+                      MediaQuery.viewPaddingOf(context).vertical -
+                      72) /
+                  4)
+              .clamp(48.0, 84.0)
+        : 84.0;
+
     Widget key(String digit) => _Key(
+      size: size,
       key: ValueKey('pin-$digit'),
       onPressed: widget.enabled ? () => _add(digit) : null,
       child: Text(digit, style: Theme.of(context).textTheme.headlineSmall),
     );
 
-    return Column(
+    final info = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        ...widget.header,
         AnimatedBuilder(
           animation: _shake,
           // Три затухаючі коливання ліворуч-праворуч.
@@ -112,7 +135,12 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
             ),
           ),
         ),
-        const SizedBox(height: 32),
+        if (side) ...widget.footer,
+      ],
+    );
+    final keys = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         for (final row in const ['123', '456', '789'])
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -121,9 +149,10 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(dimension: _Key.size, child: widget.extraAction),
+            SizedBox.square(dimension: size, child: widget.extraAction),
             key('0'),
             _Key(
+              size: size,
               key: const ValueKey('pin-backspace'),
               onPressed: widget.enabled ? _backspace : null,
               tooltip: S.pinBackspace,
@@ -133,18 +162,35 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
         ),
       ],
     );
+    return side
+        ? Row(
+            children: [
+              Expanded(child: info),
+              const SizedBox(width: 24),
+              keys,
+            ],
+          )
+        : Column(
+            children: [
+              info,
+              const SizedBox(height: 32),
+              keys,
+              ...widget.footer,
+            ],
+          );
   }
 }
 
 class _Key extends StatelessWidget {
   const _Key({
     super.key,
+    required this.size,
     required this.onPressed,
     required this.child,
     this.tooltip,
   });
 
-  static const size = 84.0;
+  final double size;
 
   final VoidCallback? onPressed;
   final Widget child;

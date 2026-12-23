@@ -50,7 +50,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: homeBackButton(context),
-        title: FieldLabel(S.notifications),
+        title: ScreenTitle(S.notifications),
       ),
       body: RefreshIndicator(
         onRefresh: () async {

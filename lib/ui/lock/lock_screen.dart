@@ -38,35 +38,39 @@ class _LockScreenState extends State<LockScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: PinPad.sideBySide(context) ? 4 : 24,
+            ),
             child: ListenableBuilder(
               listenable: _viewModel,
               builder: (context, _) {
                 final vm = _viewModel;
-                return Column(
-                  children: [
-                    const BrandMark(size: 64),
+                final side = PinPad.sideBySide(context);
+                return PinPad(
+                  onCompleted: vm.submit,
+                  errorCount: vm.errorCount,
+                  enabled: !vm.checking,
+                  extraAction: vm.biometricAvailable
+                      ? IconButton(
+                          tooltip: S.signInWithBiometrics,
+                          onPressed: vm.retryBiometrics,
+                          icon: const Icon(Icons.fingerprint, size: 32),
+                        )
+                      : null,
+                  header: [
+                    BrandMark(size: side ? 48 : 64),
                     const SizedBox(height: 12),
                     Text(S.appName, style: theme.textTheme.displaySmall),
                     const SizedBox(height: 8),
                     if (vm.userName case final name?)
                       Text(name, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 24),
+                    SizedBox(height: side ? 8 : 24),
                     Text(S.pinEnter),
                     const SizedBox(height: 16),
-                    PinPad(
-                      onCompleted: vm.submit,
-                      errorCount: vm.errorCount,
-                      enabled: !vm.checking,
-                      extraAction: vm.biometricAvailable
-                          ? IconButton(
-                              tooltip: S.signInWithBiometrics,
-                              onPressed: vm.retryBiometrics,
-                              icon: const Icon(Icons.fingerprint, size: 32),
-                            )
-                          : null,
-                    ),
-                    const SizedBox(height: 16),
+                  ],
+                  footer: [
+                    SizedBox(height: side ? 8 : 16),
                     SizedBox(
                       height: 24,
                       child: Text(

@@ -6,7 +6,7 @@ import '../../config/strings.dart';
 import '../damage/report_screen.dart';
 import '../core/home_back_scope.dart';
 import '../core/search_picker.dart';
-import '../core/widgets.dart' show decodeWidth, FieldLabel;
+import '../core/widgets.dart' show decodeWidth, FieldLabel, ScreenTitle;
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/tool_models.dart';
@@ -137,7 +137,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
     return HomeBackScope(
       onLeave: () => _leaving = true,
       builder: (context, leading) => Scaffold(
-        appBar: AppBar(leading: leading, title: FieldLabel(S.confirmTitle)),
+        appBar: AppBar(leading: leading, title: ScreenTitle(S.confirmTitle)),
         body: ListenableBuilder(
           listenable: _viewModel,
           builder: (context, _) {
@@ -389,7 +389,7 @@ class _ItemCardState extends State<_ItemCard> {
                   decoration: InputDecoration(
                     label: FieldLabel(S.damageNote),
                     helperText: S.damageHint,
-                    helperMaxLines: 2,
+                    helperMaxLines: 5,
                   ),
                   onChanged: (text) => vm.setDamage(item, note: text),
                 ),

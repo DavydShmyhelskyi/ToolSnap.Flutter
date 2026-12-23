@@ -41,7 +41,7 @@ class _WhereScreenState extends State<WhereScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: FieldLabel(S.whereTitle),
+      title: ScreenTitle(S.whereTitle),
       actions: [
         IconButton(
           tooltip: S.qrScan,
@@ -264,7 +264,7 @@ class _ToolPlaceScreenState extends State<ToolPlaceScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: FieldLabel(S.toolDetails)),
+    appBar: AppBar(title: ScreenTitle(S.toolDetails)),
     body: ReloadOnSync(
       onChanged: _viewModel.load,
       child: ListenableBuilder(
