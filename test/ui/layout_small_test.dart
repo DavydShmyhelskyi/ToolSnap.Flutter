@@ -221,7 +221,6 @@ void main() {
     expect(home.onPressed, isNull);
     await openFromDrawer(tester, S.menuMyTools);
     expect(find.text(S.noTools), findsOneWidget);
-    final b = find.widgetWithText(OutlinedButton, S.takeTool);
-    expect(tester.widget<OutlinedButton>(b).onPressed, isNull);
+    expect(find.widgetWithText(OutlinedButton, S.takeTool), findsNothing);
   });
 }
