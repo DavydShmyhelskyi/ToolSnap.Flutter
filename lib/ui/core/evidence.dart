@@ -136,9 +136,14 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
       fields: () => {'usage': _usage.text},
       lifetime: FormDraftStore.evidenceLifetime,
     );
-    for (final (:slot, :photo) in _draft.photos) {
-      _photos[slot] = photo;
+    void restore() {
+      for (final (:slot, :photo) in _draft.photos) {
+        _photos[slot] = photo;
+      }
     }
+
+    restore();
+    _draft.onRecovered = () => setState(restore);
     _usage.text = _draft.restored?['usage'] as String? ?? '';
     _draft.ready();
     _auth;
@@ -156,6 +161,8 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
     final kind = slot.kind;
     try {
       final outline = widget.outlines[kind];
+      // Без контуру знімає системна камера, і Android може тим часом закрити застосунок.
+      if (outline == null) _draft.expectPhoto(kind);
       final result = await (_gates[kind] ??= PhotoGate()).shoot(
         picker,
         camera: outline == null

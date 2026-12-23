@@ -39,8 +39,18 @@ class LockViewModel extends ChangeNotifier {
   Future<void> submit(String pin) async {
     _checking = true;
     _notify();
-    final result = await _auth.unlockWithPin(pin);
-    _checking = false;
+    final PinUnlock result;
+    try {
+      result = await _auth.unlockWithPin(pin);
+    } on Exception {
+      // Разовий збій сховища ключів: клавіатура має лишитися робочою.
+      _error = S.requestFailed;
+      errorCount++;
+      return;
+    } finally {
+      _checking = false;
+      _notify();
+    }
     switch (result) {
       case PinWrong(:final attemptsLeft):
         _error = S.pinWrong(attemptsLeft);
@@ -102,8 +112,14 @@ class PinSetupViewModel extends ChangeNotifier {
       case PinSetupStep.current:
         _busy = true;
         _notify();
-        final result = await _auth.checkPin(pin);
-        _busy = false;
+        final PinUnlock result;
+        try {
+          result = await _auth.checkPin(pin);
+        } on Exception {
+          return _failed();
+        } finally {
+          _busy = false;
+        }
         switch (result) {
           case PinUnlocked():
             _step = PinSetupStep.create;
@@ -136,9 +152,24 @@ class PinSetupViewModel extends ChangeNotifier {
         }
         _busy = true;
         _notify();
-        await _auth.setPin(pin);
+        try {
+          await _auth.setPin(pin);
+        } on Exception {
+          return _failed();
+        } finally {
+          _busy = false;
+        }
         return true;
     }
+  }
+
+  /// Разовий збій сховища ключів: клавіатура має лишитися робочою.
+  bool _failed() {
+    _busy = false;
+    _error = S.requestFailed;
+    errorCount++;
+    _notify();
+    return false;
   }
 
   /// Чи пропонувати біометрію: лише при першому створенні PIN

@@ -16,9 +16,16 @@ import '../core/search_picker.dart';
 import '../core/widgets.dart';
 
 /// Показує, чим закінчилось збереження: надіслано, чернетка чи відмова.
-Future<bool> saveEdit(BuildContext context, EditDraft draft) async {
+Future<bool> saveEdit(
+  BuildContext context,
+  EditDraft draft, {
+  void Function(Object? photo)? uploaded,
+}) async {
   final messenger = ScaffoldMessenger.of(context);
-  final result = await context.read<WorkEditRepository>().save(draft);
+  final result = await context.read<WorkEditRepository>().save(
+    draft,
+    uploaded: uploaded,
+  );
   messenger.showSnackBar(
     SnackBar(
       content: Text(switch (result) {
@@ -245,6 +252,16 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
   void initState() {
     super.initState();
     _auth = context.read();
+    // Правка, що вже чекає, — новіша за копію звіту: починаємо з її тексту.
+    final waiting = context.read<WorkEditRepository>().waiting(
+      widget.report.id,
+    );
+    if (waiting != null) {
+      _note.text = waiting.data['note'] as String? ?? _note.text;
+      _removed.addAll(
+        (waiting.data['removed'] as List<Object?>? ?? const []).cast(),
+      );
+    }
     _draft = context.read<FormDraftStore>().open(
       'report:${widget.report.id}',
       route: Routes.workReports,
@@ -255,7 +272,9 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
     );
     if (_draft.restored case final saved?) {
       _note.text = saved['note'] as String? ?? _note.text;
-      _removed.addAll((saved['removed'] as List<Object?>? ?? const []).cast());
+      _removed
+        ..clear()
+        ..addAll((saved['removed'] as List<Object?>? ?? const []).cast());
     }
     _draft
       ..onRecovered = (() => setState(() {}))
@@ -287,6 +306,10 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
     setState(() => _saving = true);
     final report = widget.report;
     final repository = context.read<WorkEditRepository>();
+    final unsent = [
+      for (final photo in _draft.photos)
+        (photo, WorkEditRepository.photoData(photo.photo)),
+    ];
     final draft = EditDraft(
       id: report.id,
       kind: EditDraft.report,
@@ -295,11 +318,18 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
       data: {
         'reportId': report.id,
         'note': _note.text.trim(),
-        'added': [for (final p in _added) WorkEditRepository.photoData(p)],
+        'added': [for (final (_, data) in unsent) data],
         'removed': [..._removed],
       },
     );
-    final saved = await saveEdit(context, draft);
+    final saved = await saveEdit(
+      context,
+      draft,
+      uploaded: (sent) {
+        unsent.removeWhere((entry) => identical(entry.$2, sent));
+        _draft.setPhotos([for (final (photo, _) in unsent) photo]);
+      },
+    );
     // Правка на сервері або в чернетках, що чекають підтвердження.
     if (saved) _draft.finish();
     if (!mounted) return;

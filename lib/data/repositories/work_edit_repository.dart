@@ -147,20 +147,82 @@ class WorkEditRepository extends ChangeNotifier {
   ///
   /// Чернетку записуємо ще до відправлення: закритий посеред нього застосунок не загубить
   /// ні тексту, ні фото, які ще не дійшли.
-  Future<Result<bool>> save(EditDraft draft) async {
-    _write(draft);
-    final result = await _send(draft);
+  /// Правка, що вже чекає, не зникає: її фото їдуть разом із новими.
+  /// [uploaded] — фото з `added` уже на сервері, форма більше не повинна його слати.
+  Future<Result<bool>> save(
+    EditDraft draft, {
+    void Function(Object? photo)? uploaded,
+  }) async {
+    // Те саме саме зараз надсилає «Підтвердити»: спершу дочекаємося, що лишиться.
+    await _sending[draft.id];
+    final earlier = waiting(draft.id);
+    final merged = _merge(earlier, draft);
+    _write(merged);
+    final sent = <Object?>[];
+    final result = await _start(merged, (photo) {
+      sent.add(photo);
+      uploaded?.call(photo);
+    });
     if (result case Err(:final message)) {
       if (message == S.noConnection) return const Ok(false);
-      // Відмова за правилами: форма лишається на екрані, виправляють у ній.
-      discard(draft.id);
+      // Відмова за правилами: форма лишається на екрані, виправляють у ній. Правка, що
+      // чекала раніше, чекає далі, але без уже відправлених фото.
+      if (earlier == null) {
+        discard(draft.id);
+      } else {
+        final gone = {for (final photo in sent) _content(photo)};
+        _write(
+          earlier.withData({
+            ...earlier.data,
+            if (earlier.data['added'] case final List<Object?> added)
+              'added': [
+                for (final photo in added)
+                  if (!gone.contains(_content(photo))) photo,
+              ],
+          }),
+        );
+      }
       return Err(message);
     }
     return const Ok(true);
   }
 
+  static Object? _content(Object? photo) =>
+      (photo! as Map<String, Object?>)['content'];
+
+  static EditDraft _merge(EditDraft? earlier, EditDraft draft) {
+    if (earlier == null || draft.kind != EditDraft.report) return draft;
+    List<Object?> list(EditDraft of, String key) =>
+        of.data[key] as List<Object?>? ?? const [];
+    final fresh = {for (final p in list(draft, 'added')) _content(p)};
+    return draft.withData({
+      ...draft.data,
+      'added': [
+        for (final photo in list(earlier, 'added'))
+          if (!fresh.contains(_content(photo))) photo,
+        ...list(draft, 'added'),
+      ],
+      'removed': [
+        ...{...list(earlier, 'removed'), ...list(draft, 'removed')},
+      ],
+    });
+  }
+
+  /// Правка, що чекає підтвердження.
+  EditDraft? waiting(String id) => drafts.where((d) => d.id == id).firstOrNull;
+
+  /// Правки, які зараз надсилаються: другий дотик не шле тих самих фото вдруге.
+  final _sending = <String, Future<Result<void>>>{};
+
+  Future<Result<void>> _start(
+    EditDraft draft, [
+    void Function(Object? photo)? uploaded,
+  ]) => _sending[draft.id] ??= _send(draft, uploaded).whenComplete(() {
+    _sending.remove(draft.id);
+  });
+
   /// Підтвердження чернетки: лише тепер вона йде на сервер.
-  Future<Result<void>> confirm(EditDraft draft) => _send(draft);
+  Future<Result<void>> confirm(EditDraft draft) => _start(draft);
 
   void discard(String id) {
     if (_store.userId case final user?) {
@@ -181,7 +243,10 @@ class WorkEditRepository extends ChangeNotifier {
     _store.changed();
   }
 
-  Future<Result<void>> _send(EditDraft draft) async {
+  Future<Result<void>> _send(
+    EditDraft draft,
+    void Function(Object? photo)? uploaded,
+  ) async {
     try {
       final data = draft.data;
       switch (draft.kind) {
@@ -213,6 +278,7 @@ class WorkEditRepository extends ChangeNotifier {
               contentType: MediaType.parse(map['contentType']! as String),
             );
             sent(added);
+            uploaded?.call(photo);
           }
           while (removed.isNotEmpty) {
             try {
@@ -225,8 +291,10 @@ class WorkEditRepository extends ChangeNotifier {
           }
       }
     } on ApiException catch (e) {
-      // Збій самого сервера минає: чернетка чекає, як і без мережі.
-      if (e.statusCode >= 500) return Err(S.noConnection);
+      // Збій самого сервера чи кінець сесії минає: чернетка чекає, як і без мережі.
+      if (e.statusCode >= 500 || const {401, 408, 429}.contains(e.statusCode)) {
+        return Err(S.noConnection);
+      }
       // Відмова за правилами — текст сервера (строк, перетин тощо).
       return Err(_message(e.body));
     } on Exception {

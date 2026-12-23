@@ -195,10 +195,18 @@ class LocalStore extends ChangeNotifier {
   /// Кілька дій одним записом у базу: або в черзі всі, або жодної.
   T together<T>(T Function() body) => _database.transaction(body);
 
-  /// Повертає відкинуту дію в чергу разом із тими, що чекали на неї.
+  /// Повертає відкинуту дію в чергу разом із тими, що чекали на неї, і тими, на які чекає
+  /// вона: без них сервер просив би повторити її вічно.
   void requeue(String actionId) {
     together(() {
       final again = {actionId};
+      for (final action in actions.reversed) {
+        if (action.resendable &&
+            again.contains(action.id) &&
+            action.dependsOn != null) {
+          again.add(action.dependsOn!);
+        }
+      }
       for (final action in actions) {
         if (!action.resendable) continue;
         if (again.contains(action.id) || again.contains(action.dependsOn)) {
@@ -211,7 +219,15 @@ class LocalStore extends ChangeNotifier {
   }
 
   void dismiss(String actionId) {
-    _database.removeAction(actionId);
+    together(() {
+      for (final action in actions) {
+        // Про відкинуту на телефоні дію сервер не знає: залежність від неї не здійсниться.
+        if (action.resendable && action.dependsOn == actionId) {
+          _database.updateAction(action.detached());
+        }
+      }
+      _database.removeAction(actionId);
+    });
     notifyListeners();
   }
 

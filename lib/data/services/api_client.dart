@@ -63,7 +63,13 @@ class ApiClient {
   /// повторити з токеном людини, яка увійшла тим часом.
   int _session = 0;
 
-  void sessionChanged() => _session++;
+  int get session => _session;
+
+  void sessionChanged() {
+    _session++;
+    // Оновлення токенів попередньої людини нової сесії не стосується.
+    _refreshing = null;
+  }
 
   // Спільне оновлення токенів: паралельні 401 чекають один і той самий запит,
   // бо refresh-токен на сервері одноразовий.
@@ -259,10 +265,17 @@ class ApiClient {
     }
   }
 
-  Future<bool> _refreshTokens() =>
-      _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
+  Future<bool> _refreshTokens() {
+    if (_refreshing case final running?) return running;
+    late final Future<bool> run;
+    run = _doRefresh().whenComplete(() {
+      if (identical(_refreshing, run)) _refreshing = null;
+    });
+    return _refreshing = run;
+  }
 
   Future<bool> _doRefresh() async {
+    final session = _session;
     final refreshToken = await _tokens.readRefreshToken();
     if (refreshToken != null) {
       final response = await _request(
@@ -275,6 +288,9 @@ class ApiClient {
         null,
         _timeout,
       );
+      // Поки чекали, людина вийшла чи увійшла інша: чужа відповідь не чіпає ні її токенів,
+      // ні її черги.
+      if (session != _session) return false;
       if (response.statusCode == 200) {
         final json =
             jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
@@ -289,7 +305,7 @@ class ApiClient {
       if (response.statusCode == 403 && onSessionRevoked != null) {
         await _tokens.clear();
         await onSessionRevoked!(refreshToken);
-        onSessionExpired?.call();
+        if (session == _session) onSessionExpired?.call();
         return false;
       }
       // Тимчасовий збій сервера сесію не завершує.
@@ -297,6 +313,7 @@ class ApiClient {
         return false;
       }
     }
+    if (session != _session) return false;
     // Refresh-токена немає або сервер його відхилив — сесію завершено.
     await _tokens.clear();
     onSessionExpired?.call();
