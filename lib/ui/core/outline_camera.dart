@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:camera/camera.dart';
+import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/strings.dart';
@@ -167,6 +168,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _turned?.cancel();
     _camera?.dispose();
     super.dispose();
   }
@@ -180,6 +182,30 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
       return;
     }
     _release();
+  }
+
+  Timer? _turned;
+
+  /// Плагін дізнається про поворот від датчика ще до того, як повернеться екран, і якщо
+  /// далі телефон нерухомий, лишає кадр боком. Тоді відкриваємо камеру заново.
+  @override
+  void didChangeMetrics() {
+    _turned?.cancel();
+    _turned = Timer(const Duration(milliseconds: 700), () {
+      final camera = _camera;
+      if (!mounted || camera == null || _busy || _shot != null) return;
+      final sideways = switch (camera.value.deviceOrientation) {
+        DeviceOrientation.landscapeLeft ||
+        DeviceOrientation.landscapeRight => true,
+        _ => false,
+      };
+      // У розділеному екрані вікно ширше за висоту й без повороту: його не чіпаємо.
+      final display = View.of(context).display.size;
+      if (sideways != display.width > display.height) {
+        _release();
+        _open();
+      }
+    });
   }
 
   void _release() {
