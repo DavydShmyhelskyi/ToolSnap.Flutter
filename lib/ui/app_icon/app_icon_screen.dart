@@ -54,8 +54,9 @@ class AppIconScreen extends StatelessWidget {
           if (!repository.isSupported)
             Text(S.appIconUnsupported)
           else
-            GridView.count(
-              crossAxisCount: 2,
+            GridView.extent(
+              // На телефоні дві в ряд, у ландшафті — усі поруч.
+              maxCrossAxisExtent: 220,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 16,

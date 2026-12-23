@@ -262,6 +262,7 @@ class _LiabilityCardState extends State<_LiabilityCard> {
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: [
                 OutlinedButton.icon(
                   onPressed: _sending ? null : () => _pick(picker.fromCamera),

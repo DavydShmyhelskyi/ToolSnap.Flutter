@@ -351,7 +351,11 @@ Future<bool> confirmDamaged(
     builder: (context) => AlertDialog(
       icon: const Icon(Icons.warning_amber_rounded),
       title: Text(S.damagedWarningTitle),
-      content: SingleChildScrollView(
+      // Разом із заголовком: у ландшафті фото інакше стискалося б до смужки.
+      scrollable: true,
+      content: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

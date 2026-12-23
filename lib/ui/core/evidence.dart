@@ -222,7 +222,7 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
     // Разом із заголовком: з відкритою клавіатурою місця обмаль.
     scrollable: true,
     content: SizedBox(
-      width: double.maxFinite,
+      width: 360,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

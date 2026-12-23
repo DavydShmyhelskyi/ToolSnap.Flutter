@@ -406,15 +406,17 @@ class _MapScreenState extends State<MapScreen> {
           alignment: Alignment.bottomCenter,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
+              Container(
+                alignment: Alignment.centerRight,
                 padding: EdgeInsets.only(
                   right: 12,
                   // Вище за підпис авторства карти внизу.
                   bottom: selected == null && place == null ? 56 : 0,
                 ),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     if (showListButton)
                       FloatingActionButton.small(

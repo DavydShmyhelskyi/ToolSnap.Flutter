@@ -492,7 +492,7 @@ class ScreenTitle extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: constraints.maxWidth * 1.35),
         child: Text(
           text,
-          maxLines: 2,
+          maxLines: 3,
           softWrap: true,
           style: const TextStyle(height: 1.15),
         ),
