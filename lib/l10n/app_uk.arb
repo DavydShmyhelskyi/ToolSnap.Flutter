@@ -526,6 +526,9 @@
   "queueFailed": "Не пройшли",
   "queueSync": "Синхронізувати",
   "queueDismiss": "Прибрати",
+  "queueResend": "Надіслати ще раз",
+  "queueDismissTitle": "Прибрати дію?",
+  "queueDismissText": "Її дані й фото буде стерто з телефона. Сервер цю дію не прийняв, тож зробити її доведеться знову.",
   "queueSyncedAt": "Оновлено {date}",
   "@queueSyncedAt": {
     "placeholders": {

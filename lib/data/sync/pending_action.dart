@@ -61,6 +61,7 @@ class PendingAction {
     required this.label,
     this.dependsOn,
     this.failed = false,
+    this.resendable = false,
     this.error,
     this.holderName,
     this.holderSince,
@@ -75,6 +76,7 @@ class PendingAction {
     label: json['label'] as String,
     dependsOn: json['dependsOn'] as String?,
     failed: json['failed'] as bool? ?? false,
+    resendable: json['resendable'] as bool? ?? false,
     error: json['error'] as String?,
     holderName: json['holderName'] as String?,
     holderSince: parseUtcOrNull(json['holderSince']),
@@ -93,6 +95,9 @@ class PendingAction {
 
   /// Сервер відхилив: лишається в списку «Не пройшли», доки не прибрати.
   final bool failed;
+
+  /// Сервер відкинув запит, а рішення про саму дію не записав: її можна надіслати знову.
+  final bool resendable;
   final String? error;
   final String? holderName;
   final DateTime? holderSince;
@@ -101,6 +106,7 @@ class PendingAction {
     String? error,
     String? holderName,
     DateTime? holderSince,
+    bool resendable = false,
   }) => PendingAction(
     id: id,
     userId: userId,
@@ -110,9 +116,21 @@ class PendingAction {
     label: label,
     dependsOn: dependsOn,
     failed: true,
+    resendable: resendable,
     error: error,
     holderName: holderName,
     holderSince: holderSince,
+  );
+
+  /// Знову в черзі, з тим самим номером і часом.
+  PendingAction requeued() => PendingAction(
+    id: id,
+    userId: userId,
+    type: type,
+    occurredAt: occurredAt,
+    data: data,
+    label: label,
+    dependsOn: dependsOn,
   );
 
   Map<String, Object?> toJson() => {
@@ -124,6 +142,7 @@ class PendingAction {
     'label': label,
     'dependsOn': dependsOn,
     'failed': failed,
+    'resendable': resendable,
     'error': error,
     'holderName': holderName,
     'holderSince': holderSince?.toUtc().toIso8601String(),

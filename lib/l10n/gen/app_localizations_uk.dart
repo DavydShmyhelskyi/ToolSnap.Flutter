@@ -1067,6 +1067,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get queueDismiss => 'Прибрати';
 
   @override
+  String get queueResend => 'Надіслати ще раз';
+
+  @override
+  String get queueDismissTitle => 'Прибрати дію?';
+
+  @override
+  String get queueDismissText =>
+      'Її дані й фото буде стерто з телефона. Сервер цю дію не прийняв, тож зробити її доведеться знову.';
+
+  @override
   String queueSyncedAt(String date) {
     return 'Оновлено $date';
   }

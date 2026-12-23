@@ -388,6 +388,28 @@ void main() {
     });
   });
 
+  test('відкинуту дію можна надіслати ще раз разом із залежною', () async {
+    var refuse = true;
+    final rig = await syncRig(
+      MockClient(
+        (q) async => refuse && sentActions(q).any((a) => a['type'] != 'x')
+            ? http.Response('', 400)
+            : accepted(q),
+      ),
+    );
+    final take = rig.store.add(ActionType.toolTake, {'toolId': 't'}, label: '1');
+    rig.store.add(ActionType.toolReturn, {'toolId': 't'}, label: '2');
+    await rig.sync.sync();
+    expect(rig.store.failedCount, 2);
+    expect(rig.store.actions.every((a) => a.resendable), isTrue);
+
+    refuse = false;
+    rig.store.requeue(take.id);
+    expect(rig.store.pendingCount, 2);
+    await rig.sync.sync();
+    expect(rig.store.actions, isEmpty);
+  });
+
   test('фото їде на сервер у base64', () async {
     final sent = <Map<String, Object?>>[];
     final rig = await syncRig(

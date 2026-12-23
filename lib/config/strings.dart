@@ -726,6 +726,14 @@ abstract final class S {
   static String get queueFailed => _t('queueFailed', () => l.queueFailed);
   static String get queueSync => _t('queueSync', () => l.queueSync);
   static String get queueDismiss => _t('queueDismiss', () => l.queueDismiss);
+
+  static String get queueResend => _t('queueResend', () => l.queueResend);
+
+  static String get queueDismissTitle =>
+      _t('queueDismissTitle', () => l.queueDismissTitle);
+
+  static String get queueDismissText =>
+      _t('queueDismissText', () => l.queueDismissText);
   static String queueSyncedAt(String date) => _t('queueSyncedAt', () => l.queueSyncedAt('${date}'), {'date': '${date}'});
   static String bannerPending(int count) => _t('bannerPending', () => l.bannerPending('${count}'), {'count': '${count}'});
   static String bannerFailed(int count) => _t('bannerFailed', () => l.bannerFailed('${count}'), {'count': '${count}'});

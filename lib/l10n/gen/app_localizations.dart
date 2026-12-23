@@ -2030,6 +2030,24 @@ abstract class AppLocalizations {
   /// **'Прибрати'**
   String get queueDismiss;
 
+  /// No description provided for @queueResend.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надіслати ще раз'**
+  String get queueResend;
+
+  /// No description provided for @queueDismissTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прибрати дію?'**
+  String get queueDismissTitle;
+
+  /// No description provided for @queueDismissText.
+  ///
+  /// In uk, this message translates to:
+  /// **'Її дані й фото буде стерто з телефона. Сервер цю дію не прийняв, тож зробити її доведеться знову.'**
+  String get queueDismissText;
+
   /// No description provided for @queueSyncedAt.
   ///
   /// In uk, this message translates to:

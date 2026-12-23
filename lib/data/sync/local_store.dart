@@ -195,6 +195,21 @@ class LocalStore extends ChangeNotifier {
   /// Кілька дій одним записом у базу: або в черзі всі, або жодної.
   T together<T>(T Function() body) => _database.transaction(body);
 
+  /// Повертає відкинуту дію в чергу разом із тими, що чекали на неї.
+  void requeue(String actionId) {
+    together(() {
+      final again = {actionId};
+      for (final action in actions) {
+        if (!action.resendable) continue;
+        if (again.contains(action.id) || again.contains(action.dependsOn)) {
+          again.add(action.id);
+          _database.updateAction(action.requeued());
+        }
+      }
+    });
+    notifyListeners();
+  }
+
   void dismiss(String actionId) {
     _database.removeAction(actionId);
     notifyListeners();
