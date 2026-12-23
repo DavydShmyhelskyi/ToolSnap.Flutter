@@ -213,6 +213,15 @@ class FakePhotoPickerService extends PhotoPickerService {
   @override
   Future<String?> scanQr(BuildContext context) async => qr;
 
+  /// Знімок, що чекає від системної камери після перезапуску.
+  List<PickedPhoto> lostPhotos = [];
+
+  @override
+  Future<List<PickedPhoto>> lost() async => lostPhotos;
+
+  @override
+  Future<void> sweep() async {}
+
   /// Підписи контурів, з якими відкривали камеру.
   final outlines = <String>[];
 

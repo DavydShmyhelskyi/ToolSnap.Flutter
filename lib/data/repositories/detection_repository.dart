@@ -186,10 +186,18 @@ class DetectionRepository {
   static const _shortWaitSeconds = 5;
 
   /// Стан завдання: `GET detection-jobs/{id}`.
-  Future<Result<DetectionJobStatus>> jobStatus(String jobId) => guard(() async {
-    final json = await _api.get('detection-jobs/$jobId') as Map<String, Object?>;
-    return _status(json);
-  }, onApiError: S.detectionFailed);
+  Future<Result<DetectionJobStatus>> jobStatus(String jobId) async {
+    try {
+      final json =
+          await _api.get('detection-jobs/$jobId') as Map<String, Object?>;
+      return Ok(_status(json));
+    } on ApiException catch (e) {
+      // Збій самого сервера минає, а завдання живе далі: питаємо ще, як без мережі.
+      return Err(e.statusCode >= 500 ? S.noConnection : S.detectionFailed);
+    } on Exception {
+      return Err(S.noConnection);
+    }
+  }
 
   /// Скасувати завдання на сервері (`PATCH detection-jobs/{id}/cancel`): Gemini не
   /// працюватиме далі, і push «результат готовий» не прийде. Повтор безпечний.

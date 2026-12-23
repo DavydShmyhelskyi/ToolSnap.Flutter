@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -41,6 +42,14 @@ class EditDraft {
   final DateTime deadline;
   final Map<String, Object?> data;
 
+  EditDraft withData(Map<String, Object?> value) => EditDraft(
+    id: id,
+    kind: kind,
+    title: title,
+    deadline: deadline,
+    data: value,
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'kind': kind,
@@ -57,19 +66,41 @@ class WorkEditRepository extends ChangeNotifier {
     required this._api,
     required this._store,
     required this._sync,
-    required this._prefs,
-  });
+    required SharedPreferences prefs,
+  }) {
+    _import(prefs);
+  }
 
   final ApiClient _api;
   final LocalStore _store;
   final SyncService _sync;
-  final SharedPreferences _prefs;
 
-  String get _key => 'edit_drafts_${_store.userId}';
+  static const _oldKey = 'edit_drafts_';
+
+  /// Попередні версії тримали чернетки з фото незашифрованими в налаштуваннях: один раз
+  /// переносимо їх у базу.
+  void _import(SharedPreferences prefs) {
+    for (final key in prefs.getKeys().where((k) => k.startsWith(_oldKey))) {
+      for (final raw in prefs.getStringList(key) ?? const <String>[]) {
+        _store.database.putEditDraft(
+          key.substring(_oldKey.length),
+          jsonDecode(raw) as Map<String, Object?>,
+        );
+      }
+      unawaited(prefs.remove(key));
+    }
+  }
+
+  /// Чи є що підтверджувати — без читання самих чернеток із фото.
+  bool get hasDrafts => switch (_store.userId) {
+    final user? => _store.database.editDraftCount(user) > 0,
+    null => false,
+  };
 
   List<EditDraft> get drafts => [
-    for (final raw in _prefs.getStringList(_key) ?? const <String>[])
-      EditDraft.fromJson(jsonDecode(raw) as Map<String, Object?>),
+    if (_store.userId case final user?)
+      for (final json in _store.database.editDrafts(user))
+        EditDraft.fromJson(json),
   ];
 
   /// Крайній термін за правилом компанії: раніша з двох меж — N днів від події
@@ -113,32 +144,39 @@ class WorkEditRepository extends ChangeNotifier {
 
   /// Надсилає правку; без мережі зберігає чернеткою.
   /// `Ok(true)` — надіслано, `Ok(false)` — чернетка.
+  ///
+  /// Чернетку записуємо ще до відправлення: закритий посеред нього застосунок не загубить
+  /// ні тексту, ні фото, які ще не дійшли.
   Future<Result<bool>> save(EditDraft draft) async {
+    _write(draft);
     final result = await _send(draft);
-    if (result case Err(:final message) when message == S.noConnection) {
-      await _write([...drafts.where((d) => d.id != draft.id), draft]);
-      return const Ok(false);
+    if (result case Err(:final message)) {
+      if (message == S.noConnection) return const Ok(false);
+      // Відмова за правилами: форма лишається на екрані, виправляють у ній.
+      discard(draft.id);
+      return Err(message);
     }
-    return switch (result) {
-      Ok() => const Ok(true),
-      Err(:final message) => Err(message),
-    };
+    return const Ok(true);
   }
 
   /// Підтвердження чернетки: лише тепер вона йде на сервер.
-  Future<Result<void>> confirm(EditDraft draft) async {
-    final result = await _send(draft);
-    if (result is Ok) await discard(draft.id);
-    return result;
+  Future<Result<void>> confirm(EditDraft draft) => _send(draft);
+
+  void discard(String id) {
+    if (_store.userId case final user?) {
+      _store.database.deleteEditDraft(user, id);
+    }
+    _changed();
   }
 
-  Future<void> discard(String id) =>
-      _write([...drafts.where((d) => d.id != id)]);
+  void _write(EditDraft draft) {
+    if (_store.userId case final user?) {
+      _store.database.putEditDraft(user, draft.toJson());
+    }
+    _changed();
+  }
 
-  Future<void> _write(List<EditDraft> value) async {
-    await _prefs.setStringList(_key, [
-      for (final d in value) jsonEncode(d.toJson()),
-    ]);
+  void _changed() {
     notifyListeners();
     _store.changed();
   }
@@ -154,7 +192,17 @@ class WorkEditRepository extends ChangeNotifier {
         default:
           final id = data['reportId'];
           await _api.patch('work-reports/$id', body: {'note': data['note']});
-          for (final photo in data['added'] as List<Object?>? ?? const []) {
+          final added = [...data['added'] as List<Object?>? ?? const []];
+          final removed = [...data['removed'] as List<Object?>? ?? const []];
+          // Відправлене одразу прибираємо з чернетки: повтор не додасть того самого фото
+          // вдруге.
+          void sent(List<Object?> list) {
+            list.removeAt(0);
+            _write(draft.withData({...data, 'added': added, 'removed': removed}));
+          }
+
+          while (added.isNotEmpty) {
+            final photo = added.first;
             final map = photo! as Map<String, Object?>;
             await _api.postFile(
               'work-reports/$id/photos',
@@ -164,17 +212,27 @@ class WorkEditRepository extends ChangeNotifier {
               bytes: base64Decode(map['content']! as String),
               contentType: MediaType.parse(map['contentType']! as String),
             );
+            sent(added);
           }
-          for (final photoId in data['removed'] as List<Object?>? ?? const []) {
-            await _api.delete('work-reports/$id/photos/$photoId');
+          while (removed.isNotEmpty) {
+            try {
+              await _api.delete('work-reports/$id/photos/${removed.first}');
+            } on ApiException catch (e) {
+              // Уже прибрано попередньою спробою.
+              if (e.statusCode != 404) rethrow;
+            }
+            sent(removed);
           }
       }
     } on ApiException catch (e) {
+      // Збій самого сервера минає: чернетка чекає, як і без мережі.
+      if (e.statusCode >= 500) return Err(S.noConnection);
       // Відмова за правилами — текст сервера (строк, перетин тощо).
       return Err(_message(e.body));
     } on Exception {
       return Err(S.noConnection);
     }
+    discard(draft.id);
     await _sync.sync();
     return const Ok(null);
   }

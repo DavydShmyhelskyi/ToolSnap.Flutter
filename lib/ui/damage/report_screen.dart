@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:go_router/go_router.dart';
@@ -7,7 +8,6 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
-import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/damage_repository.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
@@ -76,14 +76,13 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
   bool get _vehicle => widget.target.vehicleId != null;
 
   late final DetectionDraftStore _drafts;
-  late final AuthRepository _auth;
+  bool _leaving = false;
 
   @override
   void initState() {
     super.initState();
     // Читаємо тут: у dispose звертатися до context уже не можна.
     _drafts = context.read();
-    _auth = context.read();
     _restore();
     for (final controller in [_description, _place, _usage]) {
       controller.addListener(_save);
@@ -121,8 +120,8 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
 
   @override
   void dispose() {
-    // Під час блокування PIN форму лишаємо: після нього повернемося сюди ж.
-    if (_auth.status != AuthStatus.locked) _drafts.clearReport();
+    // Стираємо, лише коли людина вийшла сама: блокування PIN чи сповіщення форму лишають.
+    if (_leaving) _drafts.clearReport();
     _description.dispose();
     _place.dispose();
     _usage.dispose();
@@ -156,12 +155,13 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
         _message = result.message;
         if (result.photo case final photo?) _photos.add(photo);
       });
-    } on Exception {
-      if (mounted) setState(() => _message = S.cameraFailed);
+    } on Exception catch (e) {
+      if (mounted) setState(() => _message = photoError(e));
     }
   }
 
   Future<void> _send() async {
+    if (_sending) return;
     if (_description.text.trim().isEmpty) {
       setState(() => _message = S.damageNoteRequired);
       return;
@@ -187,7 +187,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
     if (!mounted) return;
     switch (result) {
       case Ok():
-        _drafts.clearReport();
+        _leaving = true;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(S.damageSent)));
         // Після PIN екран може стояти в стеку сам.
@@ -201,7 +201,12 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+    onPopInvokedWithResult: (_, _) => _leaving = true,
+    child: _form(context),
+  );
+
+  Widget _form(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: FieldLabel(S.reportDamage),
       // Довга назва не впирається в край екрана.
@@ -374,7 +379,8 @@ Future<bool> confirmDamaged(
   );
   if (proceed != true) return false;
   for (final r in reports) {
-    await repository.acknowledge(r.id);
+    // У черзі одразу; відповіді сервера не чекаємо: на слабкому зв'язку це до 10 с на кожен.
+    unawaited(repository.acknowledge(r.id));
   }
   return true;
 }

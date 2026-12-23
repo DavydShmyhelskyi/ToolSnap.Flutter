@@ -1226,6 +1226,24 @@ abstract class AppLocalizations {
   /// **'Не вдалося відкрити камеру або галерею.'**
   String get cameraFailed;
 
+  /// No description provided for @photoUnsupported.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей файл не підходить: потрібне фото JPEG, PNG або WebP до 10 МБ.'**
+  String get photoUnsupported;
+
+  /// No description provided for @photosCut.
+  ///
+  /// In uk, this message translates to:
+  /// **'Забагато фото: решту не додано.'**
+  String get photosCut;
+
+  /// No description provided for @invoiceKept.
+  ///
+  /// In uk, this message translates to:
+  /// **'Немає зв\'язку. Фото рахунка збережено: торкніться значка ще раз, коли з\'явиться мережа.'**
+  String get invoiceKept;
+
   /// No description provided for @confirmTitle.
   ///
   /// In uk, this message translates to:

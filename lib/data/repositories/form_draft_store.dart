@@ -1,0 +1,245 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
+
+import '../local/local_database.dart';
+import '../models/detection_models.dart';
+import '../sync/pending_action.dart' show newUuid;
+
+/// Знімок форми: [slot] — для чого він («front», «receipt»).
+typedef DraftPhoto = ({String slot, PickedPhoto photo});
+
+/// Незавершені форми з фото. Лежать у зашифрованій базі, тож переживають блокування PIN,
+/// закриття застосунку й випадковий вихід з екрана; стираються, коли дія вже в черзі або
+/// людина сама натиснула «Скасувати». Вихід з облікового запису стирає їх з іншими даними.
+class FormDraftStore {
+  FormDraftStore({required this._database, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final LocalDatabase Function() _database;
+  final DateTime Function() _clock;
+
+  /// Звіт чи чек дописують і наступного дня.
+  static const lifetime = Duration(days: 3);
+
+  /// Докази стану техніки старшими не бувають — як і фото інструмента.
+  static const evidenceLifetime = Duration(minutes: 30);
+
+  static const _activeKey = 'form:active';
+
+  Map<String, Object?>? _read(String key) {
+    final raw = _database().meta(key);
+    return raw == null ? null : jsonDecode(raw) as Map<String, Object?>;
+  }
+
+  bool _fresh(Map<String, Object?> saved, Duration limit) =>
+      _clock().difference(DateTime.parse(saved['savedAt']! as String)) <= limit;
+
+  String get _now => _clock().toUtc().toIso8601String();
+
+  /// Екран із незавершеною формою, на який повернутися після PIN чи нового запуску.
+  String? get activeRoute {
+    final active = _read(_activeKey);
+    return active != null && _fresh(active, evidenceLifetime)
+        ? active['route']! as String
+        : null;
+  }
+
+  /// Знімки системної камери, що зробили, поки Android закрив застосунок: кладемо їх у
+  /// форму, яка просила фото. [single] у формі — новий знімок замінює попередній.
+  void addLost(List<PickedPhoto> photos) {
+    final active = _read(_activeKey);
+    if (active == null || photos.isEmpty) return;
+    final slot = active['slot'] as String?;
+    if (slot == null) return;
+    final draft = FormDraft._(
+      this,
+      active['key']! as String,
+      route: active['route']! as String,
+      lifetime: lifetime,
+    );
+    final single = active['single']! as bool;
+    draft.setPhotos([
+      if (!single) ...draft.photos,
+      for (final photo in single ? photos.take(1) : photos)
+        (slot: slot, photo: photo),
+    ]);
+  }
+
+  /// Форма [key]; [route] — екран, з якого її відкривають. [fields] — теперішні значення
+  /// полів: їх записуємо разом із фото, при згортанні й закритті екрана.
+  FormDraft open(
+    String key, {
+    required String route,
+    required Map<String, Object?> Function() fields,
+    Duration lifetime = lifetime,
+  }) =>
+      FormDraft._(this, key, route: route, lifetime: lifetime).._watch(fields);
+}
+
+class FormDraft {
+  FormDraft._(
+    this._store,
+    this.key, {
+    required this.route,
+    required Duration lifetime,
+  }) : _base = _store._database() {
+    final saved = _store._read('form:$key');
+    if (saved == null) return;
+    final entries = (saved['photos']! as List<Object?>)
+        .cast<Map<String, Object?>>();
+    if (!_store._fresh(saved, lifetime)) {
+      _erase([for (final entry in entries) entry['key']! as String]);
+      return;
+    }
+    restored = saved['fields']! as Map<String, Object?>;
+    for (final entry in entries) {
+      final bytes = _base.photo(entry['key']! as String).$2;
+      if (bytes == null) continue;
+      final photo = PickedPhoto(
+        name: entry['name']! as String,
+        bytes: bytes,
+        lowQuality: entry['lowQuality']! as bool,
+      );
+      photos.add((slot: entry['slot']! as String, photo: photo));
+      _keys[photo] = entry['key']! as String;
+    }
+  }
+
+  final FormDraftStore _store;
+  final String key;
+  final String route;
+
+  /// База, у якій форму відкрито: після виходу з презентації туди вже не пишемо.
+  final LocalDatabase _base;
+
+  /// Поля незавершеної форми; `null` — починаємо з чистої.
+  Map<String, Object?>? restored;
+
+  List<DraftPhoto> photos = [];
+  final Map<PickedPhoto, String> _keys = Map.identity();
+
+  Map<String, Object?> Function()? _fields;
+  String? _initial;
+  AppLifecycleListener? _lifecycle;
+  bool _finished = false;
+
+  void _watch(Map<String, Object?> Function() fields) {
+    _fields = fields;
+    void save() => this.save();
+    _lifecycle = AppLifecycleListener(onInactive: save, onPause: save);
+  }
+
+  /// Викликати, коли поля вже заповнено: від цього стану рахуємо, чи є що зберігати.
+  void ready() => _initial = jsonEncode(_fields!());
+
+  bool get _empty =>
+      photos.isEmpty && (_fields == null || jsonEncode(_fields!()) == _initial);
+
+  void setPhotos(List<DraftPhoto> value) {
+    photos = value;
+    save();
+  }
+
+  /// Перед системною камерою чи галереєю: якщо Android тим часом закриє застосунок,
+  /// знімок знайде цю форму.
+  void expectPhoto(String slot, {bool single = false}) {
+    save(force: true);
+    _guard(() => _activate(slot: slot, single: single));
+  }
+
+  void _activate({String? slot, bool single = false}) => _base.setMeta(
+    FormDraftStore._activeKey,
+    jsonEncode({
+      'key': key,
+      'route': route,
+      'slot': slot,
+      'single': single,
+      'savedAt': _store._now,
+    }),
+  );
+
+  void save({bool force = false}) {
+    if (_finished || (!force && _empty && restored == null)) return;
+    _guard(
+      () => _base.transaction(() {
+        final kept = {for (final p in photos) p.photo};
+        for (final gone in [..._keys.keys.where((p) => !kept.contains(p))]) {
+          _base.deletePhoto(_keys.remove(gone)!);
+        }
+        for (final (slot: _, :photo) in photos) {
+          _keys.putIfAbsent(photo, () {
+            final id = 'form:$key:${newUuid()}';
+            _base.putPhoto(id, photo.bytes);
+            return id;
+          });
+        }
+        _base.setMeta(
+          'form:$key',
+          jsonEncode({
+            'savedAt': _store._now,
+            'fields': _fields?.call() ?? restored ?? const {},
+            'photos': [
+              for (final (:slot, :photo) in photos)
+                {
+                  'slot': slot,
+                  'key': _keys[photo],
+                  'name': photo.name,
+                  'lowQuality': photo.lowQuality,
+                },
+            ],
+          }),
+        );
+        _activate();
+      }),
+    );
+  }
+
+  /// Чернетка — запасна копія: не вдалося записати, форма на екрані лишається робочою.
+  void _guard(void Function() write) {
+    if (!identical(_base, _store._database())) return;
+    try {
+      write();
+    } on SqliteException catch (e) {
+      debugPrint('Чернетка форми: код SQLite ${e.resultCode}');
+    }
+  }
+
+  void _erase(Iterable<String> photoKeys) => _base.transaction(() {
+    photoKeys.forEach(_base.deletePhoto);
+    _base.setMeta('form:$key', null);
+    _deactivate();
+  });
+
+  void _deactivate() {
+    if (_store._read(FormDraftStore._activeKey)?['key'] == key) {
+      _base.setMeta(FormDraftStore._activeKey, null);
+    }
+  }
+
+  /// Дію записано в чергу або форму скасовано: чернетка більше не потрібна.
+  void finish() {
+    if (!identical(_base, _store._database())) return;
+    _erase(_keys.values);
+    _keys.clear();
+    _finished = true;
+  }
+
+  /// Дію одразу відхилено, форма лишилася на екрані.
+  void reopen() {
+    _finished = false;
+    save();
+  }
+
+  /// Екран закрито. [locked] — застосунок заблоковано: після PIN повернемося сюди ж.
+  void dispose({required bool locked}) {
+    _lifecycle?.dispose();
+    save();
+    if (!locked && !_finished) _guard(_deactivate);
+    // Знімок із камери може прийти вже після закриття екрана: тоді беремо останні поля.
+    final last = _fields?.call();
+    if (last != null) _fields = () => last;
+  }
+}

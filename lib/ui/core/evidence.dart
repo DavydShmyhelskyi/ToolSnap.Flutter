@@ -5,6 +5,8 @@ import '../../config/strings.dart';
 import '../damage/report_screen.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/evidence.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/form_draft_store.dart';
 import '../../data/services/device_services.dart';
 import '../../data/services/photo_quality.dart';
 import 'widgets.dart';
@@ -65,16 +67,23 @@ List<PhotoSlot> vehicleSlots({required bool counter, List<String>? sides}) => [
       (kind: kind, label: label),
 ];
 
-/// `null` — користувач передумав.
+/// `null` — користувач передумав. Зняте й набране чекає під [draftKey]: дотик повз вікно,
+/// блокування чи закритий застосунок нічого не гублять, стирає лише «Скасувати».
+/// [route] — екран, на який повернутися після PIN.
 Future<Evidence?> showEvidenceDialog(
   BuildContext context, {
+  required String draftKey,
+  required String route,
   required List<PhotoSlot> slots,
   bool askUsage = false,
   DamageTarget? report,
   Map<String, String> outlines = const {},
 }) => showDialog<Evidence>(
   context: context,
+  barrierDismissible: false,
   builder: (context) => _EvidenceDialog(
+    draftKey: draftKey,
+    route: route,
     slots: slots,
     askUsage: askUsage,
     report: report,
@@ -84,11 +93,16 @@ Future<Evidence?> showEvidenceDialog(
 
 class _EvidenceDialog extends StatefulWidget {
   const _EvidenceDialog({
+    required this.draftKey,
+    required this.route,
     required this.slots,
     required this.askUsage,
     this.report,
     this.outlines = const {},
   });
+
+  final String draftKey;
+  final String route;
 
   /// Звідси ж подають репорт про пошкодження.
   final DamageTarget? report;
@@ -110,8 +124,29 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
   String? _message;
   bool _busy = false;
 
+  late final AuthRepository _auth = context.read();
+  late final FormDraft _draft;
+
+  @override
+  void initState() {
+    super.initState();
+    _draft = context.read<FormDraftStore>().open(
+      'evidence:${widget.draftKey}',
+      route: widget.route,
+      fields: () => {'usage': _usage.text},
+      lifetime: FormDraftStore.evidenceLifetime,
+    );
+    for (final (:slot, :photo) in _draft.photos) {
+      _photos[slot] = photo;
+    }
+    _usage.text = _draft.restored?['usage'] as String? ?? '';
+    _draft.ready();
+    _auth;
+  }
+
   @override
   void dispose() {
+    _draft.dispose(locked: _auth.status == AuthStatus.locked);
     _usage.dispose();
     super.dispose();
   }
@@ -132,17 +167,22 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
                 vehicle: kind != 'photo',
               ),
       );
-      if (!mounted) return;
-      setState(() {
-        _message = result.message;
-        if (result.photo case final photo?) _photos[kind] = photo;
-      });
-    } on Exception {
-      if (mounted) setState(() => _message = S.cameraFailed);
+      if (result.photo case final photo?) {
+        _photos[kind] = photo;
+        // Одразу в базу: поки працювала камера, екран міг закритися за PIN-кодом.
+        _draft.setPhotos([
+          for (final MapEntry(:key, :value) in _photos.entries)
+            (slot: key, photo: value),
+        ]);
+      }
+      if (mounted) setState(() => _message = result.message);
+    } on Exception catch (e) {
+      if (mounted) setState(() => _message = photoError(e));
     }
   }
 
   Future<void> _done() async {
+    if (_busy) return;
     if (_photos.length < widget.slots.length) {
       setState(() => _message = S.takeAllPhotos);
       return;
@@ -163,6 +203,7 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
         longitude: place.longitude,
         mocked: place.mocked,
         usage: widget.askUsage ? usage : null,
+        saved: _draft.finish,
       ),
     );
   }
@@ -216,7 +257,12 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
     ),
     actions: [
       TextButton(
-        onPressed: _busy ? null : () => Navigator.pop(context),
+        onPressed: _busy
+            ? null
+            : () {
+                _draft.finish();
+                Navigator.pop(context);
+              },
         child: Text(S.cancel),
       ),
       FilledButton(

@@ -549,6 +549,13 @@ abstract final class S {
   static String get toHome => _t('toHome', () => l.toHome);
   static String get cameraFailed => _t('cameraFailed', () => l.cameraFailed);
 
+  static String get photoUnsupported =>
+      _t('photoUnsupported', () => l.photoUnsupported);
+
+  static String get photosCut => _t('photosCut', () => l.photosCut);
+
+  static String get invoiceKept => _t('invoiceKept', () => l.invoiceKept);
+
   // Підтвердження
   static String get confirmTitle => _t('confirmTitle', () => l.confirmTitle);
   static String atLocation(String name) => _t('atLocation', () => l.atLocation('${name}'), {'name': '${name}'});

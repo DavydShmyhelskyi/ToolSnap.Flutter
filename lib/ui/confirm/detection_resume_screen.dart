@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 
 import '../../config/strings.dart';
 import '../../data/models/detection_draft.dart';
-import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/repositories/detection_repository.dart';
 import '../../routing/routes.dart';
@@ -32,7 +31,7 @@ class DetectionResumeScreen extends StatefulWidget {
 
 class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
   late final DetectionDraftStore _drafts;
-  late final AuthRepository _auth;
+  bool _leaving = false;
   DetectionDraft? _draft;
   String? _error;
   bool _disposed = false;
@@ -42,7 +41,6 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
     super.initState();
     // Читаємо тут: у dispose звертатися до context уже не можна.
     _drafts = context.read();
-    _auth = context.read();
     _drafts.activeJobId = widget.jobId;
     unawaited(_load());
   }
@@ -100,8 +98,8 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
     if (!_disposed) setState(() => _error = S.detectionTakesLong);
   }
 
+  /// Фото лишаються: екран зйомки поверне їх, щоб повторити або обрати вручну.
   Future<void> _fail(String message) async {
-    if (_draft == null) _clearPhotos();
     await _drafts.clear();
     if (!_disposed) setState(() => _error = message);
   }
@@ -119,8 +117,8 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
     _disposed = true;
     if (_drafts.activeJobId == widget.jobId) _drafts.activeJobId = null;
     // Екран закрили самі (підтвердили чи пішли назад) — чернетка більше не потрібна.
-    // Під час блокування PIN її лишаємо: після розблокування відкриємо цей самий екран.
-    if (_auth.status != AuthStatus.locked) {
+    // Блокування PIN, сповіщення чи кінець сесії її лишають.
+    if (_leaving) {
       _clearPhotos();
       unawaited(_drafts.clear());
     }
@@ -130,10 +128,14 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
   @override
   Widget build(BuildContext context) {
     if (_draft case final draft?) {
-      return ConfirmScreen(result: draft.toResult());
+      return ConfirmScreen(
+        result: draft.toResult(),
+        onLeave: () => _leaving = true,
+      );
     }
 
     return HomeBackScope(
+      onLeave: () => _leaving = true,
       builder: (context, leading) => Scaffold(
         appBar: AppBar(
           leading: leading,
@@ -158,7 +160,10 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
                     Semantics(liveRegion: true, child: Text(_error!)),
                     const SizedBox(height: 16),
                     FilledButton(
-                      onPressed: () => context.go(Routes.home),
+                      onPressed: () {
+                        _leaving = true;
+                        context.go(Routes.home);
+                      },
                       child: Text(S.toHome),
                     ),
                   ],

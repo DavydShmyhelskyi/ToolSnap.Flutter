@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:camera/camera.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/services/photo_resize.dart';
+import '../../data/services/temp_photos.dart';
 import 'widgets.dart';
 
 /// Шлях `M L C Z` з абсолютними координатами в полі 100×60 (контури сервера).
@@ -254,8 +256,11 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
     });
     try {
       final file = await camera.takePicture().timeout(_shotLimit);
-      final bytes = await shrinkPhoto(await file.readAsBytes());
-      if (!mounted || _camera != camera) return;
+      final original = await file.readAsBytes();
+      unawaited(TempPhotos.discard([file]));
+      final bytes = await shrinkPhoto(original);
+      // Знімок готовий, навіть якщо камеру тим часом відпустило згортання.
+      if (!mounted || _shot != null) return;
       setState(() => _shot = PickedPhoto(name: file.name, bytes: bytes));
     } on Object {
       // Камеру могли відібрати посеред знімка (згортання, дзвінок).
@@ -420,9 +425,15 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
               runSpacing: 12,
               children: controls,
             )
-          : Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: controls,
+          // У розділеному екрані кнопки можуть не вміститися по висоті.
+          : Center(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 24,
+                  children: controls,
+                ),
+              ),
             ),
     );
 

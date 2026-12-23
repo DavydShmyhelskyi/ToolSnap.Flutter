@@ -70,6 +70,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         : context.read<DamageRepository>().vehiclePhotos(vehicleId);
     final evidence = await showEvidenceDialog(
       context,
+      draftKey: 'accept:${item.transfer.id}',
+      route: Routes.vehicles,
       slots: vehicleSlots(counter: item.counter, sides: setup?.sides),
       outlines: setup?.outlines ?? const {},
       askUsage: item.counter,
@@ -116,6 +118,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           );
           final evidence = await showEvidenceDialog(
             context,
+            draftKey: 'return:${item.vehicle.id}',
+            route: Routes.vehicles,
             slots: vehicleSlots(counter: item.counter, sides: setup.sides),
             outlines: setup.outlines,
             askUsage: item.counter,

@@ -167,6 +167,7 @@ class VehicleRepository {
       label: _store.vehicleLabel(S.vehicleTake, vehicleId),
       files: evidenceFiles(evidence),
     ),
+    saved: evidence?.saved,
   );
 
   Future<Result<void>> returnVehicle({
@@ -190,6 +191,7 @@ class VehicleRepository {
         label: _store.vehicleLabel(S.vehicleReturn, vehicleId),
         files: evidenceFiles(evidence),
       ),
+      saved: evidence?.saved,
     );
   }
 
@@ -241,6 +243,7 @@ class VehicleRepository {
         _store.find(Sections.vehicleTransfers, id)?['vehicleId'],
       ),
     ),
+    saved: evidence?.saved,
   );
 
   // ------------------------------------------------------------ заправки
@@ -262,6 +265,7 @@ class VehicleRepository {
     required PickedPhoto receipt,
     int? usage,
     String? note,
+    void Function()? saved,
   }) => _sync.submit(
     () => _store.add(
       ActionType.fuelAdd,
@@ -283,5 +287,6 @@ class VehicleRepository {
         ),
       ],
     ),
+    saved: saved,
   );
 }

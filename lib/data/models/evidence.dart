@@ -9,7 +9,11 @@ class Evidence {
     this.longitude,
     this.mocked = false,
     this.usage,
+    this.saved,
   });
+
+  /// Стерти чернетку: викликається разом із записом дії в чергу.
+  final void Function()? saved;
 
   final Map<String, PickedPhoto> photos;
   final double? latitude;

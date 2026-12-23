@@ -13,6 +13,7 @@ import 'data/repositories/auth_repository.dart';
 import 'data/repositories/detection_draft_store.dart';
 import 'data/repositories/catalog_repository.dart';
 import 'data/repositories/detection_repository.dart';
+import 'data/repositories/form_draft_store.dart';
 import 'data/repositories/inbox_repository.dart';
 import 'data/repositories/liability_repository.dart';
 import 'data/repositories/location_repository.dart';
@@ -164,6 +165,12 @@ List<SingleChildWidget> buildProviders({
     prefs: prefs,
     database: () => store.database,
   );
+  final forms = FormDraftStore(database: () => store.database);
+  // Спершу повертаємо знімок, який зробили, поки Android закрив застосунок, і лише тоді
+  // прибираємо тимчасові файли попередніх запусків.
+  unawaited(
+    photoPicker.lost().then(forms.addLost).whenComplete(photoPicker.sweep),
+  );
   final detection = DetectionRepository(api: api, store: store, sync: sync);
   final showcase = ShowcaseRepository(
     api: api,
@@ -266,6 +273,7 @@ List<SingleChildWidget> buildProviders({
   auth.onBeforeLogout = (userId) async {
     await notificationRepository.onSigningOut(userId);
     store.clearCache();
+    unawaited(photoPicker.sweep());
   };
   auth.addListener(() {
     if (auth.status != AuthStatus.signedOut) return;
@@ -293,7 +301,7 @@ List<SingleChildWidget> buildProviders({
   connectivity.restored.listen((_) {
     if (!ready()) return;
     unawaited(sync.sync());
-    if (auth.user != null && workEdits.drafts.isNotEmpty) {
+    if (auth.user != null && workEdits.hasDrafts) {
       unawaited(
         notifications.show(
           title: S.confirmEdits,
@@ -336,6 +344,7 @@ List<SingleChildWidget> buildProviders({
     ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
     Provider.value(value: drafts),
+    Provider.value(value: forms),
     Provider.value(value: notifications),
     Provider.value(value: detection),
     Provider.value(value: showcase),
@@ -362,6 +371,7 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
   late final GoRouter _router = createRouter(
     context.read<AuthRepository>(),
     context.read<DetectionDraftStore>(),
+    context.read<FormDraftStore>(),
   );
 
   @override

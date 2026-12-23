@@ -4,9 +4,12 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/work_models.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/form_draft_store.dart';
 import '../../data/repositories/work_edit_repository.dart';
 import '../../data/services/device_services.dart';
 import '../../data/sync/pending_action.dart';
+import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/search_picker.dart';
@@ -106,6 +109,7 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
       widget.shift?.locationId ?? widget.locations.keys.firstOrNull;
   final _reason = TextEditingController();
   String? _error;
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -169,7 +173,11 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
         'reason': _reason.text.trim(),
       },
     );
-    if (await saveEdit(context, draft) && mounted) Navigator.pop(context);
+    setState(() => _saving = true);
+    final saved = await saveEdit(context, draft);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (saved) Navigator.pop(context);
   }
 
   @override
@@ -203,7 +211,10 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: _save, child: Text(S.savePlain)),
+        FilledButton(
+          onPressed: _saving ? null : _save,
+          child: Text(S.savePlain),
+        ),
       ],
     ),
   );
@@ -221,26 +232,57 @@ class ReportEditScreen extends StatefulWidget {
 
 class _ReportEditScreenState extends State<ReportEditScreen> {
   late final _note = TextEditingController(text: widget.report.note);
-  final _added = <PickedPhoto>[];
   final _removed = <String>{};
+  bool _saving = false;
+
+  /// Чернетка форми: опис і нові фото переживають блокування й закриття застосунку.
+  late final FormDraft _draft;
+  late final AuthRepository _auth;
+
+  List<PickedPhoto> get _added => [for (final p in _draft.photos) p.photo];
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = context.read();
+    _draft = context.read<FormDraftStore>().open(
+      'report:${widget.report.id}',
+      route: Routes.workReports,
+      fields: () => {
+        'note': _note.text,
+        'removed': [..._removed],
+      },
+    );
+    if (_draft.restored case final saved?) {
+      _note.text = saved['note'] as String? ?? _note.text;
+      _removed.addAll((saved['removed'] as List<Object?>? ?? const []).cast());
+    }
+    _draft.ready();
+  }
 
   @override
   void dispose() {
+    _draft.dispose(locked: _auth.status == AuthStatus.locked);
     _note.dispose();
     super.dispose();
   }
 
   Future<void> _add() async {
     final messenger = ScaffoldMessenger.of(context);
+    _draft.expectPhoto('photo');
     try {
       final photo = await context.read<PhotoPickerService>().fromCamera();
-      if (photo != null && mounted) setState(() => _added.add(photo));
-    } on Exception {
-      messenger.showSnackBar(SnackBar(content: Text(S.cameraFailed)));
+      if (photo == null) return;
+      _draft.setPhotos([..._draft.photos, (slot: 'photo', photo: photo)]);
+      if (mounted) setState(() {});
+    } on Exception catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(photoError(e))));
     }
   }
 
   Future<void> _save() async {
+    if (_saving) return;
+    setState(() => _saving = true);
     final report = widget.report;
     final repository = context.read<WorkEditRepository>();
     final draft = EditDraft(
@@ -255,7 +297,12 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
         'removed': [..._removed],
       },
     );
-    if (await saveEdit(context, draft) && mounted) Navigator.pop(context);
+    final saved = await saveEdit(context, draft);
+    // Правка на сервері або в чернетках, що чекають підтвердження.
+    if (saved) _draft.finish();
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (saved) Navigator.pop(context);
   }
 
   @override
@@ -285,7 +332,10 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
           label: Text('${S.addPhotoLabel} (${_added.length})'),
         ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: _save, child: Text(S.savePlain)),
+        FilledButton(
+          onPressed: _saving ? null : _save,
+          child: Text(S.savePlain),
+        ),
       ],
     ),
   );

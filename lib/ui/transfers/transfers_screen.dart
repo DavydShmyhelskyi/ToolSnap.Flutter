@@ -64,6 +64,8 @@ class _TransfersScreenState extends State<TransfersScreen> {
     );
     final evidence = await showEvidenceDialog(
       context,
+      draftKey: 'accept:${item.transfer.id}',
+      route: Routes.transfers,
       slots: toolSlots,
       outlines: {'photo': outline?.path ?? genericToolOutline},
       report: toolId == null
