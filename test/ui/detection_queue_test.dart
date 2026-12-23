@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
+import 'package:toolsnap_mobile/data/local/local_database.dart';
 import 'package:toolsnap_mobile/data/models/detection_draft.dart';
 import 'package:toolsnap_mobile/data/models/detection_models.dart';
 import 'package:toolsnap_mobile/data/repositories/auth_repository.dart';
@@ -298,6 +299,9 @@ void main() {
   });
 
   group('чернетка', () {
+    late LocalDatabase database;
+    setUp(() => database = LocalDatabase.inMemory());
+
     DetectionDraft draft(DateTime createdAt) => DetectionDraft(
       jobId: 'job-9',
       mode: CaptureMode.return_,
@@ -314,7 +318,10 @@ void main() {
     );
 
     test('переживає збереження й читання', () async {
-      final store = DetectionDraftStore(prefs: await SharedPreferences.getInstance());
+      final store = DetectionDraftStore(
+        prefs: await SharedPreferences.getInstance(),
+        database: () => database,
+      );
       final ready = draft(DateTime.now()).withDetections(const [
         Detection(toolType: 'Дриль', confidence: 0.8, redFlagged: false),
       ]);
@@ -331,16 +338,19 @@ void main() {
 
     test('застаріла чернетка забувається', () async {
       final prefs = await SharedPreferences.getInstance();
-      final store = DetectionDraftStore(prefs: prefs);
+      final store = DetectionDraftStore(prefs: prefs, database: () => database);
 
       await store.save(draft(DateTime.now().subtract(const Duration(hours: 1))));
 
       expect(store.load(), isNull);
-      expect(prefs.getString('detection_draft'), isNull);
+      expect(database.meta('detection_draft'), isNull);
     });
 
     test('push про відкритий екран завдання не показуємо', () async {
-      final store = DetectionDraftStore(prefs: await SharedPreferences.getInstance());
+      final store = DetectionDraftStore(
+        prefs: await SharedPreferences.getInstance(),
+        database: () => database,
+      );
 
       expect(store.isShowing('/detection/job-1'), isFalse);
       store.activeJobId = 'job-1';

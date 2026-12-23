@@ -290,6 +290,8 @@ class AuthRepository extends ChangeNotifier {
   Future<bool> unlockWithBiometrics() async {
     if (_status != AuthStatus.locked || !biometricEnabled) return false;
     if (!await _biometrics.authenticate(S.biometricReason)) return false;
+    // Поки людина прикладала палець, сесія могла закінчитися.
+    if (_status != AuthStatus.locked) return false;
     _status = AuthStatus.signedIn;
     notifyListeners();
     return true;

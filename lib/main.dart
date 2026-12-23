@@ -53,6 +53,7 @@ import 'ui/core/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppLockService.background = true;
   await _start();
 }
 
@@ -279,6 +280,8 @@ List<SingleChildWidget> buildProviders({
     if (auth.status != AuthStatus.signedOut) return;
     inbox.clear();
     unawaited(subscription.clear());
+    // Сесію могли закрити й з панелі: нагадування з назвами інструментів теж прибираємо.
+    unawaited(notifications.clear());
   });
 
   // Після кожної вдалої синхронізації донесемо серверу ідентифікатор пристрою,
@@ -413,6 +416,7 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
     final pausedAt = _pausedAt;
     if (pausedAt != null &&
         AppLockService.shouldLock(widget.clock().difference(pausedAt))) {
+      _pausedAt = null;
       context.read<AuthRepository>().lock();
     }
   }
@@ -427,7 +431,8 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.paused:
-        _pausedAt = widget.clock();
+        // Лік іде від першого згортання: повернення без фокуса його не починає заново.
+        _pausedAt ??= widget.clock();
         _sync.pause();
       case AppLifecycleState.resumed:
         _lockIfStale();
@@ -436,9 +441,11 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
         _sync.resume(
           stale: last == null || DateTime.now().difference(last) > _staleAfter,
         );
-      case AppLifecycleState.inactive ||
-          AppLifecycleState.hidden ||
-          AppLifecycleState.detached:
+      case AppLifecycleState.inactive:
+        // Після фону екран уже видно, хоч фокуса ще немає (розділений екран, вікно
+        // поверх): дані без PIN не показуємо й тут.
+        _lockIfStale();
+      case AppLifecycleState.hidden || AppLifecycleState.detached:
         break;
     }
   }

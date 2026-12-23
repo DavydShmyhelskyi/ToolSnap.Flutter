@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'secure_storage.dart';
@@ -37,7 +39,20 @@ class AppLockService {
   final FlutterSecureStorage _storage;
 
   /// Чи треба блокувати застосунок після [inBackground] у фоні.
-  static bool shouldLock(Duration inBackground) => inBackground >= lockAfter;
+  /// Від'ємний час означає, що годинник перевели назад: теж блокуємо.
+  static bool shouldLock(Duration inBackground) =>
+      inBackground >= lockAfter || inBackground.isNegative;
+
+  /// Рахувати хеш PIN в окремому ізоляті: 20 000 ітерацій помітно зупиняють екран.
+  /// Вмикає `main`; у тестах ізолятів немає.
+  static bool background = false;
+
+  static Future<String> _hash(String pin, List<int> salt) => background
+      ? compute((input) => _derive(input.$1, input.$2), (pin, salt))
+      : Future.value(_derive(pin, salt));
+
+  /// Перевірки йдуть по одній: паралельні читали б той самий лік спроб.
+  static Future<void>? _checking;
 
   Future<bool> hasPin() async => await _storage.read(key: _hashKey) != null;
 
@@ -47,7 +62,7 @@ class AppLockService {
       for (var i = 0; i < 16; i++) random.nextInt(256),
     ]);
     await _storage.write(key: _saltKey, value: base64Encode(salt));
-    await _storage.write(key: _hashKey, value: _derive(pin, salt));
+    await _storage.write(key: _hashKey, value: await _hash(pin, salt));
     await _storage.delete(key: _failedKey);
   }
 
@@ -57,17 +72,32 @@ class AppLockService {
   /// Перевіряє [pin] і веде лік помилок. Лік зберігається у сховищі,
   /// тож перезапуск застосунку його не скидає.
   Future<PinCheck> verify(String pin) async {
+    while (_checking != null) {
+      await _checking;
+    }
+    final done = Completer<void>();
+    _checking = done.future;
+    try {
+      return await _verify(pin);
+    } finally {
+      _checking = null;
+      done.complete();
+    }
+  }
+
+  Future<PinCheck> _verify(String pin) async {
     final hash = await _storage.read(key: _hashKey);
     final salt = await _storage.read(key: _saltKey);
     if (hash == null || salt == null) return PinCheck.locked;
-    if (await _failed() >= maxAttempts) return PinCheck.locked;
+    final failed = await _failed() + 1;
+    if (failed > maxAttempts) return PinCheck.locked;
 
-    if (_derive(pin, base64Decode(salt)) == hash) {
+    // Спробу записуємо до перевірки: закритий посередині застосунок її не поверне.
+    await _storage.write(key: _failedKey, value: '$failed');
+    if (await _hash(pin, base64Decode(salt)) == hash) {
       await _storage.delete(key: _failedKey);
       return PinCheck.correct;
     }
-    final failed = await _failed() + 1;
-    await _storage.write(key: _failedKey, value: '$failed');
     return failed >= maxAttempts ? PinCheck.locked : PinCheck.wrong;
   }
 
