@@ -23,7 +23,9 @@ void main() {
       biometrics: FakeBiometricService(),
     );
     await openFromDrawer(tester, S.menuMap);
-    final button = tester.getRect(find.byTooltip(S.mapMyPosition));
+    final button = tester.getRect(
+      find.widgetWithIcon(FloatingActionButton, Icons.my_location),
+    );
     final screen = tester.getSize(find.byType(MaterialApp));
     expect(screen.width - button.right, lessThan(24));
   });
