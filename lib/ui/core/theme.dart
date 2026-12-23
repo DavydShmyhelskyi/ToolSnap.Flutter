@@ -60,7 +60,8 @@ abstract final class AppTheme {
       ),
       tabBarTheme: TabBarThemeData(
         labelColor: onBar,
-        unselectedLabelColor: onBar.withValues(alpha: 0.8),
+        // Прозоріший не дотягує до контрасту 4,5 на світліших шапках.
+        unselectedLabelColor: onBar.withValues(alpha: 0.95),
         indicatorColor: onBar,
         dividerColor: Colors.transparent,
         labelStyle: label,
