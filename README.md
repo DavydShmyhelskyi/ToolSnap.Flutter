@@ -7,7 +7,9 @@
 
 Збирається й перевіряється для Android. Код для iOS є, але на iOS застосунок ще не збирали.
 
-@SHOTS@
+| Home | Take a tool | Map |
+|---|---|---|
+| <img src="docs/screenshots/mobile-01-home.png" width="260" alt="Home"> | <img src="docs/screenshots/mobile-03-take-capture.png" width="260" alt="Take a tool"> | <img src="docs/screenshots/mobile-05-map.png" width="260" alt="Map"> |
 
 ## Можливості
 
