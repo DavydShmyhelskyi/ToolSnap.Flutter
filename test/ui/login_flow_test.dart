@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:toolsnap_mobile/data/services/app_lock_service.dart';
-import 'package:toolsnap_mobile/ui/core/pin_pad.dart';
 
 import '../fakes.dart';
 
@@ -195,10 +194,10 @@ void main() {
     // Посеред анімації індикатори зсунуті вбік.
     await tester.pump(const Duration(milliseconds: 60));
     final shifted = tester.widget<Transform>(
-      find.descendant(
-        of: find.byType(PinPad),
+      find.ancestor(
+        of: find.bySemanticsLabel(RegExp(RegExp.escape(S.pinEntered(0, 4)))),
         matching: find.byType(Transform),
-      ),
+      ).first,
     );
     expect(shifted.transform.getTranslation().x, isNot(0));
     await tester.pumpAndSettle();

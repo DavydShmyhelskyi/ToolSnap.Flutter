@@ -12,7 +12,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -841,6 +840,12 @@ class _Shots {
   // ------------------------------------------------------------- знімок
 
   Future<void> _shoot(String name, {bool variants = true}) async {
+    // Вхід і PIN знімаємо лише коли їх замовлено: інакше кожна частина проходу повторювала б їх.
+    if (name.startsWith('0') &&
+        _only.isNotEmpty &&
+        !_only.split(',').contains('01-login')) {
+      return;
+    }
     if (!variants) return _capture1(name, 'light', 'default', S.language);
     final settings = context.read<SettingsRepository>();
     final language = context.read<LanguageRepository>();
@@ -886,9 +891,9 @@ class _Shots {
     final boundary =
         _root.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 1.5);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     final raw = await image.toByteData();
     _contrast(raw!, image.width, image.height, boundary);
+    final (width, height) = (image.width, image.height);
     image.dispose();
     final faults = {..._faults}.take(12).toList();
     _faults.clear();
@@ -901,7 +906,9 @@ class _Shots {
       'accent': accent,
       'language': language,
       'faults': faults,
-    }, bytes!.buffer.asUint8List());
+      'width': width,
+      'height': height,
+    }, raw.buffer.asUint8List());
   }
 
   /// Напис справді видно: нижні екрани й те, що під вікном, не перевіряємо.
