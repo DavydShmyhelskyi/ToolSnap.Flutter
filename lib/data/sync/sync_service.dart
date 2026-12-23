@@ -293,7 +293,22 @@ class SyncService extends ChangeNotifier {
   });
 
   static Uint8List _encode(Map<String, Object?> body) => utf8.encode(
-    jsonEncode(body, toEncodable: (value) => base64Encode(value! as Uint8List)),
+    jsonEncode({
+      ...body,
+      'actions': [
+        for (final action
+            in (body['actions']! as List<Object?>).cast<Map<String, Object?>>())
+          {
+            ...action,
+            'files': [
+              for (final file
+                  in (action['files']! as List<Object?>)
+                      .cast<Map<String, Object?>>())
+                {...file, 'content': base64Encode(file['content']! as Uint8List)},
+            ],
+          },
+      ],
+    }),
   );
 
   Map<String, Object?> _toJson(PendingAction action) => {
