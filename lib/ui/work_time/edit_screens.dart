@@ -203,16 +203,26 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
         : DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
-  Widget _moment(String label, DateTime? value, ValueChanged<DateTime> set) =>
-      ListTile(
-        title: Text(label),
-        subtitle: Text(value == null ? '—' : formatDateTime(value.toUtc())),
-        trailing: const Icon(Icons.edit_calendar_outlined),
-        onTap: () async {
-          final picked = await _pick(value ?? _start);
-          if (picked != null && mounted) setState(() => set(picked));
-        },
-      );
+  Widget _moment(
+    String label,
+    DateTime? value,
+    ValueChanged<DateTime> set, {
+    VoidCallback? clear,
+  }) => ListTile(
+    title: Text(label),
+    subtitle: Text(value == null ? '—' : formatDateTime(value.toUtc())),
+    trailing: clear == null || value == null
+        ? const Icon(Icons.edit_calendar_outlined)
+        : IconButton(
+            tooltip: S.removeItem,
+            icon: const Icon(Icons.close),
+            onPressed: () => setState(clear),
+          ),
+    onTap: () async {
+      final picked = await _pick(value ?? _start);
+      if (picked != null && mounted) setState(() => set(picked));
+    },
+  );
 
   Future<void> _save() async {
     if (_reason.text.trim().isEmpty) {
@@ -279,8 +289,18 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
           ),
         _moment(S.shiftFrom, _start, (v) => _start = v),
         _moment(S.shiftTo, _end, (v) => _end = v),
-        _moment(S.breakFrom, _breakStart, (v) => _breakStart = v),
-        _moment(S.breakTo, _breakEnd, (v) => _breakEnd = v),
+        _moment(
+          S.breakFrom,
+          _breakStart,
+          (v) => _breakStart = v,
+          clear: () => _breakStart = null,
+        ),
+        _moment(
+          S.breakTo,
+          _breakEnd,
+          (v) => _breakEnd = v,
+          clear: () => _breakEnd = null,
+        ),
         TextField(
           controller: _reason,
           maxLength: 500,
