@@ -476,6 +476,31 @@ class FieldLabel extends StatelessWidget {
   );
 }
 
+/// Назва екрана: довга переходить на другий рядок і зменшується щонайбільше на чверть,
+/// тож лишається читабельною на малому екрані й з великим шрифтом.
+class ScreenTitle extends StatelessWidget {
+  const ScreenTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: constraints.maxWidth * 1.35),
+        child: Text(
+          text,
+          maxLines: 2,
+          softWrap: true,
+          style: const TextStyle(height: 1.15),
+        ),
+      ),
+    ),
+  );
+}
+
 /// Знак ToolSnap: білий силует інструмента на помаранчевому.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, required this.size});

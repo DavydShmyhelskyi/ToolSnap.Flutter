@@ -12,7 +12,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -304,6 +303,20 @@ class _Shots {
   // ------------------------------------------------------------ екрани
 
   Future<void> _tap(Finder finder) async {
+    // Нижче краю екрана елементів списку ще немає: шукаємо, гортаючи.
+    for (var page = 0; finder.evaluate().isEmpty && page < 8; page++) {
+      final position = _scroll();
+      if (position == null || position.pixels >= position.maxScrollExtent - 4) {
+        break;
+      }
+      position.jumpTo(
+        (position.pixels + position.viewportDimension * 0.7).clamp(
+          0,
+          position.maxScrollExtent,
+        ),
+      );
+      await settle(200);
+    }
     if (finder.evaluate().isEmpty) {
       _faults.add('не знайдено: $finder');
       return;
@@ -328,22 +341,26 @@ class _Shots {
     await settle(900);
   }
 
+  /// Найбільша вертикальна прокрутка на видимому екрані.
+  ScrollPosition? _scroll() {
+    ScrollPosition? position;
+    for (final element in find.byType(Scrollable).evaluate()) {
+      final state = (element as StatefulElement).state as ScrollableState;
+      if (state.position.axis == Axis.vertical &&
+          state.position.maxScrollExtent > 4 &&
+          (position == null ||
+              state.position.viewportDimension > position.viewportDimension)) {
+        position = state.position;
+      }
+    }
+    return position;
+  }
+
   /// Екран і його продовження нижче, якщо він гортається.
   Future<void> _long(String name, {int max = 3}) async {
     await _shoot(name);
     for (var page = 2; page <= max; page++) {
-      final scrollables = find.byType(Scrollable).evaluate();
-      ScrollPosition? position;
-      for (final element in scrollables) {
-        final state = (element as StatefulElement).state as ScrollableState;
-        if (state.position.axis == Axis.vertical &&
-            state.position.maxScrollExtent > 40 &&
-            (position == null ||
-                state.position.viewportDimension >
-                    position.viewportDimension)) {
-          position = state.position;
-        }
-      }
+      final position = _scroll();
       if (position == null || position.pixels >= position.maxScrollExtent - 4) {
         return;
       }
@@ -379,10 +396,13 @@ class _Shots {
       if (_only.isNotEmpty && !_only.split(',').any(name.contains)) continue;
       try {
         await step();
-      } on Object catch (e) {
+      } on Object catch (e, trace) {
         await _send('failed', {
           'name': name,
-          'faults': ['$e'.split('\n').first],
+          'faults': [
+            '${'$e'.split('\n').first} '
+                '${'$trace'.split('\n').where((l) => l.contains('screens_test')).take(2)}',
+          ],
         });
       }
     }
@@ -465,7 +485,7 @@ class _Shots {
 
   Future<void> _capture() async {
     // Справжнє фото інструмента з тестового сервера замість порожнього пікселя.
-    final tool = read<LocalStore>().section('tools').first;
+    final tool = read<LocalStore>().section('tools').firstOrNull;
     _photo = await _photos.fromCamera();
     await _go(Routes.take);
     await _shoot('13-take-empty');
@@ -473,6 +493,8 @@ class _Shots {
     await _shoot('13-take-photo');
     await _go(Routes.returnTool);
     await _shoot('13-return-empty');
+    // У розробника й порожньої компанії інструментів немає.
+    if (tool == null) return;
 
     final catalog = (await read<CatalogRepository>().load()).value;
     final model = catalog.models.firstWhere((m) => m.id == tool['modelId']);
@@ -576,6 +598,7 @@ class _Shots {
     await _shoot('15-search-none');
     final cards = (await read<VehicleRepository>().search('')).value;
     final free = cards.where((c) => c.plateNumber != null).toList();
+    if (free.isEmpty) return;
     await tester.enterText(
       find.byType(TextField),
       free.first.plateNumber!.substring(0, 2),
@@ -641,7 +664,8 @@ class _Shots {
   }
 
   Future<void> _damage() async {
-    final tool = read<LocalStore>().section('tools').first;
+    final tool = read<LocalStore>().section('tools').firstOrNull;
+    if (tool == null) return;
     await _go(
       Routes.damageReport,
       extra: DamageTarget(
@@ -747,13 +771,7 @@ class _Shots {
     await _go(Routes.myTools);
     await _shoot('22-tools-pending');
     await _go(Routes.profile);
-    final signOut = find.widgetWithText(OutlinedButton, S.signOut);
-    await tester.scrollUntilVisible(
-      signOut,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await _tap(signOut);
+    await _tap(find.widgetWithText(OutlinedButton, S.signOut));
     await _shoot('22-logout-pending');
     for (final action in store.actions) {
       store.dismiss(action.id);
@@ -822,6 +840,12 @@ class _Shots {
   // ------------------------------------------------------------- знімок
 
   Future<void> _shoot(String name, {bool variants = true}) async {
+    // Вхід і PIN знімаємо лише коли їх замовлено: інакше кожна частина проходу повторювала б їх.
+    if (name.startsWith('0') &&
+        _only.isNotEmpty &&
+        !_only.split(',').contains('01-login')) {
+      return;
+    }
     if (!variants) return _capture1(name, 'light', 'default', S.language);
     final settings = context.read<SettingsRepository>();
     final language = context.read<LanguageRepository>();
@@ -867,9 +891,9 @@ class _Shots {
     final boundary =
         _root.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 1.5);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     final raw = await image.toByteData();
     _contrast(raw!, image.width, image.height, boundary);
+    final (width, height) = (image.width, image.height);
     image.dispose();
     final faults = {..._faults}.take(12).toList();
     _faults.clear();
@@ -882,7 +906,9 @@ class _Shots {
       'accent': accent,
       'language': language,
       'faults': faults,
-    }, bytes!.buffer.asUint8List());
+      'width': width,
+      'height': height,
+    }, raw.buffer.asUint8List());
   }
 
   /// Напис справді видно: нижні екрани й те, що під вікном, не перевіряємо.

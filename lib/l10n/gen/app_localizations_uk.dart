@@ -1596,6 +1596,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get roleTitle3 => 'Працівник';
 
   @override
+  String get roleTitle4 => 'Розробник застосунку';
+
+  @override
   String get languageTitle => 'Мова';
 
   @override

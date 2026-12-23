@@ -81,7 +81,7 @@ class _WorkReportsScreenState extends State<WorkReportsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: FieldLabel(S.menuWorkReports),
+      title: ScreenTitle(S.menuWorkReports),
       actions: const [NotificationBell()],
       bottom: const SectionTabs(current: Routes.workReports),
     ),
@@ -378,7 +378,7 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: homeBackButton(context),
-        title: FieldLabel(S.reportNew),
+        title: ScreenTitle(S.reportNew),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

@@ -796,6 +796,7 @@
   "roleTitle": "Замовник",
   "roleTitle2": "Адміністратор",
   "roleTitle3": "Працівник",
+  "roleTitle4": "Розробник застосунку",
   "languageTitle": "Мова",
   "durationMinutes": "{minutes} хв",
   "@durationMinutes": {

@@ -210,7 +210,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
   Widget _form(BuildContext context) => Scaffold(
     appBar: AppBar(
       leading: homeBackButton(context),
-      title: FieldLabel(S.reportDamage),
+      title: ScreenTitle(S.reportDamage),
       // Довга назва не впирається в край екрана.
       actions: const [SizedBox(width: 16)],
     ),

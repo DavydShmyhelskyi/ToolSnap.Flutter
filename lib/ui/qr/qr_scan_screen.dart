@@ -37,7 +37,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.black,
     appBar: AppBar(
-      title: FieldLabel(S.qrScan),
+      title: ScreenTitle(S.qrScan),
       actions: [
         IconButton(
           tooltip: S.qrTorch,

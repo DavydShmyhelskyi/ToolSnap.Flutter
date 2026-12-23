@@ -79,7 +79,7 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: homeBackButton(context),
-        title: FieldLabel(S.showcaseTitle),
+        title: ScreenTitle(S.showcaseTitle),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

@@ -85,7 +85,7 @@ class _TransfersScreenState extends State<TransfersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: FieldLabel(S.menuTransfers),
+        title: ScreenTitle(S.menuTransfers),
         actions: const [NotificationBell()],
         bottom: const SectionTabs(current: Routes.transfers),
       ),

@@ -54,11 +54,7 @@ class _LiabilityScreenState extends State<LiabilityScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        // Довга назва з великим шрифтом зменшується, а не обрізається.
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(S.menuLiability),
-        ),
+        title: ScreenTitle(S.menuLiability),
         actions: const [NotificationBell()],
         bottom: const SectionTabs(current: Routes.liability),
       ),
@@ -82,8 +78,7 @@ class _LiabilityScreenState extends State<LiabilityScreen> {
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
-                if (_viewModel.items.isEmpty)
-                  EmptyListMessage(S.noLiabilities),
+                if (_viewModel.items.isEmpty) EmptyListMessage(S.noLiabilities),
                 const _MyReports(),
                 for (final item in _viewModel.items)
                   _LiabilityCard(

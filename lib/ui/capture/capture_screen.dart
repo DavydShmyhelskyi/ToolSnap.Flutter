@@ -106,7 +106,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       builder: (context, leading) => Scaffold(
         appBar: AppBar(
           leading: leading,
-          title: FieldLabel(switch (widget.mode) {
+          title: ScreenTitle(switch (widget.mode) {
             CaptureMode.take => S.takeTitle,
             CaptureMode.return_ => S.returnTitle,
           }),

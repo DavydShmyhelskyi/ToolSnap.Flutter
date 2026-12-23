@@ -83,19 +83,26 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
       canPop: _viewModel.changing,
       child: Scaffold(
         appBar: AppBar(
-          title: FieldLabel(S.quickLogin),
+          title: ScreenTitle(S.quickLogin),
           automaticallyImplyLeading: _viewModel.changing,
         ),
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: PinPad.sideBySide(context) ? 4 : 24,
+              ),
               child: ListenableBuilder(
                 listenable: _viewModel,
                 builder: (context, _) {
                   final vm = _viewModel;
-                  return Column(
-                    children: [
+                  return PinPad(
+                    onCompleted: _onCompleted,
+                    resetToken: vm.resetToken,
+                    errorCount: vm.errorCount,
+                    enabled: !vm.busy,
+                    header: [
                       Text(
                         switch (vm.step) {
                           PinSetupStep.current => S.pinCurrent,
@@ -108,12 +115,8 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                       const SizedBox(height: 8),
                       Text(S.pinHint, textAlign: TextAlign.center),
                       const SizedBox(height: 24),
-                      PinPad(
-                        onCompleted: _onCompleted,
-                        resetToken: vm.resetToken,
-                        errorCount: vm.errorCount,
-                        enabled: !vm.busy,
-                      ),
+                    ],
+                    footer: [
                       const SizedBox(height: 16),
                       SizedBox(
                         height: 24,

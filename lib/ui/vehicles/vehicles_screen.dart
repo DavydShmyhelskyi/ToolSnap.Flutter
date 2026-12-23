@@ -159,7 +159,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: FieldLabel(S.menuVehicles),
+          title: ScreenTitle(S.menuVehicles),
           actions: const [NotificationBell()],
           // З великим шрифтом вкладки прокручуються, а не обрізаються.
           bottom: TabBar(

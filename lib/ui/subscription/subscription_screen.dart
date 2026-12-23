@@ -71,7 +71,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.subscriptionTitle)),
+      appBar: AppBar(title: ScreenTitle(S.subscriptionTitle)),
       drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -97,7 +97,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     S.planPrice(plan.price, subscription.currency),
                   ),
                   trailing: SizedBox(
-                    width: 120,
+                    width: 132,
                     child: FilledButton(
                       onPressed: _paying == null
                           ? () => _pay(plan.period)
@@ -107,7 +107,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               dimension: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(S.pay),
+                          : FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(S.pay, softWrap: false),
+                            ),
                     ),
                   ),
                 ),

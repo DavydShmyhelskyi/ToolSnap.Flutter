@@ -110,7 +110,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: FieldLabel(S.profileTitle),
+        title: ScreenTitle(S.profileTitle),
         actions: const [NotificationBell()],
       ),
       drawer: const AppDrawer(),
