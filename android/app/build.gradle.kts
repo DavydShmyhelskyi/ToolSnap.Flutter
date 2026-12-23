@@ -38,6 +38,11 @@ android {
         versionName = flutter.versionName
     }
 
+    androidResources {
+        // Бібліотеки Google несуть переклади близько ста мов, а застосунок має дві.
+        localeFilters += listOf("uk", "en")
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

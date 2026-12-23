@@ -39,7 +39,8 @@ class _WorkTimeScreenState extends State<WorkTimeScreen> {
     )..load();
     // Таймер зміни оновлюється щохвилини.
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() {});
+      // Без відкритої зміни рахувати нічого.
+      if (mounted && _viewModel.open != null) setState(() {});
     });
   }
 

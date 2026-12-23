@@ -124,10 +124,10 @@ class VehicleRepository {
     if (known) return bytes;
     try {
       final loaded = await _api.getBytes('vehicle-photos/$photoId/file');
-      _store.database.putPhoto(key, loaded);
+      _store.database.cachePhoto(key, loaded);
       return loaded;
     } on ApiException catch (e) {
-      if (e.statusCode == 404) _store.database.putPhoto(key, null);
+      if (e.statusCode == 404) _store.database.cachePhoto(key, null);
       return null;
     } on Exception {
       return null;

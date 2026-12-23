@@ -49,11 +49,12 @@ import 'routing/router.dart';
 import 'ui/map/map_screen.dart';
 import 'routing/routes.dart';
 import 'ui/core/startup_failure.dart';
+import 'utils/off_thread.dart';
 import 'ui/core/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  AppLockService.background = true;
+  useIsolates = true;
   await _start();
 }
 
@@ -136,10 +137,13 @@ List<SingleChildWidget> buildProviders({
     subscription: subscription,
   );
   final language = LanguageRepository(api: api, prefs: prefs);
+  // Мову й словник звіряємо після входу, а не на кожне блокування чи оновлення токена.
+  String? greeted;
   auth.addListener(() {
-    if (auth.user != null && !store.demo && !auth.inShowcase) {
-      unawaited(language.sync());
-    }
+    if (auth.inShowcase || store.demo) return;
+    final id = auth.status == AuthStatus.signedOut ? null : auth.user?.id;
+    if (id != null && id != greeted) unawaited(language.sync());
+    greeted = id;
   });
   final damage = DamageRepository(api: api, store: store, sync: sync);
   final workEdits = WorkEditRepository(
@@ -201,10 +205,16 @@ List<SingleChildWidget> buildProviders({
   // З тимчасовим паролем сервер нічого, крім його зміни, не приймає.
   bool ready() =>
       auth.status == AuthStatus.signedIn && !auth.mustChangePassword;
+  String? registered;
   void registerDevice() {
-    // Пристрій належить власникові сесії, а не людині з презентації.
+    // Пристрій належить власникові сесії, а не людині з презентації. Раз за запуск: кожне
+    // розблокування запитів не потребує.
     final userId = auth.account?.id;
-    if (ready() && userId != null && !auth.inShowcase) {
+    if (ready() &&
+        userId != null &&
+        userId != registered &&
+        !auth.inShowcase) {
+      registered = userId;
       unawaited(notificationRepository.onSignedIn(userId));
     }
   }
@@ -229,6 +239,15 @@ List<SingleChildWidget> buildProviders({
     // Розробнику застосунку дані компаній закриті (сервер — 403): він лише підтверджує вхід
     // у панель, підписку й синхронізацію не запитуємо.
     if (auth.user?.isDeveloper ?? false) return;
+    // Щойно синхронізувалися (наприклад, поки був екран PIN), і відправляти нічого.
+    final last = sync.lastSyncAt;
+    if (last != null &&
+        store.hasData &&
+        !store.demo &&
+        store.pendingCount == 0 &&
+        DateTime.now().difference(last) < const Duration(minutes: 1)) {
+      return;
+    }
     await subscription.refresh();
     applyMode();
     // У демо нічого не питаємо в сервера.
@@ -278,6 +297,7 @@ List<SingleChildWidget> buildProviders({
   };
   auth.addListener(() {
     if (auth.status != AuthStatus.signedOut) return;
+    registered = null;
     inbox.clear();
     unawaited(subscription.clear());
     // Сесію могли закрити й з панелі: нагадування з назвами інструментів теж прибираємо.
@@ -434,6 +454,7 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
         // Лік іде від першого згортання: повернення без фокуса його не починає заново.
         _pausedAt ??= widget.clock();
         _sync.pause();
+        context.read<LocalStore>().compact();
       case AppLifecycleState.resumed:
         _lockIfStale();
         _pausedAt = null;

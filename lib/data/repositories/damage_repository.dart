@@ -46,7 +46,7 @@ class DamageRepository {
       if (files.isEmpty) return null;
       final first = files.first! as Map<String, Object?>;
       final loaded = base64Decode(first['contentBase64']! as String);
-      _store.database.putPhoto(key, loaded);
+      _store.database.cachePhoto(key, loaded);
       return loaded;
     } on Exception {
       return null;

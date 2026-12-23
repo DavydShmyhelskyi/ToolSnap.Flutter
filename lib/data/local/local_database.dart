@@ -32,6 +32,11 @@ class LocalDatabase {
         user_id text not null, id text not null, json text not null,
         primary key(user_id, id));
     ''');
+    // Коли фото збережено: у базах попередніх версій стовпця немає.
+    final columns = _db.select('pragma table_info(photos)');
+    if (!columns.any((c) => c['name'] == 'saved_at')) {
+      _db.execute('alter table photos add column saved_at integer');
+    }
   }
 
   /// База в пам'яті: демо, презентація й тести ([database] — своя, з обмеженнями).
@@ -124,6 +129,8 @@ class LocalDatabase {
       _db.execute('commit');
       return result;
     } on Object {
+      _records.clear();
+      _actions.clear();
       // Після деяких помилок (немає місця) SQLite скасовує транзакцію сам.
       if (!_db.autocommit) _db.execute('rollback');
       rethrow;
@@ -134,26 +141,41 @@ class LocalDatabase {
 
   // ------------------------------------------------------------- записи
 
-  List<Map<String, Object?>> records(String section) => [
-    for (final row in _db.select(
-      'select json from records where section = ? order by rowid',
-      [section],
-    ))
-      jsonDecode(row['json'] as String) as Map<String, Object?>,
-  ];
+  /// Розібрані записи: їх читають кілька екранів на кожну зміну даних, а розбір усієї
+  /// компанії щоразу помітно гальмував би. Кожен запис у базу свій розділ забуває.
+  final Map<String, List<Map<String, Object?>>> _records = {};
 
-  void putRecord(String section, Map<String, Object?> record) => _db.execute(
-    'insert into records(section, id, json) values(?, ?, ?) '
-    'on conflict(section, id) do update set json = excluded.json',
-    [section, record['id'], jsonEncode(record)],
-  );
+  /// Записи розділу. Лише для читання: список спільний.
+  List<Map<String, Object?>> records(String section) =>
+      _records[section] ??= List.unmodifiable([
+        for (final row in _db.select(
+          'select json from records where section = ? order by rowid',
+          [section],
+        ))
+          jsonDecode(row['json'] as String) as Map<String, Object?>,
+      ]);
 
-  void deleteRecord(String section, String id) => _db.execute(
-    'delete from records where section = ? and id = ?',
-    [section, id],
-  );
+  void putRecord(String section, Map<String, Object?> record) {
+    _records.remove(section);
+    _db.execute(
+      'insert into records(section, id, json) values(?, ?, ?) '
+      'on conflict(section, id) do update set json = excluded.json',
+      [section, record['id'], jsonEncode(record)],
+    );
+  }
 
-  void clearRecords() => _db.execute('delete from records');
+  void deleteRecord(String section, String id) {
+    _records.remove(section);
+    _db.execute('delete from records where section = ? and id = ?', [
+      section,
+      id,
+    ]);
+  }
+
+  void clearRecords() {
+    _records.clear();
+    _db.execute('delete from records');
+  }
 
   // -------------------------------------------------------------- мітки
 
@@ -177,18 +199,22 @@ class LocalDatabase {
   // -------------------------------------------------------------- черга
 
   /// Дії користувача в порядку виконання (без вмісту файлів).
-  List<PendingAction> actions(String userId) => [
-    for (final row in _db.select(
-      'select json from outbox where user_id = ? order by seq',
-      [userId],
-    ))
-      PendingAction.fromJson(
-        jsonDecode(row['json'] as String) as Map<String, Object?>,
-      ),
-  ];
+  List<PendingAction> actions(String userId) =>
+      _actions[userId] ??= List.unmodifiable([
+        for (final row in _db.select(
+          'select json from outbox where user_id = ? order by seq',
+          [userId],
+        ))
+          PendingAction.fromJson(
+            jsonDecode(row['json'] as String) as Map<String, Object?>,
+          ),
+      ]);
+
+  final Map<String, List<PendingAction>> _actions = {};
 
   void addAction(PendingAction action, [List<ActionFile> files = const []]) {
     transaction(() {
+      _actions.remove(action.userId);
       _db.execute('insert into outbox(id, user_id, json) values(?, ?, ?)', [
         action.id,
         action.userId,
@@ -204,12 +230,16 @@ class LocalDatabase {
     });
   }
 
-  void updateAction(PendingAction action) => _db.execute(
-    'update outbox set json = ? where id = ?',
-    [jsonEncode(action.toJson()), action.id],
-  );
+  void updateAction(PendingAction action) {
+    _actions.remove(action.userId);
+    _db.execute('update outbox set json = ? where id = ?', [
+      jsonEncode(action.toJson()),
+      action.id,
+    ]);
+  }
 
   void removeAction(String id) => transaction(() {
+    _actions.clear();
     _db.execute('delete from outbox where id = ?', [id]);
     _db.execute('delete from outbox_files where action_id = ?', [id]);
   });
@@ -270,22 +300,83 @@ class LocalDatabase {
 
   /// `(false, null)` — ще не запитували; `(true, null)` — фото немає.
   (bool, Uint8List?) photo(String key) {
+    // Той самий об'єкт, поки його хтось показує: інакше кожне перечитування екрана
+    // декодувало б зображення заново.
+    if (_photos[key]?.target case final shown?) return (true, shown);
     final rows = _db.select('select bytes from photos where key = ?', [key]);
     if (rows.isEmpty) return (false, null);
-    return (true, rows.first['bytes'] as Uint8List?);
+    final bytes = rows.first['bytes'] as Uint8List?;
+    if (bytes != null) _photos[key] = WeakReference(bytes);
+    return (true, bytes);
   }
 
-  void putPhoto(String key, Uint8List? bytes) => _db.execute(
-    'insert into photos(key, bytes) values(?, ?) '
-    'on conflict(key) do update set bytes = excluded.bytes',
-    [key, bytes],
-  );
+  final Map<String, WeakReference<Uint8List>> _photos = {};
 
-  void deletePhoto(String key) =>
-      _db.execute('delete from photos where key = ?', [key]);
+  void putPhoto(String key, Uint8List? bytes) {
+    _photos.remove(key);
+    _db.execute(
+      'insert into photos(key, bytes, saved_at) values(?, ?, ?) '
+      'on conflict(key) do update set bytes = excluded.bytes, '
+      'saved_at = excluded.saved_at',
+      [key, bytes, DateTime.now().millisecondsSinceEpoch],
+    );
+  }
+
+  void deletePhoto(String key) {
+    _photos.remove(key);
+    _db.execute('delete from photos where key = ?', [key]);
+  }
+
+  /// Коли фото завантажено; `null` — невідомо (попередня версія застосунку).
+  DateTime? photoSavedAt(String key) {
+    final rows = _db.select('select saved_at from photos where key = ?', [key]);
+    final at = rows.isEmpty ? null : rows.first['saved_at'] as int?;
+    return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
+  }
+
+  /// Скільки місця дозволено фото, які завжди можна завантажити ще раз.
+  static const cacheLimit = 60 * 1024 * 1024;
+
+  /// Лише завантажене із сервера. Фото зйомок і форм лежать у тій самій таблиці під
+  /// іншими ключами (`capture:`, `confirm:`, `damage_report:`, `form:`), їх не чіпаємо.
+  static const _cached =
+      "(key like 'tool:%' or key like 'vehicle:%' or key like 'damage:%')";
+
+  /// Завантажене фото: зберігає й, коли кеш завеликий, прибирає найдавніші.
+  void cachePhoto(String key, Uint8List? bytes, {int limit = cacheLimit}) {
+    putPhoto(key, bytes);
+    var size =
+        _db.select(
+              'select coalesce(sum(length(bytes)), 0) as size from photos '
+              'where $_cached',
+            ).first['size']
+            as int;
+    if (size <= limit) return;
+    // Із запасом, щоб не прибирати на кожне нове фото.
+    for (final row in _db.select(
+      'select key, length(bytes) as size from photos where $_cached '
+      'and bytes is not null and key <> ? order by saved_at, rowid',
+      [key],
+    )) {
+      if (size <= limit * 3 ~/ 4) break;
+      deletePhoto(row['key'] as String);
+      size -= row['size'] as int;
+    }
+  }
+
+  /// Повертає телефону місце від стертих фото. SQLite сам файл не зменшує.
+  void compact({int threshold = 20 * 1024 * 1024}) {
+    int pragma(String name) =>
+        _db.select('pragma $name').first.values.first! as int;
+    if (_inTransaction) return;
+    if (pragma('freelist_count') * pragma('page_size') < threshold) return;
+    _db.execute('vacuum');
+  }
 
   /// Усе, крім черги: вона переживає вихід і чекає свого користувача.
   void clearCache() => transaction(() {
+    _records.clear();
+    _photos.clear();
     _db.execute('delete from records');
     _db.execute('delete from photos');
     _db.execute('delete from meta');
@@ -294,6 +385,7 @@ class LocalDatabase {
   /// Повне стирання даних користувача на вимкненому пристрої. Черга інших людей із цього
   /// телефона чекає свого входу, як і раніше.
   void wipe(String userId) => transaction(() {
+    _actions.clear();
     clearCache();
     _db.execute(
       'delete from outbox_files where action_id in '

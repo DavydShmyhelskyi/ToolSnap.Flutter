@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
+import '../../utils/off_thread.dart';
 import '../models/auth_models.dart';
 import 'token_storage.dart';
 
@@ -149,7 +150,12 @@ class ApiClient {
     );
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
-      request.body = jsonEncode(body);
+      // Великий пакет синхронізації вже зібрано поза потоком інтерфейсу.
+      if (body is Uint8List) {
+        request.bodyBytes = body;
+      } else {
+        request.body = jsonEncode(body);
+      }
     }
     return request;
   }
@@ -172,8 +178,13 @@ class ApiClient {
       timeout: timeout,
     );
     if (response.bodyBytes.isEmpty) return null;
-    return jsonDecode(utf8.decode(response.bodyBytes));
+    // Повна копія великої компанії розбирається сотні мілісекунд.
+    return response.bodyBytes.length > 200 * 1024
+        ? offThread(_decode, response.bodyBytes)
+        : _decode(response.bodyBytes);
   }
+
+  static Object? _decode(Uint8List bytes) => jsonDecode(utf8.decode(bytes));
 
   /// Виконує запит з токеном і одним повтором після оновлення токенів.
   ///
