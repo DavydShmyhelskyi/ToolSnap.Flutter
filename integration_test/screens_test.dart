@@ -754,6 +754,8 @@ class _Shots {
         _root.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 1.5);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    final raw = await image.toByteData();
+    _contrast(raw!, image.width, image.height, boundary);
     image.dispose();
     final faults = {..._faults}.take(12).toList();
     _faults.clear();
@@ -794,6 +796,54 @@ class _Shots {
     }
 
     visit(_root.currentContext!.findRenderObject()!, 1);
+  }
+
+  /// Контраст тексту з тим, що під ним: тло — найчастіший колір у межах напису.
+  void _contrast(ByteData raw, int width, int height, RenderObject root) {
+    double luminance(int rgb) =>
+        Color(0xFF000000 | rgb).computeLuminance();
+    void visit(RenderObject object) {
+      if (object is RenderParagraph && object.hasSize && !object.size.isEmpty) {
+        final style = object.text.style;
+        final color = style?.color;
+        final text = object.text.toPlainText().trim();
+        final area = MatrixUtils.transformRect(
+          object.getTransformTo(root),
+          Offset.zero & object.size,
+        );
+        final left = (area.left * 1.5).round().clamp(0, width);
+        final right = (area.right * 1.5).round().clamp(0, width);
+        final top = (area.top * 1.5).round().clamp(0, height);
+        final bottom = (area.bottom * 1.5).round().clamp(0, height);
+        if (color != null && text.isNotEmpty && right - left > 4 && bottom - top > 4) {
+          final seen = <int, int>{};
+          for (var y = top; y < bottom; y += 2) {
+            for (var x = left; x < right; x += 2) {
+              final i = (y * width + x) * 4;
+              final rgb =
+                  raw.getUint8(i) << 16 |
+                  raw.getUint8(i + 1) << 8 |
+                  raw.getUint8(i + 2);
+              seen[rgb] = (seen[rgb] ?? 0) + 1;
+            }
+          }
+          final back = seen.entries
+              .reduce((a, b) => a.value >= b.value ? a : b)
+              .key;
+          final ink = Color.alphaBlend(color, Color(0xFF000000 | back));
+          final a = ink.computeLuminance() + 0.05;
+          final b = luminance(back) + 0.05;
+          final ratio = a > b ? a / b : b / a;
+          final size = style?.fontSize ?? 14;
+          if (ratio < (size >= 24 ? 3 : 4.5)) {
+            _faults.add('контраст ${ratio.toStringAsFixed(1)}: $text');
+          }
+        }
+      }
+      object.visitChildren(visit);
+    }
+
+    visit(root);
   }
 
   Future<void> _send(String kind, Object? meta, [List<int>? png]) async {
