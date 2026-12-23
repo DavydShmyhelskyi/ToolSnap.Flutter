@@ -292,6 +292,10 @@ List<SingleChildWidget> buildProviders({
     }
     wasReady = isReady;
   });
+  auth.onRoleChanged = () {
+    store.needsFull();
+    unawaited(sync.sync());
+  };
   // Вихід з власної волі: копію даних стираємо, черга чекає входу.
   auth.onBeforeLogout = (userId) async {
     await notificationRepository.onSigningOut(userId);

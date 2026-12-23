@@ -397,4 +397,46 @@ void main() {
     draft.dispose(locked: true);
     expect(open().photos.map((p) => p.slot), ['a', 'b']);
   });
+
+  test('роль змінили в панелі: нова роль, повний набір, черга ціла', () async {
+    var token = 'old';
+    final cursors = <Object?>[];
+    var online = false;
+    final rig = await syncRig(
+      MockClient((q) async {
+        if (!online) throw http.ClientException('x');
+        if (q.url.path == '/auth/refresh') {
+          token = 'new';
+          return jsonResponse({
+            ...authJson(),
+            'role': 'admin',
+            'accessToken': 'new',
+            'refreshToken': 'new-r',
+          });
+        }
+        if (token == 'old') return http.Response('', 401);
+        final cursor = (jsonDecode(q.body) as Map<String, Object?>)['cursor'];
+        cursors.add(cursor);
+        // Повний набір сервер дає лише без позначки.
+        final answer = jsonDecode(accepted(q).body) as Map<String, Object?>;
+        return jsonResponse({...answer, 'full': cursor == null, 'cursor': 8});
+      }),
+    );
+    rig.auth.onRoleChanged = () {
+      rig.store.needsFull();
+      unawaited(rig.sync.sync());
+    };
+    rig.db
+      ..setMeta('user', meId)
+      ..setMeta('cursor', '7')
+      ..setMeta('format', '2');
+    rig.store.add(ActionType.reportComment, {'n': 1}, label: '1');
+    await rig.sync.sync();
+    expect(rig.store.pendingCount, 1);
+    online = true;
+    await rig.sync.sync();
+    expect(rig.auth.user?.role, 'admin');
+    expect(rig.store.pendingCount, 0);
+    expect(cursors, [7, null]);
+  });
 }

@@ -47,8 +47,8 @@ class ApiClient {
   /// Пристрій або самого працівника вимкнено в панелі.
   Future<void> Function(String refreshToken)? onSessionRevoked;
 
-  /// Сервер продовжив сесію.
-  void Function()? onRefreshed;
+  /// Сервер продовжив сесію; у відповіді — теперішній профіль, зокрема роль.
+  void Function(SessionUser user)? onRefreshed;
 
   /// Сервер відповів «потрібна оплата»: стан підписки на телефоні застарів.
   void Function()? onPaymentRequired;
@@ -299,7 +299,7 @@ class ApiClient {
           accessToken: auth.accessToken,
           refreshToken: auth.refreshToken,
         );
-        onRefreshed?.call();
+        onRefreshed?.call(auth.user);
         return true;
       }
       if (response.statusCode == 403 && onSessionRevoked != null) {
