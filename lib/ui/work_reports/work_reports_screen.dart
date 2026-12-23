@@ -6,6 +6,8 @@ import '../../config/strings.dart';
 import '../work_time/edit_screens.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/work_models.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/form_draft_store.dart';
 import '../../data/repositories/location_repository.dart';
 import '../../data/repositories/work_report_repository.dart';
 import '../../data/services/device_services.dart';
@@ -256,21 +258,46 @@ class WorkReportCreateScreen extends StatefulWidget {
 
 class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
   final _note = TextEditingController();
-  final List<PickedPhoto> _photos = [];
   final Set<String> _tools = {};
   List<Location> _locations = const [];
   List<({String id, String title})> _myTools = const [];
   String? _locationId;
   bool _sending = false;
 
+  /// Чернетка: опис і фото переживають блокування, закриття застосунку й вихід з екрана.
+  late final FormDraft _draft;
+  late final AuthRepository _auth;
+
+  List<PickedPhoto> get _photos => [for (final p in _draft.photos) p.photo];
+
+  void _keep(List<PickedPhoto> photos) =>
+      _draft.setPhotos([for (final p in photos) (slot: 'photo', photo: p)]);
+
   @override
   void initState() {
     super.initState();
+    _auth = context.read();
+    _draft = context.read<FormDraftStore>().open(
+      'report:new',
+      route: Routes.workReportNew,
+      fields: () => {
+        'note': _note.text,
+        'locationId': _locationId,
+        'tools': [..._tools],
+      },
+    );
+    if (_draft.restored case final saved?) {
+      _note.text = saved['note'] as String? ?? '';
+      _locationId = saved['locationId'] as String?;
+      _tools.addAll((saved['tools'] as List<Object?>? ?? const []).cast());
+    }
+    _draft.ready();
     _load();
   }
 
   @override
   void dispose() {
+    _draft.dispose(locked: _auth.status == AuthStatus.locked);
     _note.dispose();
     super.dispose();
   }
@@ -283,30 +310,38 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
     setState(() {
       if (locations case Ok(:final value)) {
         _locations = value.where((l) => l.isActive).toList();
+        // Об'єкт із чернетки могли тим часом вимкнути.
+        if (!_locations.any((l) => l.id == _locationId)) _locationId = null;
         _locationId ??= _locations.firstOrNull?.id;
       }
       _myTools = mine;
+      _tools.removeWhere((id) => !mine.any((t) => t.id == id));
     });
+    _draft.ready();
   }
 
   Future<void> _add(Future<List<PickedPhoto>> Function() pick) async {
     final messenger = ScaffoldMessenger.of(context);
     final List<PickedPhoto> picked;
+    _draft.expectPhoto('photo');
     try {
       picked = await pick();
-    } on Exception {
-      messenger.showSnackBar(SnackBar(content: Text(S.cameraFailed)));
+    } on Exception catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(photoError(e))));
       return;
     }
+    final all = [..._photos, ...picked];
+    // Одразу в базу: поки працювала камера, екран міг закритися за PIN-кодом.
+    _keep(all.take(WorkReportRepository.maxPhotos).toList());
     if (!mounted) return;
-    setState(() {
-      _photos.addAll(
-        picked.take(WorkReportRepository.maxPhotos - _photos.length),
-      );
-    });
+    if (all.length > WorkReportRepository.maxPhotos) {
+      messenger.showSnackBar(SnackBar(content: Text(S.photosCut)));
+    }
+    setState(() {});
   }
 
   Future<void> _send() async {
+    if (_sending) return;
     final messenger = ScaffoldMessenger.of(context);
     if (_photos.isEmpty) {
       messenger.showSnackBar(SnackBar(content: Text(S.reportNeedPhoto)));
@@ -322,16 +357,19 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
       locationId: place.id,
       locationName: place.name,
       note: _note.text.trim(),
-      photos: List.of(_photos),
+      photos: _photos,
       toolIds: _tools.toList(),
+      saved: _draft.finish,
     );
     if (!mounted) return;
     setState(() => _sending = false);
     switch (result) {
       case Ok():
         messenger.showSnackBar(SnackBar(content: Text(S.reportSent)));
-        context.pop();
+        // Після PIN екран може стояти в стеку сам.
+        context.canPop() ? context.pop() : context.go(Routes.workReports);
       case Err(:final message):
+        _draft.reopen();
         messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
@@ -388,8 +426,9 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
                       child: IconButton.filledTonal(
                         visualDensity: VisualDensity.compact,
                         iconSize: 16,
-                        onPressed: () =>
-                            setState(() => _photos.removeAt(index)),
+                        onPressed: () => setState(
+                          () => _keep(_photos..removeAt(index)),
+                        ),
                         icon: const Icon(Icons.close),
                       ),
                     ),

@@ -16,6 +16,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/location_repository.dart';
 import '../../data/repositories/vehicle_repository.dart';
 import '../../data/services/device_services.dart';
+import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/widgets.dart';
@@ -301,7 +302,20 @@ class _TakeSheetState extends State<_TakeSheet> {
     });
   }
 
+  bool _confirming = false;
+
+  /// Другий дотик, поки перший чекає на вікно чи мережу, не повинен узяти двічі.
   Future<void> _confirm() async {
+    if (_confirming) return;
+    _confirming = true;
+    try {
+      await _take();
+    } finally {
+      _confirming = false;
+    }
+  }
+
+  Future<void> _take() async {
     final location = _location;
     if (location == null) return;
     if (!await confirmDamaged(context, vehicleId: widget.item.card.id)) return;
@@ -312,6 +326,8 @@ class _TakeSheetState extends State<_TakeSheet> {
     );
     final evidence = await showEvidenceDialog(
       context,
+      draftKey: 'take:${widget.item.card.id}',
+      route: Routes.vehicleSearch,
       slots: vehicleSlots(counter: counter, sides: setup.sides),
       outlines: setup.outlines,
       askUsage: counter,

@@ -71,6 +71,7 @@ class TransferRepository extends ChangeNotifier {
             _store.find(Sections.transfers, transferId)?['toolId'],
           ),
         ),
+        saved: evidence?.saved,
       );
 
   Future<Result<List<ToolTransfer>>> _list(bool Function(ToolTransfer) match) =>

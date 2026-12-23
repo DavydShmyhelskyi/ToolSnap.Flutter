@@ -10,7 +10,6 @@ import '../core/widgets.dart' show decodeWidth, FieldLabel;
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/tool_models.dart';
-import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/catalog_repository.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
@@ -22,7 +21,10 @@ import 'confirm_view_model.dart';
 /// Підтвердження розпізнаного: користувач уточнює тип, бренд, модель
 /// і обирає конкретний інструмент. Один екран для «взяти» та «повернути».
 class ConfirmScreen extends StatefulWidget {
-  const ConfirmScreen({super.key, required this.result});
+  const ConfirmScreen({super.key, required this.result, this.onLeave});
+
+  /// Екран закрито за бажанням людини або все підтверджено.
+  final VoidCallback? onLeave;
 
   final DetectionResult result;
 
@@ -33,14 +35,13 @@ class ConfirmScreen extends StatefulWidget {
 class _ConfirmScreenState extends State<ConfirmScreen> {
   late final ConfirmViewModel _viewModel;
   late final DetectionDraftStore _drafts;
-  late final AuthRepository _auth;
+  bool _leaving = false;
 
   @override
   void initState() {
     super.initState();
     // Читаємо тут: у dispose звертатися до context уже не можна.
     _drafts = context.read();
-    _auth = context.read();
     // Одразу, ще до завантаження: блокування може статися будь-якої миті.
     _drafts.startConfirm(widget.result);
     _viewModel = ConfirmViewModel(
@@ -70,12 +71,26 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
   @override
   void dispose() {
     _viewModel.dispose();
-    // Під час блокування PIN вибір лишаємо: після нього повернемося сюди ж.
-    if (_auth.status != AuthStatus.locked) _drafts.clearConfirm(widget.result);
+    // Стираємо, лише коли людина вийшла сама. Блокування PIN, натиснуте сповіщення чи
+    // кінець сесії вибір і фото лишають.
+    if (_leaving) {
+      _drafts.clearConfirm(widget.result);
+      widget.onLeave?.call();
+    }
     super.dispose();
   }
 
+  bool _confirming = false;
+
+  /// Попередження про пошкодження чекає на мережу: другий дотик не повинен узяти двічі.
   Future<void> _confirm() async {
+    if (_confirming) return;
+    setState(() => _confirming = true);
+    await _submit();
+    if (mounted) setState(() => _confirming = false);
+  }
+
+  Future<void> _submit() async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     // Пошкоджений інструмент: працівник бачить попередження й підтверджує, що знає.
@@ -88,6 +103,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
       }
     }
     if (!await _viewModel.confirm()) return;
+    _leaving = true;
     messenger.showSnackBar(
       SnackBar(content: Text(_viewModel.isTake ? S.takeDone : S.returnDone)),
     );
@@ -119,6 +135,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
     final theme = Theme.of(context);
 
     return HomeBackScope(
+      onLeave: () => _leaving = true,
       builder: (context, leading) => Scaffold(
         appBar: AppBar(leading: leading, title: FieldLabel(S.confirmTitle)),
         body: ListenableBuilder(
@@ -176,7 +193,9 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                 ],
                 const SizedBox(height: 16),
                 FilledButton(
-                  onPressed: vm.saving || vm.items.isEmpty ? null : _confirm,
+                  onPressed: _confirming || vm.saving || vm.items.isEmpty
+                      ? null
+                      : _confirm,
                   child: vm.saving
                       ? const SizedBox.square(
                           dimension: 24,

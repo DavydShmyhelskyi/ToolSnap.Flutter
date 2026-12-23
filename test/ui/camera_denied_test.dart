@@ -56,12 +56,12 @@ void main() {
     await start(tester, S.menuRentals);
     await tapVisible(tester, find.text(S.rentalHandover));
     await tapVisible(tester, find.text(S.rentalTakePhoto));
-    expect(find.text(S.cameraFailed), findsOneWidget);
+    expect(find.text(S.qrDenied), findsOneWidget);
 
     // Дозвіл дали — помилка зникає.
     photos.denied = false;
     await tapVisible(tester, find.text(S.rentalTakePhoto));
-    expect(find.text(S.cameraFailed), findsNothing);
+    expect(find.text(S.qrDenied), findsNothing);
     expect(find.text(S.rentalRetakePhoto), findsOneWidget);
   });
 
@@ -69,9 +69,9 @@ void main() {
     await start(tester, S.menuWorkReports);
     await tapVisible(tester, find.text(S.reportNew));
     await tapVisible(tester, find.text(S.reportAddCamera));
-    expect(find.text(S.cameraFailed), findsOneWidget);
+    expect(find.text(S.qrDenied), findsOneWidget);
     await tapVisible(tester, find.text(S.reportAddGallery));
-    expect(find.text(S.cameraFailed), findsOneWidget);
+    expect(find.text(S.qrDenied), findsOneWidget);
   });
 
   testWidgets('правка фотозвіту', (tester) async {
@@ -88,7 +88,7 @@ void main() {
     await start(tester, S.menuWorkReports);
     await tapVisible(tester, find.text(S.editReport));
     await tapVisible(tester, find.text('${S.addPhotoLabel} (0)'));
-    expect(find.text(S.cameraFailed), findsOneWidget);
+    expect(find.text(S.qrDenied), findsOneWidget);
   });
 
   testWidgets('рахунок за ремонт', (tester) async {
@@ -103,6 +103,6 @@ void main() {
     });
     await start(tester, S.menuLiability);
     await tapVisible(tester, find.byTooltip(S.addInvoice));
-    expect(find.text(S.cameraFailed), findsOneWidget);
+    expect(find.text(S.qrDenied), findsOneWidget);
   });
 }

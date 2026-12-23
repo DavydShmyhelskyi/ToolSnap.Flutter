@@ -6,8 +6,10 @@ import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/vehicle_models.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/form_draft_store.dart';
 import '../../data/repositories/vehicle_repository.dart';
 import '../../data/services/device_services.dart';
+import '../../routing/routes.dart';
 import '../../utils/result.dart';
 import 'vehicles_view_model.dart';
 import '../core/widgets.dart';
@@ -26,9 +28,26 @@ class FuelLogViewModel extends ChangeNotifier {
   final String vehicleId;
 
   FuelKind kind = FuelKind.diesel;
-  PickedPhoto? receipt;
+  /// Чернетка: чек і поля переживають блокування й закриття застосунку.
+  late final FormDraft draft;
+
+  PickedPhoto? get receipt => draft.photos.firstOrNull?.photo;
   bool busy = false;
   String? error;
+
+  bool _disposed = false;
+
+  /// Камера відповідає й тоді, коли екран уже закрило блокування.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   void setKind(FuelKind? value) {
     if (value == null) return;
@@ -37,16 +56,17 @@ class FuelLogViewModel extends ChangeNotifier {
   }
 
   Future<void> pickReceipt({required bool fromCamera}) async {
+    draft.expectPhoto('receipt', single: true);
     try {
       final photo = fromCamera
           ? await _picker.fromCamera()
           : (await _picker.fromGallery()).firstOrNull;
       if (photo != null) {
-        receipt = photo;
+        draft.setPhotos([(slot: 'receipt', photo: photo)]);
         error = null;
       }
-    } on Exception {
-      error = S.cameraFailed;
+    } on Exception catch (e) {
+      error = photoError(e);
     }
     notifyListeners();
   }
@@ -71,6 +91,7 @@ class FuelLogViewModel extends ChangeNotifier {
       return false;
     }
 
+    if (busy) return false;
     busy = true;
     error = null;
     notifyListeners();
@@ -83,9 +104,13 @@ class FuelLogViewModel extends ChangeNotifier {
       usage: usage,
       note: note,
       receipt: photo,
+      saved: draft.finish,
     );
     busy = false;
-    if (result case Err(:final message)) error = message;
+    if (result case Err(:final message)) {
+      error = message;
+      draft.reopen();
+    }
     notifyListeners();
     return result is Ok;
   }
@@ -113,16 +138,43 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
   @override
   void initState() {
     super.initState();
+    _auth;
     _viewModel = FuelLogViewModel(
       auth: context.read(),
       vehicles: context.read(),
       picker: context.read(),
       vehicleId: widget.item.vehicle.id,
     );
+    _draft = _viewModel.draft = context.read<FormDraftStore>().open(
+      'fuel:${widget.item.vehicle.id}',
+      route: Routes.vehicles,
+      fields: () => {
+        'kind': _viewModel.kind.name,
+        for (final (name, field) in _named) name: field.text,
+      },
+    );
+    if (_draft.restored case final saved?) {
+      _viewModel.kind = FuelKind.values.byName(saved['kind']! as String);
+      for (final (name, field) in _named) {
+        field.text = saved[name]! as String;
+      }
+    }
+    _draft.ready();
   }
+
+  late final AuthRepository _auth = context.read();
+  late final FormDraft _draft;
+
+  List<(String, TextEditingController)> get _named => [
+    ('liters', _liters),
+    ('amount', _amount),
+    ('usage', _usage),
+    ('note', _note),
+  ];
 
   @override
   void dispose() {
+    _draft.dispose(locked: _auth.status == AuthStatus.locked);
     _viewModel.dispose();
     _liters.dispose();
     _amount.dispose();
@@ -146,7 +198,8 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
       usage: int.tryParse(_usage.text.trim()),
       note: _note.text.trim(),
     );
-    if (!saved) return;
+    // Екран могли закрити, поки чекали: тоді закривати вже нема чого.
+    if (!saved || !mounted) return;
     messenger.showSnackBar(SnackBar(content: Text(S.fuelSaved)));
     router.pop();
   }
@@ -214,6 +267,8 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                   controller: _note,
                   decoration: InputDecoration(label: FieldLabel(S.note)),
                   maxLines: 2,
+                  // Довшу сервер не прийме.
+                  maxLength: 1000,
                 ),
                 const SizedBox(height: 16),
                 Text(S.fuelReceipt, style: theme.textTheme.titleSmall),

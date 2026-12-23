@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
-import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
 import '../../routing/routes.dart';
@@ -28,14 +27,13 @@ class CaptureScreen extends StatefulWidget {
 class _CaptureScreenState extends State<CaptureScreen> {
   late final CaptureViewModel _viewModel;
   late final DetectionDraftStore _drafts;
-  late final AuthRepository _auth;
+  bool _leaving = false;
 
   @override
   void initState() {
     super.initState();
     // Читаємо тут: у dispose звертатися до context уже не можна.
     _drafts = context.read();
-    _auth = context.read();
     _viewModel = CaptureViewModel(
       mode: widget.mode,
       geolocation: context.read(),
@@ -44,6 +42,17 @@ class _CaptureScreenState extends State<CaptureScreen> {
       subscription: context.read(),
       drafts: _drafts,
     );
+    // Підтвердження цього режиму перервали (закрили застосунок): продовжуємо з нього,
+    // інакше нова зйомка стерла б його фото й вибір.
+    final unfinished = _viewModel.scanned == null
+        ? _drafts.unfinishedConfirm(widget.mode)
+        : null;
+    if (unfinished != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _show(unfinished);
+      });
+      return;
+    }
     // Повернулися після блокування PIN чи виходу з екрана: чекаємо далі ту саму зйомку.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _open(_viewModel.resumeDraft);
@@ -53,11 +62,12 @@ class _CaptureScreenState extends State<CaptureScreen> {
   @override
   void dispose() {
     _viewModel.dispose();
-    // Екран закрили самі — фото більше не потрібні. Лишаємо їх під час блокування PIN
-    // і поки сервер ще розпізнає (тоді їх поверне «Скасувати»).
+    // Людина вийшла сама або перейшла до підтвердження — фото тут більше не потрібні.
+    // Лишаємо їх після блокування PIN, натиснутого сповіщення чи кінця сесії, а також
+    // поки сервер ще розпізнає (тоді їх поверне «Скасувати»).
     final job = _drafts.load();
     final waiting = job != null && job.mode == widget.mode && !job.ready;
-    if (_auth.status != AuthStatus.locked && !waiting) {
+    if (_leaving && !waiting) {
       _drafts.clearPhotos(widget.mode);
       _drafts.saveScanned(widget.mode, null);
     }
@@ -72,6 +82,11 @@ class _CaptureScreenState extends State<CaptureScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
     }
+    _show(result);
+  }
+
+  void _show(DetectionResult result) {
+    _leaving = true;
     // Підтвердження замінює екран зйомки: «назад» веде на головну. Результат із черги
     // відкривається за адресою завдання — її можна відновити після PIN і з push.
     switch (result.jobId) {
@@ -87,6 +102,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
     final theme = Theme.of(context);
 
     return HomeBackScope(
+      onLeave: () => _leaving = true,
       builder: (context, leading) => Scaffold(
         appBar: AppBar(
           leading: leading,

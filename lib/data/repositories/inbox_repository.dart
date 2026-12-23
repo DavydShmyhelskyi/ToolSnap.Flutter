@@ -101,10 +101,10 @@ class InboxRepository extends ChangeNotifier {
 
     _items = [
       // Мережа є, а чернетки правок чекають підтвердження.
-      if (_prefs.getStringList('edit_drafts_$userId') case final drafts?
-          when drafts.isNotEmpty)
+      if (_store.database.editDraftCount(userId) case final drafts
+          when drafts > 0)
         Notice(
-          key: 'drafts-${drafts.length}',
+          key: 'drafts-$drafts',
           kind: NoticeKind.transfer,
           title: S.confirmEdits,
           text: S.confirmEditsHint,

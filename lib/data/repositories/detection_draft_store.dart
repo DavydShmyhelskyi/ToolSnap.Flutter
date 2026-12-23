@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../config/strings.dart';
+import '../../routing/routes.dart';
 import '../../utils/result.dart';
 import '../local/local_database.dart';
 import '../models/detection_draft.dart';
@@ -305,6 +306,26 @@ class DetectionDraftStore {
   bool get hasPendingConfirm =>
       CaptureMode.values.any((mode) => _confirm(mode)?['submitted'] == false);
 
+  /// Екран зйомки чи підтвердження, перерваний закриттям застосунку: туди повертаємось
+  /// після PIN. `null` — нічого незавершеного.
+  String? get unfinishedRoute {
+    if (hasPendingConfirm) return Routes.confirm;
+    for (final mode in CaptureMode.values) {
+      if (loadPhotos(mode).isNotEmpty) {
+        return mode == CaptureMode.take ? Routes.take : Routes.returnTool;
+      }
+    }
+    return null;
+  }
+
+  /// Непідтверджений вибір саме цього режиму.
+  DetectionResult? unfinishedConfirm(CaptureMode mode) {
+    final saved = _confirm(mode);
+    return saved == null || saved['submitted'] != false
+        ? null
+        : _confirmResult(mode, saved);
+  }
+
   /// Результат останнього відкритого екрана підтвердження.
   DetectionResult? get savedConfirm {
     CaptureMode? latest;
@@ -319,7 +340,15 @@ class DetectionDraftStore {
         saved = found;
       }
     }
-    if (latest == null || saved == null) return null;
+    return latest == null || saved == null
+        ? null
+        : _confirmResult(latest, saved);
+  }
+
+  DetectionResult _confirmResult(
+    CaptureMode latest,
+    Map<String, Object?> saved,
+  ) {
     final result = saved['result']! as Map<String, Object?>;
     return DetectionResult(
       mode: latest,

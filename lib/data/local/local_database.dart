@@ -28,6 +28,9 @@ class LocalDatabase {
         action_id text not null, kind text not null, name text not null,
         content_type text not null, bytes blob not null);
       create table if not exists photos(key text primary key, bytes blob);
+      create table if not exists edit_drafts(
+        user_id text not null, id text not null, json text not null,
+        primary key(user_id, id));
     ''');
   }
 
@@ -234,6 +237,35 @@ class LocalDatabase {
           ).first['size']
           as int;
 
+  // ----------------------------------------------------- чернетки правок
+
+  /// Правки, які чекають підтвердження. Як і черга, переживають вихід і чекають свого
+  /// користувача.
+  List<Map<String, Object?>> editDrafts(String userId) => [
+    for (final row in _db.select(
+      'select json from edit_drafts where user_id = ? order by rowid',
+      [userId],
+    ))
+      jsonDecode(row['json'] as String) as Map<String, Object?>,
+  ];
+
+  int editDraftCount(String userId) =>
+      _db.select('select count(*) as n from edit_drafts where user_id = ?', [
+            userId,
+          ]).first['n']
+          as int;
+
+  void putEditDraft(String userId, Map<String, Object?> draft) => _db.execute(
+    'insert into edit_drafts(user_id, id, json) values(?, ?, ?) '
+    'on conflict(user_id, id) do update set json = excluded.json',
+    [userId, draft['id'], jsonEncode(draft)],
+  );
+
+  void deleteEditDraft(String userId, String id) => _db.execute(
+    'delete from edit_drafts where user_id = ? and id = ?',
+    [userId, id],
+  );
+
   // --------------------------------------------------------------- фото
 
   /// `(false, null)` — ще не запитували; `(true, null)` — фото немає.
@@ -269,5 +301,6 @@ class LocalDatabase {
       [userId],
     );
     _db.execute('delete from outbox where user_id = ?', [userId]);
+    _db.execute('delete from edit_drafts where user_id = ?', [userId]);
   });
 }

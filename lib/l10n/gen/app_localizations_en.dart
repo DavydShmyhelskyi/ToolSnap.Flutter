@@ -627,6 +627,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraFailed => 'Failed to open the camera or gallery.';
 
   @override
+  String get photoUnsupported =>
+      'This file cannot be used: a JPEG, PNG or WebP photo up to 10 MB is needed.';
+
+  @override
+  String get photosCut => 'Too many photos: the rest were not added.';
+
+  @override
+  String get invoiceKept =>
+      'No connection. The invoice photo is saved: tap the icon again when you are online.';
+
+  @override
   String get confirmTitle => 'Confirmation';
 
   @override

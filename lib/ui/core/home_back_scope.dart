@@ -6,7 +6,10 @@ import '../../routing/routes.dart';
 /// Екран, відкритий з push чи відновлений після PIN, стоїть у стеку сам:
 /// без цього системна «Назад» закривала б застосунок. Тоді «Назад» веде на головну.
 class HomeBackScope extends StatelessWidget {
-  const HomeBackScope({super.key, required this.builder});
+  const HomeBackScope({super.key, required this.builder, this.onLeave});
+
+  /// Людина йде з екрана сама (а не через блокування, сповіщення чи кінець сесії).
+  final VoidCallback? onLeave;
 
   /// [leading] — кнопка для AppBar; `null`, коли є куди повернутися й без неї.
   final Widget Function(BuildContext context, Widget? leading) builder;
@@ -16,11 +19,18 @@ class HomeBackScope extends StatelessWidget {
     final alone =
         GoRouter.maybeOf(context) != null &&
         (ModalRoute.of(context)?.isFirst ?? false);
-    void goHome() => context.go(Routes.home);
+    void goHome() {
+      onLeave?.call();
+      context.go(Routes.home);
+    }
+
     return PopScope(
       canPop: !alone,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop) {
+          onLeave?.call();
+          return;
+        }
         // Відкрите бічне меню «Назад» спершу закриває.
         if (ModalRoute.of(context)?.willHandlePopInternally ?? false) {
           Navigator.of(context).pop();

@@ -103,8 +103,8 @@ class CaptureViewModel extends ChangeNotifier {
         _drafts.savePhotos(mode, photos);
       }
       error = result.message;
-    } on Exception {
-      error = S.cameraFailed;
+    } on Exception catch (e) {
+      error = photoError(e);
     }
     if (!_disposed) notifyListeners();
   }
@@ -411,24 +411,15 @@ class CaptureViewModel extends ChangeNotifier {
             // Зв'язок зник — пробуємо далі, чернетка збережена.
             continue;
           case Err(:final message):
-            await _forget();
-            return _fail(message);
+            return await _giveBack(message);
         }
       }
       if (_waitingJob != draft.jobId || _disposed) return null;
       if (status.state == DetectionJobState.failed ||
           status.state == DetectionJobState.cancelled) {
-        // Винен не знімок: лишаємо його, щоб повторити або обрати вручну.
-        await _drafts.clear();
-        photos
-          ..clear()
-          ..addAll(_sent);
-        return _fail(S.detectionFailed);
+        return await _giveBack(S.detectionFailed);
       }
-      if (status.detections.isEmpty) {
-        await _forget();
-        return _fail(S.nothingDetected);
-      }
+      if (status.detections.isEmpty) return await _giveBack(S.nothingDetected);
       final ready = draft.withDetections(status.detections);
       await _drafts.save(ready);
       return ready.toResult();
@@ -438,10 +429,13 @@ class CaptureViewModel extends ChangeNotifier {
     }
   }
 
-  /// Розпізнавання не вдалося: прибираємо і чернетку, і фото зйомки.
-  Future<void> _forget() async {
-    _drafts.clearPhotos(mode);
+  /// Розпізнавання не вдалося, але знімки лишаються: щоб повторити або обрати вручну.
+  Future<DetectionResult?> _giveBack(String message) async {
     await _drafts.clear();
+    photos
+      ..clear()
+      ..addAll(_sent);
+    return _fail(message);
   }
 
   DetectionResult? _finish(

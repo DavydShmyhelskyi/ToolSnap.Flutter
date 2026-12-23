@@ -57,7 +57,11 @@ class RentalRepository {
       ),
   ];
 
-  Future<Result<void>> handOver(RentalItem item, PickedPhoto? photo) =>
+  Future<Result<void>> handOver(
+    RentalItem item,
+    PickedPhoto? photo, {
+    void Function()? saved,
+  }) =>
       _sync.submit(
         () => _store.add(
           ActionType.rentalHandover,
@@ -65,6 +69,7 @@ class RentalRepository {
           label: S.actionOn(S.rentalHandover, item.title),
           files: _files(photo),
         ),
+        saved: saved,
       );
 
   Future<Result<void>> returnItem(
@@ -72,6 +77,7 @@ class RentalRepository {
     required bool damaged,
     String? damageNote,
     PickedPhoto? photo,
+    void Function()? saved,
   }) => _sync.submit(
     () => _store.add(
       ActionType.rentalReturn,
@@ -84,5 +90,6 @@ class RentalRepository {
       label: S.actionOn(S.rentalReturn, item.title),
       files: _files(photo),
     ),
+    saved: saved,
   );
 }

@@ -68,6 +68,7 @@ class WorkReportRepository {
     List<String> toolIds = const [],
     double? latitude,
     double? longitude,
+    void Function()? saved,
   }) => _sync.submit(
     () => _store.add(
       ActionType.reportCreate,
@@ -91,6 +92,7 @@ class WorkReportRepository {
           ),
       ],
     ),
+    saved: saved,
   );
 
   Future<Result<void>> comment(String reportId, String text) => _sync.submit(

@@ -5,8 +5,11 @@ import '../../config/strings.dart';
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/work_models.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/form_draft_store.dart';
 import '../../data/repositories/rental_repository.dart';
 import '../../data/services/device_services.dart';
+import '../../routing/routes.dart';
 import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/app_drawer.dart';
@@ -57,12 +60,17 @@ class _RentalsScreenState extends State<RentalsScreen> {
     if (outcome == null || !mounted) return;
     final repository = context.read<RentalRepository>();
     final result = handover
-        ? await repository.handOver(item, outcome.photo)
+        ? await repository.handOver(
+            item,
+            outcome.photo,
+            saved: outcome.saved,
+          )
         : await repository.returnItem(
             item,
             damaged: outcome.damaged,
             damageNote: outcome.note,
             photo: outcome.photo,
+            saved: outcome.saved,
           );
     if (!mounted) return;
     if (result case Err(:final message)) {
@@ -176,8 +184,14 @@ class _RentalCard extends StatelessWidget {
 }
 
 class _Outcome {
-  const _Outcome({this.photo, this.damaged = false, this.note});
+  const _Outcome({
+    required this.saved,
+    this.photo,
+    this.damaged = false,
+    this.note,
+  });
 
+  final VoidCallback saved;
   final PickedPhoto? photo;
   final bool damaged;
   final String? note;
@@ -196,12 +210,34 @@ class _ItemSheet extends StatefulWidget {
 
 class _ItemSheetState extends State<_ItemSheet> {
   final _note = TextEditingController();
-  PickedPhoto? _photo;
+  PickedPhoto? get _photo => _draft.photos.firstOrNull?.photo;
   bool _damaged = false;
   String? _error;
 
+  /// Чернетка: знімок і опис переживають дотик повз вікно, блокування й закриття застосунку.
+  late final FormDraft _draft;
+  late final AuthRepository _auth;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = context.read();
+    _draft = context.read<FormDraftStore>().open(
+      'rental:${widget.handover ? 'out' : 'in'}:${widget.item.id}',
+      route: Routes.rentals,
+      fields: () => {'note': _note.text, 'damaged': _damaged},
+      lifetime: FormDraftStore.evidenceLifetime,
+    );
+    if (_draft.restored case final saved?) {
+      _note.text = saved['note']! as String;
+      _damaged = saved['damaged']! as bool;
+    }
+    _draft.ready();
+  }
+
   @override
   void dispose() {
+    _draft.dispose(locked: _auth.status == AuthStatus.locked);
     _note.dispose();
     super.dispose();
   }
@@ -213,13 +249,10 @@ class _ItemSheetState extends State<_ItemSheet> {
         genericToolOutline,
         S.tool,
       );
-      if (!mounted) return;
-      setState(() {
-        _error = null;
-        if (photo != null) _photo = photo;
-      });
-    } on Exception {
-      if (mounted) setState(() => _error = S.cameraFailed);
+      if (photo != null) _draft.setPhotos([(slot: 'photo', photo: photo)]);
+      if (mounted) setState(() => _error = null);
+    } on Exception catch (e) {
+      if (mounted) setState(() => _error = photoError(e));
     }
   }
 
@@ -297,6 +330,7 @@ class _ItemSheetState extends State<_ItemSheet> {
               Navigator.pop(
                 context,
                 _Outcome(
+                  saved: _draft.finish,
                   photo: _photo,
                   damaged: _damaged,
                   note: _note.text.trim(),

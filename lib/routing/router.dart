@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/detection_draft_store.dart';
+import '../data/repositories/form_draft_store.dart';
 import '../data/models/detection_models.dart';
 import '../ui/auth/login_screen.dart';
 import '../ui/auth/register_screen.dart';
@@ -43,7 +44,11 @@ import 'routes.dart';
 
 /// Маршрути застосунку. Перенаправлення залежить від стану сесії:
 /// без входу доступний лише екран логіну, із закритою сесією — екран PIN.
-GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
+GoRouter createRouter(
+  AuthRepository auth,
+  DetectionDraftStore drafts,
+  FormDraftStore forms,
+) {
   late final GoRouter router;
   return router = GoRouter(
   initialLocation: Routes.home,
@@ -86,7 +91,12 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
         }
         if (location == Routes.lock) {
           // Натиснуте сповіщення важливіше за екран, на якому застосунок закрився.
-          final target = auth.notificationTarget ?? auth.resumeLocation;
+          // Незавершену зйомку чи форму знаходимо й після закриття застосунку.
+          final target =
+              auth.notificationTarget ??
+              auth.resumeLocation ??
+              forms.activeRoute ??
+              drafts.unfinishedRoute;
           auth.notificationTarget = null;
           auth.resumeLocation = null;
           return target ?? Routes.home;
@@ -245,15 +255,15 @@ GoRouter createRouter(AuthRepository auth, DetectionDraftStore drafts) {
     ),
     GoRoute(
       path: Routes.workReports,
-      builder: (context, state) => const WorkReportsScreen(),
+      builder: (context, state) => _backHome(const WorkReportsScreen()),
     ),
     GoRoute(
       path: Routes.workReportNew,
-      builder: (context, state) => const WorkReportCreateScreen(),
+      builder: (context, state) => _backHome(const WorkReportCreateScreen()),
     ),
     GoRoute(
       path: Routes.rentals,
-      builder: (context, state) => const RentalsScreen(),
+      builder: (context, state) => _backHome(const RentalsScreen()),
     ),
     GoRoute(
       path: Routes.notifications,

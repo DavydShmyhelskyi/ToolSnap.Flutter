@@ -627,6 +627,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get cameraFailed => 'Не вдалося відкрити камеру або галерею.';
 
   @override
+  String get photoUnsupported =>
+      'Цей файл не підходить: потрібне фото JPEG, PNG або WebP до 10 МБ.';
+
+  @override
+  String get photosCut => 'Забагато фото: решту не додано.';
+
+  @override
+  String get invoiceKept =>
+      'Немає зв\'язку. Фото рахунка збережено: торкніться значка ще раз, коли з\'явиться мережа.';
+
+  @override
   String get confirmTitle => 'Підтвердження';
 
   @override

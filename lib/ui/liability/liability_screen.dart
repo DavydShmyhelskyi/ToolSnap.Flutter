@@ -9,6 +9,7 @@ import '../../data/repositories/damage_repository.dart';
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/liability_models.dart';
+import '../../data/repositories/form_draft_store.dart';
 import '../../data/repositories/liability_repository.dart';
 import '../../data/services/device_services.dart';
 import '../../utils/json.dart';
@@ -88,8 +89,12 @@ class _LiabilityScreenState extends State<LiabilityScreen> {
                   _LiabilityCard(
                     key: ValueKey(item.liability.id),
                     item: item,
-                    onSend: (description, file) =>
-                        _viewModel.send(item.liability, description, file),
+                    onSend: (description, file, saved) => _viewModel.send(
+                      item.liability,
+                      description,
+                      file,
+                      saved: saved,
+                    ),
                   ),
               ],
             ),
@@ -104,7 +109,12 @@ class _LiabilityCard extends StatefulWidget {
   const _LiabilityCard({super.key, required this.item, required this.onSend});
 
   final LiabilityItem item;
-  final Future<String?> Function(String description, PickedPhoto file) onSend;
+  final Future<String?> Function(
+    String description,
+    PickedPhoto file,
+    VoidCallback saved,
+  )
+  onSend;
 
   @override
   State<_LiabilityCard> createState() => _LiabilityCardState();
@@ -112,32 +122,67 @@ class _LiabilityCard extends StatefulWidget {
 
 class _LiabilityCardState extends State<_LiabilityCard> {
   final _description = TextEditingController();
-  PickedPhoto? _file;
+  PickedPhoto? get _file => _draft.photos.firstOrNull?.photo;
   bool _sending = false;
   String? _error;
 
+  /// Чернетка: файл і опис переживають блокування й закриття застосунку.
+  late FormDraft _draft;
+  late final AuthRepository _auth;
+
+  void _open() {
+    _draft = context.read<FormDraftStore>().open(
+      'receipt:${widget.item.liability.id}',
+      route: Routes.liability,
+      fields: () => {'description': _description.text},
+    );
+    _description.text = _draft.restored?['description'] as String? ?? '';
+    _draft.ready();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = context.read();
+    _open();
+  }
+
   @override
   void dispose() {
+    _draft.dispose(locked: _auth.status == AuthStatus.locked);
     _description.dispose();
     super.dispose();
   }
 
   Future<void> _pick(Future<PickedPhoto?> Function() source) async {
-    final file = await source();
-    if (file == null || !mounted) return;
+    final PickedPhoto? file;
+    _draft.expectPhoto('file', single: true);
+    try {
+      file = await source();
+    } on Exception catch (e) {
+      if (mounted) setState(() => _error = photoError(e));
+      return;
+    }
+    if (file == null) return;
+    final fits =
+        LiabilityRepository.receiptType(file.name) != null &&
+        file.bytes.length <= LiabilityRepository.maxReceiptBytes;
+    // Одразу в базу: поки працювала камера, екран міг закритися за PIN-кодом.
+    if (fits) _draft.setPhotos([(slot: 'file', photo: file)]);
+    if (!mounted) return;
     setState(() {
-      if (LiabilityRepository.receiptType(file.name) == null) {
+      if (LiabilityRepository.receiptType(file!.name) == null) {
         _error = S.receiptWrongType;
       } else if (file.bytes.length > LiabilityRepository.maxReceiptBytes) {
         _error = S.receiptTooLarge;
       } else {
-        _file = file;
         _error = null;
       }
     });
   }
 
   Future<void> _send() async {
+    if (_sending) return;
     final file = _file;
     final description = _description.text.trim();
     if (file == null || description.isEmpty) {
@@ -149,7 +194,7 @@ class _LiabilityCardState extends State<_LiabilityCard> {
       _sending = true;
       _error = null;
     });
-    final error = await widget.onSend(description, file);
+    final error = await widget.onSend(description, file, _draft.finish);
     if (error == null) {
       messenger.showSnackBar(SnackBar(content: Text(S.receiptSent)));
     }
@@ -158,8 +203,11 @@ class _LiabilityCardState extends State<_LiabilityCard> {
       _sending = false;
       _error = error;
       if (error == null) {
-        _file = null;
-        _description.clear();
+        // Для того самого боргу можна надіслати ще одну квитанцію.
+        _draft.dispose(locked: false);
+        _open();
+      } else {
+        _draft.reopen();
       }
     });
   }
@@ -268,19 +316,37 @@ class _MyReports extends StatelessWidget {
   Future<void> _invoice(BuildContext context, DamageReport report) async {
     final messenger = ScaffoldMessenger.of(context);
     final repository = context.read<DamageRepository>();
-    final PickedPhoto? photo;
-    try {
-      photo = await context.read<PhotoPickerService>().fromCamera();
-    } on Exception {
-      messenger.showSnackBar(SnackBar(content: Text(S.cameraFailed)));
-      return;
+    final picker = context.read<PhotoPickerService>();
+    // Рахунок іде одразу на сервер, без черги: знімок, який не відправився, чекає тут.
+    final draft = context.read<FormDraftStore>().open(
+      'invoice:${report.id}',
+      route: Routes.liability,
+      fields: () => const {},
+    )..ready();
+    var photo = draft.photos.firstOrNull?.photo;
+    if (photo == null) {
+      draft.expectPhoto('file', single: true);
+      try {
+        photo = await picker.fromCamera();
+      } on Exception catch (e) {
+        draft.dispose(locked: false);
+        messenger.showSnackBar(SnackBar(content: Text(photoError(e))));
+        return;
+      }
+      if (photo != null) draft.setPhotos([(slot: 'file', photo: photo)]);
     }
-    if (photo == null) return;
-    final result = await repository.addInvoice(report.id, photo);
+    final result = photo == null
+        ? null
+        : await repository.addInvoice(report.id, photo);
+    final offline = result is Err<void> && result.message == S.noConnection;
+    if (!offline) draft.finish();
+    draft.dispose(locked: false);
+    if (result == null) return;
     messenger.showSnackBar(
       SnackBar(
         content: Text(switch (result) {
           Ok() => S.invoiceAdded,
+          Err() when offline => S.invoiceKept,
           Err(:final message) => message,
         }),
       ),

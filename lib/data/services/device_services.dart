@@ -2,13 +2,16 @@ import 'package:file_selector/file_selector.dart' show XTypeGroup, openFile;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 
+import '../../config/strings.dart';
 import '../../ui/core/outline_camera.dart';
 import '../../ui/qr/qr_scan_screen.dart';
 import '../models/detection_models.dart';
 import 'photo_quality.dart';
 import 'photo_resize.dart';
+import 'temp_photos.dart';
 
 /// Чому не вдалося отримати координати.
 enum LocationFailure { serviceDisabled, permissionDenied, unavailable }
@@ -99,6 +102,18 @@ class GeolocationService {
   );
 }
 
+/// Файл, який сервер не прийме: краще сказати одразу, ніж відхилити всю дію з рештою фото.
+class UnsupportedPhoto implements Exception {
+  const UnsupportedPhoto();
+}
+
+/// Чому не вдалося отримати фото — словами для користувача.
+String photoError(Object error) => switch (error) {
+  UnsupportedPhoto() => S.photoUnsupported,
+  PlatformException(code: 'camera_access_denied') => S.qrDenied,
+  _ => S.cameraFailed,
+};
+
 /// Камера та галерея. Фото зменшуємо на пристрої: сервер зображень не обробляє, а лише
 /// перевіряє формат (JPEG, PNG, WebP) і розмір (до 10 МБ).
 class PhotoPickerService {
@@ -116,7 +131,19 @@ class PhotoPickerService {
       maxHeight: _maxSide,
       imageQuality: _quality,
     );
-    return file == null ? null : _read(file);
+    return file == null ? null : (await _photos([file])).single;
+  }
+
+  /// Знімок системної камери, який не дочекався застосунку: Android закрив його, поки та
+  /// була на екрані.
+  Future<List<PickedPhoto>> lost() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return const [];
+    try {
+      final response = await _picker.retrieveLostData();
+      return await _photos(response.files ?? const []);
+    } on Exception {
+      return const [];
+    }
   }
 
   /// Камера з контуром-підказкою. Якщо власна камера недоступна — системна.
@@ -155,7 +182,7 @@ class PhotoPickerService {
       maxHeight: _maxSide,
       imageQuality: _quality,
     );
-    return [for (final file in files) await _read(file)];
+    return _photos(files);
   }
 
   /// Довільний файл квитанції з пам'яті телефона: фото або PDF.
@@ -175,9 +202,27 @@ class PhotoPickerService {
         ),
       ],
     );
-    return file == null ? null : _read(file);
+    return file == null ? null : (await _read([file])).single;
   }
 
-  Future<PickedPhoto> _read(XFile file) async =>
-      PickedPhoto(name: file.name, bytes: await file.readAsBytes());
+  /// Прибирає тимчасові копії знімків.
+  Future<void> sweep() => TempPhotos.sweep();
+
+  Future<List<PickedPhoto>> _photos(List<XFile> files) async {
+    final photos = await _read(files);
+    if (!photos.every((p) => isServerPhoto(p.bytes))) {
+      throw const UnsupportedPhoto();
+    }
+    return photos;
+  }
+
+  /// Спершу читаємо всі, тоді прибираємо: дві копії можуть мати один шлях.
+  Future<List<PickedPhoto>> _read(List<XFile> files) async {
+    final photos = [
+      for (final file in files)
+        PickedPhoto(name: file.name, bytes: await file.readAsBytes()),
+    ];
+    await TempPhotos.discard(files);
+    return photos;
+  }
 }

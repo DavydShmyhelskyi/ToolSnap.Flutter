@@ -91,12 +91,14 @@ class LiabilityViewModel extends ChangeNotifier {
   Future<String?> send(
     Liability liability,
     String description,
-    PickedPhoto file,
-  ) async {
+    PickedPhoto file, {
+    void Function()? saved,
+  }) async {
     final result = await _liabilities.sendReceipt(
       liabilityId: liability.id,
       description: description,
       file: file,
+      saved: saved,
     );
     if (result case Err(:final message)) return message;
     await load();
