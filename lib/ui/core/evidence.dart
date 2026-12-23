@@ -211,6 +211,7 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
         mocked: place.mocked,
         usage: widget.askUsage ? usage : null,
         saved: _draft.finish,
+        refused: _draft.reopen,
       ),
     );
   }
@@ -218,7 +219,10 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(S.evidenceTitle),
-    content: SingleChildScrollView(
+    // Разом із заголовком: з відкритою клавіатурою місця обмаль.
+    scrollable: true,
+    content: SizedBox(
+      width: double.maxFinite,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

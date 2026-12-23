@@ -701,7 +701,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferTitle.
   ///
   /// In uk, this message translates to:
-  /// **'Передача інструменту'**
+  /// **'Передача інструмента'**
   String get transferTitle;
 
   /// No description provided for @recipient.
@@ -1169,7 +1169,7 @@ abstract class AppLocalizations {
   /// No description provided for @nothingDetected.
   ///
   /// In uk, this message translates to:
-  /// **'На фото не розпізнано жодного інструменту. Спробуйте інше фото або оберіть вручну.'**
+  /// **'На фото не розпізнано жодного інструмента. Спробуйте інше фото або оберіть вручну.'**
   String get nothingDetected;
 
   /// No description provided for @detectionLimitReached.
@@ -1463,7 +1463,7 @@ abstract class AppLocalizations {
   /// No description provided for @damageNoteRequired.
   ///
   /// In uk, this message translates to:
-  /// **'Опишіть пошкодження інструмента.'**
+  /// **'Опишіть пошкодження.'**
   String get damageNoteRequired;
 
   /// No description provided for @damageHint.
@@ -2219,7 +2219,7 @@ abstract class AppLocalizations {
   /// No description provided for @shiftEndConfirm.
   ///
   /// In uk, this message translates to:
-  /// **'Закінчити зміну? Час кінця запишеться зараз; виправити його зможе лише адміністратор.'**
+  /// **'Закінчити зміну? Час кінця запишеться зараз; пізніше її можна виправити в табелі.'**
   String get shiftEndConfirm;
 
   /// No description provided for @shiftWorked.
@@ -2477,7 +2477,7 @@ abstract class AppLocalizations {
   /// No description provided for @rentalPhotoHint.
   ///
   /// In uk, this message translates to:
-  /// **'Сфотографуйте стан інструменту.'**
+  /// **'Сфотографуйте стан інструмента.'**
   String get rentalPhotoHint;
 
   /// No description provided for @rentalTakePhoto.
@@ -2915,7 +2915,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourSteps10.
   ///
   /// In uk, this message translates to:
-  /// **'У «Транспорті» беріть техніку за номером, повертайте її та вносьте заправки з фото чека.'**
+  /// **'У розділі «Техніка» беріть техніку за номером, повертайте її та вносьте заправки з фото чека.'**
   String get tourSteps10;
 
   /// No description provided for @tourSteps11.
@@ -3017,7 +3017,7 @@ abstract class AppLocalizations {
   /// No description provided for @deadlineChannelHint.
   ///
   /// In uk, this message translates to:
-  /// **'Нагадування про повернення інструменту'**
+  /// **'Нагадування про повернення інструмента'**
   String get deadlineChannelHint;
 
   /// No description provided for @priceAmount.
@@ -3620,6 +3620,24 @@ abstract class AppLocalizations {
   /// **'Вкажіть причину.'**
   String get editReasonRequired;
 
+  /// No description provided for @breakIncomplete.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть і початок, і кінець перерви.'**
+  String get breakIncomplete;
+
+  /// No description provided for @editDiscardTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прибрати правку?'**
+  String get editDiscardTitle;
+
+  /// No description provided for @editDiscardText.
+  ///
+  /// In uk, this message translates to:
+  /// **'Її текст і нові фото буде стерто з телефона.'**
+  String get editDiscardText;
+
   /// No description provided for @shiftFrom.
   ///
   /// In uk, this message translates to:
@@ -3941,7 +3959,7 @@ abstract class AppLocalizations {
   /// No description provided for @err_damage_description_required.
   ///
   /// In uk, this message translates to:
-  /// **'Опишіть пошкодження.'**
+  /// **'Опишіть пошкодження інструмента.'**
   String get err_damage_description_required;
 
   /// No description provided for @err_damage_photo_required.

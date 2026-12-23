@@ -310,7 +310,19 @@ class _LiabilityCardState extends State<_LiabilityCard> {
 class _MyReports extends StatelessWidget {
   const _MyReports();
 
+  /// Рахунки, які зараз надсилаються: другий дотик не шле того самого ще раз.
+  static final _sending = <String>{};
+
   Future<void> _invoice(BuildContext context, DamageReport report) async {
+    if (!_sending.add(report.id)) return;
+    try {
+      await _sendInvoice(context, report);
+    } finally {
+      _sending.remove(report.id);
+    }
+  }
+
+  Future<void> _sendInvoice(BuildContext context, DamageReport report) async {
     final messenger = ScaffoldMessenger.of(context);
     final repository = context.read<DamageRepository>();
     final picker = context.read<PhotoPickerService>();

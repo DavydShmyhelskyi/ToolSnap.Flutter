@@ -72,6 +72,7 @@ class TransferRepository extends ChangeNotifier {
           ),
         ),
         saved: evidence?.saved,
+        refused: evidence?.refused,
       );
 
   Future<Result<List<ToolTransfer>>> _list(bool Function(ToolTransfer) match) =>

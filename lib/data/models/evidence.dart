@@ -10,10 +10,14 @@ class Evidence {
     this.mocked = false,
     this.usage,
     this.saved,
+    this.refused,
   });
 
   /// Стерти чернетку: викликається разом із записом дії в чергу.
   final void Function()? saved;
+
+  /// Дію одразу відхилено: зняте повертається у форму.
+  final void Function()? refused;
 
   final Map<String, PickedPhoto> photos;
   final double? latitude;

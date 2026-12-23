@@ -170,7 +170,20 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
     super.dispose();
   }
 
+  bool _opening = false;
+
+  /// Місце шукаємо кілька секунд: другий дотик не повинен відкрити друге вікно.
   Future<void> _take(VehicleSearchItem item) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      await _open(item);
+    } finally {
+      _opening = false;
+    }
+  }
+
+  Future<void> _open(VehicleSearchItem item) async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final choice = await _viewModel.locationChoice();
@@ -188,7 +201,8 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
         );
         if (taken ?? false) {
           messenger.showSnackBar(SnackBar(content: Text(S.vehicleTaken)));
-          router.pop(true);
+          // Після PIN екран може стояти в стеку сам.
+          router.canPop() ? router.pop(true) : router.go(Routes.vehicles);
         }
     }
   }

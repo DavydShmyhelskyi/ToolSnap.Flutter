@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/repositories/subscription_repository.dart';
 import '../../config/strings.dart';
 import '../../routing/routes.dart';
 import '../../utils/json.dart';
@@ -73,7 +74,9 @@ class _MyToolsScreenState extends State<MyToolsScreen> {
                     S.noTools,
                     icon: Icons.handyman_outlined,
                     actionLabel: S.takeTool,
-                    onAction: () => context.push(Routes.take),
+                    onAction: context.watch<SubscriptionRepository>().canCreate
+                        ? () => context.push(Routes.take)
+                        : null,
                   ),
                 for (final item in _viewModel.items)
                   _ToolCard(

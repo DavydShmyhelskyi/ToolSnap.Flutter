@@ -403,14 +403,20 @@ class SyncService extends ChangeNotifier {
   /// Записує дію в чергу й пробує відправити. Відхилена одразу — помилка з
   /// причиною; без мережі дія лишається в черзі й це не помилка.
   /// [saved] виконується в тій самій транзакції — наприклад, стирає чернетку форми.
+  /// [refused] — дію відхилено одразу: форму можна повернути.
   Future<Result<void>> submit(
     PendingAction Function() add, {
     void Function()? saved,
-  }) async => (await submitAll(() {
-    final action = add();
-    saved?.call();
-    return [action];
-  })).single;
+    void Function()? refused,
+  }) async {
+    final result = (await submitAll(() {
+      final action = add();
+      saved?.call();
+      return [action];
+    })).single;
+    if (result is Err) refused?.call();
+    return result;
+  }
 
   /// Те саме для кількох дій, зроблених одним дотиком: у чергу вони потрапляють разом, до
   /// будь-якого очікування мережі, тож закритий застосунок не загубить жодної. Не

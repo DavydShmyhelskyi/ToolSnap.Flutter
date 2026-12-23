@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 import '../../config/strings.dart';
@@ -108,7 +109,11 @@ class DamageRepository {
     String? type,
     String? place,
     int? usage,
+    void Function()? saved,
+    void Function()? refused,
   }) => _sync.submit(
+    saved: saved,
+    refused: refused,
     () => _store.add(
       ActionType.damageReport,
       {
@@ -144,14 +149,23 @@ class DamageRepository {
   /// Рахунок за ремонт — пізніше, коли є зв'язок.
   Future<Result<void>> addInvoice(String reportId, PickedPhoto photo) =>
       guard(() async {
-        await _api.postFile(
-          'damage-reports/$reportId/invoice',
-          fields: const {},
-          fileField: 'File',
-          fileName: photo.name,
-          bytes: photo.bytes,
-          contentType: MediaType.parse(photo.contentType),
-        );
+        try {
+          await _api.postFile(
+            'damage-reports/$reportId/invoice',
+            fields: const {},
+            fileField: 'File',
+            fileName: photo.name,
+            bytes: photo.bytes,
+            contentType: MediaType.parse(photo.contentType),
+          );
+        } on ApiException catch (e) {
+          // Збій сервера чи кінець сесії минає: знімок ще знадобиться, як і без мережі.
+          if (e.statusCode >= 500 ||
+              const {401, 408, 429}.contains(e.statusCode)) {
+            throw http.ClientException('сервер тимчасово не приймає');
+          }
+          rethrow;
+        }
       });
 
   /// Останні троє, хто тримав інструмент (лише онлайн).

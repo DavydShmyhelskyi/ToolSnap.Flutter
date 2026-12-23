@@ -477,6 +477,9 @@ class ConfirmViewModel extends ChangeNotifier {
     if (rejection != null) {
       error = rejection;
       items.removeWhere(accepted.contains);
+    } else {
+      // Усе прийнято: вибір більше не зберігаємо, інакше після PIN його запропонували б знову.
+      _ready = false;
     }
     _notify();
     return rejection == null;

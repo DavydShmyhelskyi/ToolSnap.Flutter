@@ -4,7 +4,7 @@
 // потребує бази, локації поруч і робочого ключа Gemini, а тест має бути
 // відтворюваним.
 //
-// Запуск: flutter test integration_test -d <пристрій>
+// Запуск: flutter test integration_test/take_transfer_return_test.dart -d <пристрій>
 
 import 'dart:convert';
 

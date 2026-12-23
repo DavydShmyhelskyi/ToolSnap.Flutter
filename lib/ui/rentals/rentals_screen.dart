@@ -60,13 +60,19 @@ class _RentalsScreenState extends State<RentalsScreen> {
     if (outcome == null || !mounted) return;
     final repository = context.read<RentalRepository>();
     final result = handover
-        ? await repository.handOver(item, outcome.photo, saved: outcome.saved)
+        ? await repository.handOver(
+            item,
+            outcome.photo,
+            saved: outcome.saved,
+            refused: outcome.refused,
+          )
         : await repository.returnItem(
             item,
             damaged: outcome.damaged,
             damageNote: outcome.note,
             photo: outcome.photo,
             saved: outcome.saved,
+            refused: outcome.refused,
           );
     if (!mounted) return;
     if (result case Err(:final message)) {
@@ -180,12 +186,14 @@ class _RentalCard extends StatelessWidget {
 class _Outcome {
   const _Outcome({
     required this.saved,
+    required this.refused,
     this.photo,
     this.damaged = false,
     this.note,
   });
 
   final VoidCallback saved;
+  final VoidCallback refused;
   final PickedPhoto? photo;
   final bool damaged;
   final String? note;
@@ -253,7 +261,7 @@ class _ItemSheetState extends State<_ItemSheet> {
   @override
   Widget build(BuildContext context) {
     final title = widget.handover ? S.rentalHandover : S.rentalReturn;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
         16,
@@ -325,6 +333,7 @@ class _ItemSheetState extends State<_ItemSheet> {
                 context,
                 _Outcome(
                   saved: _draft.finish,
+                  refused: _draft.reopen,
                   photo: _photo,
                   damaged: _damaged,
                   note: _note.text.trim(),

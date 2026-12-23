@@ -92,7 +92,20 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     await _viewModel.load();
   }
 
+  bool _returning = false;
+
+  /// Місце шукаємо кілька секунд: другий дотик не повинен відкрити друге вікно.
   Future<void> _return(MyVehicleItem item) async {
+    if (_returning) return;
+    _returning = true;
+    try {
+      await _returnTo(item);
+    } finally {
+      _returning = false;
+    }
+  }
+
+  Future<void> _returnTo(MyVehicleItem item) async {
     final messenger = ScaffoldMessenger.of(context);
     final choice = await _viewModel.locationChoice();
     if (!mounted) return;

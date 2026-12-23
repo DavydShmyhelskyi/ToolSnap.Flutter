@@ -293,8 +293,15 @@ class DetectionDraftStore {
   /// Дію відправлено: вдруге пропонувати її після PIN не можна.
   void markConfirmSubmitted(DetectionResult result) {
     final saved = _confirm(result.mode);
-    if (saved == null || saved['id'] != _confirmId(result)) return;
-    _writeConfirm(result.mode, {...saved, 'submitted': true});
+    if (saved != null && saved['id'] == _confirmId(result)) {
+      _writeConfirm(result.mode, {...saved, 'submitted': true});
+    }
+    // І те, з чого підтвердження зібралося б наново: розпізнане й фото зйомки.
+    if (result.jobId != null && load()?.jobId == result.jobId) {
+      _database().setMeta(_key, null);
+    }
+    clearPhotos(result.mode);
+    saveScanned(result.mode, null);
   }
 
   /// Збережений вибір для цього результату; `null` — його немає.

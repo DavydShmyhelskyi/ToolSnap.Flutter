@@ -42,6 +42,27 @@ Future<bool> saveEdit(
 class EditDrafts extends StatelessWidget {
   const EditDrafts({super.key});
 
+  /// Разом із правкою зникають її фото й текст, тож перепитуємо.
+  Future<bool> _sureToDiscard(BuildContext context) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(S.editDiscardTitle),
+          content: Text(S.editDiscardText),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(S.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(S.removeItem),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
   @override
   Widget build(BuildContext context) {
     final repository = context.watch<WorkEditRepository>();
@@ -78,9 +99,13 @@ class EditDrafts extends StatelessWidget {
                     },
                   ),
                   IconButton(
-                    tooltip: S.removePhoto,
+                    tooltip: S.removeItem,
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: () => repository.discard(draft.id),
+                    onPressed: () async {
+                      if (await _sureToDiscard(context)) {
+                        repository.discard(draft.id);
+                      }
+                    },
                   ),
                 ],
               ),
@@ -118,8 +143,45 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
   String? _error;
   bool _saving = false;
 
+  /// Чернетка: набране переживає блокування й закриття застосунку.
+  late final FormDraft _draft;
+  late final AuthRepository _auth;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = context.read();
+    _draft = context.read<FormDraftStore>().open(
+      'shift:${widget.shift?.id ?? 'new'}',
+      route: Routes.workTime,
+      fields: () => {
+        'start': _start.toIso8601String(),
+        'end': _end.toIso8601String(),
+        'breakStart': _breakStart?.toIso8601String(),
+        'breakEnd': _breakEnd?.toIso8601String(),
+        'location': _location,
+        'reason': _reason.text,
+      },
+    );
+    if (_draft.restored case final saved?) {
+      DateTime? time(String key) =>
+          DateTime.tryParse(saved[key] as String? ?? '');
+      _start = time('start') ?? _start;
+      _end = time('end') ?? _end;
+      _breakStart = time('breakStart');
+      _breakEnd = time('breakEnd');
+      _reason.text = saved['reason'] as String? ?? '';
+      final location = saved['location'] as String?;
+      if (widget.shift != null || widget.locations.containsKey(location)) {
+        _location = location;
+      }
+    }
+    _draft.ready();
+  }
+
   @override
   void dispose() {
+    _draft.dispose(locked: _auth.status == AuthStatus.locked);
     _reason.dispose();
     super.dispose();
   }
@@ -157,6 +219,10 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
       setState(() => _error = S.editReasonRequired);
       return;
     }
+    if ((_breakStart == null) != (_breakEnd == null)) {
+      setState(() => _error = S.breakIncomplete);
+      return;
+    }
     final shift = widget.shift;
     final repository = context.read<WorkEditRepository>();
     final draft = EditDraft(
@@ -176,12 +242,20 @@ class _ShiftEditScreenState extends State<ShiftEditScreen> {
               'startedAt': _breakStart!.toUtc().toIso8601String(),
               'endedAt': _breakEnd!.toUtc().toIso8601String(),
             },
+          // Сервер замінює весь список: перерви, яких на екрані немає, теж надсилаємо.
+          for (final other in shift?.breaks.skip(1) ?? const <WorkBreak>[])
+            if (other.endedAt case final ended?)
+              {
+                'startedAt': other.startedAt.toUtc().toIso8601String(),
+                'endedAt': ended.toUtc().toIso8601String(),
+              },
         ],
         'reason': _reason.text.trim(),
       },
     );
     setState(() => _saving = true);
     final saved = await saveEdit(context, draft);
+    if (saved) _draft.finish();
     if (!mounted) return;
     setState(() => _saving = false);
     if (saved) Navigator.pop(context);
@@ -340,35 +414,39 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: ScreenTitle(S.editReport)),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        TextField(
-          controller: _note,
-          minLines: 3,
-          maxLines: 8,
-          maxLength: 2000,
-          decoration: InputDecoration(label: FieldLabel(S.reportNote)),
-        ),
-        for (final (index, id) in widget.report.photoIds.indexed)
-          CheckboxListTile(
-            value: _removed.contains(id),
-            title: Text(S.removePhotoNumber(index + 1)),
-            onChanged: (value) => setState(
-              () => value ?? false ? _removed.add(id) : _removed.remove(id),
-            ),
+    // Поки правка відправляється, зміни в неї вже не потрапили б.
+    body: AbsorbPointer(
+      absorbing: _saving,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextField(
+            controller: _note,
+            minLines: 3,
+            maxLines: 8,
+            maxLength: 2000,
+            decoration: InputDecoration(label: FieldLabel(S.reportNote)),
           ),
-        OutlinedButton.icon(
-          onPressed: _add,
-          icon: const Icon(Icons.photo_camera_outlined),
-          label: Text('${S.addPhotoLabel} (${_added.length})'),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: Text(S.savePlain),
-        ),
-      ],
+          for (final (index, id) in widget.report.photoIds.indexed)
+            CheckboxListTile(
+              value: _removed.contains(id),
+              title: Text(S.removePhotoNumber(index + 1)),
+              onChanged: (value) => setState(
+                () => value ?? false ? _removed.add(id) : _removed.remove(id),
+              ),
+            ),
+          OutlinedButton.icon(
+            onPressed: _add,
+            icon: const Icon(Icons.photo_camera_outlined),
+            label: Text('${S.addPhotoLabel} (${_added.length})'),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _saving ? null : _save,
+            child: Text(S.savePlain),
+          ),
+        ],
+      ),
     ),
   );
 }

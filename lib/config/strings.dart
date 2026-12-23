@@ -243,6 +243,15 @@ abstract final class S {
 
   static String get editReasonRequired => _t('editReasonRequired', () => l.editReasonRequired);
 
+  static String get breakIncomplete =>
+      _t('breakIncomplete', () => l.breakIncomplete);
+
+  static String get editDiscardTitle =>
+      _t('editDiscardTitle', () => l.editDiscardTitle);
+
+  static String get editDiscardText =>
+      _t('editDiscardText', () => l.editDiscardText);
+
   static String get shiftFrom => _t('shiftFrom', () => l.shiftFrom);
 
   static String get shiftTo => _t('shiftTo', () => l.shiftTo);
