@@ -290,6 +290,9 @@ class LocalStore extends ChangeNotifier {
     });
   }
 
+  /// Роль змінилася: наступна синхронізація забере повний набір. Черга лишається.
+  void needsFull() => _real.setMeta(_formatKey, null);
+
   /// Застосунок згорнуто: зручна мить повернути телефону місце.
   void compact() {
     try {

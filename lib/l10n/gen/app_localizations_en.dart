@@ -2032,6 +2032,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_action_type_required => 'ActionTypeId is required.';
 
   @override
+  String get err_action_value_invalid =>
+      'The text or number is too large: correct it and send again.';
+
+  @override
   String get err_active_assignment_not_found =>
       'There is no active check-out of this tool for this user.';
 
@@ -2126,6 +2130,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_comment_too_long => 'The comment is too long.';
+
+  @override
+  String get err_company_name_taken =>
+      'A company with this name is already registered. Make the name more specific.';
 
   @override
   String get err_contour_fields_required =>
@@ -2497,6 +2505,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_login_required => 'Enter an email, phone or username.';
 
   @override
+  String get err_maintenance_not_found => 'Maintenance record not found.';
+
+  @override
   String get err_model_already_exists => 'Model: this record already exists.';
 
   @override
@@ -2665,6 +2676,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_rental_due_before_start =>
       'The return must be after the rental starts.';
+
+  @override
+  String get err_rental_handed_over =>
+      'The client already has the tool: take it back and close the rental with a settlement.';
 
   @override
   String get err_rental_item_closed => 'This rental item is already closed.';
@@ -2962,6 +2977,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_too_many_ids => 'No more than 200 ids per request.';
+
+  @override
+  String get err_too_many_password_attempts =>
+      'Too many password attempts. Try again later.';
+
+  @override
+  String get err_too_many_session_photos =>
+      'Too many photos in the session: 20 at most.';
 
   @override
   String get err_tool_already_exists => 'Tool: this record already exists.';

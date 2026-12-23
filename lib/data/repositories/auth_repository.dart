@@ -58,7 +58,7 @@ class AuthRepository extends ChangeNotifier {
     required this._lock,
   }) {
     _api.onSessionExpired = _onSessionExpired;
-    _api.onRefreshed = _markExtended;
+    _api.onRefreshed = _refreshed;
   }
 
   /// Скільки живе сесія телефона без звернень до сервера.
@@ -81,6 +81,18 @@ class AuthRepository extends ChangeNotifier {
     final ends = sessionEndsAt;
     return ends != null &&
         ends.difference(DateTime.now().toUtc()) < sessionWarning;
+  }
+
+  /// Роль змінили в панелі: інші дозволи й інший набір даних.
+  void Function()? onRoleChanged;
+
+  void _refreshed(SessionUser user) {
+    final before = _user;
+    if (before != null && before.id == user.id && before.role != user.role) {
+      unawaited(_saveUser(user));
+      onRoleChanged?.call();
+    }
+    _markExtended();
   }
 
   void _markExtended() {
@@ -233,8 +245,8 @@ class AuthRepository extends ChangeNotifier {
   }
 
   Future<void> _saveUser(SessionUser user) async {
-    await _prefs.setString(_userKey, jsonEncode(user.toJson()));
     _user = user;
+    await _prefs.setString(_userKey, jsonEncode(user.toJson()));
   }
 
   /// Тимчасовий пароль змінено — застосунок відкривається повністю.

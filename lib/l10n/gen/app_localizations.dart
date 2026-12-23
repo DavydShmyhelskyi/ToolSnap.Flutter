@@ -3752,6 +3752,12 @@ abstract class AppLocalizations {
   /// **'ActionTypeId є обов\'язковим.'**
   String get err_action_type_required;
 
+  /// No description provided for @err_action_value_invalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завеликий текст або число: виправте й надішліть ще раз.'**
+  String get err_action_value_invalid;
+
   /// No description provided for @err_active_assignment_not_found.
   ///
   /// In uk, this message translates to:
@@ -3919,6 +3925,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Коментар задовгий.'**
   String get err_comment_too_long;
+
+  /// No description provided for @err_company_name_taken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Компанія з такою назвою вже зареєстрована. Уточніть назву.'**
+  String get err_company_name_taken;
 
   /// No description provided for @err_contour_fields_required.
   ///
@@ -4538,6 +4550,12 @@ abstract class AppLocalizations {
   /// **'Вкажіть email, телефон або ім\'я користувача.'**
   String get err_login_required;
 
+  /// No description provided for @err_maintenance_not_found.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запис обслуговування не знайдено.'**
+  String get err_maintenance_not_found;
+
   /// No description provided for @err_model_already_exists.
   ///
   /// In uk, this message translates to:
@@ -4831,6 +4849,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Повернення має бути пізніше за початок оренди.'**
   String get err_rental_due_before_start;
+
+  /// No description provided for @err_rental_handed_over.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент уже в клієнта: прийміть його й закрийте оренду з розрахунком.'**
+  String get err_rental_handed_over;
 
   /// No description provided for @err_rental_item_closed.
   ///
@@ -5335,6 +5359,18 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Не більше 200 записів за один запит.'**
   String get err_too_many_ids;
+
+  /// No description provided for @err_too_many_password_attempts.
+  ///
+  /// In uk, this message translates to:
+  /// **'Забагато спроб пароля. Спробуйте пізніше.'**
+  String get err_too_many_password_attempts;
+
+  /// No description provided for @err_too_many_session_photos.
+  ///
+  /// In uk, this message translates to:
+  /// **'У сесії забагато фото: не більше 20.'**
+  String get err_too_many_session_photos;
 
   /// No description provided for @err_tool_already_exists.
   ///

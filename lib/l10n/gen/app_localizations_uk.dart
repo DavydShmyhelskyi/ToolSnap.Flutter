@@ -2030,6 +2030,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get err_action_type_required => 'ActionTypeId є обов\'язковим.';
 
   @override
+  String get err_action_value_invalid =>
+      'Завеликий текст або число: виправте й надішліть ще раз.';
+
+  @override
   String get err_active_assignment_not_found =>
       'Активної видачі цього інструмента за цим користувачем немає.';
 
@@ -2121,6 +2125,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_comment_too_long => 'Коментар задовгий.';
+
+  @override
+  String get err_company_name_taken =>
+      'Компанія з такою назвою вже зареєстрована. Уточніть назву.';
 
   @override
   String get err_contour_fields_required =>
@@ -2484,6 +2492,9 @@ class AppLocalizationsUk extends AppLocalizations {
       'Вкажіть email, телефон або ім\'я користувача.';
 
   @override
+  String get err_maintenance_not_found => 'Запис обслуговування не знайдено.';
+
+  @override
   String get err_model_already_exists => 'Такий запис уже є.';
 
   @override
@@ -2647,6 +2658,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get err_rental_due_before_start =>
       'Повернення має бути пізніше за початок оренди.';
+
+  @override
+  String get err_rental_handed_over =>
+      'Інструмент уже в клієнта: прийміть його й закрийте оренду з розрахунком.';
 
   @override
   String get err_rental_item_closed => 'Ця позиція оренди вже закрита.';
@@ -2940,6 +2955,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_too_many_ids => 'Не більше 200 записів за один запит.';
+
+  @override
+  String get err_too_many_password_attempts =>
+      'Забагато спроб пароля. Спробуйте пізніше.';
+
+  @override
+  String get err_too_many_session_photos =>
+      'У сесії забагато фото: не більше 20.';
 
   @override
   String get err_tool_already_exists => 'Такий запис уже є.';
