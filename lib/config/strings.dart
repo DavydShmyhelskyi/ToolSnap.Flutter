@@ -5,7 +5,7 @@ import 'dart:ui' show Locale;
 import '../l10n/gen/app_localizations.dart';
 import '../l10n/server_errors.dart';
 import '../data/models/vehicle_models.dart';
-import '../utils/json.dart' show formatNumber;
+import '../utils/json.dart' show formatMoney, formatNumber;
 
 /// Усі рядки інтерфейсу. Вбудовані переклади — у `lib/l10n/app_uk.arb` та `app_en.arb`;
 /// переклад із бази сервера перекриває вбудований. Типова й запасна мова — українська.
