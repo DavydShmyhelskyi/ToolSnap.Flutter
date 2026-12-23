@@ -332,7 +332,20 @@ class AuthRepository extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Триває вихід: відповідь синхронізації вже не можна записувати в очищену базу.
+  bool get leaving => _leaving;
+  bool _leaving = false;
+
   Future<void> logout() async {
+    _leaving = true;
+    try {
+      await _logout();
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  Future<void> _logout() async {
     if (inShowcase) onDropShowcase?.call();
     resumeLocation = null;
     notificationTarget = null;

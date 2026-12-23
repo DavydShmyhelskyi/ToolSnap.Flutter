@@ -133,6 +133,21 @@ class PendingAction {
     dependsOn: dependsOn,
   );
 
+  /// Без попередньої дії, якої сервер не бачив і вже не побачить.
+  PendingAction detached() => PendingAction(
+    id: id,
+    userId: userId,
+    type: type,
+    occurredAt: occurredAt,
+    data: data,
+    label: label,
+    failed: failed,
+    resendable: resendable,
+    error: error,
+    holderName: holderName,
+    holderSince: holderSince,
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'userId': userId,

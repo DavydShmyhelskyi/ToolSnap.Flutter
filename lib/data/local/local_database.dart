@@ -104,11 +104,15 @@ class LocalDatabase {
     await const FlutterSecureStorage().deleteAll();
   }
 
-  /// Прибирає файл бази вбік разом із журналом; попередня відкладена копія зникає.
+  /// Прибирає файл бази вбік разом із журналом; відкладених раніше копій не чіпає.
   static void _setAside(String path) {
+    var target = '$path.unreadable';
+    for (var n = 2; File(target).existsSync(); n++) {
+      target = '$path.unreadable$n';
+    }
     for (final suffix in ['', '-journal', '-wal']) {
       final file = File('$path$suffix');
-      if (file.existsSync()) file.renameSync('$path.unreadable$suffix');
+      if (file.existsSync()) file.renameSync('$target$suffix');
     }
   }
 

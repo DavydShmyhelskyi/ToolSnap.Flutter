@@ -149,7 +149,7 @@ class FormDraft {
   Map<String, Object?>? restored;
 
   List<DraftPhoto> photos = [];
-  final Map<PickedPhoto, String> _keys = Map.identity();
+  Map<PickedPhoto, String> _keys = Map.identity();
 
   Map<String, Object?> Function()? _fields;
   String? _initial;
@@ -201,14 +201,17 @@ class FormDraft {
 
   void save({bool force = false}) {
     if (_finished || (!force && _empty && restored == null)) return;
-    _guard(
-      () => _base.transaction(() {
-        final kept = {for (final p in photos) p.photo};
-        for (final gone in [..._keys.keys.where((p) => !kept.contains(p))]) {
-          _base.deletePhoto(_keys.remove(gone)!);
+    _guard(() {
+      // Своя копія: якщо запис не вміститься, у базі лишиться попереднє, і ключі теж.
+      final keys = Map<PickedPhoto, String>.identity()..addAll(_keys);
+      _base.transaction(() {
+        final kept = Set<PickedPhoto>.identity()
+          ..addAll([for (final p in photos) p.photo]);
+        for (final gone in [...keys.keys.where((p) => !kept.contains(p))]) {
+          _base.deletePhoto(keys.remove(gone)!);
         }
         for (final (slot: _, :photo) in photos) {
-          _keys.putIfAbsent(photo, () {
+          keys.putIfAbsent(photo, () {
             final id = 'form:$key:${newUuid()}';
             _base.putPhoto(id, photo.bytes);
             return id;
@@ -223,7 +226,7 @@ class FormDraft {
               for (final (:slot, :photo) in photos)
                 {
                   'slot': slot,
-                  'key': _keys[photo],
+                  'key': keys[photo],
                   'name': photo.name,
                   'lowQuality': photo.lowQuality,
                 },
@@ -231,8 +234,9 @@ class FormDraft {
           }),
         );
         _activate();
-      }),
-    );
+      });
+      _keys = keys;
+    });
   }
 
   /// Чернетка — запасна копія: не вдалося записати, форма на екрані лишається робочою.

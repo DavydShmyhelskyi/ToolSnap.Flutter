@@ -84,12 +84,12 @@ class SyncService extends ChangeNotifier {
     bool switched;
     do {
       _again = false;
-      final (user, database) = (_auth.user?.id, _store.database);
+      final (session, database) = (_api.session, _store.database);
       done = await _once();
       // Поки чекали, увійшов інший користувач або ввімкнули чи вимкнули презентацію:
       // запит на синхронізацію, що надійшов тим часом, стосується вже нових даних.
       switched =
-          _auth.user?.id != user || !identical(_store.database, database);
+          _api.session != session || !identical(_store.database, database);
     } while (_again && (done || switched));
     _scheduleRetry();
     return done;
@@ -150,13 +150,16 @@ class SyncService extends ChangeNotifier {
   /// Попередній пакет не встиг відправитися: далі по одній дії, доки черга не спорожніє.
   bool _slow = false;
 
+  /// Скільки разів поспіль обірвався пакет із кількох дій.
+  int _drops = 0;
+
   /// На повільному зв'язку великі фото йдуть довго: 25 КБ/с — гірше за поганий 3G.
   static Duration _timeoutFor(int bytes) =>
       ApiClient.longTimeout + Duration(seconds: bytes ~/ 25000);
 
   Future<bool> _once() async {
     final user = _auth.user;
-    if (user == null || user.mustChangePassword) return false;
+    if (user == null || user.mustChangePassword || _auth.leaving) return false;
     // Демо живе лише на телефоні: дії виконуються на місці, мережі немає.
     if (_store.demo) {
       final failures = DemoData.run(_store.database, _store.actions);
@@ -168,8 +171,12 @@ class SyncService extends ChangeNotifier {
       return true;
     }
     final database = _store.database;
+    final session = _api.session;
     bool switched() =>
-        _auth.user?.id != user.id || !identical(_store.database, database);
+        _auth.user?.id != user.id ||
+        _auth.leaving ||
+        _api.session != session ||
+        !identical(_store.database, database);
 
     // Сервер відкинув увесь пакет: шлемо по одній, щоб знайти винну дію.
     var single = false;
@@ -196,6 +203,10 @@ class SyncService extends ChangeNotifier {
           if (batch.length < 2) rethrow;
           _slow = true;
           continue;
+        } on http.ClientException {
+          // Зв'язок обривається посеред великого пакета: удруге шлемо по одній дії.
+          if (batch.length > 1 && ++_drops > 1) _slow = true;
+          rethrow;
         } on ApiException catch (e) {
           final badRequest = e.statusCode == 400 || e.statusCode == 413;
           if (!badRequest || batch.isEmpty) rethrow;
@@ -231,6 +242,7 @@ class SyncService extends ChangeNotifier {
         if (switched()) return false;
       }
       _slow = false;
+      _drops = 0;
       _offline = false;
       _error = null;
       _lastSyncAt = DateTime.now();
@@ -446,25 +458,45 @@ class SyncService extends ChangeNotifier {
   /// Пристрій вимкнено: невідправлене віддаємо адміністратору на перегляд і
   /// стираємо все. Якщо віддати не вдалося, черга лишається на телефоні.
   Future<void> surrender(String refreshToken) async {
+    final session = _api.session;
+    Future<bool> review(List<PendingAction> batch, int bytes) async {
+      await _api.post(
+        'sync/review',
+        body: await _body({'refreshToken': refreshToken}, batch),
+        authorized: false,
+        timeout: _timeoutFor(bytes),
+      );
+      // Поки чекали, людина вийшла: далі на телефоні вже не її черга.
+      if (_api.session != session) return false;
+      for (final action in batch) {
+        _store.database.removeAction(action.id);
+      }
+      return true;
+    }
+
+    var kept = false;
     try {
       // Тими самими порціями, що й синхронізація: більшого запиту сервер не прийме.
       while (true) {
         final (batch, bytes) = _nextBatch(_batchActions, const {});
         if (batch.isEmpty) break;
-        await _api.post(
-          'sync/review',
-          body: await _body({'refreshToken': refreshToken}, batch),
-          authorized: false,
-          timeout: _timeoutFor(bytes),
-        );
-        for (final action in batch) {
-          _store.database.removeAction(action.id);
+        if (!await review(batch, bytes)) return;
+      }
+      // Відкинуті на телефоні сервер ще не бачив. По одній: та, якої він не прийме й тут, не
+      // тримає інших і лишається на телефоні.
+      for (final action in _store.actions.where((a) => a.resendable)) {
+        try {
+          final bytes = _store.database.actionBytes(action.id);
+          if (!await review([action], bytes)) return;
+        } on ApiException catch (e) {
+          if (e.statusCode != 400 && e.statusCode != 413) rethrow;
+          kept = true;
         }
       }
     } on Exception {
-      _store.clearCache();
-      return;
+      kept = true;
     }
-    _store.wipe();
+    if (_api.session != session) return;
+    kept ? _store.clearCache() : _store.wipe();
   }
 }
