@@ -12,10 +12,11 @@ import '../services/api_client.dart';
 /// й перевіряється за версією (незмінений сервер не пересилає).
 class LanguageRepository extends ChangeNotifier {
   LanguageRepository({required this._api, required this._prefs}) {
-    _apply(_prefs.getString(_languageKey) ?? 'uk');
+    _apply(_prefs.getString(languageKey) ?? 'uk');
   }
 
-  static const _languageKey = 'language';
+  /// Ключ налаштувань; потрібен і до створення репозиторіїв (`StartupFailure`).
+  static const languageKey = 'language';
   static const codes = ['uk', 'en'];
   static const names = {'uk': 'Українська', 'en': 'English'};
 
@@ -26,7 +27,7 @@ class LanguageRepository extends ChangeNotifier {
 
   /// Вибір користувача: одразу на телефоні, потім — у профіль.
   Future<void> choose(String language) async {
-    await _prefs.setString(_languageKey, language);
+    await _prefs.setString(languageKey, language);
     _apply(language);
     notifyListeners();
     try {
@@ -59,7 +60,7 @@ class LanguageRepository extends ChangeNotifier {
       final language = (preferences['languageCode'] ??
           preferences['companyLanguageCode']) as String?;
       if (language != null && codes.contains(language) && language != code) {
-        await _prefs.setString(_languageKey, language);
+        await _prefs.setString(languageKey, language);
         _apply(language);
         notifyListeners();
       }

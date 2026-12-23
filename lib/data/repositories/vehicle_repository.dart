@@ -156,7 +156,7 @@ class VehicleRepository {
     DateTime? dueAt,
     Evidence? evidence,
   }) => _sync.submit(
-    _store.add(
+    () => _store.add(
       ActionType.vehicleTake,
       {
         'vehicleId': vehicleId,
@@ -180,7 +180,7 @@ class VehicleRepository {
     )?['vehicleId'];
     if (vehicleId == null) return Err(S.vehicleReturnFailed);
     return _sync.submit(
-      _store.add(
+      () => _store.add(
         ActionType.vehicleReturn,
         {
           'vehicleId': vehicleId,
@@ -208,7 +208,7 @@ class VehicleRepository {
     required String fromUserId,
     required String toUserId,
   }) => _sync.submit(
-    _store.add(ActionType.vehicleTransfer, {
+    () => _store.add(ActionType.vehicleTransfer, {
       'vehicleId': vehicleId,
       'toUserId': toUserId,
     }, label: _store.vehicleLabel(S.actionTransfer, vehicleId)),
@@ -232,7 +232,7 @@ class VehicleRepository {
     String id, [
     Evidence? evidence,
   ]) => _sync.submit(
-    _store.add(
+    () => _store.add(
       type,
       {'transferId': id, ...?evidence?.toData()},
       files: evidenceFiles(evidence),
@@ -263,7 +263,7 @@ class VehicleRepository {
     int? usage,
     String? note,
   }) => _sync.submit(
-    _store.add(
+    () => _store.add(
       ActionType.fuelAdd,
       {
         'vehicleId': vehicleId,

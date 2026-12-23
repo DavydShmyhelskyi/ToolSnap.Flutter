@@ -69,7 +69,7 @@ class WorkReportRepository {
     double? latitude,
     double? longitude,
   }) => _sync.submit(
-    _store.add(
+    () => _store.add(
       ActionType.reportCreate,
       {
         'locationId': locationId,
@@ -94,7 +94,7 @@ class WorkReportRepository {
   );
 
   Future<Result<void>> comment(String reportId, String text) => _sync.submit(
-    _store.add(ActionType.reportComment, {
+    () => _store.add(ActionType.reportComment, {
       'reportId': reportId,
       'note': text,
     }, label: S.reportCommentLabel),

@@ -47,12 +47,35 @@ import 'data/sync/sync_service.dart';
 import 'routing/router.dart';
 import 'ui/map/map_screen.dart';
 import 'routing/routes.dart';
+import 'ui/core/startup_failure.dart';
 import 'ui/core/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _start();
+}
 
+/// Без цієї перевірки помилка до першого кадру лишила б порожній екран назавжди.
+Future<void> _start() async {
+  Widget app;
+  try {
+    app = await _build();
+  } on Object catch (e) {
+    debugPrint('Старт: ${e.runtimeType}');
+    app = StartupFailure(
+      onRetry: () => unawaited(_start()),
+      onStartOver: () async {
+        await LocalDatabase.startOver();
+        await _start();
+      },
+    );
+  }
+  runApp(app);
+}
+
+Future<Widget> _build() async {
   final prefs = await SharedPreferences.getInstance();
+  S.use(prefs.getString(LanguageRepository.languageKey) ?? 'uk');
   const tokens = TokenStorage();
   final api = ApiClient(baseUrl: AppConfig.apiBaseUrl, tokens: tokens);
   final auth = AuthRepository(
@@ -66,8 +89,7 @@ Future<void> main() async {
   await auth.restore();
   final database = await LocalDatabase.openForApp();
 
-  runApp(
-    MultiProvider(
+  return MultiProvider(
       providers: buildProviders(
         api: api,
         auth: auth,
@@ -83,8 +105,7 @@ Future<void> main() async {
         connectivity: ConnectivityService(),
       ),
       child: const ToolSnapApp(),
-    ),
-  );
+    );
 }
 
 /// Репозиторії застосунку. Окрема функція, щоб тести збирали
@@ -350,6 +371,7 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
     // Без сесії маршрутизатор сам перенаправить на вхід.
     context.read<NotificationService>().onOpen = _openFromNotification;
     WidgetsBinding.instance.addObserver(this);
+    _sync = context.read<SyncService>();
     _language = context.read<LanguageRepository>()..addListener(_rebuildAll);
     if (context.read<AuthRepository>().user != null) {
       unawaited(_language.sync());
@@ -357,6 +379,7 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
   }
 
   late final LanguageRepository _language;
+  late final SyncService _sync;
 
   /// Рядки читаються під час побудови, тому після зміни мови перемальовуємо все дерево.
   void _rebuildAll() {
@@ -395,14 +418,14 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
     switch (state) {
       case AppLifecycleState.paused:
         _pausedAt = widget.clock();
+        _sync.pause();
       case AppLifecycleState.resumed:
         _lockIfStale();
         _pausedAt = null;
-        final sync = context.read<SyncService>();
-        final last = sync.lastSyncAt;
-        if (last == null || DateTime.now().difference(last) > _staleAfter) {
-          unawaited(sync.sync());
-        }
+        final last = _sync.lastSyncAt;
+        _sync.resume(
+          stale: last == null || DateTime.now().difference(last) > _staleAfter,
+        );
       case AppLifecycleState.inactive ||
           AppLifecycleState.hidden ||
           AppLifecycleState.detached:
@@ -413,6 +436,7 @@ class _ToolSnapAppState extends State<ToolSnapApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _sync.pause();
     _language.removeListener(_rebuildAll);
     _router.dispose();
     super.dispose();

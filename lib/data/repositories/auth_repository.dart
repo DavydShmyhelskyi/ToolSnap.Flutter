@@ -220,6 +220,7 @@ class AuthRepository extends ChangeNotifier {
 
   Future<SessionUser> _startSession(Object? json) async {
     final auth = AuthResponse.fromJson(json as Map<String, Object?>);
+    _api.sessionChanged();
     await _tokens.save(
       accessToken: auth.accessToken,
       refreshToken: auth.refreshToken,
@@ -362,6 +363,7 @@ class AuthRepository extends ChangeNotifier {
 
   Future<void> _clearSession() async {
     if (inShowcase) onDropShowcase?.call();
+    _api.sessionChanged();
     await _tokens.clear();
     await _prefs.remove(_userKey);
     await _clearQuickLogin();

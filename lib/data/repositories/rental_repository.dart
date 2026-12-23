@@ -59,7 +59,7 @@ class RentalRepository {
 
   Future<Result<void>> handOver(RentalItem item, PickedPhoto? photo) =>
       _sync.submit(
-        _store.add(
+        () => _store.add(
           ActionType.rentalHandover,
           {'rentalItemId': item.id, 'toolId': item.toolId},
           label: S.actionOn(S.rentalHandover, item.title),
@@ -73,7 +73,7 @@ class RentalRepository {
     String? damageNote,
     PickedPhoto? photo,
   }) => _sync.submit(
-    _store.add(
+    () => _store.add(
       ActionType.rentalReturn,
       {
         'rentalItemId': item.id,

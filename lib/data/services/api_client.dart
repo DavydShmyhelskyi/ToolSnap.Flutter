@@ -58,11 +58,18 @@ class ApiClient {
   /// Сервер каже, що презентацію скинули чи вимкнули деінде.
   void Function()? onShowcaseEnded;
 
+  /// Номер сесії: зростає з кожним входом і виходом. Запит, що чекав відповіді, не можна
+  /// повторити з токеном людини, яка увійшла тим часом.
+  int _session = 0;
+
+  void sessionChanged() => _session++;
+
   // Спільне оновлення токенів: паралельні 401 чекають один і той самий запит,
   // бо refresh-токен на сервері одноразовий.
   Future<bool>? _refreshing;
 
-  Future<Object?> get(String path) => _send(() => _json('GET', path, null));
+  Future<Object?> get(String path) =>
+      _send((abort) => _json(abort, 'GET', path, null));
 
   /// [authorized] = false — для `auth/login`, де токена ще немає.
   /// [timeout] збільшуємо для довгих операцій (розпізнавання фото).
@@ -74,14 +81,14 @@ class ApiClient {
     bool asSelf = false,
     Duration timeout = _timeout,
   }) => _send(
-    () => _json('POST', path, body),
+    (abort) => _json(abort, 'POST', path, body),
     authorized: authorized,
     asSelf: asSelf,
     timeout: timeout,
   );
 
   Future<Object?> put(String path, {Object? body}) =>
-      _send(() => _json('PUT', path, body));
+      _send((abort) => _json(abort, 'PUT', path, body));
 
   /// Відкритий ресурс із версією (словник перекладів): `null` — не змінився (304).
   Future<String?> getIfChanged(String path, String? version) async {
@@ -99,10 +106,10 @@ class ApiClient {
   }
 
   Future<Object?> delete(String path) =>
-      _send(() => _json('DELETE', path, null));
+      _send((abort) => _json(abort, 'DELETE', path, null));
 
   Future<Object?> patch(String path, {Object? body}) =>
-      _send(() => _json('PATCH', path, body));
+      _send((abort) => _json(abort, 'PATCH', path, body));
 
   /// Надсилає файл разом із текстовими полями (`multipart/form-data`).
   Future<Object?> postFile(
@@ -113,7 +120,8 @@ class ApiClient {
     required List<int> bytes,
     required MediaType contentType,
   }) => _send(
-    () => http.MultipartRequest('POST', _uri(path))
+    (abort) =>
+        http.AbortableMultipartRequest('POST', _uri(path), abortTrigger: abort)
       ..fields.addAll(fields)
       ..files.add(
         http.MultipartFile.fromBytes(
@@ -128,8 +136,17 @@ class ApiClient {
 
   Uri _uri(String path) => Uri.parse('$_baseUrl/$path');
 
-  http.Request _json(String method, String path, Object? body) {
-    final request = http.Request(method, _uri(path));
+  http.Request _json(
+    Future<void> abort,
+    String method,
+    String path,
+    Object? body,
+  ) {
+    final request = http.AbortableRequest(
+      method,
+      _uri(path),
+      abortTrigger: abort,
+    );
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
@@ -139,11 +156,11 @@ class ApiClient {
 
   /// Завантажує файл як байти (фото транспорту сервер віддає не JSON-ом).
   Future<Uint8List> getBytes(String path) async =>
-      (await _fetch(() => _json('GET', path, null))).bodyBytes;
+      (await _fetch((abort) => _json(abort, 'GET', path, null))).bodyBytes;
 
   /// Повертає розібраний JSON відповіді або `null`, якщо тіло порожнє.
   Future<Object?> _send(
-    http.BaseRequest Function() build, {
+    http.BaseRequest Function(Future<void> abort) build, {
     bool authorized = true,
     bool asSelf = false,
     Duration timeout = _timeout,
@@ -163,7 +180,7 @@ class ApiClient {
   /// [build] створює запит заново для кожної спроби: надісланий запит
   /// повторно використати не можна.
   Future<http.Response> _fetch(
-    http.BaseRequest Function() build, {
+    http.BaseRequest Function(Future<void> abort) build, {
     bool authorized = true,
     bool asSelf = false,
     Duration timeout = _timeout,
@@ -171,12 +188,17 @@ class ApiClient {
     // Запам'ятовуємо до першого очікування: запит, зібраний у звичайному режимі, не може
     // піти в презентацію, і навпаки.
     final showcase = authorized && !asSelf ? showcaseUser : null;
+    final session = _session;
     final token = authorized ? await _tokens.readAccessToken() : null;
-    var response = await _request(build(), token, timeout, showcase);
+    var response = await _request(build, token, timeout, showcase);
 
-    if (response.statusCode == 401 && authorized && await _refreshTokens()) {
+    if (response.statusCode == 401 &&
+        authorized &&
+        session == _session &&
+        await _refreshTokens() &&
+        session == _session) {
       final newToken = await _tokens.readAccessToken();
-      response = await _request(build(), newToken, timeout, showcase);
+      response = await _request(build, newToken, timeout, showcase);
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -191,17 +213,39 @@ class ApiClient {
     return response;
   }
 
+  /// Після [timeout] запит скасовується, а не лише перестає очікуватися: інакше повтор
+  /// відправляв би ті самі фото поруч із ще не завершеним першим разом.
   Future<http.Response> _request(
-    http.BaseRequest request,
+    http.BaseRequest Function(Future<void> abort) build,
     String? token,
     Duration timeout, [
     String? showcase,
   ]) async {
+    final abort = Completer<void>();
+    final request = build(abort.future);
     request.headers['Accept'] = 'application/json';
     if (showcase != null) request.headers['X-Showcase-User'] = showcase;
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
-    final streamed = await _http.send(request).timeout(timeout);
-    return http.Response.fromStream(streamed);
+    try {
+      final streamed = await _http.send(request).timeout(timeout);
+      // Обмежуємо й паузи в тілі відповіді: інакше завислий зв'язок лишив би запит (а з
+      // ним і синхронізацію) незавершеним, доки застосунок не перезапустять.
+      final body = BytesBuilder(copy: false);
+      final chunks = StreamIterator(streamed.stream);
+      while (await chunks.moveNext().timeout(timeout)) {
+        body.add(chunks.current);
+      }
+      return http.Response.bytes(
+        body.takeBytes(),
+        streamed.statusCode,
+        request: streamed.request,
+        headers: streamed.headers,
+        reasonPhrase: streamed.reasonPhrase,
+      );
+    } on TimeoutException {
+      abort.complete();
+      rethrow;
+    }
   }
 
   Future<bool> _refreshTokens() =>
@@ -211,7 +255,8 @@ class ApiClient {
     final refreshToken = await _tokens.readRefreshToken();
     if (refreshToken != null) {
       final response = await _request(
-        _json(
+        (abort) => _json(
+          abort,
           'POST',
           'auth/refresh',
           RefreshTokenRequest(refreshToken).toJson(),

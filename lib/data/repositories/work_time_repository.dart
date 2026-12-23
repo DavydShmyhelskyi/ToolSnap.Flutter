@@ -79,7 +79,7 @@ class WorkTimeRepository {
     double? latitude,
     double? longitude,
   }) => _sync.submit(
-    _store.add(ActionType.shiftStart, {
+    () => _store.add(ActionType.shiftStart, {
       'locationId': locationId,
       'latitude': latitude,
       'longitude': longitude,
@@ -88,15 +88,15 @@ class WorkTimeRepository {
 
   Future<Result<void>> end({double? latitude, double? longitude}) =>
       _sync.submit(
-        _store.add(ActionType.shiftEnd, {
+        () => _store.add(ActionType.shiftEnd, {
           'latitude': latitude,
           'longitude': longitude,
         }, label: S.shiftEnd),
       );
 
   Future<Result<void>> startBreak() =>
-      _sync.submit(_store.add(ActionType.breakStart, {}, label: S.breakStart));
+      _sync.submit(() => _store.add(ActionType.breakStart, {}, label: S.breakStart));
 
   Future<Result<void>> endBreak() =>
-      _sync.submit(_store.add(ActionType.breakEnd, {}, label: S.breakEnd));
+      _sync.submit(() => _store.add(ActionType.breakEnd, {}, label: S.breakEnd));
 }

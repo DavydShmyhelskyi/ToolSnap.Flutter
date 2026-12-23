@@ -37,7 +37,7 @@ class TransferRepository extends ChangeNotifier {
 
   Future<Result<void>> initiate(InitiateTransferRequest request) =>
       _sync.submit(
-        _store.add(ActionType.toolTransfer, {
+        () => _store.add(ActionType.toolTransfer, {
           'toolId': request.toolId,
           'toUserId': request.toUserId,
         }, label: _store.toolLabel(S.actionTransfer, request.toolId)),
@@ -62,7 +62,7 @@ class TransferRepository extends ChangeNotifier {
     Evidence? evidence,
   ]) =>
       _sync.submit(
-        _store.add(
+        () => _store.add(
           type,
           {'transferId': transferId, ...?evidence?.toData()},
           files: evidenceFiles(evidence),

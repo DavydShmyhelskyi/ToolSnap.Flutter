@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'secure_storage.dart';
+
 /// Результат перевірки PIN-коду.
 enum PinCheck { correct, wrong, locked }
 
@@ -15,7 +17,7 @@ enum PinCheck { correct, wrong, locked }
 /// PIN не передається. Сам PIN не зберігається: лежать тільки випадкова
 /// сіль і результат PBKDF2-HMAC-SHA256.
 class AppLockService {
-  const AppLockService([this._storage = const FlutterSecureStorage()]);
+  const AppLockService([this._storage = secureStorage]);
 
   /// Довжина PIN-коду в цифрах.
   static const pinLength = 4;

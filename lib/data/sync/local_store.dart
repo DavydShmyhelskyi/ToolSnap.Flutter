@@ -112,8 +112,46 @@ class LocalStore extends ChangeNotifier {
 
   int get failedCount => actions.where((a) => a.failed).length;
 
-  /// Ставить дію в чергу. Залежність — попередня невідправлена дія з тим самим
-  /// інструментом чи технікою: якщо не пройде вона, не пройде й ця.
+  /// Дії, після яких інструмент чи техніка в іншої людини або на іншому місці.
+  static const _moves = {
+    ActionType.toolTake,
+    ActionType.toolReturn,
+    ActionType.transferAccept,
+    ActionType.vehicleTake,
+    ActionType.vehicleReturn,
+    ActionType.vehicleTransferAccept,
+    ActionType.rentalHandover,
+    ActionType.rentalReturn,
+  };
+
+  /// Дії, які сервер прийме, лише якщо попереднє переміщення вже виконано. Заправки тут
+  /// немає: вона не залежить від того, хто тримає техніку. І ні вона, ні репорт про
+  /// пошкодження не тримають наступних: через відмову їм не повинно зникнути повернення.
+  static const _afterMove = {
+    ..._moves,
+    ActionType.toolTransfer,
+    ActionType.vehicleTransfer,
+    ActionType.damageReport,
+  };
+
+  /// Чого стосується дія [type]: інструмент чи техніка з її даних або з передачі.
+  Object? _subject(String type, Map<String, Object?> data) {
+    final section = switch (type) {
+      ActionType.transferAccept => Sections.transfers,
+      ActionType.vehicleTransferAccept => Sections.vehicleTransfers,
+      _ => null,
+    };
+    if (section == null) return data['toolId'] ?? data['vehicleId'];
+    for (final transfer in _database.records(section)) {
+      if (transfer['id'] == data['transferId']) {
+        return transfer['toolId'] ?? transfer['vehicleId'];
+      }
+    }
+    return null;
+  }
+
+  /// Ставить дію в чергу. Залежність — попередня невідправлена дія, що перемістила той
+  /// самий інструмент чи техніку: якщо не пройде вона, не пройде й ця.
   PendingAction add(
     String type,
     Map<String, Object?> data, {
@@ -122,12 +160,13 @@ class LocalStore extends ChangeNotifier {
   }) {
     final user = userId!;
     String? dependsOn;
+    final subject = _afterMove.contains(type) ? _subject(type, data) : null;
     for (final earlier in actions.reversed) {
       if (earlier.failed) continue;
-      final same = [
-        'toolId',
-        'vehicleId',
-      ].any((key) => data[key] != null && earlier.data[key] == data[key]);
+      final same =
+          subject != null &&
+          _moves.contains(earlier.type) &&
+          _subject(earlier.type, earlier.data) == subject;
       // Передача, створена на телефоні, відома лише за своєю дією.
       final ownTransfer =
           data['transferId'] != null && earlier.id == data['transferId'];
@@ -151,6 +190,9 @@ class LocalStore extends ChangeNotifier {
     notifyListeners();
     return action;
   }
+
+  /// Кілька дій одним записом у базу: або в черзі всі, або жодної.
+  T together<T>(T Function() body) => _database.transaction(body);
 
   void dismiss(String actionId) {
     _database.removeAction(actionId);
@@ -228,8 +270,9 @@ class LocalStore extends ChangeNotifier {
 
   /// Пристрій вимкнено: стирається все.
   void wipe() {
+    final user = userId;
     leaveDemo();
-    _real.wipe();
+    if (user != null) _real.wipe(user);
     notifyListeners();
   }
 }

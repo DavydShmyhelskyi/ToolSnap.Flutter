@@ -69,7 +69,10 @@ void main() {
       expect(database.actionFiles(action.id).single.bytes, hasLength(1024));
       expect(database.actions('someone else'), isEmpty);
 
-      database.wipe();
+      database.wipe('someone else');
+      expect(database.actionFiles(action.id), hasLength(1));
+
+      database.wipe('me');
       expect(database.actions('me'), isEmpty);
       expect(database.actionFiles(action.id), isEmpty);
       database.close();

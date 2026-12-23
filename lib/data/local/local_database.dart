@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../services/secure_storage.dart';
 import '../sync/pending_action.dart';
 
 /// Локальна база телефона: копія даних із сервера, черга дій і фото.
@@ -30,8 +31,9 @@ class LocalDatabase {
     ''');
   }
 
-  /// База в пам'яті — для тестів.
-  factory LocalDatabase.inMemory() => LocalDatabase._(sqlite3.openInMemory());
+  /// База в пам'яті: демо, презентація й тести ([database] — своя, з обмеженнями).
+  factory LocalDatabase.inMemory([Database? database]) =>
+      LocalDatabase._(database ?? sqlite3.openInMemory());
 
   /// Відкриває зашифрований файл [path] ключем [key].
   factory LocalDatabase.open(String path, String key) {
@@ -52,13 +54,22 @@ class LocalDatabase {
 
   static const _keyName = 'local_db_key';
 
-  /// Відкриває базу застосунку. Якщо файл не відкривається наявним ключем
-  /// (ключ загублено), починаємо з порожньої: дані є на сервері.
+  static Future<String> _appPath() async =>
+      '${(await getApplicationSupportDirectory()).path}/toolsnap.db';
+
+  /// Відкриває базу застосунку.
+  ///
+  /// У ній черга невідправлених дій, якої на сервері ще немає, тому файл ніколи не
+  /// стираємо: якщо ключ до нього загублено або вміст пошкоджено, відкладаємо його
+  /// вбік і починаємо з порожнього. Решта помилок (файл зайнятий, немає місця, збій
+  /// Keystore) минають самі — їх віддаємо тому, хто відкриває, щоб спробувати ще раз.
   static Future<LocalDatabase> openForApp([
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
+    FlutterSecureStorage storage = secureStorage,
   ]) async {
+    final path = await _appPath();
     var key = await storage.read(key: _keyName);
     if (key == null) {
+      _setAside(path);
       final random = Random.secure();
       key = [
         for (var i = 0; i < 32; i++)
@@ -66,13 +77,30 @@ class LocalDatabase {
       ].join();
       await storage.write(key: _keyName, value: key);
     }
-    final directory = await getApplicationSupportDirectory();
-    final path = '${directory.path}/toolsnap.db';
     try {
       return LocalDatabase.open(path, key);
-    } on SqliteException {
-      await File(path).delete();
+    } on SqliteException catch (e) {
+      final unreadable =
+          e.resultCode == SqlError.SQLITE_NOTADB ||
+          e.resultCode == SqlError.SQLITE_CORRUPT;
+      if (!unreadable) rethrow;
+      _setAside(path);
       return LocalDatabase.open(path, key);
+    }
+  }
+
+  /// «Почати заново», коли база чи сховище ключів не відкриваються й після повторів.
+  static Future<void> startOver() async {
+    _setAside(await _appPath());
+    // Зі стиранням після помилки: інакше зіпсоване сховище не дало б себе очистити.
+    await const FlutterSecureStorage().deleteAll();
+  }
+
+  /// Прибирає файл бази вбік разом із журналом; попередня відкладена копія зникає.
+  static void _setAside(String path) {
+    for (final suffix in ['', '-journal', '-wal']) {
+      final file = File('$path$suffix');
+      if (file.existsSync()) file.renameSync('$path.unreadable$suffix');
     }
   }
 
@@ -80,15 +108,24 @@ class LocalDatabase {
 
   void close() => _db.close();
 
-  /// Усе або нічого: синхронізація не лишає базу наполовину оновленою.
-  void transaction(void Function() body) {
+  bool _inTransaction = false;
+
+  /// Усе або нічого: синхронізація не лишає базу наполовину оновленою. Виклик
+  /// усередині іншої транзакції стає її частиною.
+  T transaction<T>(T Function() body) {
+    if (_inTransaction) return body();
     _db.execute('begin');
+    _inTransaction = true;
     try {
-      body();
+      final result = body();
       _db.execute('commit');
+      return result;
     } on Object {
-      _db.execute('rollback');
+      // Після деяких помилок (немає місця) SQLite скасовує транзакцію сам.
+      if (!_db.autocommit) _db.execute('rollback');
       rethrow;
+    } finally {
+      _inTransaction = false;
     }
   }
 
@@ -169,10 +206,10 @@ class LocalDatabase {
     [jsonEncode(action.toJson()), action.id],
   );
 
-  void removeAction(String id) {
+  void removeAction(String id) => transaction(() {
     _db.execute('delete from outbox where id = ?', [id]);
     _db.execute('delete from outbox_files where action_id = ?', [id]);
-  }
+  });
 
   List<ActionFile> actionFiles(String actionId) => [
     for (final row in _db.select(
@@ -187,6 +224,15 @@ class LocalDatabase {
         bytes: row['bytes'] as Uint8List,
       ),
   ];
+
+  /// Скільки байтів у файлах дії — без читання самих файлів.
+  int actionBytes(String actionId) =>
+      _db.select(
+            'select coalesce(sum(length(bytes)), 0) as size from outbox_files '
+            'where action_id = ?',
+            [actionId],
+          ).first['size']
+          as int;
 
   // --------------------------------------------------------------- фото
 
@@ -203,6 +249,9 @@ class LocalDatabase {
     [key, bytes],
   );
 
+  void deletePhoto(String key) =>
+      _db.execute('delete from photos where key = ?', [key]);
+
   /// Усе, крім черги: вона переживає вихід і чекає свого користувача.
   void clearCache() => transaction(() {
     _db.execute('delete from records');
@@ -210,16 +259,15 @@ class LocalDatabase {
     _db.execute('delete from meta');
   });
 
-  /// Повне стирання вимкненого пристрою.
-  void wipe() => transaction(() {
-    for (final table in [
-      'records',
-      'photos',
-      'meta',
-      'outbox',
-      'outbox_files',
-    ]) {
-      _db.execute('delete from $table');
-    }
+  /// Повне стирання даних користувача на вимкненому пристрої. Черга інших людей із цього
+  /// телефона чекає свого входу, як і раніше.
+  void wipe(String userId) => transaction(() {
+    clearCache();
+    _db.execute(
+      'delete from outbox_files where action_id in '
+      '(select id from outbox where user_id = ?)',
+      [userId],
+    );
+    _db.execute('delete from outbox where user_id = ?', [userId]);
   });
 }

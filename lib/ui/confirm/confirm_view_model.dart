@@ -393,6 +393,8 @@ class ConfirmViewModel extends ChangeNotifier {
   /// Зберігає вибір у чергу й пробує відправити. Повертає `true`, якщо все
   /// прийнято або чекає на мережу.
   Future<bool> confirm() async {
+    // Другий дотик, поки перший ще відправляється, не повинен повторити дії.
+    if (_saving) return false;
     final userId = _auth.user?.id;
     if (userId == null || items.isEmpty) return false;
 
@@ -408,22 +410,24 @@ class ConfirmViewModel extends ChangeNotifier {
     }
 
     _saving = true;
-    _drafts?.markConfirmSubmitted(result);
     error = null;
     _notify();
 
-    final accepted = <ConfirmItem>[];
-    String? rejection;
-    for (final item in items) {
-      // Без сесії сервер вимагає фото в кожній дії.
-      final photos = result.session == null
-          ? result.photos
-          : const <PickedPhoto>[];
-      // Інструмент, який камера не знаходила, працівник вибрав сам.
-      final manual = item.detection.toolType.isEmpty;
-      final confidence = result.manual ? null : item.detection.confidence;
-      final outcome = isTake
-          ? await _detection.take(
+    // Без сесії сервер вимагає фото в кожній дії.
+    final photos = result.session == null
+        ? result.photos
+        : const <PickedPhoto>[];
+    // Інструмент, який камера не знаходила, працівник вибрав сам.
+    bool manual(ConfirmItem item) => item.detection.toolType.isEmpty;
+    double? confidence(ConfirmItem item) =>
+        result.manual ? null : item.detection.confidence;
+    // Чернетка стає «відправленою» в тій самій транзакції, що й запис усіх дій у чергу:
+    // коли б не закрили застосунок, є або черга, або чернетка.
+    void saved() => _drafts?.markConfirmSubmitted(result);
+    final sent = [...items];
+    final outcomes = isTake
+        ? await _detection.take([
+            for (final item in sent)
               TakeRequest(
                 toolId: item.tool!.id,
                 locationId: result.location.id,
@@ -431,15 +435,16 @@ class ConfirmViewModel extends ChangeNotifier {
                 photoSessionId: result.session?.id,
                 latitude: result.latitude,
                 longitude: result.longitude,
-                confidence: confidence,
+                confidence: confidence(item),
                 redFlagged: item.detection.redFlagged,
                 photos: photos,
-                manual: manual,
+                manual: manual(item),
                 mocked: result.mocked,
                 lowQuality: result.lowQuality,
               ),
-            )
-          : await _detection.returnTool(
+          ], saved: saved)
+        : await _detection.returnTools([
+            for (final item in sent)
               ReturnRequest(
                 toolId: item.tool!.id,
                 locationId: result.location.id,
@@ -448,18 +453,22 @@ class ConfirmViewModel extends ChangeNotifier {
                 photoSessionId: result.session?.id,
                 latitude: result.latitude,
                 longitude: result.longitude,
-                confidence: confidence,
+                confidence: confidence(item),
                 redFlagged: item.detection.redFlagged,
                 photos: photos,
-                manual: manual,
+                manual: manual(item),
                 mocked: result.mocked,
                 lowQuality: result.lowQuality,
               ),
-            );
+          ], saved: saved);
+
+    final accepted = <ConfirmItem>[];
+    String? rejection;
+    for (final (index, outcome) in outcomes.indexed) {
       if (outcome case Err(:final message)) {
         rejection = message;
       } else {
-        accepted.add(item);
+        accepted.add(sent[index]);
       }
     }
 

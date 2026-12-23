@@ -246,29 +246,48 @@ class DetectionRepository {
     ],
   );
 
-  /// Взяти інструмент. Фото додаємо лише коли немає сесії розпізнавання.
-  Future<Result<void>> take(TakeRequest item) => _sync.submit(
-    _store.add(
-      ActionType.toolTake,
-      item.toData(),
-      label: _store.toolLabel(S.actionTake, item.toolId),
-      files: [for (final p in item.photos) _file(ActionFile.photo, p)],
-    ),
-  );
+  /// Взяти інструменти. Фото додаємо лише коли немає сесії розпізнавання.
+  /// [saved] виконується разом із записом у чергу: або зроблено все, або нічого.
+  Future<List<Result<void>>> take(
+    List<TakeRequest> items, {
+    void Function()? saved,
+  }) => _submit([
+    for (final item in items)
+      () => _store.add(
+        ActionType.toolTake,
+        item.toData(),
+        label: _store.toolLabel(S.actionTake, item.toolId),
+        files: [for (final p in item.photos) _file(ActionFile.photo, p)],
+      ),
+  ], saved);
 
-  /// Повернути інструмент. Для пошкодженого призначення закривається,
+  /// Повернути інструменти. Для пошкодженого призначення закривається,
   /// а матеріальна відповідальність лишається відкритим боргом.
-  Future<Result<void>> returnTool(ReturnRequest item) => _sync.submit(
-    _store.add(
-      ActionType.toolReturn,
-      item.toData(),
-      label: _store.toolLabel(S.actionReturn, item.toolId),
-      files: [
-        if (item.damagePhoto case final photo?) _file(ActionFile.damage, photo),
-        for (final p in item.photos) _file(ActionFile.photo, p),
-      ],
-    ),
-  );
+  Future<List<Result<void>>> returnTools(
+    List<ReturnRequest> items, {
+    void Function()? saved,
+  }) => _submit([
+    for (final item in items)
+      () => _store.add(
+        ActionType.toolReturn,
+        item.toData(),
+        label: _store.toolLabel(S.actionReturn, item.toolId),
+        files: [
+          if (item.damagePhoto case final photo?)
+            _file(ActionFile.damage, photo),
+          for (final p in item.photos) _file(ActionFile.photo, p),
+        ],
+      ),
+  ], saved);
+
+  Future<List<Result<void>>> _submit(
+    List<PendingAction Function()> actions,
+    void Function()? saved,
+  ) => _sync.submitAll(() {
+    final added = [for (final add in actions) add()];
+    saved?.call();
+    return added;
+  }, count: actions.length);
 
   static ActionFile _file(String kind, PickedPhoto photo) => ActionFile(
     kind: kind,
