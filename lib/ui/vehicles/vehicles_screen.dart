@@ -436,11 +436,11 @@ class _FuelLogTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final log = item.log;
     final colors = Theme.of(context).colorScheme;
-    final (label, color) = switch (log.status) {
-      FuelLogStatus.pending => (S.fuelPending, colors.tertiary),
-      FuelLogStatus.approved => (S.fuelApproved, colors.primary),
-      FuelLogStatus.rejected => (S.fuelRejected, colors.error),
-      FuelLogStatus.unknown => (S.statusUnknown, colors.outline),
+    final status = switch (log.status) {
+      FuelLogStatus.pending => StatusChip.waiting(S.fuelPending, colors),
+      FuelLogStatus.approved => StatusChip.good(S.fuelApproved, colors),
+      FuelLogStatus.rejected => StatusChip.bad(S.fuelRejected, colors),
+      FuelLogStatus.unknown => StatusChip.plain(S.statusUnknown, colors),
     };
     return Card(
       child: ListTile(
@@ -450,7 +450,7 @@ class _FuelLogTile extends StatelessWidget {
           '${formatPrice(log.amount)}\n${formatDateTime(log.fueledAt)}',
         ),
         isThreeLine: true,
-        trailing: Text(label, style: TextStyle(color: color)),
+        trailing: status,
       ),
     );
   }

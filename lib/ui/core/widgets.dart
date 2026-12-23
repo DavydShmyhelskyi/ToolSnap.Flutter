@@ -151,19 +151,91 @@ class TransferStatusChip extends StatelessWidget {
         colors.onSurfaceVariant,
       ),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium
-            ?.copyWith(color: foreground),
-      ),
-    );
+    return StatusChip(label, background: background, foreground: foreground);
   }
+}
+
+/// Позначка статусу: однакова для передач, заправок і звітів.
+class StatusChip extends StatelessWidget {
+  const StatusChip(
+    this.label, {
+    super.key,
+    required this.background,
+    required this.foreground,
+  });
+
+  /// Чекає на когось.
+  StatusChip.waiting(this.label, ColorScheme colors, {super.key})
+    : background = colors.tertiaryContainer,
+      foreground = colors.onTertiaryContainer;
+
+  /// Прийнято.
+  StatusChip.good(this.label, ColorScheme colors, {super.key})
+    : background = colors.primaryContainer,
+      foreground = colors.onPrimaryContainer;
+
+  /// Відхилено.
+  StatusChip.bad(this.label, ColorScheme colors, {super.key})
+    : background = colors.errorContainer,
+      foreground = colors.onErrorContainer;
+
+  /// Без оцінки.
+  StatusChip.plain(this.label, ColorScheme colors, {super.key})
+    : background = colors.surfaceContainerHighest,
+      foreground = colors.onSurfaceVariant;
+
+  final String label;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      label,
+      style: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(color: foreground),
+    ),
+  );
+}
+
+/// Знімок у формі з кнопкою «Прибрати».
+class PhotoTile extends StatelessWidget {
+  const PhotoTile({super.key, required this.bytes, required this.onRemove});
+
+  final Uint8List bytes;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.memory(
+          bytes,
+          width: 88,
+          height: 88,
+          fit: BoxFit.cover,
+          cacheWidth: decodeWidth(context, 118),
+        ),
+      ),
+      Positioned(
+        right: 0,
+        top: 0,
+        child: IconButton.filledTonal(
+          tooltip: S.removePhoto,
+          visualDensity: VisualDensity.compact,
+          iconSize: 16,
+          onPressed: onRemove,
+          icon: const Icon(Icons.close),
+        ),
+      ),
+    ],
+  );
 }
 
 /// Порожній стан усередині прокручуваного списку

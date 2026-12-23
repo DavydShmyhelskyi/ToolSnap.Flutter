@@ -5,6 +5,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/transfer_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../utils/result.dart';
+import '../../utils/sorting.dart';
 
 class TransferCreateViewModel extends ChangeNotifier {
   TransferCreateViewModel({
@@ -43,7 +44,7 @@ class TransferCreateViewModel extends ChangeNotifier {
     switch (await _users.all()) {
       case Ok(:final value):
         _recipients = value.where((u) => u.isActive && u.id != me).toList()
-          ..sort((a, b) => a.fullName.compareTo(b.fullName));
+          ..sort((a, b) => compareNames(a.fullName, b.fullName));
         _error = null;
       case Err(:final message):
         _error = message;

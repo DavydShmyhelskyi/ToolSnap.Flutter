@@ -11,6 +11,7 @@ import '../../data/repositories/user_repository.dart';
 import '../../data/repositories/vehicle_repository.dart';
 import '../../data/services/device_services.dart';
 import '../../utils/result.dart';
+import '../../utils/sorting.dart';
 import '../../utils/geo.dart';
 
 /// Транспорт на руках разом з усім, що потрібно для показу.
@@ -90,7 +91,7 @@ Future<Result<LocationChoice>> loadLocationChoice(
       final latitude = reading.latitude;
       final longitude = reading.longitude;
       if (latitude == null || longitude == null) {
-        active.sort((a, b) => a.name.compareTo(b.name));
+        active.sort((a, b) => compareNames(a.name, b.name));
         return Ok(LocationChoice(locations: active));
       }
       double distance(Location l) => distanceMeters(
@@ -197,7 +198,7 @@ class VehiclesViewModel extends ChangeNotifier {
           Ok(:final value) => [
             for (final u in value)
               if (u.isActive && u.id != userId) u,
-          ]..sort((a, b) => a.fullName.compareTo(b.fullName)),
+          ]..sort((a, b) => compareNames(a.fullName, b.fullName)),
           Err() => const [],
         };
 

@@ -275,7 +275,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 const SizedBox(height: 16),
                 Text(S.fuelReceipt, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
-                if (vm.receipt case final receipt?)
+                if (vm.receipt case final receipt?) ...[
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: Image.memory(
@@ -285,6 +285,8 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                       cacheHeight: decodeWidth(context, 160),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                ],
                 Row(
                   children: [
                     Expanded(

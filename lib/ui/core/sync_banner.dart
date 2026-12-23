@@ -117,7 +117,7 @@ class SyncBanner extends StatelessWidget {
             S.bannerPending(store.pendingCount),
             colors.tertiaryContainer,
           ),
-        if (sync.offline)
+        if (sync.offline && store.hasData)
           line(
             Icons.cloud_off_outlined,
             S.bannerOffline,

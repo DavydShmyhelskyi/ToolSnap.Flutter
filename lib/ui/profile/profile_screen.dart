@@ -343,10 +343,18 @@ class _HeaderColors extends StatelessWidget {
         },
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: CircleAvatar(
-            radius: 16,
-            backgroundColor:
-                color ?? Theme.of(context).colorScheme.surfaceContainerHighest,
+          child: Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            // Обідок: темний колір на темній темі інакше губиться.
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color:
+                  color ??
+                  Theme.of(context).colorScheme.surfaceContainerHighest,
+              border: Border.all(color: Theme.of(context).colorScheme.outline),
+            ),
             child: settings.headerColor == color
                 ? Icon(
                     Icons.check,

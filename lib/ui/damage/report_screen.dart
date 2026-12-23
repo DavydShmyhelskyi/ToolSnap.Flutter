@@ -264,6 +264,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           maxLength: 2000,
           decoration: InputDecoration(label: FieldLabel(S.damageNote)),
         ),
+        const SizedBox(height: 8),
         if (_vehicle) ...[
           TextField(
             controller: _place,
@@ -282,35 +283,23 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           icon: const Icon(Icons.photo_camera_outlined),
           label: Text('${S.camera} (${_photos.length})'),
         ),
-        if (_photos.isNotEmpty)
+        if (_photos.isNotEmpty) ...[
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               for (final photo in _photos)
-                Stack(
-                  children: [
-                    Image.memory(
-                      photo.bytes,
-                      width: 88,
-                      height: 88,
-                      fit: BoxFit.cover,
-                      cacheWidth: decodeWidth(context, 118),
-                    ),
-                    Positioned(
-                      right: 0,
-                      child: IconButton(
-                        tooltip: S.removePhoto,
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          setState(() => _photos.remove(photo));
-                          _drafts.saveReportPhotos(_photos);
-                        },
-                      ),
-                    ),
-                  ],
+                PhotoTile(
+                  bytes: photo.bytes,
+                  onRemove: () {
+                    setState(() => _photos.remove(photo));
+                    _drafts.saveReportPhotos(_photos);
+                  },
                 ),
             ],
           ),
+        ],
         if (_message case final message?)
           Padding(
             padding: const EdgeInsets.only(top: 8),

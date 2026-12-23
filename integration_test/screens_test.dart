@@ -71,13 +71,85 @@ class _LiveServer extends FakeServer {
     if (path == '/auth/preferences') return jsonResponse(const {});
     if (path.contains('fcm-token')) return http.Response('', 204);
     if (broken) return http.Response('', 503);
-    final copy = http.Request(
-      request.method,
-      Uri.parse('$_api$path${request.url.hasQuery ? '?${request.url.query}' : ''}'),
-    )
-      ..headers.addAll(request.headers)
-      ..bodyBytes = request.bodyBytes;
-    return http.Response.fromStream(await _http.send(copy));
+    final copy =
+        http.Request(
+            request.method,
+            Uri.parse(
+              '$_api$path${request.url.hasQuery ? '?${request.url.query}' : ''}',
+            ),
+          )
+          ..headers.addAll(request.headers)
+          ..bodyBytes = request.bodyBytes;
+    if (hang) await Completer<void>().future;
+    final answer = await http.Response.fromStream(await _http.send(copy));
+    return path == '/sync' && answer.statusCode == 200
+        ? jsonResponse(_enrich(jsonDecode(utf8.decode(answer.bodyBytes))))
+        : answer;
+  }
+
+  /// Відповіді не буде: екрани показують завантаження.
+  bool hang = false;
+
+  /// Стани, яких у прикладах сервера немає: борг, уточнення до звіту, оренда до видачі.
+  Object? _enrich(Object? body) {
+    final json = body! as Map<String, Object?>;
+    if (json['full'] != true) return json;
+    final changed = json['changed']! as Map<String, Object?>;
+    List<Object?> list(String name) => [
+      ...changed[name] as List<Object?>? ?? const [],
+    ];
+    final place = (list('locations').firstOrNull as Map?)?['id'];
+    final tool = (list('tools').firstOrNull as Map?)?['id'];
+    if (place == null || tool == null) return json;
+    return {
+      ...json,
+      'changed': {
+        ...changed,
+        'liabilities': [
+          ...list('liabilities'),
+          {...liability(id: 'li-shot'), 'toolId': tool},
+        ],
+        'workReports': [
+          ...list('workReports'),
+          {
+            'id': 'wr-shot',
+            'locationId': place,
+            'occurredAt': '2026-12-20T10:00:00Z',
+            'note': 'Прокладено кабель у коридорі',
+            'status': 'needs_info',
+            'photos': const <Object?>[],
+            'toolIds': const <Object?>[],
+            'comments': [
+              {
+                'id': 'c-shot',
+                'authorName': 'Тарас Бойко',
+                'text': 'Додайте фото щитка.',
+                'createdAt': '2026-12-20T12:00:00Z',
+              },
+            ],
+          },
+        ],
+        'rentals': [
+          ...list('rentals'),
+          {
+            'id': 'rent-shot',
+            'renterName': 'ФОП Коваленко',
+            'dueAt': '2027-01-10T10:00:00Z',
+            'isOverdue': false,
+            'items': [
+              {
+                'id': 'ri-shot',
+                'toolId': tool,
+                'serialNumber': 'MAK-1',
+                'toolTitle': 'Makita HR2811',
+                'handedOverAt': null,
+                'returnedAt': null,
+              },
+            ],
+          },
+        ],
+      },
+    };
   }
 }
 
@@ -93,9 +165,9 @@ void main() {
   if (_api.isEmpty || _sink.isEmpty) return;
 
   testWidgets('екрани', (tester) async {
-    final config =
-        jsonDecode((await http.get(Uri.parse('$_sink/config'))).body)
-            as Map<String, Object?>;
+    final config = jsonDecode(
+      (await http.get(Uri.parse('$_sink/config'))).body,
+    ) as Map<String, Object?>;
     _login = config['login']! as String;
     _password = config['password']! as String;
     _size = config['size']! as String;
@@ -141,7 +213,11 @@ class _Shots {
     };
     tester.view
       ..devicePixelRatio = 1.5
-      ..physicalSize = Size(width * 1.5, height * 1.5);
+      ..physicalSize = Size(width * 1.5, height * 1.5)
+      // Рядок стану й смуга жестів, як на телефоні.
+      ..padding = const FakeViewPadding(top: 36, bottom: 24)
+      ..viewPadding = const FakeViewPadding(top: 36, bottom: 24);
+    WidgetsApp.debugAllowBannerOverride = false;
     tester.platformDispatcher.textScaleFactorTestValue = scale;
 
     await _signedOut();
@@ -197,7 +273,8 @@ class _Shots {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'login': _login, 'password': _password}),
     );
-    final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
+    final json =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
     _role = json['role']! as String;
     FlutterSecureStorage.setMockInitialValues({
       'access_token': json['accessToken']! as String,
@@ -239,9 +316,15 @@ class _Shots {
 
   Future<void> _go(String route, {Object? extra}) async {
     Navigator.of(context, rootNavigator: true).popUntil((r) => r is PageRoute);
+    for (final element in find.byType(Scaffold).evaluate()) {
+      ((element as StatefulElement).state as ScaffoldState).closeDrawer();
+    }
+    ScaffoldMessenger.of(context).clearSnackBars();
     GoRouter.of(context).go(Routes.home);
     await settle(200);
-    if (route != Routes.home) unawaited(GoRouter.of(context).push(route, extra: extra));
+    if (route != Routes.home) {
+      unawaited(GoRouter.of(context).push(route, extra: extra));
+    }
     await settle(900);
   }
 
@@ -256,11 +339,14 @@ class _Shots {
         if (state.position.axis == Axis.vertical &&
             state.position.maxScrollExtent > 40 &&
             (position == null ||
-                state.position.viewportDimension > position.viewportDimension)) {
+                state.position.viewportDimension >
+                    position.viewportDimension)) {
           position = state.position;
         }
       }
-      if (position == null || position.pixels >= position.maxScrollExtent - 4) return;
+      if (position == null || position.pixels >= position.maxScrollExtent - 4) {
+        return;
+      }
       position.jumpTo(
         (position.pixels + position.viewportDimension * 0.85).clamp(
           0,
@@ -294,7 +380,10 @@ class _Shots {
       try {
         await step();
       } on Object catch (e) {
-        await _send('failed', {'name': name, 'faults': ['$e'.split('\n').first]});
+        await _send('failed', {
+          'name': name,
+          'faults': ['$e'.split('\n').first],
+        });
       }
     }
   }
@@ -338,11 +427,12 @@ class _Shots {
     await _go(Routes.where);
     await _long('12-where', max: 2);
     final tools = read<LocalStore>().section('tools');
-    for (final (label, match) in <(String, bool Function(Map<String, Object?>))>[
-      ('free', (t) => t['holderId'] == null && t['mark'] == null),
-      ('held', (t) => t['holderId'] != null),
-      ('marked', (t) => t['mark'] != null),
-    ]) {
+    for (final (label, match)
+        in <(String, bool Function(Map<String, Object?>))>[
+          ('free', (t) => t['holderId'] == null && t['mark'] == null),
+          ('held', (t) => t['holderId'] != null),
+          ('marked', (t) => t['mark'] != null),
+        ]) {
       final tool = tools.where(match).firstOrNull;
       if (tool == null) continue;
       await _go(Routes.toolPlaceOf(tool['id']! as String));
@@ -458,7 +548,9 @@ class _Shots {
       ('fuel', S.fuelLogs),
     ]) {
       await _go(Routes.vehicles);
-      await _tap(find.descendant(of: find.byType(TabBar), matching: find.text(tab)));
+      await _tap(
+        find.descendant(of: find.byType(TabBar), matching: find.text(tab)),
+      );
       await _shoot('15-vehicles-$label');
     }
     final model = VehiclesViewModel(
@@ -572,9 +664,7 @@ class _Shots {
     );
     await _long('20-damage-vehicle', max: 2);
     // Попередження перед взяттям пошкодженого.
-    final open = read<DamageRepository>().all
-        .where((r) => r.open)
-        .firstOrNull;
+    final open = read<DamageRepository>().all.where((r) => r.open).firstOrNull;
     if (open != null) {
       await _go(Routes.home);
       unawaited(
@@ -631,8 +721,16 @@ class _Shots {
     if (_role == 'appdeveloper') return;
     final store = read<LocalStore>();
     _server.offline = true;
-    store.add(ActionType.reportComment, const {}, label: 'Взяти: Перфоратор · MAK-1084');
-    final refused = store.add(ActionType.fuelAdd, const {}, label: 'Заправка: AA1247OP');
+    store.add(
+      ActionType.reportComment,
+      const {},
+      label: 'Взяти: Перфоратор · MAK-1084',
+    );
+    final refused = store.add(
+      ActionType.fuelAdd,
+      const {},
+      label: 'Заправка: AA1247OP',
+    );
     store.database.updateAction(
       refused.rejected(
         error: 'Інструмент уже взято.',
@@ -702,16 +800,23 @@ class _Shots {
           _server.offline = true;
         },
       ),
+      (
+        'loading',
+        () {
+          store.database.clearCache();
+          _server
+            ..offline = false
+            ..hang = true;
+        },
+      ),
     ]) {
       prepare();
       for (final route in lists) {
-        if (label == 'error' && route == Routes.queue) continue;
+        if (label != 'empty' && route == Routes.queue) continue;
         await _go(route);
         await _shoot('23-$label${route.replaceAll('/', '-')}');
       }
     }
-    _server.offline = false;
-    await read<SyncService>().sync();
   }
 
   // ------------------------------------------------------------- знімок
@@ -769,19 +874,15 @@ class _Shots {
     final faults = {..._faults}.take(12).toList();
     _faults.clear();
     _count++;
-    await _send(
-      'shot',
-      {
-        'name': name,
-        'role': _role,
-        'size': _size,
-        'theme': theme,
-        'accent': accent,
-        'language': language,
-        'faults': faults,
-      },
-      bytes!.buffer.asUint8List(),
-    );
+    await _send('shot', {
+      'name': name,
+      'role': _role,
+      'size': _size,
+      'theme': theme,
+      'accent': accent,
+      'language': language,
+      'faults': faults,
+    }, bytes!.buffer.asUint8List());
   }
 
   /// Напис справді видно: нижні екрани й те, що під вікном, не перевіряємо.
@@ -820,8 +921,7 @@ class _Shots {
 
   /// Контраст тексту з тим, що під ним: тло — найчастіший колір у межах напису.
   void _contrast(ByteData raw, int width, int height, RenderObject root) {
-    double luminance(int rgb) =>
-        Color(0xFF000000 | rgb).computeLuminance();
+    double luminance(int rgb) => Color(0xFF000000 | rgb).computeLuminance();
     void visit(RenderObject object) {
       if (object is RenderParagraph &&
           object.hasSize &&
@@ -839,7 +939,10 @@ class _Shots {
         final right = (area.right * 1.5).round().clamp(0, width);
         final top = (area.top * 1.5).round().clamp(0, height);
         final bottom = (area.bottom * 1.5).round().clamp(0, height);
-        if (color != null && text.isNotEmpty && right - left > 4 && bottom - top > 4) {
+        if (color != null &&
+            text.isNotEmpty &&
+            right - left > 4 &&
+            bottom - top > 4) {
           final seen = <int, int>{};
           for (var y = top; y < bottom; y += 2) {
             for (var x = left; x < right; x += 2) {

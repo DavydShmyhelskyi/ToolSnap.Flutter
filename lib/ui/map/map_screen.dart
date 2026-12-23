@@ -284,6 +284,7 @@ class _MapScreenState extends State<MapScreen> {
           options: MapOptions(
             initialCenter: LatLng(center.latitude, center.longitude),
             initialZoom: 13,
+            backgroundColor: colors.surfaceContainerHighest,
             onTap: (_, _) => vm.select(null),
           ),
           children: [
@@ -400,67 +401,73 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ),
           ),
-        Positioned(
-          right: 12,
-          // Вище за підпис авторства карти внизу.
-          bottom: selected == null && place == null ? 56 : 150,
+        // Кнопки над карткою, хоч би скільки рядків у ній було.
+        Align(
+          alignment: Alignment.bottomCenter,
           child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              if (showListButton)
-                FloatingActionButton.small(
-                  heroTag: 'map-list',
-                  tooltip: S.mapList,
-                  onPressed: _openList,
-                  child: const Icon(Icons.list),
+              Padding(
+                padding: EdgeInsets.only(
+                  right: 12,
+                  // Вище за підпис авторства карти внизу.
+                  bottom: selected == null && place == null ? 56 : 0,
                 ),
-              const SizedBox(height: 8),
-              FloatingActionButton.small(
-                heroTag: 'map-me',
-                tooltip: S.mapMyPosition,
-                onPressed: _goToMe,
-                child: const Icon(Icons.my_location),
+                child: Column(
+                  children: [
+                    if (showListButton)
+                      FloatingActionButton.small(
+                        heroTag: 'map-list',
+                        tooltip: S.mapList,
+                        onPressed: _openList,
+                        child: const Icon(Icons.list),
+                      ),
+                    const SizedBox(height: 8),
+                    FloatingActionButton.small(
+                      heroTag: 'map-me',
+                      tooltip: S.mapMyPosition,
+                      onPressed: _goToMe,
+                      child: const Icon(Icons.my_location),
+                    ),
+                  ],
+                ),
               ),
+              if (selected != null)
+                _SelectedCard(
+                  item: vm.items.firstWhere(
+                    (i) => i.location.id == selected.id,
+                    orElse: () => LocationItem(location: selected),
+                  ),
+                  onClose: () => vm.select(null),
+                ),
+              if (place != null)
+                Card(
+                  margin: const EdgeInsets.all(12),
+                  child: ListTile(
+                    title: Text(place.label),
+                    subtitle: me == null
+                        ? null
+                        : Text(
+                            S.mapDistance(
+                              formatDistance(
+                                distanceMeters(me, (
+                                  latitude: place.latitude,
+                                  longitude: place.longitude,
+                                )),
+                              ),
+                            ),
+                          ),
+                    trailing: IconButton(
+                      tooltip: S.mapCloseCard,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => vm.showPlace(null),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
-        if (selected != null)
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: _SelectedCard(
-              item: vm.items.firstWhere(
-                (i) => i.location.id == selected.id,
-                orElse: () => LocationItem(location: selected),
-              ),
-              onClose: () => vm.select(null),
-            ),
-          ),
-        if (place != null)
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Card(
-              margin: const EdgeInsets.all(12),
-              child: ListTile(
-                title: Text(place.label),
-                subtitle: me == null
-                    ? null
-                    : Text(
-                        S.mapDistance(
-                          formatDistance(
-                            distanceMeters(me, (
-                              latitude: place.latitude,
-                              longitude: place.longitude,
-                            )),
-                          ),
-                        ),
-                      ),
-                trailing: IconButton(
-                  tooltip: S.mapCloseCard,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => vm.showPlace(null),
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }
