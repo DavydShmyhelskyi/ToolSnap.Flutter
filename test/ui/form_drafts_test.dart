@@ -397,16 +397,17 @@ void main() {
     'знімок системної камери після перезапуску знаходить свою форму',
     (tester) async {
       final database = LocalDatabase.inMemory()..setMeta('user', meId);
-      FormDraftStore(database: () => database)
-          .open(
-            'report:new',
-            route: Routes.workReportNew,
-            fields: () => {'note': 'щиток'},
-          )
-          .expectPhoto('photo');
+      FormDraftStore(database: () => database).open(
+          'report:new',
+          route: Routes.workReportNew,
+          fields: () => {'note': 'щиток'},
+        )
+        ..expectPhoto('photo')
+        // Системна камера згортає застосунок, і чернетка зберігається ще раз.
+        ..save();
       final photos = FakePhotoPickerService();
       // Android віддає знімок уже після запуску, а не одразу.
-    final late = (await photos.fromCamera())!;
+      final late = (await photos.fromCamera())!;
 
       await pumpApp(
         tester,
@@ -418,11 +419,11 @@ void main() {
       await lockAndUnlock(tester);
 
       photos.lostPhotos = [late];
-    await tester.pump(const Duration(seconds: 8));
-    await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 8));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(BackButton), findsOneWidget);
-    expect(find.text('щиток'), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
+      expect(find.text('щиток'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
     },
   );

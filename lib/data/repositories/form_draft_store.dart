@@ -48,7 +48,10 @@ class FormDraftStore {
   }
 
   /// Форма чекає на знімок системної камери: його просили, а відповіді не було.
-  bool get expecting => _read(_activeKey)?['slot'] != null;
+  bool get expecting {
+    final active = _read(_activeKey);
+    return active?['slot'] != null && _fresh(active!, evidenceLifetime);
+  }
 
   /// Шукає знімок, зроблений, поки Android закрив застосунок. Система віддає його вже
   /// після запуску, тому питаємо кілька разів.
@@ -101,12 +104,9 @@ class FormDraftStore {
     required String route,
     required Map<String, Object?> Function() fields,
     Duration lifetime = lifetime,
-  }) => _open[key] = FormDraft._(
-    this,
-    key,
-    route: route,
-    lifetime: lifetime,
-  ).._watch(fields);
+  }) =>
+      _open[key] = FormDraft._(this, key, route: route, lifetime: lifetime)
+        .._watch(fields);
 }
 
 class FormDraft {
@@ -173,23 +173,28 @@ class FormDraft {
 
   void setPhotos(List<DraftPhoto> value) {
     photos = value;
+    _expected = null;
     save();
   }
 
   /// Перед системною камерою чи галереєю: якщо Android тим часом закриє застосунок,
   /// знімок знайде цю форму.
   void expectPhoto(String slot, {bool single = false}) {
+    _expected = (slot, single);
     save(force: true);
-    _guard(() => _activate(slot: slot, single: single));
   }
 
-  void _activate({String? slot, bool single = false}) => _base.setMeta(
+  /// Чого чекаємо від системної камери. Пишемо щоразу: коли вона відкривається,
+  /// застосунок згортається й чернетка зберігається ще раз.
+  (String slot, bool single)? _expected;
+
+  void _activate() => _base.setMeta(
     FormDraftStore._activeKey,
     jsonEncode({
       'key': key,
       'route': route,
-      'slot': slot,
-      'single': single,
+      'slot': _expected?.$1,
+      'single': _expected?.$2 ?? false,
       'savedAt': _store._now,
     }),
   );
