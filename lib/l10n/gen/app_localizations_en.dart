@@ -1596,6 +1596,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleTitle3 => 'Employee';
 
   @override
+  String get roleTitle4 => 'Application developer';
+
+  @override
   String get languageTitle => 'Language';
 
   @override

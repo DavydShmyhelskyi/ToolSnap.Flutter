@@ -2960,6 +2960,12 @@ abstract class AppLocalizations {
   /// **'Працівник'**
   String get roleTitle3;
 
+  /// No description provided for @roleTitle4.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розробник застосунку'**
+  String get roleTitle4;
+
   /// No description provided for @languageTitle.
   ///
   /// In uk, this message translates to:

@@ -846,8 +846,9 @@ abstract final class S {
     'year' => _t('planName3', () => l.planName3),
     _ => period,
   };
-  static String planPrice(num price, String currency) =>
-      '${formatNumber(price)} $currency';
+  static String planPrice(num price, String currency) => currency == 'UAH'
+      ? formatMoney(price)
+      : '${formatNumber(price)} $currency';
   static String get pay => _t('pay', () => l.pay);
   static String get paymentFailed =>
       _t('paymentFailed', () => l.paymentFailed);
@@ -955,6 +956,7 @@ abstract final class S {
     'owner' => _t('roleTitle', () => l.roleTitle),
     'admin' => _t('roleTitle2', () => l.roleTitle2),
     'worker' => _t('roleTitle3', () => l.roleTitle3),
+    'appdeveloper' => _t('roleTitle4', () => l.roleTitle4),
     _ => role,
   };
 }
