@@ -101,9 +101,10 @@ class DetectionDraftStore {
   void _savePhotos(String key, List<PickedPhoto> photos) {
     final database = _database?.call();
     if (database == null) return;
-    _clearPhotos(key);
-    if (photos.isEmpty) return;
+    // Разом зі стиранням попередніх: закритий посередині застосунок не лишиться без жодного.
     database.transaction(() {
+      _clearPhotos(key);
+      if (photos.isEmpty) return;
       for (final (index, photo) in photos.indexed) {
         database.putPhoto('$key:$index', photo.bytes);
       }
@@ -152,7 +153,7 @@ class DetectionDraftStore {
             .length;
     database.transaction(() {
       for (var index = 0; index < count; index++) {
-        database.putPhoto('$key:$index', null);
+        database.deletePhoto('$key:$index');
       }
       database.setMeta(key, null);
     });

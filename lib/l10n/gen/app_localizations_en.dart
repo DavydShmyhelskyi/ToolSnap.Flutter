@@ -23,6 +23,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestFailed => 'The request failed. Try again.';
 
   @override
+  String get notSavedOnPhone =>
+      'The action was not saved: the phone is out of storage. Free up some space and try again.';
+
+  @override
+  String get startupFailed => 'Could not open the data on this phone';
+
+  @override
+  String get startupFailedHint =>
+      'Unsent actions and photos stay on the phone. Try again or restart the phone.';
+
+  @override
+  String get startOver => 'Start over';
+
+  @override
+  String get startOverText =>
+      'You will have to sign in again, and actions that have not been sent yet will be lost. Do this only if restarting the phone did not help.';
+
+  @override
   String get retry => 'Retry';
 
   @override

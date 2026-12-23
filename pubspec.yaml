@@ -65,6 +65,10 @@ dependencies:
 dev_dependencies:
   # Підроблена камера в тестах.
   camera_platform_interface: ^2.15.1
+  # Підроблена тека застосунку й час у тестах черги.
+  fake_async: ^1.3.0
+  path_provider_platform_interface: ^2.1.0
+  plugin_platform_interface: ^2.1.0
   flutter_test:
     sdk: flutter
 

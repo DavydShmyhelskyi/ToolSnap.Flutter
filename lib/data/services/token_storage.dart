@@ -1,9 +1,11 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'secure_storage.dart';
+
 /// Зберігає пару токенів у захищеному сховищі пристрою
 /// (Keystore на Android, Keychain на iOS).
 class TokenStorage {
-  const TokenStorage([this._storage = const FlutterSecureStorage()]);
+  const TokenStorage([this._storage = secureStorage]);
 
   static const _accessKey = 'access_token';
   static const _refreshKey = 'refresh_token';

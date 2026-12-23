@@ -122,6 +122,36 @@ abstract class AppLocalizations {
   /// **'Не вдалося виконати запит. Спробуйте ще раз.'**
   String get requestFailed;
 
+  /// No description provided for @notSavedOnPhone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дію не записано: на телефоні бракує місця. Звільніть його й спробуйте ще раз.'**
+  String get notSavedOnPhone;
+
+  /// No description provided for @startupFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося відкрити дані на телефоні'**
+  String get startupFailed;
+
+  /// No description provided for @startupFailedHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Невідправлені дії й фото лишаються на телефоні. Спробуйте ще раз або перезапустіть телефон.'**
+  String get startupFailedHint;
+
+  /// No description provided for @startOver.
+  ///
+  /// In uk, this message translates to:
+  /// **'Почати заново'**
+  String get startOver;
+
+  /// No description provided for @startOverText.
+  ///
+  /// In uk, this message translates to:
+  /// **'Доведеться ввійти знову, а дії, які ще не відправлено, буде втрачено. Робіть це, лише якщо перезапуск телефона не допоміг.'**
+  String get startOverText;
+
   /// No description provided for @retry.
   ///
   /// In uk, this message translates to:

@@ -41,7 +41,7 @@ class LiabilityRepository {
     required String description,
     required PickedPhoto file,
   }) => _sync.submit(
-    _store.add(
+    () => _store.add(
       ActionType.liabilityClaim,
       {
         'liabilityId': liabilityId,

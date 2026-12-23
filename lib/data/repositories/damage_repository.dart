@@ -109,7 +109,7 @@ class DamageRepository {
     String? place,
     int? usage,
   }) => _sync.submit(
-    _store.add(
+    () => _store.add(
       ActionType.damageReport,
       {
         'toolId': toolId,
@@ -136,7 +136,7 @@ class DamageRepository {
 
   /// «Продовжити взяття»: працівник знав про пошкодження.
   Future<void> acknowledge(String reportId) => _sync.submit(
-    _store.add(ActionType.damageAcknowledge, {
+    () => _store.add(ActionType.damageAcknowledge, {
       'damageReportId': reportId,
     }, label: S.damageKnown),
   );

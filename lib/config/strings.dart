@@ -302,6 +302,18 @@ abstract final class S {
       _t('noConnection', () => l.noConnection);
 
   static String get requestFailed => _t('requestFailed', () => l.requestFailed);
+
+  static String get notSavedOnPhone =>
+      _t('notSavedOnPhone', () => l.notSavedOnPhone);
+
+  static String get startupFailed => _t('startupFailed', () => l.startupFailed);
+
+  static String get startupFailedHint =>
+      _t('startupFailedHint', () => l.startupFailedHint);
+
+  static String get startOver => _t('startOver', () => l.startOver);
+
+  static String get startOverText => _t('startOverText', () => l.startOverText);
   static String get retry => _t('retry', () => l.retry);
   static String get loading => _t('loading', () => l.loading);
   static String get cancel => _t('cancel', () => l.cancel);

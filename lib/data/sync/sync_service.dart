@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show IOException;
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../config/strings.dart';
 import '../../utils/json.dart';
@@ -76,13 +79,79 @@ class SyncService extends ChangeNotifier {
   }
 
   Future<bool> _run() async {
-    var done = true;
+    bool done;
+    bool switched;
     do {
       _again = false;
+      final (user, database) = (_auth.user?.id, _store.database);
       done = await _once();
-    } while (done && _again);
+      // Поки чекали, увійшов інший користувач або ввімкнули чи вимкнули презентацію:
+      // запит на синхронізацію, що надійшов тим часом, стосується вже нових даних.
+      switched =
+          _auth.user?.id != user || !identical(_store.database, database);
+    } while (_again && (done || switched));
+    _scheduleRetry();
     return done;
   }
+
+  // ------------------------------------------------------------- повтори
+
+  /// Паузи між повторами, поки в черзі щось лишається.
+  static const _retryPauses = [
+    Duration(seconds: 30),
+    Duration(minutes: 1),
+    Duration(minutes: 2),
+    Duration(minutes: 5),
+    Duration(minutes: 15),
+  ];
+
+  Timer? _retry;
+  int _failures = 0;
+  bool _paused = false;
+
+  /// Мережа могла не зникати (збій сервера, слабкий зв'язок), тож події «з'явилася мережа»
+  /// не буде. Поки застосунок на екрані й черга не порожня, пробуємо ще, щоразу рідше.
+  void _scheduleRetry() {
+    _retry?.cancel();
+    _retry = null;
+    if (_store.demo || _auth.user == null || _store.pendingCount == 0) {
+      _failures = 0;
+      return;
+    }
+    if (_paused) return;
+    final pause = _failures < _retryPauses.length
+        ? _retryPauses[_failures]
+        : _retryPauses.last;
+    _failures++;
+    _retry = Timer(pause, () => unawaited(sync()));
+  }
+
+  /// Застосунок згорнуто: у фоні повторів немає.
+  void pause() {
+    _paused = true;
+    _retry?.cancel();
+    _retry = null;
+  }
+
+  /// Застосунок знову на екрані. [stale] — дані давно не оновлювали.
+  void resume({required bool stale}) {
+    _paused = false;
+    _failures = 0;
+    if (stale || _store.pendingCount > 0) unawaited(sync());
+  }
+
+  @override
+  void dispose() {
+    pause();
+    super.dispose();
+  }
+
+  /// Попередній пакет не встиг відправитися: далі по одній дії, доки черга не спорожніє.
+  bool _slow = false;
+
+  /// На повільному зв'язку великі фото йдуть довго: 25 КБ/с — гірше за поганий 3G.
+  static Duration _timeoutFor(int bytes) =>
+      ApiClient.longTimeout + Duration(seconds: bytes ~/ 25000);
 
   Future<bool> _once() async {
     final user = _auth.user;
@@ -97,7 +166,9 @@ class SyncService extends ChangeNotifier {
       _lastSyncAt = DateTime.now();
       return true;
     }
-    _store.bindTo(user.id);
+    final database = _store.database;
+    bool switched() =>
+        _auth.user?.id != user.id || !identical(_store.database, database);
 
     // Сервер відкинув увесь пакет: шлемо по одній, щоб знайти винну дію.
     var single = false;
@@ -106,22 +177,31 @@ class SyncService extends ChangeNotifier {
     final refused = <PendingAction, String>{};
 
     try {
+      _store.bindTo(user.id);
       while (true) {
-        final batch = _nextBatch(single ? 1 : _batchActions, skipped);
-        final Map<String, Object?> response;
+        final (batch, bytes) = _nextBatch(
+          single || _slow ? 1 : _batchActions,
+          skipped,
+        );
+        final Object? answer;
         try {
-          response = await _api.post(
+          answer = await _api.post(
             'sync',
             body: {
               'cursor': _store.syncCursor,
               'actions': [for (final a in batch) _toJson(a)],
             },
-            timeout: ApiClient.longTimeout,
-          ) as Map<String, Object?>;
+            timeout: _timeoutFor(bytes),
+          );
+        } on TimeoutException {
+          if (switched()) return false;
+          if (batch.length < 2) rethrow;
+          _slow = true;
+          continue;
         } on ApiException catch (e) {
           final badRequest = e.statusCode == 400 || e.statusCode == 413;
           if (!badRequest || batch.isEmpty) rethrow;
-          if (_auth.user?.id != user.id) return false;
+          if (switched()) return false;
           if (batch.length == 1) {
             skipped.add(batch.single.id);
             refused[batch.single] = S.serverErrorBody(e.body) ?? S.requestFailed;
@@ -130,25 +210,29 @@ class SyncService extends ChangeNotifier {
           continue;
         }
         // Поки чекали, користувач міг вийти.
-        if (_auth.user?.id != user.id) return false;
+        if (switched()) return false;
+        if (answer is! Map<String, Object?>) {
+          throw const FormatException('відповідь sync не об\'єкт');
+        }
+        final response = answer;
 
         // Інший запит пройшов, отже винна сама дія, а не сервер.
         refused.forEach(_reject);
         refused.clear();
         final retry = _applyResults(response['results'] as List<Object?>);
-        if (single) skipped.addAll(batch.map((a) => a.id));
+        _postpone(retry, skipped);
+        // Що після відповіді лишилося в черзі, вдруге за прохід не шлемо.
+        skipped.addAll(batch.map((a) => a.id));
         _store.applyChanges(response);
         if (response['subscription'] case final Map<String, Object?> status) {
           _subscription.apply(status);
         }
         _store.changed();
-        // Відкладену сервером дію пробуємо наступного разу, а не по колу.
-        if ((retry && !single) ||
-            batch.isEmpty ||
-            _nextBatch(1, skipped).isEmpty) {
-          break;
-        }
+        if (batch.isEmpty || _nextBatch(1, skipped).$1.isEmpty) break;
+        // Стан підписки у відповіді міг увімкнути демо: справжню чергу туди не шлемо.
+        if (switched()) return false;
       }
+      _slow = false;
       _offline = false;
       _error = null;
       _lastSyncAt = DateTime.now();
@@ -157,9 +241,14 @@ class SyncService extends ChangeNotifier {
       _offline = false;
       _error = S.requestFailed;
       return false;
-    } on Exception {
-      _offline = true;
-      _error = S.noConnection;
+    } on Object catch (e) {
+      // Відповідь не того вигляду (сторінка проксі, порожнє тіло) кидає й помилки типів:
+      // вони не повинні зупинити чергу чи екран, що чекає на результат.
+      _offline =
+          e is http.ClientException ||
+          e is TimeoutException ||
+          e is IOException;
+      _error = _offline ? S.noConnection : S.requestFailed;
       return false;
     }
   }
@@ -174,14 +263,17 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  List<PendingAction> _nextBatch(int limit, Set<String> skipped) {
+  /// Наступні дії для відправлення й скільки байтів у їхніх файлах.
+  (List<PendingAction>, int) _nextBatch(int limit, Set<String> skipped) {
     final batch = <PendingAction>[];
     var bytes = 0;
     for (final action in _store.actions) {
       if (action.failed || skipped.contains(action.id)) continue;
-      final size = _store.database
-          .actionFiles(action.id)
-          .fold<int>(0, (sum, f) => sum + f.bytes.length);
+      // Позначки зміни — по одній у пакеті: якщо сервер відкладе початок, кінець, що
+      // їде поруч, він уже відхилив би назавжди.
+      final isShift = _shiftActions.contains(action.type);
+      if (isShift && batch.any((a) => _shiftActions.contains(a.type))) break;
+      final size = _store.database.actionBytes(action.id);
       if (batch.isNotEmpty &&
           (batch.length >= limit || bytes + size > _batchBytes)) {
         break;
@@ -189,7 +281,7 @@ class SyncService extends ChangeNotifier {
       batch.add(action);
       bytes += size;
     }
-    return batch;
+    return (batch, bytes);
   }
 
   Map<String, Object?> _toJson(PendingAction action) => {
@@ -209,10 +301,35 @@ class SyncService extends ChangeNotifier {
     ],
   };
 
-  /// Повертає `true`, якщо сервер попросив повторити пізніше.
-  bool _applyResults(List<Object?> results) {
+  static const _shiftActions = {
+    ActionType.shiftStart,
+    ActionType.shiftEnd,
+    ActionType.breakStart,
+    ActionType.breakEnd,
+  };
+
+  /// Відкладене сервером пробуємо наступного разу, а не по колу. Чекають і ті, що від
+  /// нього залежать (позначки зміни — усі наступні: їх сервер приймає лише по порядку),
+  /// а решта черги йде далі: одна дія, що не вдається, не повинна її тримати.
+  void _postpone(Set<String> retry, Set<String> skipped) {
+    if (retry.isEmpty) return;
+    var shift = false;
+    final waiting = {...retry};
+    for (final action in _store.actions) {
+      if (action.failed) continue;
+      final isShift = _shiftActions.contains(action.type);
+      if (waiting.contains(action.dependsOn) || (shift && isShift)) {
+        waiting.add(action.id);
+      }
+      if (waiting.contains(action.id) && isShift) shift = true;
+    }
+    skipped.addAll(waiting);
+  }
+
+  /// Повертає дії, які сервер попросив повторити пізніше.
+  Set<String> _applyResults(List<Object?> results) {
     final actions = {for (final a in _store.actions) a.id: a};
-    var retry = false;
+    final retry = <String>{};
     for (final entry in results) {
       final result = entry! as Map<String, Object?>;
       final action = actions[result['id']];
@@ -235,7 +352,7 @@ class SyncService extends ChangeNotifier {
             ),
           );
         default:
-          retry = true;
+          retry.add(action.id);
       }
     }
     return retry;
@@ -244,15 +361,41 @@ class SyncService extends ChangeNotifier {
   /// Скільки чекаємо одразу після дії, перш ніж лишити її в черзі.
   static const _submitWait = Duration(seconds: 10);
 
-  /// Пробує відправити щойно додану дію. Відхилена одразу — помилка з
+  /// Записує дію в чергу й пробує відправити. Відхилена одразу — помилка з
   /// причиною; без мережі дія лишається в черзі й це не помилка.
-  Future<Result<void>> submit(PendingAction action) async {
+  Future<Result<void>> submit(PendingAction Function() add) async =>
+      (await submitAll(() => [add()])).single;
+
+  /// Те саме для кількох дій, зроблених одним дотиком: у чергу вони потрапляють разом, до
+  /// будь-якого очікування мережі, тож закритий застосунок не загубить жодної. Не
+  /// вдалося записати — помилка в кожній, і в черзі немає нічого.
+  Future<List<Result<void>>> submitAll(
+    List<PendingAction> Function() add, {
+    int count = 1,
+  }) async {
+    // Сесія закінчилась, поки екран був відкритий: дія без власника нікому не належить.
+    if (_auth.user == null) return List.filled(count, Err(S.requestFailed));
+    final List<PendingAction> added;
+    try {
+      added = _store.together(add);
+    } on SqliteException catch (e) {
+      debugPrint('Черга: дію не записано, код SQLite ${e.resultCode}');
+      return List.filled(count, Err(S.notSavedOnPhone));
+    }
     await sync().timeout(_submitWait, onTimeout: () => false);
-    if (_demoFailures.remove(action.id) case final reason?) return Err(reason);
-    final rejected = _store.actions
-        .where((a) => a.id == action.id && a.failed)
-        .firstOrNull;
-    return rejected == null ? const Ok(null) : Err(explain(rejected));
+    final failed = {
+      for (final a in _store.actions)
+        if (a.failed) a.id: a,
+    };
+    return [
+      for (final action in added)
+        if (_demoFailures.remove(action.id) case final reason?)
+          Err(reason)
+        else if (failed[action.id] case final rejected?)
+          Err(explain(rejected))
+        else
+          const Ok(null),
+    ];
   }
 
   /// «Інструмент уже взято. Іван Петренко, 12.11.2026 10:15».
@@ -269,22 +412,27 @@ class SyncService extends ChangeNotifier {
   /// Пристрій вимкнено: невідправлене віддаємо адміністратору на перегляд і
   /// стираємо все. Якщо віддати не вдалося, черга лишається на телефоні.
   Future<void> surrender(String refreshToken) async {
-    final pending = _store.actions.where((a) => !a.failed).toList();
-    if (pending.isNotEmpty) {
-      try {
+    try {
+      // Тими самими порціями, що й синхронізація: більшого запиту сервер не прийме.
+      while (true) {
+        final (batch, bytes) = _nextBatch(_batchActions, const {});
+        if (batch.isEmpty) break;
         await _api.post(
           'sync/review',
           body: {
             'refreshToken': refreshToken,
-            'actions': [for (final a in pending) _toJson(a)],
+            'actions': [for (final a in batch) _toJson(a)],
           },
           authorized: false,
-          timeout: ApiClient.longTimeout,
+          timeout: _timeoutFor(bytes),
         );
-      } on Exception {
-        _store.clearCache();
-        return;
+        for (final action in batch) {
+          _store.database.removeAction(action.id);
+        }
       }
+    } on Exception {
+      _store.clearCache();
+      return;
     }
     _store.wipe();
   }

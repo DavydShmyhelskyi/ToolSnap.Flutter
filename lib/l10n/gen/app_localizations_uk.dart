@@ -23,6 +23,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get requestFailed => 'Не вдалося виконати запит. Спробуйте ще раз.';
 
   @override
+  String get notSavedOnPhone =>
+      'Дію не записано: на телефоні бракує місця. Звільніть його й спробуйте ще раз.';
+
+  @override
+  String get startupFailed => 'Не вдалося відкрити дані на телефоні';
+
+  @override
+  String get startupFailedHint =>
+      'Невідправлені дії й фото лишаються на телефоні. Спробуйте ще раз або перезапустіть телефон.';
+
+  @override
+  String get startOver => 'Почати заново';
+
+  @override
+  String get startOverText =>
+      'Доведеться ввійти знову, а дії, які ще не відправлено, буде втрачено. Робіть це, лише якщо перезапуск телефона не допоміг.';
+
+  @override
   String get retry => 'Повторити';
 
   @override
