@@ -784,6 +784,17 @@ class _Shots {
     );
   }
 
+  /// Напис справді видно: нижні екрани й те, що під вікном, не перевіряємо.
+  bool _onTop(RenderParagraph text) {
+    final result = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(
+      result,
+      text.localToGlobal(text.size.center(Offset.zero)),
+      tester.view.viewId,
+    );
+    return result.path.any((entry) => identical(entry.target, text));
+  }
+
   /// Обрізаний або надто зменшений текст.
   void _texts() {
     void visit(RenderObject object, double scale) {
@@ -794,7 +805,7 @@ class _Shots {
           own = scale * object.size.width / child.width;
         }
       }
-      if (object is RenderParagraph && object.hasSize) {
+      if (object is RenderParagraph && object.hasSize && _onTop(object)) {
         final text = object.text.toPlainText();
         if (object.didExceedMaxLines) _faults.add('обрізано: $text');
         if (own < 0.7) {
@@ -812,7 +823,11 @@ class _Shots {
     double luminance(int rgb) =>
         Color(0xFF000000 | rgb).computeLuminance();
     void visit(RenderObject object) {
-      if (object is RenderParagraph && object.hasSize && !object.size.isEmpty) {
+      if (object is RenderParagraph &&
+          object.hasSize &&
+          !object.size.isEmpty &&
+          object.text.style?.fontFamily != 'MaterialIcons' &&
+          _onTop(object)) {
         final style = object.text.style;
         final color = style?.color;
         final text = object.text.toPlainText().trim();
