@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../utils/result.dart';
 import '../demo/demo_data.dart';
@@ -256,6 +257,15 @@ class LocalStore extends ChangeNotifier {
       _database.setMeta(cursorKey, '${response['cursor']}');
       if (full) _database.setMeta(_formatKey, _format);
     });
+  }
+
+  /// Застосунок згорнуто: зручна мить повернути телефону місце.
+  void compact() {
+    try {
+      _real.compact();
+    } on SqliteException {
+      // Місця бракує й на саме стискання: спробуємо наступного разу.
+    }
   }
 
   /// Повідомляє екранам, що дані змінилися.

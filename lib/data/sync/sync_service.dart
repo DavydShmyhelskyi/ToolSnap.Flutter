@@ -8,6 +8,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../config/strings.dart';
 import '../../utils/json.dart';
+import '../../utils/off_thread.dart';
 import '../../utils/result.dart';
 import '../demo/demo_data.dart';
 import '../repositories/subscription_repository.dart';
@@ -187,10 +188,7 @@ class SyncService extends ChangeNotifier {
         try {
           answer = await _api.post(
             'sync',
-            body: {
-              'cursor': _store.syncCursor,
-              'actions': [for (final a in batch) _toJson(a)],
-            },
+            body: await _body({'cursor': _store.syncCursor}, batch),
             timeout: _timeoutFor(bytes),
           );
         } on TimeoutException {
@@ -284,6 +282,35 @@ class SyncService extends ChangeNotifier {
     return (batch, bytes);
   }
 
+  /// Тіло запиту. Фото в base64 — це мегабайти тексту, тож збираємо його поза потоком
+  /// інтерфейсу.
+  Future<Uint8List> _body(
+    Map<String, Object?> fields,
+    List<PendingAction> batch,
+  ) => offThread(_encode, {
+    ...fields,
+    'actions': [for (final a in batch) _toJson(a)],
+  });
+
+  static Uint8List _encode(Map<String, Object?> body) => utf8.encode(
+    jsonEncode({
+      ...body,
+      'actions': [
+        for (final action
+            in (body['actions']! as List<Object?>).cast<Map<String, Object?>>())
+          {
+            ...action,
+            'files': [
+              for (final file
+                  in (action['files']! as List<Object?>)
+                      .cast<Map<String, Object?>>())
+                {...file, 'content': base64Encode(file['content']! as Uint8List)},
+            ],
+          },
+      ],
+    }),
+  );
+
   Map<String, Object?> _toJson(PendingAction action) => {
     'id': action.id,
     'type': action.type,
@@ -296,7 +323,7 @@ class SyncService extends ChangeNotifier {
           'kind': file.kind,
           'name': file.name,
           'contentType': file.contentType,
-          'content': base64Encode(file.bytes),
+          'content': file.bytes,
         },
     ],
   };
@@ -426,10 +453,7 @@ class SyncService extends ChangeNotifier {
         if (batch.isEmpty) break;
         await _api.post(
           'sync/review',
-          body: {
-            'refreshToken': refreshToken,
-            'actions': [for (final a in batch) _toJson(a)],
-          },
+          body: await _body({'refreshToken': refreshToken}, batch),
           authorized: false,
           timeout: _timeoutFor(bytes),
         );

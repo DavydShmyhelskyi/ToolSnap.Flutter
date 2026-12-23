@@ -292,6 +292,13 @@ class _MapScreenState extends State<MapScreen> {
                 urlTemplate: tiles,
                 // OpenStreetMap вимагає, щоб застосунок себе називав.
                 userAgentPackageName: AppConfig.applicationId,
+                // Типово бібліотека тримала б на телефоні до 1 ГБ плиток.
+                tileProvider: NetworkTileProvider(
+                  cachingProvider:
+                      BuiltInMapCachingProvider.getOrCreateInstance(
+                        maxCacheSize: 50 * 1000 * 1000,
+                      ),
+                ),
                 // У темній темі плитки перефарбовуються: світла карта засліплювала б.
                 tileBuilder: Theme.of(context).brightness == Brightness.dark
                     ? darkModeTileBuilder

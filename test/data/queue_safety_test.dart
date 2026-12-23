@@ -388,6 +388,33 @@ void main() {
     });
   });
 
+  test('фото їде на сервер у base64', () async {
+    final sent = <Map<String, Object?>>[];
+    final rig = await syncRig(
+      MockClient((q) async {
+        sent.addAll(sentActions(q));
+        return accepted(q);
+      }),
+    );
+    rig.store.add(
+      ActionType.toolReturn,
+      {'toolId': 't'},
+      label: 'x',
+      files: [_photo(3)],
+    );
+
+    await rig.sync.sync();
+
+    expect(sent.single['files'], [
+      {
+        'kind': 'photo',
+        'name': 'p.jpg',
+        'contentType': 'image/jpeg',
+        'content': 'AAAA',
+      },
+    ]);
+  });
+
   test('дія, яку сервер щоразу відкладає, не тримає решту черги', () async {
     final rig = await syncRig(
       MockClient(

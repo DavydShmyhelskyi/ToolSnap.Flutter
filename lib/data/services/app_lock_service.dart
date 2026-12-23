@@ -4,9 +4,9 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../utils/off_thread.dart';
 import 'secure_storage.dart';
 
 /// Результат перевірки PIN-коду.
@@ -43,13 +43,12 @@ class AppLockService {
   static bool shouldLock(Duration inBackground) =>
       inBackground >= lockAfter || inBackground.isNegative;
 
-  /// Рахувати хеш PIN в окремому ізоляті: 20 000 ітерацій помітно зупиняють екран.
-  /// Вмикає `main`; у тестах ізолятів немає.
-  static bool background = false;
+  /// 20 000 ітерацій помітно зупиняли б екран.
+  static Future<String> _hash(String pin, List<int> salt) =>
+      offThread(_deriveOf, (pin, salt));
 
-  static Future<String> _hash(String pin, List<int> salt) => background
-      ? compute((input) => _derive(input.$1, input.$2), (pin, salt))
-      : Future.value(_derive(pin, salt));
+  static String _deriveOf((String, List<int>) input) =>
+      _derive(input.$1, input.$2);
 
   /// Перевірки йдуть по одній: паралельні читали б той самий лік спроб.
   static Future<void>? _checking;

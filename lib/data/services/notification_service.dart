@@ -159,6 +159,9 @@ class NotificationService {
     }
   }
 
+  /// Що заплановано востаннє: той самий набір удруге не переплановуємо.
+  String? _planned;
+
   /// Замінює всі заплановані нагадування на актуальний набір.
   Future<void> syncDeadlineReminders(
     List<DeadlineReminder> reminders, {
@@ -167,7 +170,14 @@ class NotificationService {
     required String Function(DeadlineReminder) body,
     Duration before = remindBefore,
   }) async {
+    final plan = [
+      title,
+      before.inMinutes,
+      for (final r in reminders) '${r.assignmentId}|${r.dueAt}|${body(r)}',
+    ].join('\n');
+    if (plan == _planned) return;
     try {
+      _planned = plan;
       await _plugin.cancelAllPendingNotifications();
       await _scheduleSession();
       final prefs = await SharedPreferences.getInstance();
@@ -191,6 +201,7 @@ class NotificationService {
         );
       }
     } on Exception {
+      _planned = null;
       // Нагадування — допоміжна функція; список інструментів важливіший.
     }
   }
@@ -217,6 +228,7 @@ class NotificationService {
   /// Прибирає всі сповіщення після виходу з акаунта.
   Future<void> clear() async {
     _session = null;
+    _planned = null;
     try {
       await _plugin.cancelAll();
     } on Exception {

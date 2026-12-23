@@ -49,13 +49,21 @@ class ToolRepository {
         ];
       });
 
-  /// Фото «спереду» або `null`. Завантажується один раз і лишається на
-  /// телефоні, зокрема й відповідь «фото немає».
+  /// Скільки вірити збереженому: фото могли замінити, а відсутнє — додати.
+  static const _fresh = Duration(days: 7);
+  static const _missing = Duration(days: 1);
+
+  /// Фото «спереду» або `null`. Лишається на телефоні, зокрема й відповідь «фото немає»;
+  /// зрідка звіряється із сервером, без зв'язку показуємо збережене.
   Future<Uint8List?> frontPhoto(String toolId) async {
     if (_store.demo) return null;
     final key = 'tool:$toolId';
     final (known, bytes) = _store.database.photo(key);
-    if (known) return bytes;
+    if (known) {
+      final at = _store.database.photoSavedAt(key);
+      final age = at == null ? null : DateTime.now().difference(at);
+      if (age != null && age < (bytes == null ? _missing : _fresh)) return bytes;
+    }
     try {
       final json = await _api.get(
         'tool-photos/file?toolId=$toolId&photoTypeTitle=front',
@@ -64,13 +72,14 @@ class ToolRepository {
       final loaded = (content == null || content.isEmpty)
           ? null
           : base64Decode(content);
-      _store.database.putPhoto(key, loaded);
+      _store.database.cachePhoto(key, loaded);
       return loaded;
     } on ApiException catch (e) {
-      if (e.statusCode == 404) _store.database.putPhoto(key, null);
+      if (e.statusCode != 404) return bytes;
+      _store.database.cachePhoto(key, null);
       return null;
     } on Exception {
-      return null;
+      return bytes;
     }
   }
 }
