@@ -137,7 +137,9 @@ class _LiabilityCardState extends State<_LiabilityCard> {
       fields: () => {'description': _description.text},
     );
     _description.text = _draft.restored?['description'] as String? ?? '';
-    _draft.ready();
+    _draft
+      ..onRecovered = (() => setState(() {}))
+      ..ready();
   }
 
   @override

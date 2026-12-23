@@ -8,6 +8,7 @@ import '../../data/repositories/showcase_repository.dart';
 import '../../routing/routes.dart';
 import '../../utils/result.dart';
 import '../core/widgets.dart';
+import '../core/home_back_scope.dart';
 
 /// Один перемикач режиму презентації, вибір людини й скидання прикладів.
 class ShowcaseScreen extends StatefulWidget {
@@ -76,7 +77,10 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
     final theme = Theme.of(context);
     final people = context.read<ShowcaseRepository>().people;
     return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.showcaseTitle)),
+      appBar: AppBar(
+        leading: homeBackButton(context),
+        title: FieldLabel(S.showcaseTitle),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

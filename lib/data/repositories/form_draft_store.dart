@@ -47,6 +47,31 @@ class FormDraftStore {
         : null;
   }
 
+  /// Форма чекає на знімок системної камери: його просили, а відповіді не було.
+  bool get expecting {
+    final active = _read(_activeKey);
+    return active?['slot'] != null && _fresh(active!, evidenceLifetime);
+  }
+
+  /// Шукає знімок, зроблений, поки Android закрив застосунок. Система віддає його вже
+  /// після запуску, тому питаємо кілька разів.
+  Future<void> recover(
+    Future<List<PickedPhoto>> Function() lost, {
+    Future<void> Function(Duration)? delay,
+  }) async {
+    for (final pause in const [0, 1, 2, 4]) {
+      if (!expecting) return;
+      await (delay ?? Future<void>.delayed)(Duration(seconds: pause));
+      final photos = await lost();
+      if (photos.isEmpty) continue;
+      addLost(photos);
+      return;
+    }
+  }
+
+  /// Форми, які зараз на екрані.
+  final Map<String, FormDraft> _open = {};
+
   /// Знімки системної камери, що зробили, поки Android закрив застосунок: кладемо їх у
   /// форму, яка просила фото. [single] у формі — новий знімок замінює попередній.
   void addLost(List<PickedPhoto> photos) {
@@ -54,18 +79,22 @@ class FormDraftStore {
     if (active == null || photos.isEmpty) return;
     final slot = active['slot'] as String?;
     if (slot == null) return;
-    final draft = FormDraft._(
-      this,
-      active['key']! as String,
-      route: active['route']! as String,
-      lifetime: lifetime,
-    );
+    final key = active['key']! as String;
+    final draft =
+        _open[key] ??
+        FormDraft._(
+          this,
+          key,
+          route: active['route']! as String,
+          lifetime: lifetime,
+        );
     final single = active['single']! as bool;
     draft.setPhotos([
       if (!single) ...draft.photos,
       for (final photo in single ? photos.take(1) : photos)
         (slot: slot, photo: photo),
     ]);
+    draft.onRecovered?.call();
   }
 
   /// Форма [key]; [route] — екран, з якого її відкривають. [fields] — теперішні значення
@@ -76,7 +105,8 @@ class FormDraftStore {
     required Map<String, Object?> Function() fields,
     Duration lifetime = lifetime,
   }) =>
-      FormDraft._(this, key, route: route, lifetime: lifetime).._watch(fields);
+      _open[key] = FormDraft._(this, key, route: route, lifetime: lifetime)
+        .._watch(fields);
 }
 
 class FormDraft {
@@ -124,6 +154,9 @@ class FormDraft {
   Map<String, Object?> Function()? _fields;
   String? _initial;
   AppLifecycleListener? _lifecycle;
+
+  /// До відкритої форми додався знімок, зроблений перед перезапуском застосунку.
+  void Function()? onRecovered;
   bool _finished = false;
 
   void _watch(Map<String, Object?> Function() fields) {
@@ -140,23 +173,28 @@ class FormDraft {
 
   void setPhotos(List<DraftPhoto> value) {
     photos = value;
+    _expected = null;
     save();
   }
 
   /// Перед системною камерою чи галереєю: якщо Android тим часом закриє застосунок,
   /// знімок знайде цю форму.
   void expectPhoto(String slot, {bool single = false}) {
+    _expected = (slot, single);
     save(force: true);
-    _guard(() => _activate(slot: slot, single: single));
   }
 
-  void _activate({String? slot, bool single = false}) => _base.setMeta(
+  /// Чого чекаємо від системної камери. Пишемо щоразу: коли вона відкривається,
+  /// застосунок згортається й чернетка зберігається ще раз.
+  (String slot, bool single)? _expected;
+
+  void _activate() => _base.setMeta(
     FormDraftStore._activeKey,
     jsonEncode({
       'key': key,
       'route': route,
-      'slot': slot,
-      'single': single,
+      'slot': _expected?.$1,
+      'single': _expected?.$2 ?? false,
       'savedAt': _store._now,
     }),
   );
@@ -236,6 +274,8 @@ class FormDraft {
   /// Екран закрито. [locked] — застосунок заблоковано: після PIN повернемося сюди ж.
   void dispose({required bool locked}) {
     _lifecycle?.dispose();
+    onRecovered = null;
+    if (identical(_store._open[key], this)) _store._open.remove(key);
     save();
     if (!locked && !_finished) _guard(_deactivate);
     // Знімок із камери може прийти вже після закриття екрана: тоді беремо останні поля.

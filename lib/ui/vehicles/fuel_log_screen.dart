@@ -159,7 +159,9 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
         field.text = saved[name]! as String;
       }
     }
-    _draft.ready();
+    _draft
+      ..onRecovered = _viewModel.notifyListeners
+      ..ready();
   }
 
   late final AuthRepository _auth = context.read();

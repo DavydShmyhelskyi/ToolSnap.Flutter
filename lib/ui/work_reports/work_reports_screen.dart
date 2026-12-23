@@ -16,6 +16,7 @@ import '../../utils/json.dart';
 import '../../utils/result.dart';
 import '../core/search_picker.dart';
 import '../core/app_drawer.dart';
+import '../core/home_back_scope.dart';
 import '../core/notification_bell.dart';
 import '../core/reload_on_sync.dart';
 import '../core/widgets.dart';
@@ -291,7 +292,9 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
       _locationId = saved['locationId'] as String?;
       _tools.addAll((saved['tools'] as List<Object?>? ?? const []).cast());
     }
-    _draft.ready();
+    _draft
+      ..onRecovered = (() => setState(() {}))
+      ..ready();
     _load();
   }
 
@@ -379,7 +382,10 @@ class _WorkReportCreateScreenState extends State<WorkReportCreateScreen> {
     final picker = context.read<PhotoPickerService>();
     final full = _photos.length >= WorkReportRepository.maxPhotos;
     return Scaffold(
-      appBar: AppBar(title: FieldLabel(S.reportNew)),
+      appBar: AppBar(
+        leading: homeBackButton(context),
+        title: FieldLabel(S.reportNew),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
