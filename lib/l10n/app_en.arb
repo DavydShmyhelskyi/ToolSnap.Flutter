@@ -1172,5 +1172,7 @@
   "errRuleRangeMin": "{field}: at least {min}",
   "errRuleRangeMax": "{field}: at most {max}",
   "errRuleFormat": "{field}: wrong format",
-  "errRuleInvalid": "{field}: this value is not accepted"
+  "errRuleInvalid": "{field}: this value is not accepted",
+  "openAppSettings": "Open settings",
+  "locationApproximate": "The app sees only an approximate location. Turn on “Precise location” in the app settings."
 }

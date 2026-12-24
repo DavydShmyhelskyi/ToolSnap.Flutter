@@ -118,6 +118,7 @@ void main() {
     bool vehicle = false,
     bool framed = true,
     double textScale = 1,
+    VoidCallback? onDenied,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -140,6 +141,7 @@ void main() {
                   label: 'Спереду',
                   vehicle: vehicle,
                   onUnavailable: () => unavailable = true,
+                  onDenied: onDenied,
                 ),
               ),
             ),
@@ -307,6 +309,18 @@ void main() {
     await open(tester);
     await tester.pumpAndSettle();
     expect(unavailable, isTrue);
+    expect(find.byType(OutlineCameraScreen), findsNothing);
+  });
+
+  testWidgets('відмову в дозволі не плутаємо зі збоєм: другого запиту немає', (
+    tester,
+  ) async {
+    camera.denied = true;
+    var denied = false;
+    await open(tester, onDenied: () => denied = true);
+    await tester.pumpAndSettle();
+    // Системна камера питала б дозвіл удруге, а друга відмова в Android остаточна.
+    expect((denied, unavailable), (true, false));
     expect(find.byType(OutlineCameraScreen), findsNothing);
   });
 

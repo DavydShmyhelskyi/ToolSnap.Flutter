@@ -167,11 +167,7 @@ class CaptureViewModel extends ChangeNotifier {
     final latitude = reading.latitude;
     final longitude = reading.longitude;
     if (latitude == null || longitude == null) {
-      _fail(switch (reading.failure) {
-        LocationFailure.serviceDisabled => S.locationServiceOff,
-        LocationFailure.permissionDenied => S.locationDenied,
-        _ => S.locationUnavailable,
-      });
+      _fail((reading.failure ?? LocationFailure.unavailable).text);
       return null;
     }
 
@@ -216,11 +212,7 @@ class CaptureViewModel extends ChangeNotifier {
     info = null;
     if (latitude == null || longitude == null) {
       far = null;
-      error = switch (reading.failure) {
-        LocationFailure.serviceDisabled => S.locationServiceOff,
-        LocationFailure.permissionDenied => S.locationDenied,
-        _ => S.locationUnavailable,
-      };
+      error = (reading.failure ?? LocationFailure.unavailable).text;
     } else {
       switch (await _detection.nearestLocation(latitude, longitude)) {
         case Ok(:final value):

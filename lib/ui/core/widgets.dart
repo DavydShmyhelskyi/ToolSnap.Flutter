@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:geolocator/geolocator.dart' show Geolocator;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -443,6 +444,21 @@ class ErrorMessage extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// Відмову в дозволі можна виправити лише в налаштуваннях телефона: ведемо просто туди.
+class OpenSettingsButton extends StatelessWidget {
+  const OpenSettingsButton({super.key});
+
+  @visibleForTesting
+  static Future<bool> Function() open = Geolocator.openAppSettings;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: open,
+    icon: const Icon(Icons.settings_outlined),
+    label: Text(S.openAppSettings),
   );
 }
 

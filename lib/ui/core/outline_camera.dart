@@ -112,6 +112,7 @@ class OutlineCameraScreen extends StatefulWidget {
     required this.label,
     this.vehicle = false,
     this.onUnavailable,
+    this.onDenied,
   });
 
   /// `null` — без рамки.
@@ -123,6 +124,9 @@ class OutlineCameraScreen extends StatefulWidget {
 
   /// Камеру відкрити не вдалося.
   final VoidCallback? onUnavailable;
+
+  /// Дозволу на камеру немає. Системна камера питала б його вдруге, а друга відмова в Android — остаточна.
+  final VoidCallback? onDenied;
 
   @override
   State<OutlineCameraScreen> createState() => _OutlineCameraScreenState();
@@ -264,7 +268,8 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
       // Камера недоступна: екран закривається, далі працює системна камера.
       // Уже зроблений знімок не втрачаємо.
       if (_shot != null) return;
-      widget.onUnavailable?.call();
+      (denied ? widget.onDenied ?? widget.onUnavailable : widget.onUnavailable)
+          ?.call();
       Navigator.pop(context);
     } finally {
       _opening = false;

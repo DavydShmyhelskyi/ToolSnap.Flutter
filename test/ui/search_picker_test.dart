@@ -41,6 +41,29 @@ void main() {
     return chosen;
   }
 
+  testWidgets('читач екрана може відкрити список', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SearchPickerField<String>(
+            label: S.recipient,
+            value: null,
+            options: const ['Іван Петренко'],
+            title: (o) => o,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.byType(SearchPickerField<String>)),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
+
   testWidgets('пошук звужує список і без урахування регістру', (tester) async {
     await pick(tester, [
       'Іван Петренко',

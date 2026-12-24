@@ -3688,4 +3688,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String errRuleInvalid(String field) {
     return '«$field» — таке значення не приймається';
   }
+
+  @override
+  String get openAppSettings => 'Відкрити налаштування';
+
+  @override
+  String get locationApproximate =>
+      'Застосунок бачить лише приблизне місце. Увімкніть «Точне місце» в налаштуваннях застосунку.';
 }

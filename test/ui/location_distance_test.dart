@@ -8,6 +8,8 @@ import 'package:toolsnap_mobile/data/services/device_services.dart';
 import 'package:toolsnap_mobile/ui/confirm/confirm_screen.dart';
 import 'package:toolsnap_mobile/utils/geo.dart';
 
+import 'package:toolsnap_mobile/ui/core/widgets.dart';
+
 import '../fakes.dart';
 
 /// В1 (перша частина): далеко від локації — відстань, точність GPS і «Оновити геопозицію».
@@ -69,6 +71,40 @@ void main() {
     expect(find.text(S.refreshLocation), findsOneWidget);
     // Обходу немає: на підтвердження без локації не потрапили.
     expect(find.byType(ConfirmScreen), findsNothing);
+  });
+
+  testWidgets(
+    'дозволено лише приблизне місце: пояснюємо й ведемо в налаштування',
+    (tester) async {
+      var opened = 0;
+      final original = OpenSettingsButton.open;
+      OpenSettingsButton.open = () async => ++opened > 0;
+      addTearDown(() => OpenSettingsButton.open = original);
+      geolocation.reading = const LocationReading.failed(
+        LocationFailure.approximate,
+      );
+
+      await recognizeFarAway(tester);
+
+      expect(find.text(S.locationApproximate), findsOneWidget);
+      expect(find.text(S.locationUnavailable), findsNothing);
+      await tester.ensureVisible(find.text(S.openAppSettings));
+      await tester.tap(find.text(S.openAppSettings));
+      expect(opened, 1);
+    },
+  );
+
+  testWidgets('збій геолокації налаштуваннями не виправити: кнопки немає', (
+    tester,
+  ) async {
+    geolocation.reading = const LocationReading.failed(
+      LocationFailure.unavailable,
+    );
+
+    await recognizeFarAway(tester);
+
+    expect(find.text(S.locationUnavailable), findsOneWidget);
+    expect(find.text(S.openAppSettings), findsNothing);
   });
 
   testWidgets(

@@ -127,6 +127,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
                       style: TextStyle(color: theme.colorScheme.error),
                     ),
                   ),
+                  if (needsAppSettings(error)) ...[
+                    const SizedBox(height: 8),
+                    const OpenSettingsButton(),
+                  ],
                   // Далеко від локації: відстань, точність GPS і нове вимірювання (В1).
                   if (vm.far case final far?) ...[
                     const SizedBox(height: 8),

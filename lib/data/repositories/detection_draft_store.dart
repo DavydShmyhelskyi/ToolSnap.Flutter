@@ -322,8 +322,8 @@ class DetectionDraftStore {
   bool get hasPendingConfirm =>
       CaptureMode.values.any((mode) => _confirm(mode)?['submitted'] == false);
 
-  /// Екран зйомки чи підтвердження, перерваний закриттям застосунку: туди повертаємось
-  /// після PIN. `null` — нічого незавершеного.
+  /// Екран зйомки, підтвердження чи репорту, перерваний закриттям застосунку: туди
+  /// повертаємось після PIN. `null` — нічого незавершеного.
   String? get unfinishedRoute {
     if (hasPendingConfirm) return Routes.confirm;
     for (final mode in CaptureMode.values) {
@@ -331,7 +331,8 @@ class DetectionDraftStore {
         return mode == CaptureMode.take ? Routes.take : Routes.returnTool;
       }
     }
-    return null;
+    // Репорт поверх зйомки чи підтвердження вони відкриють самі.
+    return savedReport == null ? null : Routes.damageReport;
   }
 
   /// Непідтверджений вибір саме цього режиму.

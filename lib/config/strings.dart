@@ -694,6 +694,10 @@ abstract final class S {
       _t('detectionResumeTitle', () => l.detectionResumeTitle);
   static String get toHome => _t('toHome', () => l.toHome);
   static String get cameraFailed => _t('cameraFailed', () => l.cameraFailed);
+  static String get openAppSettings =>
+      _t('openAppSettings', () => l.openAppSettings);
+  static String get locationApproximate =>
+      _t('locationApproximate', () => l.locationApproximate);
 
   static String get photoUnsupported =>
       _t('photoUnsupported', () => l.photoUnsupported);
