@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'tones.dart';
+
 /// Тема застосунку. Колір бренду, шрифт, нейтральні тони й заокруглення ті самі, що в
 /// панелі (`ToolSnap.Admin/src/theme/theme.js`): дві програми мають виглядати одним продуктом.
 abstract final class AppTheme {
@@ -155,6 +157,10 @@ abstract final class AppTheme {
       seedColor: accent,
       brightness: dark ? Brightness.dark : Brightness.light,
     );
+    // Попередження й помилки м'які й узгоджені з вибраним кольором; картки, смужки й мітки
+    // беруть їх зі схеми.
+    final (bad, onBad) = Tone.bad.of(accent, dark: dark);
+    final (waiting, onWaiting) = Tone.waiting.of(accent, dark: dark);
     if (dark) {
       const page = Color(0xFF0E1424);
       final primary = own ? _lighten(accent) : _brandOnDark;
@@ -168,8 +174,16 @@ abstract final class AppTheme {
         onPrimaryContainer: _mix(primary, Colors.white, 0.6),
         secondaryContainer: const Color(0xFF243049),
         onSecondaryContainer: const Color(0xFFE8EDF9),
-        errorContainer: const Color(0xFF45191D),
-        onErrorContainer: const Color(0xFFFFDAD6),
+        error: Tone.bad.text(accent, const [
+          page,
+          Color(0xFF161D31),
+          Color(0xFF212A43),
+        ], dark: true),
+        onError: const Color(0xFF0B1020),
+        errorContainer: bad,
+        onErrorContainer: onBad,
+        tertiaryContainer: waiting,
+        onTertiaryContainer: onWaiting,
         surface: page,
         onSurface: const Color(0xFFE8EDF9),
         onSurfaceVariant: const Color(0xFFA9B4CD),
@@ -191,8 +205,16 @@ abstract final class AppTheme {
       onPrimaryContainer: _mix(accent, Colors.black, 0.45),
       secondaryContainer: const Color(0xFFE6EBF4),
       onSecondaryContainer: const Color(0xFF1F2A44),
-      errorContainer: const Color(0xFFFDE8E8),
-      onErrorContainer: const Color(0xFF7F1D1D),
+      error: Tone.bad.text(accent, const [
+        Colors.white,
+        Color(0xFFF4F6FA),
+        Color(0xFFE6EAF2),
+      ], dark: false),
+      onError: Colors.white,
+      errorContainer: bad,
+      onErrorContainer: onBad,
+      tertiaryContainer: waiting,
+      onTertiaryContainer: onWaiting,
       surface: const Color(0xFFF4F6FA),
       onSurface: const Color(0xFF111827),
       onSurfaceVariant: const Color(0xFF4B5565),

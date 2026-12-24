@@ -8,6 +8,7 @@ import '../../data/repositories/transfer_repository.dart';
 import '../../data/models/work_models.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
+import 'count_badge.dart';
 
 /// Системний шрифт збільшено настільки, що рівні вкладки вже не вміщають підписів.
 bool largeText(BuildContext context) =>
@@ -45,7 +46,7 @@ class SectionTabs extends StatelessWidget implements PreferredSizeWidget {
             Tab(
               child: Badge(
                 isLabelVisible: section.badge > 0,
-                label: Text('${section.badge}'),
+                label: Text(countLabel(section.badge)),
                 offset: const Offset(16, -6),
                 child: Text(section.label),
               ),
