@@ -4,6 +4,7 @@
 за фото або QR-наліпкою, навіть без мережі. Працює з сервером
 [ToolSnap.Server](https://github.com/DavydShmyhelskyi/ToolSnap.Server); панель для замовника й
 адміністраторів: [ToolSnap.AdminReact](https://github.com/DavydShmyhelskyi/ToolSnap.AdminReact).
+[Уся система разом: частини, зв'язки, запуск](https://github.com/DavydShmyhelskyi/ToolSnap.Server#уся-система).
 
 Збирається й перевіряється для Android. Код для iOS є, але на iOS застосунок ще не збирали.
 
