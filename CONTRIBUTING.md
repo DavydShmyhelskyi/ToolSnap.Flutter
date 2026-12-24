@@ -46,7 +46,7 @@
 
 1. PR `chore: реліз X.Y.Z`: `version: X.Y.Z+N` у `pubspec.yaml` (N щоразу більше) і розділ `## [X.Y.Z] - дата` в
    `CHANGELOG.md`.
-2. Після злиття — тег на `flutter-migration`: `git tag -a vX.Y.Z -m "X.Y.Z"`, `git push origin vX.Y.Z`. APK і сторінку
+2. Після злиття — репетиція: Actions → Release → Run workflow. Якщо зелена — тег на `flutter-migration`: `git tag -a vX.Y.Z -m "X.Y.Z"`, `git push origin vX.Y.Z`. APK і сторінку
    релізу створить `release.yml`.
 3. Застосунок випускаємо після сервера. Опублікований тег не переносимо: виправлення — нова версія.
 

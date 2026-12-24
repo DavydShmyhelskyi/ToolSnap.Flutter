@@ -29,7 +29,7 @@
 
 ## Запуск
 
-Потрібні Flutter 3.50 (Dart 3.14), Android SDK 37 і JDK 17 або новіша.
+Потрібні Flutter 3.50 (Dart 3.14), Android SDK 37 і JDK 21 або новіша.
 
 ```bash
 flutter pub get
