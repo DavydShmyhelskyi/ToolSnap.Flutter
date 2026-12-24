@@ -116,6 +116,7 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(411, 914),
     bool vehicle = false,
+    bool framed = true,
     double textScale = 1,
   }) async {
     tester.view.physicalSize = size;
@@ -131,7 +132,11 @@ void main() {
               context,
               MaterialPageRoute(
                 builder: (_) => OutlineCameraScreen(
-                  outline: vehicle ? genericVehicleOutline : genericToolOutline,
+                  outline: !framed
+                      ? null
+                      : vehicle
+                      ? genericVehicleOutline
+                      : genericToolOutline,
                   label: 'Спереду',
                   vehicle: vehicle,
                   onUnavailable: () => unavailable = true,
@@ -167,6 +172,25 @@ void main() {
       if (find.text(S.shotFailed).evaluate().isNotEmpty) return;
     }
   }
+
+  testWidgets('без контуру та сама камера знімає без рамки', (tester) async {
+    Finder frame() => find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is OutlinePainter,
+    );
+    await open(tester, vehicle: true);
+    expect(frame(), findsOneWidget);
+    expect(find.text(S.rotatePhoneHint), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await open(tester, vehicle: true, framed: false);
+    expect(frame(), findsNothing);
+    expect(find.text(S.rotatePhoneHint), findsNothing);
+    await shoot(tester);
+    await tester.tap(find.text(S.keepShot));
+    await tester.pumpAndSettle();
+    expect(result, isNotNull);
+  });
 
   testWidgets('невдалий знімок показує повідомлення, і кнопка знову працює', (
     tester,

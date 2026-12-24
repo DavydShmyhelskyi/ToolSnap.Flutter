@@ -301,6 +301,7 @@ class _ItemCardState extends State<_ItemCard> {
                 detection: detection,
                 matched: _details ? null : item.model,
                 scanned: _scanned,
+                viaQr: viewModel.result.viaQr,
                 photo: vm.result.photos.firstOrNull,
                 trailing: remove,
               ),
@@ -466,6 +467,7 @@ class _Match extends StatelessWidget {
     required this.matched,
     required this.photo,
     required this.scanned,
+    required this.viaQr,
     required this.trailing,
   });
 
@@ -473,6 +475,7 @@ class _Match extends StatelessWidget {
   final ToolModel? matched;
   final PickedPhoto? photo;
   final bool scanned;
+  final bool viaQr;
   final Widget trailing;
 
   @override
@@ -522,10 +525,17 @@ class _Match extends StatelessWidget {
               if (scanned)
                 Row(
                   children: [
-                    Icon(Icons.qr_code_2, size: 20, color: colors.primary),
+                    Icon(
+                      viaQr ? Icons.qr_code_2 : Icons.handyman_outlined,
+                      size: 20,
+                      color: colors.primary,
+                    ),
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text(S.qrFound, style: theme.textTheme.bodySmall),
+                      child: Text(
+                        viaQr ? S.qrFound : S.chosenFromCard,
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ),
                   ],
                 )

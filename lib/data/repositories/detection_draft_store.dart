@@ -10,7 +10,7 @@ import '../models/detection_draft.dart';
 import '../models/detection_models.dart';
 
 /// Інструмент, відомий з наліпки: номер і назва для екрана зйомки.
-typedef ScannedTool = ({String toolId, String title});
+typedef ScannedTool = ({String toolId, String title, bool viaQr});
 
 /// Одна чернетка розпізнавання на телефоні (остання зйомка). Зберігається локально,
 /// тож результат не губиться після блокування PIN, виходу з екрана чи перезапуску.
@@ -76,7 +76,7 @@ class DetectionDraftStore {
 
   static String _scannedKey(CaptureMode mode) => 'scanned:${mode.name}';
 
-  /// Інструмент з QR-наліпки, з яким відкрито зйомку: переживає блокування PIN, як і фото.
+  /// Інструмент з QR-наліпки чи з картки, з яким відкрито зйомку: переживає блокування PIN, як і фото.
   void saveScanned(CaptureMode mode, ScannedTool? tool) => _database().setMeta(
     _scannedKey(mode),
     tool == null
@@ -84,6 +84,7 @@ class DetectionDraftStore {
         : jsonEncode({
             'toolId': tool.toolId,
             'title': tool.title,
+            'viaQr': tool.viaQr,
             'savedAt': _clock().toUtc().toIso8601String(),
           }),
   );
@@ -102,6 +103,7 @@ class DetectionDraftStore {
     return (
       toolId: saved['toolId']! as String,
       title: saved['title']! as String,
+      viaQr: saved['viaQr'] as bool? ?? true,
     );
   }
 
@@ -275,6 +277,7 @@ class DetectionDraftStore {
         'mocked': result.mocked,
         'lowQuality': result.lowQuality,
         'toolId': result.toolId,
+        'viaQr': result.viaQr,
         'detections': [for (final d in result.detections) d.toJson()],
       },
     });
@@ -376,6 +379,7 @@ class DetectionDraftStore {
       mocked: result['mocked']! as bool,
       lowQuality: result['lowQuality']! as bool,
       toolId: result['toolId'] as String?,
+      viaQr: result['viaQr'] as bool? ?? false,
       detections: [
         for (final d in result['detections']! as List<Object?>)
           Detection.fromJson(d! as Map<String, Object?>),

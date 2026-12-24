@@ -7,6 +7,8 @@ import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:toolsnap_mobile/data/models/damage_models.dart';
 import 'package:toolsnap_mobile/ui/core/outline_camera.dart';
 
+import 'package:toolsnap_mobile/data/models/work_models.dart';
+
 import '../fakes.dart';
 
 void main() {
@@ -30,19 +32,24 @@ void main() {
     }
   });
 
-  testWidgets('знімок для взяття відкриває камеру з контуром інструмента, '
-      'навіть коли компанія контурів не вибирала', (tester) async {
-    final photos = FakePhotoPickerService();
-    await pumpApp(
-      tester,
-      server: FakeServer(),
-      biometrics: FakeBiometricService(),
-      photos: photos,
+  for (final enabled in [true, false]) {
+    testWidgets(
+      'знімок для взяття: рамка ${enabled ? 'є' : 'без перемикача не з\'являється'}',
+      (tester) async {
+        final photos = FakePhotoPickerService();
+        await pumpApp(
+          tester,
+          server: FakeServer()..modules = [if (enabled) Modules.cameraContours],
+          biometrics: FakeBiometricService(),
+          photos: photos,
+        );
+        await tapVisible(tester, find.text(S.takeTool));
+
+        await tapVisible(tester, find.text(S.camera));
+
+        expect(photos.outlines, [S.tool]);
+        expect(photos.framed, [enabled]);
+      },
     );
-    await tapVisible(tester, find.text(S.takeTool));
-
-    await tapVisible(tester, find.text(S.camera));
-
-    expect(photos.outlines, [S.tool]);
-  });
+  }
 }

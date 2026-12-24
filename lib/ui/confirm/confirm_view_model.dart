@@ -419,6 +419,9 @@ class ConfirmViewModel extends ChangeNotifier {
         : const <PickedPhoto>[];
     // Інструмент, який камера не знаходила, працівник вибрав сам.
     bool manual(ConfirmItem item) => item.detection.toolType.isEmpty;
+    // Людина могла вибрати інший інструмент, ніж на наліпці.
+    bool viaQr(ConfirmItem item) =>
+        result.viaQr && item.tool?.id == result.toolId;
     double? confidence(ConfirmItem item) =>
         result.manual ? null : item.detection.confidence;
     // Чернетка стає «відправленою» в тій самій транзакції, що й запис усіх дій у чергу:
@@ -441,6 +444,7 @@ class ConfirmViewModel extends ChangeNotifier {
                 manual: manual(item),
                 mocked: result.mocked,
                 lowQuality: result.lowQuality,
+                viaQr: viaQr(item),
               ),
           ], saved: saved)
         : await _detection.returnTools([
@@ -459,6 +463,7 @@ class ConfirmViewModel extends ChangeNotifier {
                 manual: manual(item),
                 mocked: result.mocked,
                 lowQuality: result.lowQuality,
+                viaQr: viaQr(item),
               ),
           ], saved: saved);
 

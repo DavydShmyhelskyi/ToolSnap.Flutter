@@ -251,6 +251,7 @@ class CaptureViewModel extends ChangeNotifier {
     mocked: place.mocked,
     lowQuality: _lowQuality,
     toolId: scanned?.toolId,
+    viaQr: scanned?.viaQr ?? false,
   );
 
   Future<DetectionResult?> _recognize() async {

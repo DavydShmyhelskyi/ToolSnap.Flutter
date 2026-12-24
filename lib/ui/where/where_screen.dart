@@ -43,11 +43,12 @@ class _WhereScreenState extends State<WhereScreen> {
     appBar: AppBar(
       title: ScreenTitle(S.whereTitle),
       actions: [
-        IconButton(
-          tooltip: S.qrScan,
-          onPressed: () => scanTool(context),
-          icon: const Icon(Icons.qr_code_scanner),
-        ),
+        if (qrEnabled(context))
+          IconButton(
+            tooltip: S.qrScan,
+            onPressed: () => scanTool(context),
+            icon: const Icon(Icons.qr_code_scanner),
+          ),
         const NotificationBell(),
       ],
     ),

@@ -224,8 +224,9 @@ class FakePhotoPickerService extends PhotoPickerService {
   @override
   Future<void> sweep() async {}
 
-  /// Підписи контурів, з якими відкривали камеру.
+  /// Підписи, з якими відкривали власну камеру, і чи була на ній рамка.
   final outlines = <String>[];
+  final framed = <bool>[];
 
   @override
   Future<PickedPhoto?> withOutline(
@@ -235,6 +236,7 @@ class FakePhotoPickerService extends PhotoPickerService {
     bool vehicle = false,
   }) {
     outlines.add(label);
+    framed.add(showOutlines());
     return fromCamera();
   }
 

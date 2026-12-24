@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:toolsnap_mobile/data/repositories/auth_repository.dart';
 
+import 'package:toolsnap_mobile/data/sync/sync_service.dart';
+
 import '../fakes.dart';
 
 /// QR-наліпка: інструмент без розпізнавання, лише фото й підтвердження.
@@ -23,7 +25,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'current_user': jsonEncode(authJson()),
     });
-    server = FakeServer();
+    server = FakeServer()..modules = ['tool_qr'];
     photos = FakePhotoPickerService();
   });
 
@@ -88,6 +90,51 @@ void main() {
       expect(find.text(S.recognize), findsOneWidget);
     },
   );
+
+  testWidgets('без QR немає кнопок сканування', (tester) async {
+    server.modules = [];
+    await start(tester);
+    expect(find.text(S.takeTool), findsOneWidget);
+    expect(find.text(S.qrScan), findsNothing);
+
+    await tapVisible(tester, find.text(S.whereTitle));
+    expect(find.byTooltip(S.qrScan), findsNothing);
+
+    // Узяти з картки можна й без наліпки, і це не називається QR.
+    await tester.enterText(find.byType(TextField), 'BSH-0099');
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.textContaining('BSH-0099').last);
+    await tapVisible(tester, find.text(S.takeTool));
+    expect(find.byIcon(Icons.qr_code_2), findsNothing);
+    await tapVisible(tester, find.text(S.camera));
+    await tapVisible(tester, find.text(S.qrNext));
+    expect(find.text(S.chosenFromCard), findsOneWidget);
+    await tapVisible(tester, find.text(S.confirm));
+    expect(server.data('tool.take').containsKey('viaQr'), isFalse);
+  });
+
+  testWidgets('QR вимкнули, поки дія чекала мережі: вона відправляється', (
+    tester,
+  ) async {
+    await start(tester);
+    server.offline = true;
+    await scan(tester, label(spareDrillId));
+    await tapVisible(tester, find.text(S.camera));
+    await tapVisible(tester, find.text(S.qrNext));
+    await tapVisible(tester, find.text(S.confirm));
+    expect(server.actionTypes, isEmpty);
+
+    server
+      ..modules = []
+      ..offline = false;
+    await tester
+        .element(find.byType(Scaffold).first)
+        .read<SyncService>()
+        .sync();
+    await tester.pumpAndSettle();
+    // Чи вважати її QR, вирішує сервер: сама видача не губиться.
+    expect(server.data('tool.take')['viaQr'], isTrue);
+  });
 
   testWidgets('свій: одразу повернення', (tester) async {
     await start(tester);

@@ -124,6 +124,9 @@ class PhotoPickerService {
 
   final ImagePicker _picker;
 
+  /// Чи ввімкнула компанія контури. Без них та сама камера працює без рамки.
+  bool Function() showOutlines = () => false;
+
   Future<PickedPhoto?> fromCamera() async {
     final file = await _picker.pickImage(
       source: ImageSource.camera,
@@ -146,7 +149,8 @@ class PhotoPickerService {
     }
   }
 
-  /// Камера з контуром-підказкою. Якщо власна камера недоступна — системна.
+  /// Камера з контуром-підказкою (або без рамки, якщо контури вимкнено). Якщо власна
+  /// камера недоступна — системна.
   Future<PickedPhoto?> withOutline(
     BuildContext context,
     String outline,
@@ -157,7 +161,7 @@ class PhotoPickerService {
     final photo = await Navigator.of(context).push<PickedPhoto>(
       MaterialPageRoute(
         builder: (_) => OutlineCameraScreen(
-          outline: outline,
+          outline: showOutlines() ? outline : null,
           label: label,
           vehicle: vehicle,
           onUnavailable: () => unavailable = true,

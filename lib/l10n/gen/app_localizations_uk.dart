@@ -1849,14 +1849,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get qrForget => 'Інший інструмент';
 
   @override
-  String get qrPhotoHint =>
-      'Інструмент відомий з наліпки. Лишилося одне фото, розпізнавання не потрібне.';
-
-  @override
   String get qrNext => 'Далі';
 
   @override
   String get qrFound => 'Знайдено за наліпкою';
+
+  @override
+  String get knownToolHint =>
+      'Інструмент уже відомий. Лишилося одне фото, розпізнавання не потрібне.';
+
+  @override
+  String get chosenFromCard => 'Вибрано з картки інструмента';
 
   @override
   String get showcaseTitle => 'Режим презентації';

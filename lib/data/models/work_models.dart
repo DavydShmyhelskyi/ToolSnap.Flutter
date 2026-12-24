@@ -7,6 +7,12 @@ abstract final class Modules {
   static const workTime = 'work_time';
   static const workReport = 'work_report';
   static const toolRental = 'tool_rental';
+
+  /// Рамка-підказка в камері; експериментальна, типово вимкнена.
+  static const cameraContours = 'camera_contours';
+
+  /// QR-наліпки; експериментальна функція, типово вимкнена.
+  static const toolQr = 'tool_qr';
 }
 
 class WorkBreak {

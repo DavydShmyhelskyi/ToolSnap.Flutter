@@ -223,7 +223,9 @@ abstract final class S {
   static String get qrDenied => _t('qrDenied', () => l.qrDenied);
   static String get qrForeign => _t('qrForeign', () => l.qrForeign);
   static String get qrForget => _t('qrForget', () => l.qrForget);
-  static String get qrPhotoHint => _t('qrPhotoHint', () => l.qrPhotoHint);
+  static String get knownToolHint => _t('knownToolHint', () => l.knownToolHint);
+  static String get chosenFromCard =>
+      _t('chosenFromCard', () => l.chosenFromCard);
   static String get qrNext => _t('qrNext', () => l.qrNext);
   static String get qrFound => _t('qrFound', () => l.qrFound);
   static String get showcaseTitle => _t('showcaseTitle', () => l.showcaseTitle);
