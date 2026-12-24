@@ -30,23 +30,28 @@ class RentalRepository {
     ]..sort((a, b) => a.dueAt.compareTo(b.dueAt));
   });
 
-  static Rental _overlay(Rental rental, Map<String, PendingAction> pending) =>
-      Rental(
-        id: rental.id,
-        renterName: rental.renterName,
-        dueAt: rental.dueAt,
-        // Термін минає й без змін на сервері, тож збереженому не віримо.
-        isOverdue: rental.dueAt.isBefore(DateTime.now().toUtc()),
-        items: [
-          for (final item in rental.items)
-            switch (pending[item.id]) {
-              final a? when a.type == ActionType.rentalHandover =>
-                item.copyWith(handedOverAt: a.occurredAt),
-              final a? => item.copyWith(returnedAt: a.occurredAt),
-              null => item,
-            },
-        ],
-      );
+  static Rental _overlay(Rental rental, Map<String, PendingAction> pending) {
+    final items = [
+      for (final item in rental.items)
+        switch (pending[item.id]) {
+          final a? when a.type == ActionType.rentalHandover => item.copyWith(
+            handedOverAt: a.occurredAt,
+          ),
+          final a? => item.copyWith(returnedAt: a.occurredAt),
+          null => item,
+        },
+    ];
+    return Rental(
+      id: rental.id,
+      renterName: rental.renterName,
+      dueAt: rental.dueAt,
+      // Термін минає й без змін на сервері, тож збереженому не віримо. Повернена оренда чекає лише на розрахунок.
+      isOverdue:
+          items.any((item) => item.returnedAt == null) &&
+          rental.dueAt.isBefore(DateTime.now().toUtc()),
+      items: items,
+    );
+  }
 
   List<ActionFile> _files(PickedPhoto? photo) => [
     if (photo != null)
