@@ -25,7 +25,8 @@ void main() {
           'refresh_token': 'refresh',
         });
         SharedPreferences.setMockInitialValues({
-          'current_user': jsonEncode(authJson()),
+          // Адміністратор: працівникові «Оренда» недоступна.
+          'current_user': jsonEncode({...authJson(), 'role': 'admin'}),
           if (header != null) 'header_color': header.toARGB32(),
         });
         tester.platformDispatcher.platformBrightnessTestValue = dark

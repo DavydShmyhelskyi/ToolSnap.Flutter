@@ -65,7 +65,7 @@ class LocalStore extends ChangeNotifier {
 
   /// Набір полів у записах. Коли його розширено, телефон один раз забирає все заново:
   /// інакше старі записи лишилися б без нових полів, доки не зміняться на сервері.
-  static const _format = '2';
+  static const _format = '3';
   static const _formatKey = 'format';
 
   /// Позначка для наступного запиту; `null` — потрібен повний набір.
@@ -234,22 +234,42 @@ class LocalStore extends ChangeNotifier {
   /// Де зараз колеги, бачить лише адміністрація.
   bool get _seesPlaces => _auth.user?.isManager ?? false;
 
-  /// Запис без координат чужої людини: працівникові їх не зберігаємо, навіть якщо їх
-  /// надіслав старіший сервер.
-  Record _withoutPlace(String section, Record record) =>
-      section != Sections.users || _seesPlaces || record['id'] == userId
-      ? record
-      : ({...record}
+  /// Запис без того, що бачить лише адміністрація: координат чужої людини й подробиць оренди.
+  /// Працівникові їх не зберігаємо, навіть якщо їх надіслав старіший сервер.
+  Record _visible(String section, Record record) {
+    if (_seesPlaces) return record;
+    return switch (section) {
+      Sections.users when record['id'] != userId =>
+        {...record}
           ..remove('latitude')
-          ..remove('longitude'));
+          ..remove('longitude'),
+      // Для «Де інструмент» досить знати, що видано й до якого часу.
+      Sections.rentals => {
+        for (final key in const ['id', 'dueAt', 'isOverdue']) key: record[key],
+        'items': [
+          for (final item in record['items'] as List<Object?>? ?? const [])
+            {
+              for (final key in const [
+                'id',
+                'toolId',
+                'handedOverAt',
+                'returnedAt',
+              ])
+                key: (item! as Record)[key],
+            },
+        ],
+      },
+      _ => record,
+    };
+  }
 
   /// Дані іншого користувача на цьому телефоні прибираються перед своїми.
   void bindTo(String user) {
-    // Координати колег, які лишилися від попередніх версій застосунку.
-    for (final record in _database.records(Sections.users)) {
-      final clean = _withoutPlace(Sections.users, record);
-      if (clean.length != record.length) {
-        _database.putRecord(Sections.users, clean);
+    // Координати колег і подробиці оренд, які лишилися від попередніх версій застосунку.
+    for (final section in const [Sections.users, Sections.rentals]) {
+      for (final record in _database.records(section)) {
+        final clean = _visible(section, record);
+        if (clean.length != record.length) _database.putRecord(section, clean);
       }
     }
     if (_database.meta(_userKey) == user) return;
@@ -279,7 +299,7 @@ class LocalStore extends ChangeNotifier {
       }
       for (final name in Sections.all) {
         for (final record in changed[name] as List<Object?>? ?? const []) {
-          _database.putRecord(name, _withoutPlace(name, record! as Record));
+          _database.putRecord(name, _visible(name, record! as Record));
         }
         for (final id in deleted[name] as List<Object?>? ?? const []) {
           _database.deleteRecord(name, id! as String);

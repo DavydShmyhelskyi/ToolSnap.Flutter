@@ -169,7 +169,11 @@ class PlaceStateLine extends StatelessWidget {
       ),
       ToolPlaceState.rented => (
         Icons.handshake_outlined,
-        S.whereRented(place.holder ?? '—'),
+        // Кому здано, знає лише адміністрація.
+        switch (place.holder) {
+          null => S.whereRentedOut,
+          final renter => S.whereRented(renter),
+        },
       ),
       ToolPlaceState.service => (Icons.build_outlined, S.whereService),
       ToolPlaceState.lost => (Icons.help_outline, S.whereLost),

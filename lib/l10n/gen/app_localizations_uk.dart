@@ -1809,6 +1809,9 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get whereRentedOut => 'В оренді';
+
+  @override
   String whereRented(String name) {
     return 'В оренді: $name';
   }
@@ -2921,6 +2924,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_sync_module_disabled => 'Цей модуль у компанії вимкнено.';
+
+  @override
+  String get err_sync_rental_admin_only =>
+      'Видавати інструмент клієнту й приймати його може лише власник компанії чи адміністратор.';
 
   @override
   String get err_sync_subscription_expired =>
