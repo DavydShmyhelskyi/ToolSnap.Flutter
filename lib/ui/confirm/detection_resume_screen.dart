@@ -69,9 +69,8 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
           status is Ok<DetectionJobStatus> &&
               status.value.state == DetectionJobState.cancelled;
       setState(
-        () => _error = cancelled
-            ? S.detectionCancelled
-            : S.detectionDraftMissing,
+        () =>
+            _error = cancelled ? S.detectionCancelled : S.detectionDraftMissing,
       );
       return;
     }
@@ -139,10 +138,7 @@ class _DetectionResumeScreenState extends State<DetectionResumeScreen> {
   @override
   Widget build(BuildContext context) {
     if (_refused ?? _draft?.toResult() case final result?) {
-      return ConfirmScreen(
-        result: result,
-        onLeave: () => _leaving = true,
-      );
+      return ConfirmScreen(result: result, onLeave: () => _leaving = true);
     }
 
     return HomeBackScope(

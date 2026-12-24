@@ -84,14 +84,15 @@ DetectionDraftStore _drafts(SyncRig rig) =>
   viewModel.items = [
     for (var i = 0; i < count; i++)
       ConfirmItem(
-        const Detection(toolType: '', confidence: 0, redFlagged: false),
-      )..tool = Tool.fromJson({
-        'id': 'tool-$i',
-        'modelId': 'm',
-        'toolStatusId': 's',
-        'price': 1,
-        'createdAt': '2026-01-01T00:00:00Z',
-      }),
+          const Detection(toolType: '', confidence: 0, redFlagged: false),
+        )
+        ..tool = Tool.fromJson({
+          'id': 'tool-$i',
+          'modelId': 'm',
+          'toolStatusId': 's',
+          'price': 1,
+          'createdAt': '2026-01-01T00:00:00Z',
+        }),
   ];
   return (viewModel, drafts);
 }
@@ -131,10 +132,10 @@ void main() {
       );
       final (viewModel, _) = _confirm(rig, 2);
 
-      expect(
-        await Future.wait([viewModel.confirm(), viewModel.confirm()]),
-        [true, false],
-      );
+      expect(await Future.wait([viewModel.confirm(), viewModel.confirm()]), [
+        true,
+        false,
+      ]);
       expect(sent, hasLength(2));
       expect(rig.db.actions(meId), isEmpty);
     });
@@ -151,23 +152,26 @@ void main() {
       expect(viewModel.saving, isFalse);
     });
 
-    test('немає місця: нічого не записано, чернетка ціла, є пояснення', () async {
-      final raw = sqlite3.openInMemory();
-      final rig = await syncRig(
-        MockClient((q) async => accepted(q)),
-        raw: raw,
-      );
-      final (viewModel, drafts) = _confirm(rig, 2);
-      _fillUp(raw);
+    test(
+      'немає місця: нічого не записано, чернетка ціла, є пояснення',
+      () async {
+        final raw = sqlite3.openInMemory();
+        final rig = await syncRig(
+          MockClient((q) async => accepted(q)),
+          raw: raw,
+        );
+        final (viewModel, drafts) = _confirm(rig, 2);
+        _fillUp(raw);
 
-      expect(await viewModel.confirm(), isFalse);
+        expect(await viewModel.confirm(), isFalse);
 
-      expect(viewModel.saving, isFalse);
-      expect(viewModel.error, isNotNull);
-      expect(viewModel.items, hasLength(2));
-      expect(rig.db.actions(meId), isEmpty);
-      expect(drafts.hasPendingConfirm, isTrue);
-    });
+        expect(viewModel.saving, isFalse);
+        expect(viewModel.error, isNotNull);
+        expect(viewModel.items, hasLength(2));
+        expect(rig.db.actions(meId), isEmpty);
+        expect(drafts.hasPendingConfirm, isTrue);
+      },
+    );
   });
 
   group('файл бази', () {
@@ -397,7 +401,9 @@ void main() {
             : accepted(q),
       ),
     );
-    final take = rig.store.add(ActionType.toolTake, {'toolId': 't'}, label: '1');
+    final take = rig.store.add(ActionType.toolTake, {
+      'toolId': 't',
+    }, label: '1');
     rig.store.add(ActionType.toolReturn, {'toolId': 't'}, label: '2');
     await rig.sync.sync();
     expect(rig.store.failedCount, 2);
@@ -440,10 +446,8 @@ void main() {
   test('дія, яку сервер щоразу відкладає, не тримає решту черги', () async {
     final rig = await syncRig(
       MockClient(
-        (q) async => accepted(
-          q,
-          postpone: {ActionType.fuelAdd, ActionType.shiftStart},
-        ),
+        (q) async =>
+            accepted(q, postpone: {ActionType.fuelAdd, ActionType.shiftStart}),
       ),
     );
     for (var i = 0; i < 10; i++) {
@@ -515,40 +519,43 @@ void main() {
     rig.sync.pause();
   });
 
-  test('вихід із презентації посеред синхронізації відправляє справжню чергу', () async {
-    final gate = Completer<void>();
-    var calls = 0;
-    final rig = await syncRig(
-      MockClient((q) async {
-        if (++calls == 1) await gate.future;
-        return accepted(q);
-      }),
-    );
-    rig.store.add(ActionType.toolReturn, {'toolId': 't'}, label: 'справжня');
-    rig.auth.enterShowcase(
-      const SessionUser(
-        id: 'show',
-        fullName: 'S',
-        email: null,
-        role: 'worker',
-        isActive: true,
-        emailConfirmed: true,
-        companyId: '',
-      ),
-    );
-    rig.store.enterShowcase();
-    unawaited(rig.sync.sync());
-    await pumpEventQueue();
+  test(
+    'вихід із презентації посеред синхронізації відправляє справжню чергу',
+    () async {
+      final gate = Completer<void>();
+      var calls = 0;
+      final rig = await syncRig(
+        MockClient((q) async {
+          if (++calls == 1) await gate.future;
+          return accepted(q);
+        }),
+      );
+      rig.store.add(ActionType.toolReturn, {'toolId': 't'}, label: 'справжня');
+      rig.auth.enterShowcase(
+        const SessionUser(
+          id: 'show',
+          fullName: 'S',
+          email: null,
+          role: 'worker',
+          isActive: true,
+          emailConfirmed: true,
+          companyId: '',
+        ),
+      );
+      rig.store.enterShowcase();
+      unawaited(rig.sync.sync());
+      await pumpEventQueue();
 
-    rig.store.leaveShowcase();
-    rig.auth.leaveShowcase();
-    final after = rig.sync.sync();
-    gate.complete();
+      rig.store.leaveShowcase();
+      rig.auth.leaveShowcase();
+      final after = rig.sync.sync();
+      gate.complete();
 
-    expect(await after, isTrue);
-    expect(calls, 2);
-    expect(rig.store.pendingCount, 0);
-  });
+      expect(await after, isTrue);
+      expect(calls, 2);
+      expect(rig.store.pendingCount, 0);
+    },
+  );
 
   group('залежності', () {
     late SyncRig rig;

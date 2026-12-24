@@ -55,14 +55,20 @@ abstract final class S {
     return null;
   }
 
-  static String durationMinutesText(String minutes) =>
-      _t('durationMinutes', () => l.durationMinutes(minutes), {'minutes': minutes});
+  static String durationMinutesText(String minutes) => _t(
+    'durationMinutes',
+    () => l.durationMinutes(minutes),
+    {'minutes': minutes},
+  );
 
   static String durationHoursText(String hours) =>
       _t('durationHours', () => l.durationHours(hours), {'hours': hours});
 
-  static String durationBothText(String hours, String minutes) =>
-      _t('durationBoth', () => l.durationBoth(hours, minutes), {'hours': hours, 'minutes': minutes});
+  static String durationBothText(String hours, String minutes) => _t(
+    'durationBoth',
+    () => l.durationBoth(hours, minutes),
+    {'hours': hours, 'minutes': minutes},
+  );
 
   static String metersText(String value) =>
       _t('meters', () => l.meters(value), {'value': value});
@@ -76,13 +82,16 @@ abstract final class S {
   static String litresText(String value) =>
       _t('litres', () => l.litres(value), {'value': value});
 
-  static String get deadlineChannel => _t('deadlineChannel', () => l.deadlineChannel);
+  static String get deadlineChannel =>
+      _t('deadlineChannel', () => l.deadlineChannel);
 
-  static String get deadlineChannelHint => _t('deadlineChannelHint', () => l.deadlineChannelHint);
+  static String get deadlineChannelHint =>
+      _t('deadlineChannelHint', () => l.deadlineChannelHint);
 
   static String get menuWork => _t('menuWork', () => l.menuWork);
 
-  static String get menuHistoryDebts => _t('menuHistoryDebts', () => l.menuHistoryDebts);
+  static String get menuHistoryDebts =>
+      _t('menuHistoryDebts', () => l.menuHistoryDebts);
 
   static String get tabTools => _t('tabTools', () => l.tabTools);
 
@@ -92,11 +101,13 @@ abstract final class S {
 
   static String get headerColor => _t('headerColor', () => l.headerColor);
 
-  static String get headerColorDefault => _t('headerColorDefault', () => l.headerColorDefault);
+  static String get headerColorDefault =>
+      _t('headerColorDefault', () => l.headerColorDefault);
 
   static String get reportDamage => _t('reportDamage', () => l.reportDamage);
 
-  static String get damagePhotoRequired => _t('damagePhotoRequired', () => l.damagePhotoRequired);
+  static String get damagePhotoRequired =>
+      _t('damagePhotoRequired', () => l.damagePhotoRequired);
 
   static String get damageSent => _t('damageSent', () => l.damageSent);
 
@@ -113,17 +124,21 @@ abstract final class S {
 
   static String get damageSend => _t('damageSend', () => l.damageSend);
 
-  static String get damagedWarningTitle => _t('damagedWarningTitle', () => l.damagedWarningTitle);
+  static String get damagedWarningTitle =>
+      _t('damagedWarningTitle', () => l.damagedWarningTitle);
 
-  static String get continueTaking => _t('continueTaking', () => l.continueTaking);
+  static String get continueTaking =>
+      _t('continueTaking', () => l.continueTaking);
 
   static String get lastHolders => _t('lastHolders', () => l.lastHolders);
 
   static String get severityMinor => _t('severityMinor', () => l.severityMinor);
 
-  static String get severityPartial => _t('severityPartial', () => l.severityPartial);
+  static String get severityPartial =>
+      _t('severityPartial', () => l.severityPartial);
 
-  static String get severityBroken => _t('severityBroken', () => l.severityBroken);
+  static String get severityBroken =>
+      _t('severityBroken', () => l.severityBroken);
 
   static String get typeFailure => _t('typeFailure', () => l.typeFailure);
 
@@ -143,15 +158,20 @@ abstract final class S {
 
   static String get myReports => _t('myReports', () => l.myReports);
 
-  static String get noticeReportConfirmed => _t('noticeReportConfirmed', () => l.noticeReportConfirmed);
+  static String get noticeReportConfirmed =>
+      _t('noticeReportConfirmed', () => l.noticeReportConfirmed);
 
-  static String get noticeReportRejected => _t('noticeReportRejected', () => l.noticeReportRejected);
+  static String get noticeReportRejected =>
+      _t('noticeReportRejected', () => l.noticeReportRejected);
 
-  static String get tooManyAttempts => _t('err_too_many_attempts', () => l.err_too_many_attempts);
+  static String get tooManyAttempts =>
+      _t('err_too_many_attempts', () => l.err_too_many_attempts);
 
-  static String get noticeCriticalTool => _t('noticeCriticalTool', () => l.noticeCriticalTool);
+  static String get noticeCriticalTool =>
+      _t('noticeCriticalTool', () => l.noticeCriticalTool);
 
-  static String get noticeCriticalVehicle => _t('noticeCriticalVehicle', () => l.noticeCriticalVehicle);
+  static String get noticeCriticalVehicle =>
+      _t('noticeCriticalVehicle', () => l.noticeCriticalVehicle);
 
   static String get paidMark => _t('paidMark', () => l.paidMark);
 
@@ -183,12 +203,17 @@ abstract final class S {
   static String get whereFree => _t('whereFree', () => l.whereFree);
   static String get whereService => _t('whereService', () => l.whereService);
   static String get whereLost => _t('whereLost', () => l.whereLost);
-  static String get whereWrittenOff => _t('whereWrittenOff', () => l.whereWrittenOff);
+  static String get whereWrittenOff =>
+      _t('whereWrittenOff', () => l.whereWrittenOff);
   static String get whereNoTerm => _t('whereNoTerm', () => l.whereNoTerm);
-  static String whereFreeAt(String place) => _t('whereFreeAt', () => l.whereFreeAt(place), {'place': place});
-  static String whereRented(String name) => _t('whereRented', () => l.whereRented(name), {'name': name});
-  static String whereFreeOn(String date) => _t('whereFreeOn', () => l.whereFreeOn(date), {'date': date});
-  static String whereLate(String date) => _t('whereLate', () => l.whereLate(date), {'date': date});
+  static String whereFreeAt(String place) =>
+      _t('whereFreeAt', () => l.whereFreeAt(place), {'place': place});
+  static String whereRented(String name) =>
+      _t('whereRented', () => l.whereRented(name), {'name': name});
+  static String whereFreeOn(String date) =>
+      _t('whereFreeOn', () => l.whereFreeOn(date), {'date': date});
+  static String whereLate(String date) =>
+      _t('whereLate', () => l.whereLate(date), {'date': date});
   static String get qrScan => _t('qrScan', () => l.qrScan);
   static String get qrScanHint => _t('qrScanHint', () => l.qrScanHint);
   static String get qrTorch => _t('qrTorch', () => l.qrTorch);
@@ -200,17 +225,24 @@ abstract final class S {
   static String get qrNext => _t('qrNext', () => l.qrNext);
   static String get qrFound => _t('qrFound', () => l.qrFound);
   static String get showcaseTitle => _t('showcaseTitle', () => l.showcaseTitle);
-  static String get showcasePreparing => _t('showcasePreparing', () => l.showcasePreparing);
-  static String get showcaseBanner => _t('showcaseBanner', () => l.showcaseBanner);
-  static String get showcaseManage => _t('showcaseManage', () => l.showcaseManage);
+  static String get showcasePreparing =>
+      _t('showcasePreparing', () => l.showcasePreparing);
+  static String get showcaseBanner =>
+      _t('showcaseBanner', () => l.showcaseBanner);
+  static String get showcaseManage =>
+      _t('showcaseManage', () => l.showcaseManage);
   static String get showcaseAbout => _t('showcaseAbout', () => l.showcaseAbout);
   static String get showcaseSafe => _t('showcaseSafe', () => l.showcaseSafe);
   static String get showcaseAs => _t('showcaseAs', () => l.showcaseAs);
   static String get showcaseReset => _t('showcaseReset', () => l.showcaseReset);
-  static String get showcaseResetTitle => _t('showcaseResetTitle', () => l.showcaseResetTitle);
-  static String get showcaseResetText => _t('showcaseResetText', () => l.showcaseResetText);
-  static String get manualNeedsPhoto => _t('manualNeedsPhoto', () => l.manualNeedsPhoto);
-  static String get notificationNew => _t('notificationNew', () => l.notificationNew);
+  static String get showcaseResetTitle =>
+      _t('showcaseResetTitle', () => l.showcaseResetTitle);
+  static String get showcaseResetText =>
+      _t('showcaseResetText', () => l.showcaseResetText);
+  static String get manualNeedsPhoto =>
+      _t('manualNeedsPhoto', () => l.manualNeedsPhoto);
+  static String get notificationNew =>
+      _t('notificationNew', () => l.notificationNew);
   static String get homeAll => _t('homeAll', () => l.homeAll);
   static String get homeShiftOff => _t('homeShiftOff', () => l.homeShiftOff);
   static String get homeShiftOn => _t('homeShiftOn', () => l.homeShiftOn);
@@ -225,7 +257,8 @@ abstract final class S {
   static String get torchFailed => _t('torchFailed', () => l.torchFailed);
   static String get retakeShot => _t('retakeShot', () => l.retakeShot);
   static String get keepShot => _t('keepShot', () => l.keepShot);
-  static String get rotatePhoneHint => _t('rotatePhoneHint', () => l.rotatePhoneHint);
+  static String get rotatePhoneHint =>
+      _t('rotatePhoneHint', () => l.rotatePhoneHint);
 
   static String get editSent => _t('editSent', () => l.editSent);
 
@@ -237,11 +270,13 @@ abstract final class S {
 
   static String get confirmEdits => _t('confirmEdits', () => l.confirmEdits);
 
-  static String get confirmEditsHint => _t('confirmEditsHint', () => l.confirmEditsHint);
+  static String get confirmEditsHint =>
+      _t('confirmEditsHint', () => l.confirmEditsHint);
 
   static String get editReason => _t('editReason', () => l.editReason);
 
-  static String get editReasonRequired => _t('editReasonRequired', () => l.editReasonRequired);
+  static String get editReasonRequired =>
+      _t('editReasonRequired', () => l.editReasonRequired);
 
   static String get breakIncomplete =>
       _t('breakIncomplete', () => l.breakIncomplete);
@@ -288,7 +323,8 @@ abstract final class S {
       ? serial(serialNumber)
       : '$nickname · ${serial(serialNumber)}';
 
-  static String dictName(String id, String title) => _overrides['dict.$id'] ?? title;
+  static String dictName(String id, String title) =>
+      _overrides['dict.$id'] ?? title;
 
   static String _t(
     String key,
@@ -307,8 +343,7 @@ abstract final class S {
 
   // Загальні
   static String get ok => _t('ok', () => l.ok);
-  static String get noConnection =>
-      _t('noConnection', () => l.noConnection);
+  static String get noConnection => _t('noConnection', () => l.noConnection);
 
   static String get requestFailed => _t('requestFailed', () => l.requestFailed);
 
@@ -334,33 +369,43 @@ abstract final class S {
   static String get showPassword => _t('showPassword', () => l.showPassword);
   static String get hidePassword => _t('hidePassword', () => l.hidePassword);
   static String get signIn => _t('signIn', () => l.signIn);
-  static String get signInWithBiometrics => _t('signInWithBiometrics', () => l.signInWithBiometrics);
+  static String get signInWithBiometrics =>
+      _t('signInWithBiometrics', () => l.signInWithBiometrics);
   static String get forgotPin => _t('forgotPin', () => l.forgotPin);
   static String get emailRequired => _t('emailRequired', () => l.emailRequired);
   static String get loginField => _t('loginField', () => l.loginField);
   static String get loginRequired => _t('loginRequired', () => l.loginRequired);
-  static String get passwordRequired => _t('passwordRequired', () => l.passwordRequired);
-  static String get loginWrongCredentials => _t('loginWrongCredentials', () => l.loginWrongCredentials);
+  static String get passwordRequired =>
+      _t('passwordRequired', () => l.passwordRequired);
+  static String get loginWrongCredentials =>
+      _t('loginWrongCredentials', () => l.loginWrongCredentials);
   static String get loginFailed => _t('loginFailed', () => l.loginFailed);
-  static String welcomeBack(String name) => _t('welcomeBack', () => l.welcomeBack('${name}'), {'name': '${name}'});
+  static String welcomeBack(String name) =>
+      _t('welcomeBack', () => l.welcomeBack('${name}'), {'name': '${name}'});
 
   // Реєстрація замовника та тимчасовий пароль
-  static String get registerCompany => _t('registerCompany', () => l.registerCompany);
+  static String get registerCompany =>
+      _t('registerCompany', () => l.registerCompany);
   static String get registerTitle => _t('registerTitle', () => l.registerTitle);
-  static String get registerHint =>
-      _t('registerHint', () => l.registerHint);
-  static String get registerAction => _t('registerAction', () => l.registerAction);
-  static String get registerEmailTaken => _t('registerEmailTaken', () => l.registerEmailTaken);
+  static String get registerHint => _t('registerHint', () => l.registerHint);
+  static String get registerAction =>
+      _t('registerAction', () => l.registerAction);
+  static String get registerEmailTaken =>
+      _t('registerEmailTaken', () => l.registerEmailTaken);
   static String get registerFailed =>
       _t('registerFailed', () => l.registerFailed);
   static String get fullName => _t('fullName', () => l.fullName);
   static String get companyName => _t('companyName', () => l.companyName);
-  static String get repeatPassword => _t('repeatPassword', () => l.repeatPassword);
-  static String get temporaryPasswordTitle => _t('temporaryPasswordTitle', () => l.temporaryPasswordTitle);
+  static String get repeatPassword =>
+      _t('repeatPassword', () => l.repeatPassword);
+  static String get temporaryPasswordTitle =>
+      _t('temporaryPasswordTitle', () => l.temporaryPasswordTitle);
   static String get temporaryPasswordHint =>
       _t('temporaryPasswordHint', () => l.temporaryPasswordHint);
-  static String get temporaryPassword => _t('temporaryPassword', () => l.temporaryPassword);
-  static String get passwordSameAsTemporary => _t('passwordSameAsTemporary', () => l.passwordSameAsTemporary);
+  static String get temporaryPassword =>
+      _t('temporaryPassword', () => l.temporaryPassword);
+  static String get passwordSameAsTemporary =>
+      _t('passwordSameAsTemporary', () => l.passwordSameAsTemporary);
   static String get savePassword => _t('savePassword', () => l.savePassword);
 
   // Швидкий вхід (PIN)
@@ -369,20 +414,27 @@ abstract final class S {
   static String get pinCurrent => _t('pinCurrent', () => l.pinCurrent);
   static String get pinCreate => _t('pinCreate', () => l.pinCreate);
   static String get pinRepeat => _t('pinRepeat', () => l.pinRepeat);
-  static String get pinHint =>
-      _t('pinHint', () => l.pinHint);
+  static String get pinHint => _t('pinHint', () => l.pinHint);
   static String get pinMismatch => _t('pinMismatch', () => l.pinMismatch);
   static String get pinCreated => _t('pinCreated', () => l.pinCreated);
   static String get pinChanged => _t('pinChanged', () => l.pinChanged);
   static String get pinBackspace => _t('pinBackspace', () => l.pinBackspace);
-  static String pinEntered(int entered, int total) =>
-      _t('pinEntered', () => l.pinEntered('${entered}', '${total}'), {'entered': '${entered}', 'total': '${total}'});
-  static String pinWrong(int attemptsLeft) =>
-      _t('pinWrong', () => l.pinWrong('${attemptsLeft}'), {'attemptsLeft': '${attemptsLeft}'});
-  static String get pinChangeAction => _t('pinChangeAction', () => l.pinChangeAction);
+  static String pinEntered(int entered, int total) => _t(
+    'pinEntered',
+    () => l.pinEntered('${entered}', '${total}'),
+    {'entered': '${entered}', 'total': '${total}'},
+  );
+  static String pinWrong(int attemptsLeft) => _t(
+    'pinWrong',
+    () => l.pinWrong('${attemptsLeft}'),
+    {'attemptsLeft': '${attemptsLeft}'},
+  );
+  static String get pinChangeAction =>
+      _t('pinChangeAction', () => l.pinChangeAction);
 
   // Біометрія
-  static String get biometricReason => _t('biometricReason', () => l.biometricReason);
+  static String get biometricReason =>
+      _t('biometricReason', () => l.biometricReason);
   static String get biometricOfferTitle =>
       _t('biometricOfferTitle', () => l.biometricOfferTitle);
   static String get biometricOfferText =>
@@ -399,7 +451,8 @@ abstract final class S {
   // Профіль
   static String get profileTitle => _t('profileTitle', () => l.profileTitle);
   static String get role => _t('role', () => l.role);
-  static String get emailConfirmed => _t('emailConfirmed', () => l.emailConfirmed);
+  static String get emailConfirmed =>
+      _t('emailConfirmed', () => l.emailConfirmed);
   static String get accountStatus => _t('accountStatus', () => l.accountStatus);
   static String get yes => _t('yes', () => l.yes);
   static String get no => _t('no', () => l.no);
@@ -409,17 +462,24 @@ abstract final class S {
   static String get themeLight => _t('themeLight', () => l.themeLight);
   static String get themeDark => _t('themeDark', () => l.themeDark);
   static String get themeSystem => _t('themeSystem', () => l.themeSystem);
-  static String get biometricLogin => _t('biometricLogin', () => l.biometricLogin);
+  static String get biometricLogin =>
+      _t('biometricLogin', () => l.biometricLogin);
   static String get signOut => _t('signOut', () => l.signOut);
 
-  static String get changePassword => _t('changePassword', () => l.changePassword);
-  static String get currentPassword => _t('currentPassword', () => l.currentPassword);
+  static String get changePassword =>
+      _t('changePassword', () => l.changePassword);
+  static String get currentPassword =>
+      _t('currentPassword', () => l.currentPassword);
   static String get newPassword => _t('newPassword', () => l.newPassword);
-  static String get confirmPassword => _t('confirmPassword', () => l.confirmPassword);
+  static String get confirmPassword =>
+      _t('confirmPassword', () => l.confirmPassword);
   static String get fieldRequired => _t('fieldRequired', () => l.fieldRequired);
-  static String get passwordTooShort => _t('passwordTooShort', () => l.passwordTooShort);
-  static String get passwordsDiffer => _t('passwordsDiffer', () => l.passwordsDiffer);
-  static String get passwordChanged => _t('passwordChanged', () => l.passwordChanged);
+  static String get passwordTooShort =>
+      _t('passwordTooShort', () => l.passwordTooShort);
+  static String get passwordsDiffer =>
+      _t('passwordsDiffer', () => l.passwordsDiffer);
+  static String get passwordChanged =>
+      _t('passwordChanged', () => l.passwordChanged);
   static String get passwordChangeFailed =>
       _t('passwordChangeFailed', () => l.passwordChangeFailed);
 
@@ -427,12 +487,15 @@ abstract final class S {
   static String get menuMyTools => _t('menuMyTools', () => l.menuMyTools);
   static String get unknownTool => _t('unknownTool', () => l.unknownTool);
   static String get noTools => _t('noTools', () => l.noTools);
-  static String get totalLiability => _t('totalLiability', () => l.totalLiability);
-  static String toolCount(int count) => _t('toolCount', () => l.toolCount('${count}'), {'count': '${count}'});
+  static String get totalLiability =>
+      _t('totalLiability', () => l.totalLiability);
+  static String toolCount(int count) =>
+      _t('toolCount', () => l.toolCount('${count}'), {'count': '${count}'});
   static String serial(String? number) => 'S/N: ${number ?? '—'}';
   static String get overdue => _t('overdue', () => l.overdue);
   static String get dueSoon => _t('dueSoon', () => l.dueSoon);
-  static String dueAt(String date) => _t('dueAt', () => l.dueAt('${date}'), {'date': '${date}'});
+  static String dueAt(String date) =>
+      _t('dueAt', () => l.dueAt('${date}'), {'date': '${date}'});
 
   // Деталі інструменту
   static String get toolDetails => _t('toolDetails', () => l.toolDetails);
@@ -447,10 +510,15 @@ abstract final class S {
   static String get menuTransfers => _t('menuTransfers', () => l.menuTransfers);
   static String get transferTitle => _t('transferTitle', () => l.transferTitle);
   static String get recipient => _t('recipient', () => l.recipient);
-  static String get chooseRecipient => _t('chooseRecipient', () => l.chooseRecipient);
+  static String get chooseRecipient =>
+      _t('chooseRecipient', () => l.chooseRecipient);
   static String get chooseTool => _t('chooseTool', () => l.chooseTool);
   static String get nothingFound => _t('nothingFound', () => l.nothingFound);
-  static String searchIn(String what) => _t('searchIn', () => l.searchIn('${what.toLowerCase()}'), {'p1': '${what.toLowerCase()}'});
+  static String searchIn(String what) => _t(
+    'searchIn',
+    () => l.searchIn('${what.toLowerCase()}'),
+    {'p1': '${what.toLowerCase()}'},
+  );
   static String get noRecipients => _t('noRecipients', () => l.noRecipients);
   static String get sendTransfer => _t('sendTransfer', () => l.sendTransfer);
   static String transferSent(String name) =>
@@ -463,49 +531,69 @@ abstract final class S {
   static String get outgoing => _t('outgoing', () => l.outgoing);
   static String get noIncoming => _t('noIncoming', () => l.noIncoming);
   static String get noOutgoing => _t('noOutgoing', () => l.noOutgoing);
-  static String fromUser(String name) => _t('fromUser', () => l.fromUser('${name}'), {'name': '${name}'});
-  static String toUser(String name) => _t('toUser', () => l.toUser('${name}'), {'name': '${name}'});
+  static String fromUser(String name) =>
+      _t('fromUser', () => l.fromUser('${name}'), {'name': '${name}'});
+  static String toUser(String name) =>
+      _t('toUser', () => l.toUser('${name}'), {'name': '${name}'});
   static String get accept => _t('accept', () => l.accept);
   static String get reject => _t('reject', () => l.reject);
-  static String get cancelTransfer => _t('cancelTransfer', () => l.cancelTransfer);
-  static String get transferAccepted => _t('transferAccepted', () => l.transferAccepted);
-  static String get transferRejected => _t('transferRejected', () => l.transferRejected);
-  static String get transferCancelled => _t('transferCancelled', () => l.transferCancelled);
+  static String get cancelTransfer =>
+      _t('cancelTransfer', () => l.cancelTransfer);
+  static String get transferAccepted =>
+      _t('transferAccepted', () => l.transferAccepted);
+  static String get transferRejected =>
+      _t('transferRejected', () => l.transferRejected);
+  static String get transferCancelled =>
+      _t('transferCancelled', () => l.transferCancelled);
   static String get unknownUser => _t('unknownUser', () => l.unknownUser);
   static String get statusPending => _t('statusPending', () => l.statusPending);
-  static String get statusAccepted => _t('statusAccepted', () => l.statusAccepted);
-  static String get statusRejected => _t('statusRejected', () => l.statusRejected);
-  static String get statusCancelled => _t('statusCancelled', () => l.statusCancelled);
+  static String get statusAccepted =>
+      _t('statusAccepted', () => l.statusAccepted);
+  static String get statusRejected =>
+      _t('statusRejected', () => l.statusRejected);
+  static String get statusCancelled =>
+      _t('statusCancelled', () => l.statusCancelled);
   static String get statusUnknown => _t('statusUnknown', () => l.statusUnknown);
 
   // Історія
   static String get menuHistory => _t('menuHistory', () => l.menuHistory);
   static String get noHistory => _t('noHistory', () => l.noHistory);
-  static String historyShowMore(int left) => _t('historyShowMore', () => l.historyShowMore('${left}'), {'left': '${left}'});
+  static String historyShowMore(int left) => _t(
+    'historyShowMore',
+    () => l.historyShowMore('${left}'),
+    {'left': '${left}'},
+  );
   static String get historyTook => _t('historyTook', () => l.historyTook);
-  static String get historyReturned => _t('historyReturned', () => l.historyReturned);
+  static String get historyReturned =>
+      _t('historyReturned', () => l.historyReturned);
   static String get historySent => _t('historySent', () => l.historySent);
-  static String get historyReceived => _t('historyReceived', () => l.historyReceived);
-  static String get historyVehicleTook => _t('historyVehicleTook', () => l.historyVehicleTook);
-  static String get historyVehicleReturned => _t('historyVehicleReturned', () => l.historyVehicleReturned);
-  static String get historyVehicleSent => _t('historyVehicleSent', () => l.historyVehicleSent);
-  static String get historyVehicleReceived => _t('historyVehicleReceived', () => l.historyVehicleReceived);
+  static String get historyReceived =>
+      _t('historyReceived', () => l.historyReceived);
+  static String get historyVehicleTook =>
+      _t('historyVehicleTook', () => l.historyVehicleTook);
+  static String get historyVehicleReturned =>
+      _t('historyVehicleReturned', () => l.historyVehicleReturned);
+  static String get historyVehicleSent =>
+      _t('historyVehicleSent', () => l.historyVehicleSent);
+  static String get historyVehicleReceived =>
+      _t('historyVehicleReceived', () => l.historyVehicleReceived);
 
   // Зйомка
   static String get takeTitle => _t('takeTitle', () => l.takeTitle);
   static String get returnTitle => _t('returnTitle', () => l.returnTitle);
-  static String get captureHint =>
-      _t('captureHint', () => l.captureHint);
+  static String get captureHint => _t('captureHint', () => l.captureHint);
   static String get camera => _t('camera', () => l.camera);
   static String get gallery => _t('gallery', () => l.gallery);
 
   // ---------------------------------------------------------- фото як доказ
-  static String get takePhotoFirst => _t('takePhotoFirst', () => l.takePhotoFirst);
+  static String get takePhotoFirst =>
+      _t('takePhotoFirst', () => l.takePhotoFirst);
   static String get photoTooSmall => _t('photoTooSmall', () => l.photoTooSmall);
   static String get photoTooDark => _t('photoTooDark', () => l.photoTooDark);
   static String get photoBlurry => _t('photoBlurry', () => l.photoBlurry);
   static String get evidenceTitle => _t('evidenceTitle', () => l.evidenceTitle);
-  static String get evidenceConfirm => _t('evidenceConfirm', () => l.evidenceConfirm);
+  static String get evidenceConfirm =>
+      _t('evidenceConfirm', () => l.evidenceConfirm);
   static String get takeAllPhotos => _t('takeAllPhotos', () => l.takeAllPhotos);
   static String get enterUsage => _t('enterUsage', () => l.enterUsage);
   static String get usageLabel => _t('usageLabel', () => l.usageLabel);
@@ -519,8 +607,11 @@ abstract final class S {
   static String get removePhoto => _t('removePhoto', () => l.removePhoto);
   static String get stageLocation => _t('stageLocation', () => l.stageLocation);
   static String get stageSession => _t('stageSession', () => l.stageSession);
-  static String stageUpload(int done, int total) =>
-      _t('stageUpload', () => l.stageUpload('${done}', '${total}'), {'done': '${done}', 'total': '${total}'});
+  static String stageUpload(int done, int total) => _t(
+    'stageUpload',
+    () => l.stageUpload('${done}', '${total}'),
+    {'done': '${done}', 'total': '${total}'},
+  );
   static String get stageDetect => _t('stageDetect', () => l.stageDetect);
   static String get locationServiceOff =>
       _t('locationServiceOff', () => l.locationServiceOff);
@@ -530,15 +621,29 @@ abstract final class S {
       _t('locationUnavailable', () => l.locationUnavailable);
   static String get noLocationNearby =>
       _t('noLocationNearby', () => l.noLocationNearby);
-  static String nearestLocationDistance(String name, int meters) =>
-      _t('nearestLocationDistance', () => l.nearestLocationDistance('${name}', '${meters}'), {'name': '${name}', 'meters': '${meters}'});
-  static String gpsAccuracy(int meters) => _t('gpsAccuracy', () => l.gpsAccuracy('${meters}'), {'meters': '${meters}'});
-  static String get gpsAccuracyUnknown => _t('gpsAccuracyUnknown', () => l.gpsAccuracyUnknown);
-  static String get noActiveLocations => _t('noActiveLocations', () => l.noActiveLocations);
-  static String get refreshLocation => _t('refreshLocation', () => l.refreshLocation);
-  static String locationFoundNearby(String name) =>
-      _t('locationFoundNearby', () => l.locationFoundNearby('${name}'), {'name': '${name}'});
-  static String get photoUploadFailed => _t('photoUploadFailed', () => l.photoUploadFailed);
+  static String nearestLocationDistance(String name, int meters) => _t(
+    'nearestLocationDistance',
+    () => l.nearestLocationDistance('${name}', '${meters}'),
+    {'name': '${name}', 'meters': '${meters}'},
+  );
+  static String gpsAccuracy(int meters) => _t(
+    'gpsAccuracy',
+    () => l.gpsAccuracy('${meters}'),
+    {'meters': '${meters}'},
+  );
+  static String get gpsAccuracyUnknown =>
+      _t('gpsAccuracyUnknown', () => l.gpsAccuracyUnknown);
+  static String get noActiveLocations =>
+      _t('noActiveLocations', () => l.noActiveLocations);
+  static String get refreshLocation =>
+      _t('refreshLocation', () => l.refreshLocation);
+  static String locationFoundNearby(String name) => _t(
+    'locationFoundNearby',
+    () => l.locationFoundNearby('${name}'),
+    {'name': '${name}'},
+  );
+  static String get photoUploadFailed =>
+      _t('photoUploadFailed', () => l.photoUploadFailed);
   static String get detectionFailed =>
       _t('detectionFailed', () => l.detectionFailed);
   static String get nothingDetected =>
@@ -549,12 +654,14 @@ abstract final class S {
       _t('stageDetectWaiting', () => l.stageDetectWaiting);
   static String get detectionTakesLong =>
       _t('detectionTakesLong', () => l.detectionTakesLong);
-  static String get cancelDetection => _t('cancelDetection', () => l.cancelDetection);
+  static String get cancelDetection =>
+      _t('cancelDetection', () => l.cancelDetection);
   static String get detectionCancelled =>
       _t('detectionCancelled', () => l.detectionCancelled);
   static String get detectionDraftMissing =>
       _t('detectionDraftMissing', () => l.detectionDraftMissing);
-  static String get detectionResumeTitle => _t('detectionResumeTitle', () => l.detectionResumeTitle);
+  static String get detectionResumeTitle =>
+      _t('detectionResumeTitle', () => l.detectionResumeTitle);
   static String get toHome => _t('toHome', () => l.toHome);
   static String get cameraFailed => _t('cameraFailed', () => l.cameraFailed);
 
@@ -567,19 +674,26 @@ abstract final class S {
 
   // Підтвердження
   static String get confirmTitle => _t('confirmTitle', () => l.confirmTitle);
-  static String atLocation(String name) => _t('atLocation', () => l.atLocation('${name}'), {'name': '${name}'});
+  static String atLocation(String name) =>
+      _t('atLocation', () => l.atLocation('${name}'), {'name': '${name}'});
   static String get toolType => _t('toolType', () => l.toolType);
   static String get brand => _t('brand', () => l.brand);
   static String get model => _t('model', () => l.model);
   static String get tool => _t('tool', () => l.tool);
   static String get any => _t('any', () => l.any);
-  static String get noMatchingTools => _t('noMatchingTools', () => l.noMatchingTools);
-  static String confidence(int percent) => _t('confidence', () => l.confidence('${percent}'), {'percent': '${percent}'});
+  static String get noMatchingTools =>
+      _t('noMatchingTools', () => l.noMatchingTools);
+  static String confidence(int percent) => _t(
+    'confidence',
+    () => l.confidence('${percent}'),
+    {'percent': '${percent}'},
+  );
   static String get redFlagged => _t('redFlagged', () => l.redFlagged);
   static String get setDeadline => _t('setDeadline', () => l.setDeadline);
   static String get removeItem => _t('removeItem', () => l.removeItem);
   static String get confirm => _t('confirm', () => l.confirm);
-  static String get chooseToolForEach => _t('chooseToolForEach', () => l.chooseToolForEach);
+  static String get chooseToolForEach =>
+      _t('chooseToolForEach', () => l.chooseToolForEach);
   static String get duplicateTool => _t('duplicateTool', () => l.duplicateTool);
   static String get noActiveAssignment =>
       _t('noActiveAssignment', () => l.noActiveAssignment);
@@ -590,109 +704,176 @@ abstract final class S {
   // Карта
   static String get menuMap => _t('menuMap', () => l.menuMap);
   static String get mapSearchHint => _t('mapSearchHint', () => l.mapSearchHint);
-  static String get mapSearchAddress => _t('mapSearchAddress', () => l.mapSearchAddress);
+  static String get mapSearchAddress =>
+      _t('mapSearchAddress', () => l.mapSearchAddress);
   static String get mapNoLocationMatch =>
       _t('mapNoLocationMatch', () => l.mapNoLocationMatch);
   static String get mapAddressNotFound =>
       _t('mapAddressNotFound', () => l.mapAddressNotFound);
-  static String get mapAddressFailed => _t('mapAddressFailed', () => l.mapAddressFailed);
-  static String get mapClearSearch => _t('mapClearSearch', () => l.mapClearSearch);
+  static String get mapAddressFailed =>
+      _t('mapAddressFailed', () => l.mapAddressFailed);
+  static String get mapClearSearch =>
+      _t('mapClearSearch', () => l.mapClearSearch);
   static String get mapList => _t('mapList', () => l.mapList);
   static String get mapMyPosition => _t('mapMyPosition', () => l.mapMyPosition);
   static String get mapCloseCard => _t('mapCloseCard', () => l.mapCloseCard);
-  static String get mapNoLocations => _t('mapNoLocations', () => l.mapNoLocations);
-  static String get mapNothingFound => _t('mapNothingFound', () => l.mapNothingFound);
-  static String mapDistance(String distance) => _t('mapDistance', () => l.mapDistance('${distance}'), {'distance': '${distance}'});
-  static String mapToolsHere(int count) => _t('mapToolsHere', () => l.mapToolsHere('${count}'), {'count': '${count}'});
+  static String get mapNoLocations =>
+      _t('mapNoLocations', () => l.mapNoLocations);
+  static String get mapNothingFound =>
+      _t('mapNothingFound', () => l.mapNothingFound);
+  static String mapDistance(String distance) => _t(
+    'mapDistance',
+    () => l.mapDistance('${distance}'),
+    {'distance': '${distance}'},
+  );
+  static String mapToolsHere(int count) => _t(
+    'mapToolsHere',
+    () => l.mapToolsHere('${count}'),
+    {'count': '${count}'},
+  );
   static String get mapWithinRange =>
       _t('mapWithinRange', () => l.mapWithinRange);
 
   // Пошкодження
   static String get damaged => _t('damaged', () => l.damaged);
   static String get damageNote => _t('damageNote', () => l.damageNote);
-  static String get damageNoteRequired => _t('damageNoteRequired', () => l.damageNoteRequired);
-  static String get damageHint =>
-      _t('damageHint', () => l.damageHint);
-  static String get damagePhotoAdd => _t('damagePhotoAdd', () => l.damagePhotoAdd);
-  static String get damagePhotoRetake => _t('damagePhotoRetake', () => l.damagePhotoRetake);
-  static String get damagePhotoRemove => _t('damagePhotoRemove', () => l.damagePhotoRemove);
+  static String get damageNoteRequired =>
+      _t('damageNoteRequired', () => l.damageNoteRequired);
+  static String get damageHint => _t('damageHint', () => l.damageHint);
+  static String get damagePhotoAdd =>
+      _t('damagePhotoAdd', () => l.damagePhotoAdd);
+  static String get damagePhotoRetake =>
+      _t('damagePhotoRetake', () => l.damagePhotoRetake);
+  static String get damagePhotoRemove =>
+      _t('damagePhotoRemove', () => l.damagePhotoRemove);
   static String get damagePhotoFailed =>
       _t('damagePhotoFailed', () => l.damagePhotoFailed);
-  static String get historyReturnedDamaged => _t('historyReturnedDamaged', () => l.historyReturnedDamaged);
-  static String get historyCancelled => _t('historyCancelled', () => l.historyCancelled);
-  static String cancelReasonLine(String reason) => _t('cancelReasonLine', () => l.cancelReasonLine('${reason}'), {'reason': '${reason}'});
-  static String damageLine(String note) => _t('damageLine', () => l.damageLine('${note}'), {'note': '${note}'});
+  static String get historyReturnedDamaged =>
+      _t('historyReturnedDamaged', () => l.historyReturnedDamaged);
+  static String get historyCancelled =>
+      _t('historyCancelled', () => l.historyCancelled);
+  static String cancelReasonLine(String reason) => _t(
+    'cancelReasonLine',
+    () => l.cancelReasonLine('${reason}'),
+    {'reason': '${reason}'},
+  );
+  static String damageLine(String note) =>
+      _t('damageLine', () => l.damageLine('${note}'), {'note': '${note}'});
 
   // Матеріальна відповідальність
   static String get menuLiability => _t('menuLiability', () => l.menuLiability);
   static String get noLiabilities => _t('noLiabilities', () => l.noLiabilities);
-  static String debtTotal(String amount) => _t('debtTotal', () => l.debtTotal('${amount}'), {'amount': '${amount}'});
-  static String get liabilityDamaged => _t('liabilityDamaged', () => l.liabilityDamaged);
+  static String debtTotal(String amount) =>
+      _t('debtTotal', () => l.debtTotal('${amount}'), {'amount': '${amount}'});
+  static String get liabilityDamaged =>
+      _t('liabilityDamaged', () => l.liabilityDamaged);
   static String get liabilityLost => _t('liabilityLost', () => l.liabilityLost);
-  static String get liabilityPending => _t('liabilityPending', () => l.liabilityPending);
-  static String get liabilityRejected => _t('liabilityRejected', () => l.liabilityRejected);
+  static String get liabilityPending =>
+      _t('liabilityPending', () => l.liabilityPending);
+  static String get liabilityRejected =>
+      _t('liabilityRejected', () => l.liabilityRejected);
   static String get liabilityPaid => _t('liabilityPaid', () => l.liabilityPaid);
-  static String get liabilityWrittenOff => _t('liabilityWrittenOff', () => l.liabilityWrittenOff);
-  static String adminNote(String note) => _t('adminNote', () => l.adminNote('${note}'), {'note': '${note}'});
-  static String get receiptChooseFile => _t('receiptChooseFile', () => l.receiptChooseFile);
-  static String receiptAttached(String name) => _t('receiptAttached', () => l.receiptAttached('${name}'), {'name': '${name}'});
-  static String get receiptDescription => _t('receiptDescription', () => l.receiptDescription);
+  static String get liabilityWrittenOff =>
+      _t('liabilityWrittenOff', () => l.liabilityWrittenOff);
+  static String adminNote(String note) =>
+      _t('adminNote', () => l.adminNote('${note}'), {'note': '${note}'});
+  static String get receiptChooseFile =>
+      _t('receiptChooseFile', () => l.receiptChooseFile);
+  static String receiptAttached(String name) => _t(
+    'receiptAttached',
+    () => l.receiptAttached('${name}'),
+    {'name': '${name}'},
+  );
+  static String get receiptDescription =>
+      _t('receiptDescription', () => l.receiptDescription);
   static String get receiptSend => _t('receiptSend', () => l.receiptSend);
   static String get receiptSent => _t('receiptSent', () => l.receiptSent);
-  static String receiptSentAt(String date) => _t('receiptSentAt', () => l.receiptSentAt('${date}'), {'date': '${date}'});
-  static String get receiptIncomplete => _t('receiptIncomplete', () => l.receiptIncomplete);
-  static String get receiptWrongType => _t('receiptWrongType', () => l.receiptWrongType);
-  static String get receiptTooLarge => _t('receiptTooLarge', () => l.receiptTooLarge);
-  static String get receiptSendFailed => _t('receiptSendFailed', () => l.receiptSendFailed);
+  static String receiptSentAt(String date) => _t(
+    'receiptSentAt',
+    () => l.receiptSentAt('${date}'),
+    {'date': '${date}'},
+  );
+  static String get receiptIncomplete =>
+      _t('receiptIncomplete', () => l.receiptIncomplete);
+  static String get receiptWrongType =>
+      _t('receiptWrongType', () => l.receiptWrongType);
+  static String get receiptTooLarge =>
+      _t('receiptTooLarge', () => l.receiptTooLarge);
+  static String get receiptSendFailed =>
+      _t('receiptSendFailed', () => l.receiptSendFailed);
 
   // Сповіщення під дзвіночком
   static String get notifications => _t('notifications', () => l.notifications);
 
   /// «Сповіщення: 3 нові» — підпис дзвіночка для скрінрідера (docs/ui-ux.md, В10).
   static String notificationsWithCount(int count) {
-    if (count <= 0) return _t('notificationsWithCount', () => l.notificationsWithCount);
+    if (count <= 0)
+      return _t('notificationsWithCount', () => l.notificationsWithCount);
     final lastTwo = count % 100;
     final last = count % 10;
     final word = last == 1 && lastTwo != 11
         ? _t('notificationsWithCount2', () => l.notificationsWithCount2)
         : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)
-            ? _t('notificationsWithCount3', () => l.notificationsWithCount3)
-            : _t('notificationsWithCount4', () => l.notificationsWithCount4);
-    return _t('notificationsWithCount5', () => l.notificationsWithCount5('${count}', '${word}'), {'count': '${count}', 'word': '${word}'});
+        ? _t('notificationsWithCount3', () => l.notificationsWithCount3)
+        : _t('notificationsWithCount4', () => l.notificationsWithCount4);
+    return _t(
+      'notificationsWithCount5',
+      () => l.notificationsWithCount5('${count}', '${word}'),
+      {'count': '${count}', 'word': '${word}'},
+    );
   }
-  static String get noNotifications => _t('noNotifications', () => l.noNotifications);
-  static String noticeDebt(String amount) => _t('noticeDebt', () => l.noticeDebt('${amount}'), {'amount': '${amount}'});
-  static String get noticeDebtHint => _t('noticeDebtHint', () => l.noticeDebtHint);
-  static String get noticeReceiptAccepted => _t('noticeReceiptAccepted', () => l.noticeReceiptAccepted);
-  static String get noticeReceiptRejected => _t('noticeReceiptRejected', () => l.noticeReceiptRejected);
-  static String get noticeToolTransfer => _t('noticeToolTransfer', () => l.noticeToolTransfer);
-  static String get noticeVehicleTransfer => _t('noticeVehicleTransfer', () => l.noticeVehicleTransfer);
+
+  static String get noNotifications =>
+      _t('noNotifications', () => l.noNotifications);
+  static String noticeDebt(String amount) => _t(
+    'noticeDebt',
+    () => l.noticeDebt('${amount}'),
+    {'amount': '${amount}'},
+  );
+  static String get noticeDebtHint =>
+      _t('noticeDebtHint', () => l.noticeDebtHint);
+  static String get noticeReceiptAccepted =>
+      _t('noticeReceiptAccepted', () => l.noticeReceiptAccepted);
+  static String get noticeReceiptRejected =>
+      _t('noticeReceiptRejected', () => l.noticeReceiptRejected);
+  static String get noticeToolTransfer =>
+      _t('noticeToolTransfer', () => l.noticeToolTransfer);
+  static String get noticeVehicleTransfer =>
+      _t('noticeVehicleTransfer', () => l.noticeVehicleTransfer);
   static String get noticeRespond => _t('noticeRespond', () => l.noticeRespond);
 
   // Транспорт
   static String get menuVehicles => _t('menuVehicles', () => l.menuVehicles);
   static String get vehiclesMine => _t('vehiclesMine', () => l.vehiclesMine);
-  static String get unknownVehicle => _t('unknownVehicle', () => l.unknownVehicle);
+  static String get unknownVehicle =>
+      _t('unknownVehicle', () => l.unknownVehicle);
   static String get noPlate => _t('noPlate', () => l.noPlate);
   static String get noVehicles => _t('noVehicles', () => l.noVehicles);
   static String get vehicleTake => _t('vehicleTake', () => l.vehicleTake);
-  static String get vehicleTakeConfirm => _t('vehicleTakeConfirm', () => l.vehicleTakeConfirm);
-  static String get vehicleTakeWhere => _t('vehicleTakeWhere', () => l.vehicleTakeWhere);
+  static String get vehicleTakeConfirm =>
+      _t('vehicleTakeConfirm', () => l.vehicleTakeConfirm);
+  static String get vehicleTakeWhere =>
+      _t('vehicleTakeWhere', () => l.vehicleTakeWhere);
   static String get vehicleTaken => _t('vehicleTaken', () => l.vehicleTaken);
   static String get vehicleTakeFailed =>
       _t('vehicleTakeFailed', () => l.vehicleTakeFailed);
   static String get vehicleReturn => _t('vehicleReturn', () => l.vehicleReturn);
-  static String get vehicleReturnWhere => _t('vehicleReturnWhere', () => l.vehicleReturnWhere);
-  static String get vehicleReturned => _t('vehicleReturned', () => l.vehicleReturned);
-  static String get vehicleReturnFailed => _t('vehicleReturnFailed', () => l.vehicleReturnFailed);
+  static String get vehicleReturnWhere =>
+      _t('vehicleReturnWhere', () => l.vehicleReturnWhere);
+  static String get vehicleReturned =>
+      _t('vehicleReturned', () => l.vehicleReturned);
+  static String get vehicleReturnFailed =>
+      _t('vehicleReturnFailed', () => l.vehicleReturnFailed);
   static String get vehicleTransferAccepted =>
       _t('vehicleTransferAccepted', () => l.vehicleTransferAccepted);
   static String get nearestMark => _t('nearestMark', () => l.nearestMark);
   static String get plateSearch => _t('plateSearch', () => l.plateSearch);
-  static String get plateSearchHint => _t('plateSearchHint', () => l.plateSearchHint);
+  static String get plateSearchHint =>
+      _t('plateSearchHint', () => l.plateSearchHint);
   static String get plateSearchStart =>
       _t('plateSearchStart', () => l.plateSearchStart);
-  static String get plateSearchEmpty => _t('plateSearchEmpty', () => l.plateSearchEmpty);
+  static String get plateSearchEmpty =>
+      _t('plateSearchEmpty', () => l.plateSearchEmpty);
 
   // Заправки
   static String get fuelLogs => _t('fuelLogs', () => l.fuelLogs);
@@ -702,11 +883,14 @@ abstract final class S {
   static String get fuelLiters => _t('fuelLiters', () => l.fuelLiters);
   static String get fuelAmount => _t('fuelAmount', () => l.fuelAmount);
   static String get fuelUsage => _t('fuelUsage', () => l.fuelUsage);
-  static String get fuelUsageInvalid => _t('fuelUsageInvalid', () => l.fuelUsageInvalid);
-  static String get fuelNumberRequired => _t('fuelNumberRequired', () => l.fuelNumberRequired);
+  static String get fuelUsageInvalid =>
+      _t('fuelUsageInvalid', () => l.fuelUsageInvalid);
+  static String get fuelNumberRequired =>
+      _t('fuelNumberRequired', () => l.fuelNumberRequired);
   static String get note => _t('note', () => l.note);
   static String get fuelReceipt => _t('fuelReceipt', () => l.fuelReceipt);
-  static String get fuelReceiptRequired => _t('fuelReceiptRequired', () => l.fuelReceiptRequired);
+  static String get fuelReceiptRequired =>
+      _t('fuelReceiptRequired', () => l.fuelReceiptRequired);
   static String get fuelSubmit => _t('fuelSubmit', () => l.fuelSubmit);
   static String get fuelSaved => _t('fuelSaved', () => l.fuelSaved);
   static String get fuelLogFailed => _t('fuelLogFailed', () => l.fuelLogFailed);
@@ -725,8 +909,11 @@ abstract final class S {
 
   // Сповіщення
   static String get reminderTitle => _t('reminderTitle', () => l.reminderTitle);
-  static String reminderBody(String tool, String due) =>
-      _t('reminderBody', () => l.reminderBody('${tool}', '${due}'), {'tool': '${tool}', 'due': '${due}'});
+  static String reminderBody(String tool, String due) => _t(
+    'reminderBody',
+    () => l.reminderBody('${tool}', '${due}'),
+    {'tool': '${tool}', 'due': '${due}'},
+  );
 
   // Синхронізація та черга дій
   static String get menuQueue => _t('menuQueue', () => l.menuQueue);
@@ -743,29 +930,55 @@ abstract final class S {
 
   static String get queueDismissText =>
       _t('queueDismissText', () => l.queueDismissText);
-  static String queueSyncedAt(String date) => _t('queueSyncedAt', () => l.queueSyncedAt('${date}'), {'date': '${date}'});
-  static String bannerPending(int count) => _t('bannerPending', () => l.bannerPending('${count}'), {'count': '${count}'});
-  static String bannerFailed(int count) => _t('bannerFailed', () => l.bannerFailed('${count}'), {'count': '${count}'});
+  static String queueSyncedAt(String date) => _t(
+    'queueSyncedAt',
+    () => l.queueSyncedAt('${date}'),
+    {'date': '${date}'},
+  );
+  static String bannerPending(int count) => _t(
+    'bannerPending',
+    () => l.bannerPending('${count}'),
+    {'count': '${count}'},
+  );
+  static String bannerFailed(int count) => _t(
+    'bannerFailed',
+    () => l.bannerFailed('${count}'),
+    {'count': '${count}'},
+  );
   static String get bannerOffline => _t('bannerOffline', () => l.bannerOffline);
-  static String bannerSession(String date) =>
-      _t('bannerSession', () => l.bannerSession('${date}'), {'date': '${date}'});
-  static String get bannerConfirmIdentity => _t('bannerConfirmIdentity', () => l.bannerConfirmIdentity);
-  static String get sessionReminderTitle => _t('sessionReminderTitle', () => l.sessionReminderTitle);
-  static String sessionReminderBody(String date) =>
-      _t('sessionReminderBody', () => l.sessionReminderBody('${date}'), {'date': '${date}'});
-  static String get logoutPendingTitle => _t('logoutPendingTitle', () => l.logoutPendingTitle);
-  static String logoutPendingText(int count) =>
-      _t('logoutPendingText', () => l.logoutPendingText('${count}'), {'count': '${count}'});
+  static String bannerSession(String date) => _t(
+    'bannerSession',
+    () => l.bannerSession('${date}'),
+    {'date': '${date}'},
+  );
+  static String get bannerConfirmIdentity =>
+      _t('bannerConfirmIdentity', () => l.bannerConfirmIdentity);
+  static String get sessionReminderTitle =>
+      _t('sessionReminderTitle', () => l.sessionReminderTitle);
+  static String sessionReminderBody(String date) => _t(
+    'sessionReminderBody',
+    () => l.sessionReminderBody('${date}'),
+    {'date': '${date}'},
+  );
+  static String get logoutPendingTitle =>
+      _t('logoutPendingTitle', () => l.logoutPendingTitle);
+  static String logoutPendingText(int count) => _t(
+    'logoutPendingText',
+    () => l.logoutPendingText('${count}'),
+    {'count': '${count}'},
+  );
   static String get actionTake => _t('actionTake', () => l.actionTake);
   static String get actionReturn => _t('actionReturn', () => l.actionReturn);
-  static String get actionTransfer => _t('actionTransfer', () => l.actionTransfer);
+  static String get actionTransfer =>
+      _t('actionTransfer', () => l.actionTransfer);
   static String get actionReceipt => _t('actionReceipt', () => l.actionReceipt);
   static String actionOn(String action, String item) => '$action: $item';
-  static String get chooseManually => _t('chooseManually', () => l.chooseManually);
+  static String get chooseManually =>
+      _t('chooseManually', () => l.chooseManually);
   static String get manualItem => _t('manualItem', () => l.manualItem);
-  static String get manualHint =>
-      _t('manualHint', () => l.manualHint);
-  static String get addAnotherTool => _t('addAnotherTool', () => l.addAnotherTool);
+  static String get manualHint => _t('manualHint', () => l.manualHint);
+  static String get addAnotherTool =>
+      _t('addAnotherTool', () => l.addAnotherTool);
 
   // Модуль «Робочий час»
   static String get menuWorkTime => _t('menuWorkTime', () => l.menuWorkTime);
@@ -773,78 +986,119 @@ abstract final class S {
   static String get shiftEnd => _t('shiftEnd', () => l.shiftEnd);
   static String get breakStart => _t('breakStart', () => l.breakStart);
   static String get breakEnd => _t('breakEnd', () => l.breakEnd);
-  static String get shiftNotStarted => _t('shiftNotStarted', () => l.shiftNotStarted);
+  static String get shiftNotStarted =>
+      _t('shiftNotStarted', () => l.shiftNotStarted);
   static String get shiftOnBreak => _t('shiftOnBreak', () => l.shiftOnBreak);
-  static String shiftSince(String time, String place) => _t('shiftSince', () => l.shiftSince('${time}', '${place}'), {'time': '${time}', 'place': '${place}'});
-  static String get shiftChooseLocation => _t('shiftChooseLocation', () => l.shiftChooseLocation);
-  static String get shiftNoLocations => _t('shiftNoLocations', () => l.shiftNoLocations);
+  static String shiftSince(String time, String place) => _t(
+    'shiftSince',
+    () => l.shiftSince('${time}', '${place}'),
+    {'time': '${time}', 'place': '${place}'},
+  );
+  static String get shiftChooseLocation =>
+      _t('shiftChooseLocation', () => l.shiftChooseLocation);
+  static String get shiftNoLocations =>
+      _t('shiftNoLocations', () => l.shiftNoLocations);
   static String get shiftEndConfirm =>
       _t('shiftEndConfirm', () => l.shiftEndConfirm);
   static String get shiftWorked => _t('shiftWorked', () => l.shiftWorked);
-  static String get shiftMonthTotal => _t('shiftMonthTotal', () => l.shiftMonthTotal);
+  static String get shiftMonthTotal =>
+      _t('shiftMonthTotal', () => l.shiftMonthTotal);
   static String get shiftsEmpty => _t('shiftsEmpty', () => l.shiftsEmpty);
   static String get shiftPending => _t('shiftPending', () => l.shiftPending);
-  static String get shiftForgotten => _t('shiftForgotten', () => l.shiftForgotten);
+  static String get shiftForgotten =>
+      _t('shiftForgotten', () => l.shiftForgotten);
   static String get shiftOpen => _t('shiftOpen', () => l.shiftOpen);
   static String get myTimesheet => _t('myTimesheet', () => l.myTimesheet);
   static String get shiftLocationHint =>
       _t('shiftLocationHint', () => l.shiftLocationHint);
-  static String shiftBreaks(int count) => _t('shiftBreaks', () => l.shiftBreaks('${count}'), {'count': '${count}'});
+  static String shiftBreaks(int count) =>
+      _t('shiftBreaks', () => l.shiftBreaks('${count}'), {'count': '${count}'});
 
   // Модуль «Фотозвіт»
-  static String get menuWorkReports => _t('menuWorkReports', () => l.menuWorkReports);
+  static String get menuWorkReports =>
+      _t('menuWorkReports', () => l.menuWorkReports);
   static String get reportNew => _t('reportNew', () => l.reportNew);
   static String get reportNote => _t('reportNote', () => l.reportNote);
-  static String get reportNoteHint => _t('reportNoteHint', () => l.reportNoteHint);
+  static String get reportNoteHint =>
+      _t('reportNoteHint', () => l.reportNoteHint);
   static String get reportPhotos => _t('reportPhotos', () => l.reportPhotos);
-  static String get reportAddCamera => _t('reportAddCamera', () => l.reportAddCamera);
-  static String get reportAddGallery => _t('reportAddGallery', () => l.reportAddGallery);
+  static String get reportAddCamera =>
+      _t('reportAddCamera', () => l.reportAddCamera);
+  static String get reportAddGallery =>
+      _t('reportAddGallery', () => l.reportAddGallery);
   static String get reportTools => _t('reportTools', () => l.reportTools);
   static String get reportSend => _t('reportSend', () => l.reportSend);
   static String get reportSent => _t('reportSent', () => l.reportSent);
-  static String get reportNeedPhoto => _t('reportNeedPhoto', () => l.reportNeedPhoto);
-  static String get reportNeedNote => _t('reportNeedNote', () => l.reportNeedNote);
+  static String get reportNeedPhoto =>
+      _t('reportNeedPhoto', () => l.reportNeedPhoto);
+  static String get reportNeedNote =>
+      _t('reportNeedNote', () => l.reportNeedNote);
   static String get reportsEmpty => _t('reportsEmpty', () => l.reportsEmpty);
-  static String get reportSubmitted => _t('reportSubmitted', () => l.reportSubmitted);
-  static String get reportAccepted => _t('reportAccepted', () => l.reportAccepted);
-  static String get reportNeedsInfo => _t('reportNeedsInfo', () => l.reportNeedsInfo);
+  static String get reportSubmitted =>
+      _t('reportSubmitted', () => l.reportSubmitted);
+  static String get reportAccepted =>
+      _t('reportAccepted', () => l.reportAccepted);
+  static String get reportNeedsInfo =>
+      _t('reportNeedsInfo', () => l.reportNeedsInfo);
   static String get reportPending => _t('reportPending', () => l.reportPending);
   static String get reportAnswer => _t('reportAnswer', () => l.reportAnswer);
-  static String get reportAnswerHint => _t('reportAnswerHint', () => l.reportAnswerHint);
-  static String reportPhotoCount(int count) => _t('reportPhotoCount', () => l.reportPhotoCount('${count}'), {'count': '${count}'});
+  static String get reportAnswerHint =>
+      _t('reportAnswerHint', () => l.reportAnswerHint);
+  static String reportPhotoCount(int count) => _t(
+    'reportPhotoCount',
+    () => l.reportPhotoCount('${count}'),
+    {'count': '${count}'},
+  );
   static String get reportLabel => _t('reportLabel', () => l.reportLabel);
-  static String get reportCommentLabel => _t('reportCommentLabel', () => l.reportCommentLabel);
+  static String get reportCommentLabel =>
+      _t('reportCommentLabel', () => l.reportCommentLabel);
 
   // Модуль «Оренда»
   static String get menuRentals => _t('menuRentals', () => l.menuRentals);
   static String get rentalsEmpty => _t('rentalsEmpty', () => l.rentalsEmpty);
-  static String get rentalHandover => _t('rentalHandover', () => l.rentalHandover);
+  static String get rentalHandover =>
+      _t('rentalHandover', () => l.rentalHandover);
   static String get rentalReturn => _t('rentalReturn', () => l.rentalReturn);
   static String get rentalHanded => _t('rentalHanded', () => l.rentalHanded);
-  static String get rentalReturned => _t('rentalReturned', () => l.rentalReturned);
+  static String get rentalReturned =>
+      _t('rentalReturned', () => l.rentalReturned);
   static String get rentalWaiting => _t('rentalWaiting', () => l.rentalWaiting);
   static String get rentalOverdue => _t('rentalOverdue', () => l.rentalOverdue);
-  static String rentalDue(String date) => _t('rentalDue', () => l.rentalDue('${date}'), {'date': '${date}'});
+  static String rentalDue(String date) =>
+      _t('rentalDue', () => l.rentalDue('${date}'), {'date': '${date}'});
   static String get rentalDamaged => _t('rentalDamaged', () => l.rentalDamaged);
-  static String get rentalDamageNote => _t('rentalDamageNote', () => l.rentalDamageNote);
-  static String get rentalPhotoHint => _t('rentalPhotoHint', () => l.rentalPhotoHint);
-  static String get rentalTakePhoto => _t('rentalTakePhoto', () => l.rentalTakePhoto);
-  static String get rentalRetakePhoto => _t('rentalRetakePhoto', () => l.rentalRetakePhoto);
-  static String get rentalNeedNote => _t('rentalNeedNote', () => l.rentalNeedNote);
+  static String get rentalDamageNote =>
+      _t('rentalDamageNote', () => l.rentalDamageNote);
+  static String get rentalPhotoHint =>
+      _t('rentalPhotoHint', () => l.rentalPhotoHint);
+  static String get rentalTakePhoto =>
+      _t('rentalTakePhoto', () => l.rentalTakePhoto);
+  static String get rentalRetakePhoto =>
+      _t('rentalRetakePhoto', () => l.rentalRetakePhoto);
+  static String get rentalNeedNote =>
+      _t('rentalNeedNote', () => l.rentalNeedNote);
 
   // Демо, підписка, оплата
-  static String get menuSubscription => _t('menuSubscription', () => l.menuSubscription);
+  static String get menuSubscription =>
+      _t('menuSubscription', () => l.menuSubscription);
   static String get menuTour => _t('menuTour', () => l.menuTour);
-  static String get demoBanner =>
-      _t('demoBanner', () => l.demoBanner);
+  static String get demoBanner => _t('demoBanner', () => l.demoBanner);
   static String get demoPay => _t('demoPay', () => l.demoPay);
   static String get demoPayHint => _t('demoPayHint', () => l.demoPayHint);
-  static String get subscriptionTitle => _t('subscriptionTitle', () => l.subscriptionTitle);
+  static String get subscriptionTitle =>
+      _t('subscriptionTitle', () => l.subscriptionTitle);
   static String get subscriptionDemo =>
       _t('subscriptionDemo', () => l.subscriptionDemo);
-  static String subscriptionActive(String date) => _t('subscriptionActive', () => l.subscriptionActive('${date}'), {'date': '${date}'});
-  static String subscriptionGrace(String date) =>
-      _t('subscriptionGrace', () => l.subscriptionGrace('${date}'), {'date': '${date}'});
+  static String subscriptionActive(String date) => _t(
+    'subscriptionActive',
+    () => l.subscriptionActive('${date}'),
+    {'date': '${date}'},
+  );
+  static String subscriptionGrace(String date) => _t(
+    'subscriptionGrace',
+    () => l.subscriptionGrace('${date}'),
+    {'date': '${date}'},
+  );
   static String get subscriptionRestricted =>
       _t('subscriptionRestricted', () => l.subscriptionRestricted);
   static String get subscriptionWorkerHint =>
@@ -859,28 +1113,44 @@ abstract final class S {
       ? formatMoney(price)
       : '${formatNumber(price)} $currency';
   static String get pay => _t('pay', () => l.pay);
-  static String get paymentFailed =>
-      _t('paymentFailed', () => l.paymentFailed);
+  static String get paymentFailed => _t('paymentFailed', () => l.paymentFailed);
   static String get paymentDone => _t('paymentDone', () => l.paymentDone);
-  static String get paymentDoneTitle => _t('paymentDoneTitle', () => l.paymentDoneTitle);
+  static String get paymentDoneTitle =>
+      _t('paymentDoneTitle', () => l.paymentDoneTitle);
   static String get adminPanel => _t('adminPanel', () => l.adminPanel);
   // Вхід у панель
-  static String get menuAdminLogin => _t('menuAdminLogin', () => l.menuAdminLogin);
+  static String get menuAdminLogin =>
+      _t('menuAdminLogin', () => l.menuAdminLogin);
   static String get adminLoginIntro =>
       _t('adminLoginIntro', () => l.adminLoginIntro);
-  static String get adminLoginCode => _t('adminLoginCode', () => l.adminLoginCode);
-  static String get adminLoginCodeHint => _t('adminLoginCodeHint', () => l.adminLoginCodeHint);
-  static String get adminLoginFind => _t('adminLoginFind', () => l.adminLoginFind);
-  static String get adminLoginRequest => _t('adminLoginRequest', () => l.adminLoginRequest);
-  static String adminLoginBrowser(String browser) => _t('adminLoginBrowser', () => l.adminLoginBrowser('${browser}'), {'browser': '${browser}'});
-  static String adminLoginWhen(String date) => _t('adminLoginWhen', () => l.adminLoginWhen('${date}'), {'date': '${date}'});
+  static String get adminLoginCode =>
+      _t('adminLoginCode', () => l.adminLoginCode);
+  static String get adminLoginCodeHint =>
+      _t('adminLoginCodeHint', () => l.adminLoginCodeHint);
+  static String get adminLoginFind =>
+      _t('adminLoginFind', () => l.adminLoginFind);
+  static String get adminLoginRequest =>
+      _t('adminLoginRequest', () => l.adminLoginRequest);
+  static String adminLoginBrowser(String browser) => _t(
+    'adminLoginBrowser',
+    () => l.adminLoginBrowser('${browser}'),
+    {'browser': '${browser}'},
+  );
+  static String adminLoginWhen(String date) => _t(
+    'adminLoginWhen',
+    () => l.adminLoginWhen('${date}'),
+    {'date': '${date}'},
+  );
   static String get adminLoginWarning =>
       _t('adminLoginWarning', () => l.adminLoginWarning);
-  static String get adminLoginApprove => _t('adminLoginApprove', () => l.adminLoginApprove);
-  static String get adminLoginDeny => _t('adminLoginDeny', () => l.adminLoginDeny);
+  static String get adminLoginApprove =>
+      _t('adminLoginApprove', () => l.adminLoginApprove);
+  static String get adminLoginDeny =>
+      _t('adminLoginDeny', () => l.adminLoginDeny);
   static String get adminLoginApproved =>
       _t('adminLoginApproved', () => l.adminLoginApproved);
-  static String get adminLoginDenied => _t('adminLoginDenied', () => l.adminLoginDenied);
+  static String get adminLoginDenied =>
+      _t('adminLoginDenied', () => l.adminLoginDenied);
   static String get adminLoginNotFound =>
       _t('adminLoginNotFound', () => l.adminLoginNotFound);
   static String get adminLoginPayFirst =>
@@ -890,13 +1160,16 @@ abstract final class S {
   static String get adminLoginTooMany =>
       _t('adminLoginTooMany', () => l.adminLoginTooMany);
 
-  static String get adminPanelHow =>
-      _t('adminPanelHow', () => l.adminPanelHow);
+  static String get adminPanelHow => _t('adminPanelHow', () => l.adminPanelHow);
   static String get adminPanelNoUrl =>
       _t('adminPanelNoUrl', () => l.adminPanelNoUrl);
   static String bannerSubscriptionEnds(int days) => days <= 0
       ? _t('bannerSubscriptionEnds', () => l.bannerSubscriptionEnds)
-      : _t('bannerSubscriptionEnds2', () => l.bannerSubscriptionEnds2('${days}'), {'days': '${days}'});
+      : _t(
+          'bannerSubscriptionEnds2',
+          () => l.bannerSubscriptionEnds2('${days}'),
+          {'days': '${days}'},
+        );
   static String bannerGrace(String date) =>
       _t('bannerGrace', () => l.bannerGrace('${date}'), {'date': '${date}'});
   static String get bannerRestricted =>
@@ -908,13 +1181,14 @@ abstract final class S {
 
   // Піктограма застосунку
   static String get appIconTitle => _t('appIconTitle', () => l.appIconTitle);
-  static String get appIconIntro =>
-      _t('appIconIntro', () => l.appIconIntro);
+  static String get appIconIntro => _t('appIconIntro', () => l.appIconIntro);
   static String get appIconWarning =>
       _t('appIconWarning', () => l.appIconWarning);
-  static String get appIconConfirmTitle => _t('appIconConfirmTitle', () => l.appIconConfirmTitle);
+  static String get appIconConfirmTitle =>
+      _t('appIconConfirmTitle', () => l.appIconConfirmTitle);
   static String get appIconApply => _t('appIconApply', () => l.appIconApply);
-  static String get appIconChanged => _t('appIconChanged', () => l.appIconChanged);
+  static String get appIconChanged =>
+      _t('appIconChanged', () => l.appIconChanged);
   static String get appIconFailed => _t('appIconFailed', () => l.appIconFailed);
   static String get appIconUnsupported =>
       _t('appIconUnsupported', () => l.appIconUnsupported);
@@ -931,10 +1205,7 @@ abstract final class S {
   static String get tourNext => _t('tourNext', () => l.tourNext);
   static String get tourDone => _t('tourDone', () => l.tourDone);
   static List<(String, String)> get tourSteps => <(String, String)>[
-    (
-      _t('tourSteps', () => l.tourSteps),
-      _t('tourSteps2', () => l.tourSteps2),
-    ),
+    (_t('tourSteps', () => l.tourSteps), _t('tourSteps2', () => l.tourSteps2)),
     (
       _t('tourSteps3', () => l.tourSteps3),
       _t('tourSteps4', () => l.tourSteps4),

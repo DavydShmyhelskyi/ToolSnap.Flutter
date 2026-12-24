@@ -48,7 +48,8 @@ class DetectionDraft {
     lowQuality: json['lowQuality'] as bool? ?? false,
     detections: switch (json['detections']) {
       final List<Object?> list => [
-        for (final item in list) Detection.fromJson(item! as Map<String, Object?>),
+        for (final item in list)
+          Detection.fromJson(item! as Map<String, Object?>),
       ],
       _ => null,
     },

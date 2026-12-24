@@ -10,7 +10,9 @@ void main() {
     expect(formatDate(value), '09.12.2026');
   });
 
-  testWidgets('мініатюра декодується до свого розміру, а не повного фото', (tester) async {
+  testWidgets('мініатюра декодується до свого розміру, а не повного фото', (
+    tester,
+  ) async {
     late int width;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);

@@ -15,7 +15,8 @@ import '../fakes.dart';
 void main() {
   for (final dark in [false, true]) {
     for (final header in [null, ...AppTheme.headerColors]) {
-      final name = '${dark ? 'темна' : 'світла'}, '
+      final name =
+          '${dark ? 'темна' : 'світла'}, '
           '${header == null ? 'типовий колір' : header.toARGB32().toRadixString(16)}';
 
       testWidgets('контраст: $name', (tester) async {
@@ -27,11 +28,10 @@ void main() {
           'current_user': jsonEncode(authJson()),
           if (header != null) 'header_color': header.toARGB32(),
         });
-        tester.platformDispatcher.platformBrightnessTestValue =
-            dark ? Brightness.dark : Brightness.light;
-        addTearDown(
-          tester.platformDispatcher.clearPlatformBrightnessTestValue,
-        );
+        tester.platformDispatcher.platformBrightnessTestValue = dark
+            ? Brightness.dark
+            : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         final semantics = tester.ensureSemantics();
         final server = FakeServer()..modules = ['work_time', 'tool_rental'];
         server.liabilities.add(server.liability(id: 'li-1'));

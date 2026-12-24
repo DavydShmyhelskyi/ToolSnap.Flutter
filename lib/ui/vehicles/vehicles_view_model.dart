@@ -288,11 +288,8 @@ class VehiclesViewModel extends ChangeNotifier {
   );
 
   Future<String> accept(VehicleTransferItem item, [Evidence? evidence]) => _act(
-    (userId) => _vehicles.acceptTransfer(
-      item.transfer.id,
-      userId,
-      evidence: evidence,
-    ),
+    (userId) =>
+        _vehicles.acceptTransfer(item.transfer.id, userId, evidence: evidence),
     S.vehicleTransferAccepted,
   );
 

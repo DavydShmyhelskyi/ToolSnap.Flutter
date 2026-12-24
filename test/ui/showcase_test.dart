@@ -84,7 +84,10 @@ void main() {
     });
     // Усередині режиму синхронізація працює, а у справжню базу не потрапляє нічого.
     expect(
-      context(tester).read<LocalStore>().section('tools').single['serialNumber'],
+      context(tester)
+          .read<LocalStore>()
+          .section('tools')
+          .single['serialNumber'],
       'SHOW-1',
     );
     expect(database.records('tools'), isEmpty);
@@ -252,7 +255,9 @@ void main() {
     ('admin', false),
     ('worker', false),
   ]) {
-    testWidgets('$role: режим ${allowed ? 'є' : 'недоступний'}', (tester) async {
+    testWidgets('$role: режим ${allowed ? 'є' : 'недоступний'}', (
+      tester,
+    ) async {
       signedIn(role);
       await start(tester);
       await openMode(tester);

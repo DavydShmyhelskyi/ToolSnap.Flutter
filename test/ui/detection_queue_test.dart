@@ -84,7 +84,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ConfirmScreen), findsOneWidget);
 
-    final auth = tester.element(find.byType(ConfirmScreen)).read<AuthRepository>();
+    final auth = tester
+        .element(find.byType(ConfirmScreen))
+        .read<AuthRepository>();
     auth.lock();
     await tester.pumpAndSettle();
     expect(find.byType(ConfirmScreen), findsNothing);
@@ -98,26 +100,29 @@ void main() {
     expect(server.jobPolls, 1);
   });
 
-  testWidgets('блокування під час очікування: після PIN чекаємо далі на зйомці', (
-    tester,
-  ) async {
-    server.jobStatuses = ['processing', 'processing', 'succeeded'];
-    await startRecognition(tester);
+  testWidgets(
+    'блокування під час очікування: після PIN чекаємо далі на зйомці',
+    (tester) async {
+      server.jobStatuses = ['processing', 'processing', 'succeeded'];
+      await startRecognition(tester);
 
-    final auth = tester.element(find.byType(Scaffold).first).read<AuthRepository>();
-    auth.lock();
-    await tester.pumpAndSettle();
-    await enterPin(tester, testPin);
-    for (var i = 0; i < 4; i++) {
-      await tester.pump(const Duration(seconds: 5));
-    }
-    await tester.pumpAndSettle();
+      final auth = tester
+          .element(find.byType(Scaffold).first)
+          .read<AuthRepository>();
+      auth.lock();
+      await tester.pumpAndSettle();
+      await enterPin(tester, testPin);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(seconds: 5));
+      }
+      await tester.pumpAndSettle();
 
-    // Після PIN знову екран зйомки продовжив чекати ту саму чернетку й дочекався.
-    expect(server.jobPolls, greaterThanOrEqualTo(3));
-    expect(confirmedTool(tester), 'Перфоратор');
-    expect(find.byType(ConfirmScreen), findsOneWidget);
-  });
+      // Після PIN знову екран зйомки продовжив чекати ту саму чернетку й дочекався.
+      expect(server.jobPolls, greaterThanOrEqualTo(3));
+      expect(confirmedTool(tester), 'Перфоратор');
+      expect(find.byType(ConfirmScreen), findsOneWidget);
+    },
+  );
 
   testWidgets('«Скасувати» зупиняє очікування й забуває чернетку', (
     tester,
@@ -162,66 +167,68 @@ void main() {
     expect(find.text(S.manualNeedsPhoto), findsNothing);
   });
 
-  testWidgets('«Скасувати» без мережі: екран закривається, скасування піде пізніше', (
-    tester,
-  ) async {
-    final connectivity = FakeConnectivity();
-    server.jobStatuses = ['processing'];
-    await pumpApp(
-      tester,
-      server: server,
-      biometrics: FakeBiometricService(),
-      connectivity: connectivity,
-    );
-    await tester.tap(find.text(S.takeTool));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(S.camera));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(S.recognize));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+  testWidgets(
+    '«Скасувати» без мережі: екран закривається, скасування піде пізніше',
+    (tester) async {
+      final connectivity = FakeConnectivity();
+      server.jobStatuses = ['processing'];
+      await pumpApp(
+        tester,
+        server: server,
+        biometrics: FakeBiometricService(),
+        connectivity: connectivity,
+      );
+      await tester.tap(find.text(S.takeTool));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.camera));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.recognize));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
-    server.offline = true;
-    await tester.tap(find.text(S.cancelDetection));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+      server.offline = true;
+      await tester.tap(find.text(S.cancelDetection));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text(S.detectionCancelled), findsOneWidget);
-    expect(drafts(tester).load(), isNull);
-    expect(drafts(tester).pendingCancels, ['job-1']);
-    expect(server.cancelledJobs, isEmpty);
+      expect(find.text(S.detectionCancelled), findsOneWidget);
+      expect(drafts(tester).load(), isNull);
+      expect(drafts(tester).pendingCancels, ['job-1']);
+      expect(server.cancelledJobs, isEmpty);
 
-    // Мережа з'явилася: після синхронізації скасування відправляється.
-    server.offline = false;
-    connectivity.restore();
-    await tester.pumpAndSettle();
+      // Мережа з'явилася: після синхронізації скасування відправляється.
+      server.offline = false;
+      connectivity.restore();
+      await tester.pumpAndSettle();
 
-    expect(server.cancelledJobs, ['job-1']);
-    expect(drafts(tester).pendingCancels, isEmpty);
-    // Перерване опитування завершується саме (його таймер).
-    await tester.pump(const Duration(seconds: 10));
-  });
+      expect(server.cancelledJobs, ['job-1']);
+      expect(drafts(tester).pendingCancels, isEmpty);
+      // Перерване опитування завершується саме (його таймер).
+      await tester.pump(const Duration(seconds: 10));
+    },
+  );
 
-  testWidgets('вийшли з екрана — push відкриває підтвердження за адресою завдання', (
-    tester,
-  ) async {
-    server.jobStatuses = ['processing'];
-    await startRecognition(tester);
-    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+  testWidgets(
+    'вийшли з екрана — push відкриває підтвердження за адресою завдання',
+    (tester) async {
+      server.jobStatuses = ['processing'];
+      await startRecognition(tester);
+      final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
 
-    // Пішли на головну, поки сервер ще розпізнає; потім «прийшов push».
-    router.go('/');
-    await tester.pumpAndSettle();
-    expect(drafts(tester).load()?.ready, isFalse);
-    server.jobStatuses = ['succeeded'];
-    router.go(detectionRoute('job-1'));
-    await tester.pumpAndSettle();
+      // Пішли на головну, поки сервер ще розпізнає; потім «прийшов push».
+      router.go('/');
+      await tester.pumpAndSettle();
+      expect(drafts(tester).load()?.ready, isFalse);
+      server.jobStatuses = ['succeeded'];
+      router.go(detectionRoute('job-1'));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(ConfirmScreen), findsOneWidget);
-    expect(confirmedTool(tester), 'Перфоратор');
-    // Опитування з покинутого екрана зйомки завершується саме (його таймер).
-    await tester.pump(const Duration(seconds: 10));
-  });
+      expect(find.byType(ConfirmScreen), findsOneWidget);
+      expect(confirmedTool(tester), 'Перфоратор');
+      // Опитування з покинутого екрана зйомки завершується саме (його таймер).
+      await tester.pump(const Duration(seconds: 10));
+    },
+  );
 
   testWidgets('відкрите з push: системна «Назад» веде на головну', (
     tester,
@@ -238,18 +245,19 @@ void main() {
     expect(find.text(S.takeTool), findsOneWidget);
   });
 
-  testWidgets('чернетки немає — пояснення й «На головну», а не порожній екран', (
-    tester,
-  ) async {
-    await pumpApp(tester, server: server, biometrics: FakeBiometricService());
-    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+  testWidgets(
+    'чернетки немає — пояснення й «На головну», а не порожній екран',
+    (tester) async {
+      await pumpApp(tester, server: server, biometrics: FakeBiometricService());
+      final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
 
-    router.go(detectionRoute('job-unknown'));
-    await tester.pumpAndSettle();
+      router.go(detectionRoute('job-unknown'));
+      await tester.pumpAndSettle();
 
-    expect(find.text(S.detectionDraftMissing), findsOneWidget);
-    expect(find.text(S.toHome), findsOneWidget);
-  });
+      expect(find.text(S.detectionDraftMissing), findsOneWidget);
+      expect(find.text(S.toHome), findsOneWidget);
+    },
+  );
 
   testWidgets('дотик по push скасованого розпізнавання — «скасовано»', (
     tester,
@@ -311,7 +319,12 @@ void main() {
         longitude: 30.52,
         actionTypeId: 'a',
       ),
-      location: const Location(id: 'l', name: 'Склад', latitude: 50.45, longitude: 30.52),
+      location: const Location(
+        id: 'l',
+        name: 'Склад',
+        latitude: 50.45,
+        longitude: 30.52,
+      ),
       latitude: 50.45,
       longitude: 30.52,
       createdAt: createdAt,
@@ -340,7 +353,9 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final store = DetectionDraftStore(prefs: prefs, database: () => database);
 
-      await store.save(draft(DateTime.now().subtract(const Duration(hours: 1))));
+      await store.save(
+        draft(DateTime.now().subtract(const Duration(hours: 1))),
+      );
 
       expect(store.load(), isNull);
       expect(database.meta('detection_draft'), isNull);

@@ -213,7 +213,8 @@ class SyncService extends ChangeNotifier {
           if (switched()) return false;
           if (batch.length == 1) {
             skipped.add(batch.single.id);
-            refused[batch.single] = S.serverErrorBody(e.body) ?? S.requestFailed;
+            refused[batch.single] =
+                S.serverErrorBody(e.body) ?? S.requestFailed;
           }
           single = true;
           continue;
@@ -266,10 +267,15 @@ class SyncService extends ChangeNotifier {
   /// Відхиляє дію на телефоні. Сервер про неї не знає, тож ті, що від неї
   /// залежать, чекали б вічно: їх відхиляємо разом із нею.
   void _reject(PendingAction action, String error) {
-    _store.database.updateAction(action.rejected(error: error, resendable: true));
+    _store.database.updateAction(
+      action.rejected(error: error, resendable: true),
+    );
     for (final next in _store.actions) {
       if (next.failed || next.dependsOn != action.id) continue;
-      _reject(next, S.serverError('dependency_failed', null) ?? S.requestFailed);
+      _reject(
+        next,
+        S.serverError('dependency_failed', null) ?? S.requestFailed,
+      );
     }
   }
 
@@ -316,7 +322,10 @@ class SyncService extends ChangeNotifier {
               for (final file
                   in (action['files']! as List<Object?>)
                       .cast<Map<String, Object?>>())
-                {...file, 'content': base64Encode(file['content']! as Uint8List)},
+                {
+                  ...file,
+                  'content': base64Encode(file['content']! as Uint8List),
+                },
             ],
           },
       ],

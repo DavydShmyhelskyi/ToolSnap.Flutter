@@ -93,22 +93,22 @@ Future<Widget> _build() async {
   final database = await LocalDatabase.openForApp();
 
   return MultiProvider(
-      providers: buildProviders(
-        api: api,
-        auth: auth,
-        prefs: prefs,
-        geolocation: GeolocationService(),
-        photoPicker: PhotoPickerService(),
-        notifications: NotificationService(),
-        push: PushService(defaultRoute: Routes.myTools),
-        mapTiles: MapTileSource.openStreetMap,
-        geocoding: GeocodingService(),
-        appIcons: AppIconService.platform(),
-        database: database,
-        connectivity: ConnectivityService(),
-      ),
-      child: const ToolSnapApp(),
-    );
+    providers: buildProviders(
+      api: api,
+      auth: auth,
+      prefs: prefs,
+      geolocation: GeolocationService(),
+      photoPicker: PhotoPickerService(),
+      notifications: NotificationService(),
+      push: PushService(defaultRoute: Routes.myTools),
+      mapTiles: MapTileSource.openStreetMap,
+      geocoding: GeocodingService(),
+      appIcons: AppIconService.platform(),
+      database: database,
+      connectivity: ConnectivityService(),
+    ),
+    child: const ToolSnapApp(),
+  );
 }
 
 /// Репозиторії застосунку. Окрема функція, щоб тести збирали
@@ -213,10 +213,7 @@ List<SingleChildWidget> buildProviders({
     // Пристрій належить власникові сесії, а не людині з презентації. Раз за запуск: кожне
     // розблокування запитів не потребує.
     final userId = auth.account?.id;
-    if (ready() &&
-        userId != null &&
-        userId != registered &&
-        !auth.inShowcase) {
+    if (ready() && userId != null && userId != registered && !auth.inShowcase) {
       registered = userId;
       unawaited(notificationRepository.onSignedIn(userId));
     }

@@ -111,8 +111,7 @@ class WorkTimeViewModel extends ChangeNotifier {
   );
 
   Future<String?> toggleBreak() => _mark(
-    (_, _) => open?.onBreak ?? false
-        ? _workTime.endBreak()
-        : _workTime.startBreak(),
+    (_, _) =>
+        open?.onBreak ?? false ? _workTime.endBreak() : _workTime.startBreak(),
   );
 }

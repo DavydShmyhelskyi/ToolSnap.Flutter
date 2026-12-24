@@ -62,7 +62,8 @@ class ToolRepository {
     if (known) {
       final at = _store.database.photoSavedAt(key);
       final age = at == null ? null : DateTime.now().difference(at);
-      if (age != null && age < (bytes == null ? _missing : _fresh)) return bytes;
+      if (age != null && age < (bytes == null ? _missing : _fresh))
+        return bytes;
     }
     try {
       final json = await _api.get(

@@ -5,10 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
 
 void main() {
-  final codes =
-      (jsonDecode(File('lib/l10n/error_codes.json').readAsStringSync())
-              as List<Object?>)
-          .cast<String>();
+  final codes = (jsonDecode(
+    File('lib/l10n/error_codes.json').readAsStringSync(),
+  ) as List<Object?>).cast<String>();
 
   tearDown(() => S.use('uk'));
 

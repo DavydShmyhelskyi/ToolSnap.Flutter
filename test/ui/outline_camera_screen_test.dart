@@ -151,19 +151,26 @@ void main() {
 
   Finder shutter() => find.byTooltip(S.takeShot);
   bool enabled(WidgetTester tester) =>
-      tester.widget<FloatingActionButton>(find.byType(FloatingActionButton)).onPressed != null;
+      tester
+          .widget<FloatingActionButton>(find.byType(FloatingActionButton))
+          .onPressed !=
+      null;
 
   /// Зменшення знімка йде в окремому ізоляті — потрібен справжній час.
   Future<void> shoot(WidgetTester tester) async {
     await tester.tap(shutter());
     for (var i = 0; i < 50 && find.text(S.keepShot).evaluate().isEmpty; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 40)),
+      );
       await tester.pump();
       if (find.text(S.shotFailed).evaluate().isNotEmpty) return;
     }
   }
 
-  testWidgets('невдалий знімок показує повідомлення, і кнопка знову працює', (tester) async {
+  testWidgets('невдалий знімок показує повідомлення, і кнопка знову працює', (
+    tester,
+  ) async {
     await open(tester);
     camera.shotFails = true;
     await shoot(tester);
@@ -190,43 +197,44 @@ void main() {
     expect(find.byType(OutlineCameraScreen), findsNothing);
   });
 
-  testWidgets('згорнутий застосунок відпускає камеру, після повернення відкриває знову', (
-    tester,
-  ) async {
-    await open(tester);
-    expect((camera.opened, camera.closed), (1, 0));
-    // Згорнули посеред знімка, який так і не завершився.
-    camera.pending = Completer();
-    await tester.tap(shutter());
-    await tester.pump();
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
-    await tester.pump();
-    expect((camera.opened, camera.closed), (1, 1));
+  testWidgets(
+    'згорнутий застосунок відпускає камеру, після повернення відкриває знову',
+    (tester) async {
+      await open(tester);
+      expect((camera.opened, camera.closed), (1, 0));
+      // Згорнули посеред знімка, який так і не завершився.
+      camera.pending = Completer();
+      await tester.tap(shutter());
+      await tester.pump();
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump();
+      expect((camera.opened, camera.closed), (1, 1));
 
-    camera.pending = null;
-    for (final state in [
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
-    await tester.pump();
-    await tester.pump();
-    expect((camera.opened, camera.closed), (2, 1));
-    expect(enabled(tester), isTrue);
+      camera.pending = null;
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump();
+      await tester.pump();
+      expect((camera.opened, camera.closed), (2, 1));
+      expect(enabled(tester), isTrue);
 
-    // Час старого знімка вичерпано: нової камери це не стосується.
-    await tester.pump(const Duration(seconds: 16));
-    expect(find.text(S.shotFailed), findsNothing);
-    expect(enabled(tester), isTrue);
-  });
+      // Час старого знімка вичерпано: нової камери це не стосується.
+      await tester.pump(const Duration(seconds: 16));
+      expect(find.text(S.shotFailed), findsNothing);
+      expect(enabled(tester), isTrue);
+    },
+  );
 
   testWidgets('камера зависла на знімку: кнопка повертається', (tester) async {
     await open(tester);
@@ -246,7 +254,9 @@ void main() {
     expect(find.text(S.keepShot), findsOneWidget);
   });
 
-  testWidgets('камера зникла, поки дивилися знімок: «Перезняти» не зависає', (tester) async {
+  testWidgets('камера зникла, поки дивилися знімок: «Перезняти» не зависає', (
+    tester,
+  ) async {
     await open(tester);
     await shoot(tester);
     camera.denied = true;
@@ -266,7 +276,9 @@ void main() {
     expect(find.byType(OutlineCameraScreen), findsNothing);
   });
 
-  testWidgets('без дозволу екран закривається, далі працює системна камера', (tester) async {
+  testWidgets('без дозволу екран закривається, далі працює системна камера', (
+    tester,
+  ) async {
     camera.denied = true;
     await open(tester);
     await tester.pumpAndSettle();
@@ -292,11 +304,16 @@ void main() {
     ('портрет', const Size(411, 914)),
     ('ландшафт', const Size(914, 411)),
   ]) {
-    testWidgets('$name: кнопки не перекривають кадр, шрифт 2,0', (tester) async {
+    testWidgets('$name: кнопки не перекривають кадр, шрифт 2,0', (
+      tester,
+    ) async {
       await open(tester, size: size, vehicle: true, textScale: 2);
       final frame = tester.getRect(find.byType(CameraPreview));
       expect(frame.overlaps(tester.getRect(shutter())), isFalse);
-      expect(frame.overlaps(tester.getRect(find.byTooltip(S.torchOn))), isFalse);
+      expect(
+        frame.overlaps(tester.getRect(find.byTooltip(S.torchOn))),
+        isFalse,
+      );
 
       await shoot(tester);
       final shot = tester.getRect(find.byType(Image));
@@ -307,19 +324,31 @@ void main() {
   }
 
   test('контур заповнює кадр у будь-якій орієнтації', () {
-    for (final (data, turn) in [(genericToolOutline, true), (genericVehicleOutline, false)]) {
+    for (final (data, turn) in [
+      (genericToolOutline, true),
+      (genericVehicleOutline, false),
+    ]) {
       final bounds = outlinePath(data).getBounds();
       for (final size in [const Size(400, 700), const Size(700, 400)]) {
         final (rect, _) = OutlinePainter.place(bounds, size, turn: turn);
-        expect(max(rect.width / size.width, rect.height / size.height), closeTo(0.88, 0.001));
+        expect(
+          max(rect.width / size.width, rect.height / size.height),
+          closeTo(0.88, 0.001),
+        );
         expect((Offset.zero & size).contains(rect.topLeft), isTrue);
         expect((Offset.zero & size).contains(rect.bottomRight), isTrue);
       }
     }
     // Довгий інструмент у портреті стає вертикально, техніка — ні.
     const long = Rect.fromLTWH(0, 0, 100, 30);
-    expect(OutlinePainter.place(long, const Size(400, 700), turn: true).$2, isTrue);
-    expect(OutlinePainter.place(long, const Size(400, 700), turn: false).$2, isFalse);
+    expect(
+      OutlinePainter.place(long, const Size(400, 700), turn: true).$2,
+      isTrue,
+    );
+    expect(
+      OutlinePainter.place(long, const Size(400, 700), turn: false).$2,
+      isFalse,
+    );
   });
 
   test('знімок зменшується до 1600 пікселів і стає рівно', () async {

@@ -64,20 +64,21 @@ void main() {
     expect(reminder.dueAt, DateTime.utc(2030, 1, 15, 10));
   });
 
-  testWidgets('з push своє нагадування пізніше за серверне, без push — за годину', (
-    tester,
-  ) async {
-    server.drillDueAt = '2030-01-15T10:00:00Z';
-    await start(tester, push: FakePushService(configured: true));
-    await openFromDrawer(tester, S.menuMyTools);
+  testWidgets(
+    'з push своє нагадування пізніше за серверне, без push — за годину',
+    (tester) async {
+      server.drillDueAt = '2030-01-15T10:00:00Z';
+      await start(tester, push: FakePushService(configured: true));
+      await openFromDrawer(tester, S.menuMyTools);
 
-    expect(notifications.scheduledBefore, NotificationService.fallbackBefore);
-    // Сервер надсилає не пізніше ніж за 55 хвилин (перевірка раз на 5 хвилин).
-    expect(
-      NotificationService.fallbackBefore,
-      lessThan(const Duration(minutes: 55)),
-    );
-  });
+      expect(notifications.scheduledBefore, NotificationService.fallbackBefore);
+      // Сервер надсилає не пізніше ніж за 55 хвилин (перевірка раз на 5 хвилин).
+      expect(
+        NotificationService.fallbackBefore,
+        lessThan(const Duration(minutes: 55)),
+      );
+    },
+  );
 
   testWidgets('без push нагадування за годину', (tester) async {
     server.drillDueAt = '2030-01-15T10:00:00Z';

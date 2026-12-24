@@ -46,11 +46,7 @@ void main() {
       biometrics: FakeBiometricService(),
     );
 
-    for (final section in [
-      S.menuMyTools,
-      S.menuVehicles,
-      S.menuHistoryDebts,
-    ]) {
+    for (final section in [S.menuMyTools, S.menuVehicles, S.menuHistoryDebts]) {
       await openFromDrawer(tester, section);
 
       final error = tester.takeException();

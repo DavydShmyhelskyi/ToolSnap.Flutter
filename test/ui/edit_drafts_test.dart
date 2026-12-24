@@ -28,30 +28,28 @@ void main() {
     });
   });
 
-  testWidgets('мережа з\'явилась: сповіщення про чернетки, нічого не надіслано', (
-    tester,
-  ) async {
-    final connectivity = FakeConnectivity();
-    final notifications = FakeNotificationService();
-    final server = FakeServer();
-    await pumpApp(
-      tester,
-      server: server,
-      biometrics: FakeBiometricService(),
-      connectivity: connectivity,
-      notifications: notifications,
-    );
+  testWidgets(
+    'мережа з\'явилась: сповіщення про чернетки, нічого не надіслано',
+    (tester) async {
+      final connectivity = FakeConnectivity();
+      final notifications = FakeNotificationService();
+      final server = FakeServer();
+      await pumpApp(
+        tester,
+        server: server,
+        biometrics: FakeBiometricService(),
+        connectivity: connectivity,
+        notifications: notifications,
+      );
 
-    connectivity.restore();
-    await tester.pumpAndSettle();
+      connectivity.restore();
+      await tester.pumpAndSettle();
 
-    expect(
-      notifications.shown.where((n) => n.startsWith(S.confirmEdits)),
-      hasLength(1),
-    );
-    expect(
-      server.writes.where((r) => r.contains('work-shifts')),
-      isEmpty,
-    );
-  });
+      expect(
+        notifications.shown.where((n) => n.startsWith(S.confirmEdits)),
+        hasLength(1),
+      );
+      expect(server.writes.where((r) => r.contains('work-shifts')), isEmpty);
+    },
+  );
 }

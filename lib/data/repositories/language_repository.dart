@@ -57,8 +57,9 @@ class LanguageRepository extends ChangeNotifier {
     try {
       final preferences =
           await _api.get('auth/preferences') as Map<String, Object?>;
-      final language = (preferences['languageCode'] ??
-          preferences['companyLanguageCode']) as String?;
+      final language =
+          (preferences['languageCode'] ?? preferences['companyLanguageCode'])
+              as String?;
       if (language != null && codes.contains(language) && language != code) {
         await _prefs.setString(languageKey, language);
         _apply(language);
@@ -79,7 +80,10 @@ class LanguageRepository extends ChangeNotifier {
       );
       if (loaded == null) return;
       final body = jsonDecode(loaded) as Map<String, Object?>;
-      await _prefs.setString('translations.$language', jsonEncode(body['entries']));
+      await _prefs.setString(
+        'translations.$language',
+        jsonEncode(body['entries']),
+      );
       await _prefs.setString(
         'translations.$language.version',
         body['version']! as String,

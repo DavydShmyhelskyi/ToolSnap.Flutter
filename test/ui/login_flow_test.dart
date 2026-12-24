@@ -194,10 +194,14 @@ void main() {
     // Посеред анімації індикатори зсунуті вбік.
     await tester.pump(const Duration(milliseconds: 60));
     final shifted = tester.widget<Transform>(
-      find.ancestor(
-        of: find.bySemanticsLabel(RegExp(RegExp.escape(S.pinEntered(0, 4)))),
-        matching: find.byType(Transform),
-      ).first,
+      find
+          .ancestor(
+            of: find.bySemanticsLabel(
+              RegExp(RegExp.escape(S.pinEntered(0, 4))),
+            ),
+            matching: find.byType(Transform),
+          )
+          .first,
     );
     expect(shifted.transform.getTranslation().x, isNot(0));
     await tester.pumpAndSettle();

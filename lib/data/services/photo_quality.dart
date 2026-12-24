@@ -54,7 +54,11 @@ class PhotoQuality {
       for (var x = 1; x < width - 1; x++) {
         final i = y * width + x;
         final value =
-            4 * gray[i] - gray[i - 1] - gray[i + 1] - gray[i - width] - gray[i + width];
+            4 * gray[i] -
+            gray[i - 1] -
+            gray[i + 1] -
+            gray[i - width] -
+            gray[i + width];
         total += value;
         squares += value * value;
         count++;
@@ -62,6 +66,8 @@ class PhotoQuality {
     }
     if (count == 0) return null;
     final mean = total / count;
-    return squares / count - mean * mean < minSharpness ? PhotoProblem.blurry : null;
+    return squares / count - mean * mean < minSharpness
+        ? PhotoProblem.blurry
+        : null;
   }
 }

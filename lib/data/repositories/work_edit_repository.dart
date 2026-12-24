@@ -136,7 +136,8 @@ class WorkEditRepository extends ChangeNotifier {
     var close = DateTime(event.year, event.month + 1);
     var working = 0;
     while (true) {
-      if (close.weekday <= DateTime.friday && ++working >= closeWorkingDay) break;
+      if (close.weekday <= DateTime.friday && ++working >= closeWorkingDay)
+        break;
       close = DateTime(close.year, close.month, close.day + 1);
     }
     close = DateTime(close.year, close.month, close.day, closeHour);
@@ -267,7 +268,9 @@ class WorkEditRepository extends ChangeNotifier {
           // вдруге.
           void sent(List<Object?> list) {
             list.removeAt(0);
-            _write(draft.withData({...data, 'added': added, 'removed': removed}));
+            _write(
+              draft.withData({...data, 'added': added, 'removed': removed}),
+            );
           }
 
           while (added.isNotEmpty) {

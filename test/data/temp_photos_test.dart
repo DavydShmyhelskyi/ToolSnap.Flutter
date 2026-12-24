@@ -27,7 +27,10 @@ void main() {
     await TempPhotos.sweep(cache);
 
     expect(
-      {for (final e in cache.listSync()) e.uri.pathSegments.lastWhere((s) => s.isNotEmpty)},
+      {
+        for (final e in cache.listSync())
+          e.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
+      },
       {'fm_cache', 'notes.jpg'},
     );
   });

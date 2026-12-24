@@ -28,6 +28,7 @@ class FuelLogViewModel extends ChangeNotifier {
   final String vehicleId;
 
   FuelKind kind = FuelKind.diesel;
+
   /// Чернетка: чек і поля переживають блокування й закриття застосунку.
   late final FormDraft draft;
 
@@ -229,7 +230,9 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 const SizedBox(height: 16),
                 DropdownButtonFormField<FuelKind>(
                   initialValue: vm.kind,
-                  decoration: InputDecoration(label: FieldLabel(S.fuelKindLabel)),
+                  decoration: InputDecoration(
+                    label: FieldLabel(S.fuelKindLabel),
+                  ),
                   items: [
                     for (final kind in FuelKind.values)
                       DropdownMenuItem(
