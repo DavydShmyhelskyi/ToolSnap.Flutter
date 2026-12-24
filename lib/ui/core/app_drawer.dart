@@ -88,7 +88,10 @@ class AppDrawer extends StatelessWidget {
           item(Icons.local_shipping_outlined, S.menuVehicles, Routes.vehicles),
           if (work.isNotEmpty)
             item(Icons.schedule_outlined, S.menuWork, work.first.route),
-          if (modules.contains(Modules.toolRental) && !store.demo)
+          // Оренда — розрахунки компанії з клієнтом, тому лише для адміністрації.
+          if (modules.contains(Modules.toolRental) &&
+              !store.demo &&
+              (user?.isManager ?? false))
             item(Icons.handshake_outlined, S.menuRentals, Routes.rentals),
           item(Icons.map_outlined, S.menuMap, Routes.map),
           item(Icons.history, S.menuHistoryDebts, Routes.history),

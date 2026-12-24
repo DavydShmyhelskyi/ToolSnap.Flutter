@@ -208,6 +208,8 @@ abstract final class S {
   static String get whereNoTerm => _t('whereNoTerm', () => l.whereNoTerm);
   static String whereFreeAt(String place) =>
       _t('whereFreeAt', () => l.whereFreeAt(place), {'place': place});
+  static String get whereRentedOut =>
+      _t('whereRentedOut', () => l.whereRentedOut);
   static String whereRented(String name) =>
       _t('whereRented', () => l.whereRented(name), {'name': name});
   static String whereFreeOn(String date) =>

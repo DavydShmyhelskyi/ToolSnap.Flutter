@@ -453,6 +453,12 @@ class FakeServer {
   /// Тип дії → причина, з якою сервер її відхиляє.
   final Map<String, String> rejections = {};
 
+  /// Коди тих самих відмов: за кодом застосунок показує власний текст.
+  final Map<String, String> rejectionCodes = {};
+
+  /// Роль, яку щойно змінили в панелі: старий токен уже не діє, новий несе цю роль.
+  String? newRole;
+
   /// Типи дій, через які старий сервер відповідає 400 на весь `POST sync`.
   final Set<String> batchBreakers = {};
 
@@ -704,6 +710,12 @@ class FakeServer {
       return http.Response('', 401);
     }
 
+    if (newRole != null &&
+        path == '/sync' &&
+        request.headers['authorization'] == 'Bearer access') {
+      return http.Response('', 401);
+    }
+
     // Керує режимом лише власник сесії: від імені вигаданого працівника — 403.
     if (path.startsWith('/showcase') &&
         (person?.startsWith('show-') ?? false)) {
@@ -725,7 +737,10 @@ class FakeServer {
         if (disabled) return http.Response('', 403);
         return expired
             ? http.Response('', 401)
-            : jsonResponse(authJson(access: 'refreshed'));
+            : jsonResponse({
+                ...authJson(access: 'refreshed'),
+                'role': ?newRole,
+              });
       case ('POST', '/sync/review'):
         reviewed = [
           for (final a in body['actions']! as List<Object?>)
@@ -876,6 +891,7 @@ class FakeServer {
         'id': action['id'],
         'status': error == null ? 'applied' : 'rejected',
         'error': error,
+        'code': error == null ? null : rejectionCodes[type],
       });
     }
     return jsonResponse({

@@ -968,6 +968,10 @@ String? serverErrorText(
       'err_sync_module_disabled',
       () => l.err_sync_module_disabled,
     ),
+    'sync_rental_admin_only' => t(
+      'err_sync_rental_admin_only',
+      () => l.err_sync_rental_admin_only,
+    ),
     'sync_subscription_expired' => t(
       'err_sync_subscription_expired',
       () => l.err_sync_subscription_expired,

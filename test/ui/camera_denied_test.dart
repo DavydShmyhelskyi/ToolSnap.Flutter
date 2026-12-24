@@ -37,6 +37,9 @@ void main() {
   }
 
   testWidgets('оренда', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'current_user': jsonEncode({...authJson(), 'role': 'admin'}),
+    });
     server.rentals.add({
       'id': 'rent-1',
       'renterName': 'ТОВ «Будмайстер»',

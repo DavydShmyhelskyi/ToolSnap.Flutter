@@ -634,7 +634,11 @@ class _Shots {
     await _long('16-report-new', max: 2);
   }
 
+  /// Оренду бачать лише власник компанії й адміністратор: працівника маршрут веде на головну.
+  bool get _manager => read<AuthRepository>().user?.isManager ?? false;
+
   Future<void> _rentals() async {
+    if (!_manager) return;
     await _go(Routes.rentals);
     await _long('17-rentals', max: 2);
     await _go(Routes.rentals);
@@ -788,7 +792,7 @@ class _Shots {
   /// Порожні списки, завантаження й помилка: копії даних на телефоні ще немає.
   Future<void> _states() async {
     final store = read<LocalStore>();
-    const lists = [
+    final lists = [
       Routes.myTools,
       Routes.where,
       Routes.vehicles,
@@ -799,7 +803,7 @@ class _Shots {
       Routes.map,
       Routes.workTime,
       Routes.workReports,
-      Routes.rentals,
+      if (_manager) Routes.rentals,
       Routes.queue,
     ];
     final user = store.userId!;

@@ -112,6 +112,11 @@ GoRouter createRouter(
           !(auth.account?.isDeveloper ?? false)) {
         return Routes.home;
       }
+      // Оренда — лише для власника компанії й адміністратора. Сюди міг би привести й не меню, а
+      // незавершена форма, збережена до зміни ролі чи оновлення застосунку.
+      if (location == Routes.rentals && !(auth.user?.isManager ?? false)) {
+        return Routes.home;
+      }
       // Екрани деталей і передачі отримують інструмент через extra;
       // без нього (наприклад, після відновлення стану) повертаємо до списку.
       final needsTool =

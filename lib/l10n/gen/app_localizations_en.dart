@@ -1809,6 +1809,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get whereRentedOut => 'Rented out';
+
+  @override
   String whereRented(String name) {
     return 'Rented out: $name';
   }
@@ -2946,6 +2949,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_sync_module_disabled =>
       'This module is turned off in the company.';
+
+  @override
+  String get err_sync_rental_admin_only =>
+      'Only the company owner or an administrator can hand a tool over to a customer and take it back.';
 
   @override
   String get err_sync_subscription_expired =>
