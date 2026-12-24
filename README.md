@@ -6,6 +6,10 @@
 адміністраторів: [ToolSnap.AdminReact](https://github.com/DavydShmyhelskyi/ToolSnap.AdminReact).
 [Уся система разом: частини, зв'язки, запуск](https://github.com/DavydShmyhelskyi/ToolSnap.Server#уся-система).
 
+**📖 Документація: [davydshmyhelskyi.github.io/ToolSnap.Flutter](https://davydshmyhelskyi.github.io/ToolSnap.Flutter/)** —
+кожен екран за ролями, зі знімками. Поруч: [сервер](https://davydshmyhelskyi.github.io/ToolSnap.Server/),
+[панель](https://davydshmyhelskyi.github.io/ToolSnap.AdminReact/).
+
 Збирається й перевіряється для Android. Код для iOS є, але на iOS застосунок ще не збирали.
 
 | Головна | Де інструмент | Техніка | Темна тема |

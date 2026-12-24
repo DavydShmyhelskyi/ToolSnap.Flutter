@@ -64,3 +64,6 @@ backups/
 
 # Локальні налаштування Claude Code
 .claude/settings.local.json
+
+# Зібраний сайт документації (mkdocs build)
+/site/
