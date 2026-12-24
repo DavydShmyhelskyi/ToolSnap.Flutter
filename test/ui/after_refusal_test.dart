@@ -69,7 +69,6 @@ void main() {
       'photos': const [
         {'id': 'p1'},
       ],
-      'photoIds': const ['p1'],
       'toolIds': const <Object?>[],
       'comments': const <Map<String, Object?>>[],
     });

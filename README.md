@@ -79,6 +79,9 @@ debug-збірку на кожен push.
 `integration_test/screens_test.dart` знімає всі екрани в усіх темах, кольорах і мовах для візуальної перевірки;
 як запустити, сказано на початку файлу.
 
+Підроблені відповіді звіряються зі стислим описом API (`test/api_schema.json`): зайве поле, не той тип чи
+неіснуючий маршрут ламають тест. Після зміни API на сервері: `dart run tool/update_api_schema.dart`.
+
 ## Структура
 
 Шари за [гайдом Flutter](https://docs.flutter.dev/app-architecture):
