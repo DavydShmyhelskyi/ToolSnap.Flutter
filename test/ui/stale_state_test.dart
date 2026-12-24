@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toolsnap_mobile/config/strings.dart';
+import 'package:toolsnap_mobile/data/models/tool_models.dart';
 import 'package:toolsnap_mobile/data/repositories/detection_repository.dart';
 import 'package:toolsnap_mobile/data/repositories/rental_repository.dart';
 import 'package:toolsnap_mobile/data/repositories/vehicle_repository.dart';
@@ -98,11 +99,9 @@ void main() {
       ],
     });
     final free = await start<DetectionRepository>(tester, role: 'admin');
-    Future<List<String>> ids() async =>
-        ((await free.searchAvailable(toolTypeId: 'type-other')) as Ok).value
-            .map<String>((tool) => tool.id as String)
-            .toList();
-    expect(await ids(), ['tool-8']);
+    final result = await free.searchAvailable(toolTypeId: 'type-other');
+
+    expect((result as Ok<List<Tool>>).value.map((t) => t.id), ['tool-8']);
   });
 
   testWidgets('початок зміни — мить натискання, а не кінець пошуку координат', (
