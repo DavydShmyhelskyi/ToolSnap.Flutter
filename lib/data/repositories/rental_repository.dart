@@ -35,7 +35,8 @@ class RentalRepository {
         id: rental.id,
         renterName: rental.renterName,
         dueAt: rental.dueAt,
-        isOverdue: rental.isOverdue,
+        // Термін минає й без змін на сервері, тож збереженому не віримо.
+        isOverdue: rental.dueAt.isBefore(DateTime.now().toUtc()),
         items: [
           for (final item in rental.items)
             switch (pending[item.id]) {

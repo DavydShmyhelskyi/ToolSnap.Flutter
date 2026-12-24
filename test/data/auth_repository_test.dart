@@ -154,6 +154,21 @@ void main() {
     expect(auth.status, AuthStatus.signedIn);
   });
 
+  test('біометрія скидає лік давніх помилок у PIN', () async {
+    biometrics.available = true;
+    final auth = await lockedSession(biometric: true);
+    for (var i = 0; i < 4; i++) {
+      await auth.unlockWithPin('0000');
+    }
+    expect(await auth.unlockWithBiometrics(), isTrue);
+
+    auth.lock();
+    // Ще одна описка — не п'ята поспіль: сесія лишається.
+    await auth.unlockWithPin('0000');
+    expect(auth.status, AuthStatus.locked);
+    expect(await auth.unlockWithPin('1234'), isA<PinUnlocked>());
+  });
+
   test('блокування після фону діє лише коли є PIN', () async {
     final auth = await build(loginOk);
     await auth.login('olena@example.com', 'secret');

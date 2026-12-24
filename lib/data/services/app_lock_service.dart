@@ -100,6 +100,9 @@ class AppLockService {
     return failed >= maxAttempts ? PinCheck.locked : PinCheck.wrong;
   }
 
+  /// Людину впізнали інакше (біометрією): давні помилки в PIN більше нічого не значать.
+  Future<void> forgetFailures() => _storage.delete(key: _failedKey);
+
   Future<bool> biometricEnabled() async =>
       await _storage.read(key: _biometricKey) == 'true';
 

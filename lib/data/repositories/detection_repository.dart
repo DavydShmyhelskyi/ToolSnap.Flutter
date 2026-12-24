@@ -245,16 +245,27 @@ class DetectionRepository {
     required String toolTypeId,
     String? brandId,
     String? modelId,
-  }) => _store.read(
-    () => [
+  }) => _store.read(() {
+    // Загублений, списаний, у ремонті чи в клієнта сервер однаково не видасть.
+    final rented = {
+      for (final rental in _store.section(Sections.rentals))
+        for (final item
+            in (rental['items'] as List<Object?>? ?? const [])
+                .cast<Map<String, Object?>>())
+          if (item['handedOverAt'] != null && item['returnedAt'] == null)
+            item['toolId'],
+    };
+    return [
       for (final r in _store.section(Sections.tools))
         if (r['holderId'] == null &&
+            r['mark'] == null &&
+            !rented.contains(r['id']) &&
             r['toolTypeId'] == toolTypeId &&
             (brandId == null || r['brandId'] == brandId) &&
             (modelId == null || r['modelId'] == modelId))
           Tool.fromJson(r),
-    ],
-  );
+    ];
+  });
 
   /// Взяти інструменти. Фото додаємо лише коли немає сесії розпізнавання.
   /// [saved] виконується разом із записом у чергу: або зроблено все, або нічого.
