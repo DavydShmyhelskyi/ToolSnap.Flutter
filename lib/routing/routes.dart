@@ -30,6 +30,9 @@ abstract final class Routes {
   static const workReports = '/work-reports';
   static const workReportNew = '/work-reports/new';
   static const rentals = '/rentals';
+
+  /// Сюди веде push про фото з іншим інструментом чи новим пошкодженням.
+  static const photoChecks = '/photo-checks';
   static const notifications = '/notifications';
   static const vehicles = '/vehicles';
   static const vehicleSearch = '/vehicles/search';

@@ -623,6 +623,14 @@ String? serverErrorText(
       'err_photo_add_required',
       () => l.err_photo_add_required,
     ),
+    'photo_check_decided' => t(
+      'err_photo_check_decided',
+      () => l.err_photo_check_decided,
+    ),
+    'photo_check_not_open' => t(
+      'err_photo_check_not_open',
+      () => l.err_photo_check_not_open,
+    ),
     'photo_for_detection_not_found' => t(
       'err_photo_for_detection_not_found',
       () => l.err_photo_for_detection_not_found,

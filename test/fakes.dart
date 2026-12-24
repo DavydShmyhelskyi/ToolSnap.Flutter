@@ -271,6 +271,13 @@ class FakeServer {
   /// Поля місця інструмента поверх типових: чужий на руках, позначка тощо.
   final Map<String, Map<String, Object?>> toolPlaces = {};
 
+  /// Перевірки фото, що чекають рішення, і самі рішення: (id, підтверджено, примітка).
+  final List<Map<String, Object?>> photoChecks = [];
+  final List<(String, bool, String?)> photoDecisions = [];
+
+  /// Колега вже вирішив: сервер відповідає 409.
+  bool photoCheckDecided = false;
+
   /// Режим презентації: номери людей міняються після скидання.
   int showcaseRound = 1;
 
@@ -794,7 +801,24 @@ class FakeServer {
         }, 201);
       case ('POST', '/auth/revoke'):
         return http.Response('', 200);
-      case ('GET', '/photos-for-detection/session/damage-session/files'):
+      case ('GET', '/photo-checks'):
+        return jsonResponse(photoChecks);
+      case ('PATCH', final decide) when decide.startsWith('/photo-checks/'):
+        if (photoCheckDecided) {
+          return jsonResponse({'code': 'photo_check_decided'}, 409);
+        }
+        final id = decide.split('/')[2];
+        photoDecisions.add((
+          id,
+          body['confirmed']! as bool,
+          body['note'] as String?,
+        ));
+        final check = photoChecks.firstWhere((c) => c['id'] == id);
+        photoChecks.remove(check);
+        return jsonResponse(check);
+      case ('GET', '/photos-for-detection/session/before-session/files') ||
+          ('GET', '/photos-for-detection/session/after-session/files') ||
+          ('GET', '/photos-for-detection/session/damage-session/files'):
         return jsonResponse([
           {
             'fileName': 'damage.png',

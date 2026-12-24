@@ -1279,6 +1279,51 @@ class AppLocalizationsUk extends AppLocalizations {
   String get reportCommentLabel => 'Коментар до звіту';
 
   @override
+  String get menuPhotoChecks => 'Перевірки фото';
+
+  @override
+  String get photoChecksHint =>
+      'ШІ звіряє фото взяття й повернення. Рішення не змінює ні статусу інструмента, ні боргу.';
+
+  @override
+  String get photoChecksEmpty => 'Рішення нічого не чекає.';
+
+  @override
+  String get photoCheckMismatch => 'Інший інструмент';
+
+  @override
+  String get photoCheckDamaged => 'Можливе пошкодження';
+
+  @override
+  String photoCheckSeen(String seen) {
+    return 'На фото: $seen';
+  }
+
+  @override
+  String get photoCheckTake => 'Узято';
+
+  @override
+  String get photoCheckReturn => 'Повернуто';
+
+  @override
+  String get photoCheckAccept => 'Прийнято';
+
+  @override
+  String get photoCheckBefore => 'Попереднє фото';
+
+  @override
+  String get photoCheckAfter => 'Фото цієї дії';
+
+  @override
+  String get photoCheckNoPrevious => 'Попереднього фото немає.';
+
+  @override
+  String get photoCheckNoPhoto => 'Фото недоступне';
+
+  @override
+  String get photoCheckNote => 'Примітка (необов\'язково)';
+
+  @override
   String get menuRentals => 'Оренда';
 
   @override
@@ -2604,6 +2649,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_photo_add_required => 'Додайте фото.';
+
+  @override
+  String get err_photo_check_decided => 'Рішення щодо цього фото вже є.';
+
+  @override
+  String get err_photo_check_not_open => 'Ця перевірка не потребує рішення.';
 
   @override
   String get err_photo_for_detection_not_found =>

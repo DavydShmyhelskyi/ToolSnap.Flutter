@@ -1068,6 +1068,41 @@ abstract final class S {
   static String get reportCommentLabel =>
       _t('reportCommentLabel', () => l.reportCommentLabel);
 
+  // «Перевірки фото»
+  static String get menuPhotoChecks =>
+      _t('menuPhotoChecks', () => l.menuPhotoChecks);
+  static String get photoChecksHint =>
+      _t('photoChecksHint', () => l.photoChecksHint);
+  static String get photoChecksEmpty =>
+      _t('photoChecksEmpty', () => l.photoChecksEmpty);
+  static String get photoCheckMismatch =>
+      _t('photoCheckMismatch', () => l.photoCheckMismatch);
+  static String get photoCheckDamaged =>
+      _t('photoCheckDamaged', () => l.photoCheckDamaged);
+  static String photoCheckSeen(String seen) =>
+      _t('photoCheckSeen', () => l.photoCheckSeen(seen), {'seen': seen});
+  static String get photoCheckTake =>
+      _t('photoCheckTake', () => l.photoCheckTake);
+  static String get photoCheckReturn =>
+      _t('photoCheckReturn', () => l.photoCheckReturn);
+  static String get photoCheckAccept =>
+      _t('photoCheckAccept', () => l.photoCheckAccept);
+  static String get photoCheckBefore =>
+      _t('photoCheckBefore', () => l.photoCheckBefore);
+  static String get photoCheckAfter =>
+      _t('photoCheckAfter', () => l.photoCheckAfter);
+  static String get photoCheckNoPrevious =>
+      _t('photoCheckNoPrevious', () => l.photoCheckNoPrevious);
+  static String get photoCheckNoPhoto =>
+      _t('photoCheckNoPhoto', () => l.photoCheckNoPhoto);
+  static String get photoCheckNote =>
+      _t('photoCheckNote', () => l.photoCheckNote);
+  static String photoCheckAction(String action) => switch (action) {
+    'take' => photoCheckTake,
+    'return' => photoCheckReturn,
+    _ => photoCheckAccept,
+  };
+
   // Модуль «Оренда»
   static String get menuRentals => _t('menuRentals', () => l.menuRentals);
   static String get rentalsEmpty => _t('rentalsEmpty', () => l.rentalsEmpty);
