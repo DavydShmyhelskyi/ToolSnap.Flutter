@@ -28,6 +28,8 @@ import 'package:toolsnap_mobile/config/strings.dart';
 import 'package:go_router/go_router.dart';
 import 'package:toolsnap_mobile/routing/routes.dart';
 
+import 'api_contract.dart';
+
 /// PIN-код, з яким тести входять у застосунок.
 const testPin = '1234';
 
@@ -330,7 +332,6 @@ class FakeServer {
   static Map<String, Object?> _tool(String id, String serial, double price) => {
     'id': id,
     'toolTypeId': 'type-1',
-    'toolSubtypeId': null,
     'brandId': 'brand-1',
     'modelId': 'model-1',
     'serialNumber': serial,
@@ -381,12 +382,10 @@ class FakeServer {
   static Map<String, Object?> _vehicle(String id, String plate) => {
     'id': id,
     'vehicleModelId': 'vm-1',
-    'vehicleStatusId': 'vs-1',
     'plateNumber': plate,
     'vin': 'VIN$id',
     'yearMade': 2020,
     'price': 2500000.0,
-    'createdAt': '2026-03-24T11:50:21.143352Z',
   };
 
   /// Транспорт компанії: перший — на руках у користувача, другий вільний,
@@ -660,6 +659,22 @@ class FakeServer {
   };
 
   Future<http.Response> handle(http.Request request) async {
+    final response = await _answer(request);
+    // Підробка не має розходитися зі справжнім API: інакше тест зелений, а застосунок зламано.
+    final json = response.headers['content-type']?.contains('json') ?? false;
+    if (json && response.statusCode < 300) {
+      final errors = contractErrors(
+        request.method,
+        request.url.path,
+        jsonDecode(utf8.decode(response.bodyBytes)),
+      );
+      // Виняток тут застосунок сприйняв би як збій мережі, тому тест падає в кінці.
+      if (errors.isNotEmpty) addTearDown(() => fail(errors.join('\n')));
+    }
+    return response;
+  }
+
+  Future<http.Response> _answer(http.Request request) async {
     final path = request.url.path;
     if (offline) throw http.ClientException('offline');
     // Multipart-тіло (завантаження фото) JSON-ом не є.

@@ -156,7 +156,7 @@ void main() {
           userId: meId,
           type: type,
           occurredAt: DateTime.now().toUtc(),
-          data: const {},
+          data: const {'locationId': 'loc-1'},
           label: id,
           dependsOn: dependsOn,
         );
