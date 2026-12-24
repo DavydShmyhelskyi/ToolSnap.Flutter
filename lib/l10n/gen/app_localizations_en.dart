@@ -1691,6 +1691,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get damagedWarningTitle => 'There is damage';
 
   @override
+  String get conditionAdminsTold =>
+      'An administrator will be notified that you are taking it.';
+
+  @override
+  String get conditionNoReason => 'No reason given. Ask an administrator.';
+
+  @override
+  String get vehicleWrittenOff => 'Written off: cannot be taken';
+
+  @override
+  String get vehicleInService => 'The vehicle is in maintenance';
+
+  @override
+  String get vehicleInRepair => 'The vehicle is under repair';
+
+  @override
   String get continueTaking => 'Continue taking';
 
   @override
@@ -3425,6 +3441,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_vehicle_transfer_unauthorized =>
       'You cannot respond to this transfer.';
+
+  @override
+  String get err_vehicle_written_off =>
+      'The vehicle is written off: it cannot be taken or handed over.';
 
   @override
   String get err_work_note_required => 'Describe the work done.';

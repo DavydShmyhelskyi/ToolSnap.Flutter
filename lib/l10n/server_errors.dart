@@ -1460,6 +1460,10 @@ String? serverErrorText(
       'err_vehicle_transfer_unauthorized',
       () => l.err_vehicle_transfer_unauthorized,
     ),
+    'vehicle_written_off' => t(
+      'err_vehicle_written_off',
+      () => l.err_vehicle_written_off,
+    ),
     'work_note_required' => t(
       'err_work_note_required',
       () => l.err_work_note_required,

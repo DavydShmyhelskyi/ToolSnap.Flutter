@@ -253,8 +253,21 @@ class _VehicleSearchScreenState extends State<VehicleSearchScreen> {
                         child: ListTile(
                           leading: ToolThumbnail(photo: item.photo),
                           title: Text(item.card.plateNumber ?? S.noPlate),
-                          subtitle: Text(item.title),
-                          trailing: const Icon(Icons.chevron_right),
+                          subtitle: Text(
+                            [
+                              item.title,
+                              ?switch (item.card.mark) {
+                                VehicleMark.repair => S.vehicleInRepair,
+                                VehicleMark.service => S.vehicleInService,
+                                VehicleMark.writtenOff => S.vehicleWrittenOff,
+                                null => null,
+                              },
+                            ].join('\n'),
+                          ),
+                          enabled: item.card.mark != VehicleMark.writtenOff,
+                          trailing: item.card.mark == VehicleMark.writtenOff
+                              ? const Icon(Icons.block)
+                              : const Icon(Icons.chevron_right),
                           onTap: () => _take(item),
                         ),
                       ),

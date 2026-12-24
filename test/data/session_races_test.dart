@@ -429,7 +429,7 @@ void main() {
     rig.db
       ..setMeta('user', meId)
       ..setMeta('cursor', '7')
-      ..setMeta('format', '3');
+      ..setMeta('format', '4');
     rig.store.add(ActionType.reportComment, {'n': 1}, label: '1');
     await rig.sync.sync();
     expect(rig.store.pendingCount, 1);

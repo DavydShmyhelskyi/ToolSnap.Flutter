@@ -37,6 +37,20 @@ class VehicleModel {
   };
 }
 
+/// Позначка адміністратора: списану не бере ніхто, решту — після попередження.
+enum VehicleMark {
+  service,
+  repair,
+  writtenOff;
+
+  static VehicleMark? parse(Object? value) => switch (value) {
+    'service' => service,
+    'repair' => repair,
+    'written_off' => writtenOff,
+    _ => null,
+  };
+}
+
 /// Транспорт у результатах пошуку за номером (`VehicleSearchResultDto`).
 class VehicleCard {
   const VehicleCard({
@@ -45,6 +59,7 @@ class VehicleCard {
     this.plateNumber,
     this.vin,
     this.photoId,
+    this.mark,
   });
 
   factory VehicleCard.fromJson(Map<String, Object?> json) => VehicleCard(
@@ -53,12 +68,14 @@ class VehicleCard {
     vin: json['vin'] as String?,
     modelId: json['vehicleModelId'] as String,
     photoId: json['photoId'] as String?,
+    mark: VehicleMark.parse(json['mark']),
   );
 
   final String id;
   final String? plateNumber;
   final String? vin;
   final String modelId;
+  final VehicleMark? mark;
 
   /// Фото для вибору «на око»; `null` — фото немає.
   final String? photoId;

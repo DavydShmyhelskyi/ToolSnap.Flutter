@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../config/strings.dart';
 import '../../data/models/damage_models.dart';
 import '../../data/models/detection_models.dart';
+import '../../data/models/vehicle_models.dart' show VehicleMark;
 import '../../data/repositories/damage_repository.dart';
 import '../../data/repositories/detection_draft_store.dart';
 import '../../data/services/device_services.dart';
@@ -335,8 +336,9 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
   );
 }
 
-/// Перед взяттям пошкодженого: «Продовжити взяття» чи «Скасувати».
-/// `true` — можна брати (пошкоджень немає або працівник погодився).
+/// Перед взяттям пошкодженого, а також техніки в ремонті чи на ТО: «Продовжити взяття» чи
+/// «Скасувати». Причину беремо з невирішених репортів. Списану техніку взяти не можна.
+/// `true` — можна брати (попереджати нема про що або працівник погодився).
 Future<bool> confirmDamaged(
   BuildContext context, {
   String? toolId,
@@ -344,13 +346,23 @@ Future<bool> confirmDamaged(
 }) async {
   final repository = context.read<DamageRepository>();
   final reports = repository.openFor(toolId: toolId, vehicleId: vehicleId);
-  if (reports.isEmpty) return true;
+  final mark = vehicleId == null ? null : repository.vehicleMark(vehicleId);
+  if (mark == VehicleMark.writtenOff) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(S.vehicleWrittenOff)));
+    return false;
+  }
+  if (reports.isEmpty && mark == null) return true;
 
   final proceed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       icon: const Icon(Icons.warning_amber_rounded),
-      title: Text(S.damagedWarningTitle),
+      title: Text(switch (mark) {
+        VehicleMark.repair => S.vehicleInRepair,
+        VehicleMark.service => S.vehicleInService,
+        _ => S.damagedWarningTitle,
+      }),
       // Разом із заголовком: у ландшафті фото інакше стискалося б до смужки.
       scrollable: true,
       content: Align(
@@ -360,6 +372,11 @@ Future<bool> confirmDamaged(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (reports.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(S.conditionNoReason),
+              ),
             for (final r in reports)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -371,6 +388,7 @@ Future<bool> confirmDamaged(
                   ],
                 ),
               ),
+            if (mark != null) Text(S.conditionAdminsTold),
           ],
         ),
       ),

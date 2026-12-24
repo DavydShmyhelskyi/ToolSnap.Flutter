@@ -92,6 +92,68 @@ void main() {
     expect(find.text('AA1247OP'), findsOneWidget);
   });
 
+  Future<void> find5521(WidgetTester tester) async {
+    await openVehicles(tester);
+    await tapAndSettle(tester, find.text(S.vehicleTake));
+    await tester.enterText(find.byType(TextField), '5521');
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('списану техніку взяти не можна', (tester) async {
+    server.vehicles['v-2']!['mark'] = 'written_off';
+    await find5521(tester);
+
+    expect(find.textContaining(S.vehicleWrittenOff), findsOneWidget);
+    await tester.tap(find.text('KA5521BX'));
+    await tester.pumpAndSettle();
+    expect(find.text(S.vehicleTakeConfirm), findsNothing);
+  });
+
+  for (final (mark, title) in [
+    ('repair', S.vehicleInRepair),
+    ('service', S.vehicleInService),
+  ]) {
+    testWidgets('$title: попередження з причиною, далі звичайне взяття', (
+      tester,
+    ) async {
+      server.vehicles['v-2']!['mark'] = mark;
+      server.damageReports.add({
+        'id': 'dr-v',
+        'vehicleId': 'v-2',
+        'severity': 'partial',
+        'description': 'Підтікає гальмівна рідина',
+        'status': 'repair',
+        'occurredAt': '2026-11-14T09:00:00Z',
+        'reportedByUserId': ivanId,
+        'hasInvoice': false,
+      });
+      await find5521(tester);
+      expect(find.textContaining(title), findsOneWidget);
+      await tapAndSettle(tester, find.text('KA5521BX'));
+      await tapAndSettle(tester, find.text(S.vehicleTakeConfirm));
+
+      expect(find.widgetWithText(AlertDialog, title), findsOneWidget);
+      expect(find.textContaining('Підтікає гальмівна рідина'), findsOneWidget);
+      expect(find.text(S.conditionAdminsTold), findsOneWidget);
+      await tapAndSettle(tester, find.text(S.cancel));
+      expect(server.actionTypes, isEmpty);
+
+      await tapAndSettle(tester, find.text(S.vehicleTakeConfirm));
+      await tapAndSettle(tester, find.text(S.continueTaking));
+      await passEvidence(tester, usage: '12345');
+      expect(server.actionTypes, contains('vehicle.take'));
+    });
+  }
+
+  testWidgets('без репорту кажемо, що причину не вказано', (tester) async {
+    server.vehicles['v-2']!['mark'] = 'repair';
+    await find5521(tester);
+    await tapAndSettle(tester, find.text('KA5521BX'));
+    await tapAndSettle(tester, find.text(S.vehicleTakeConfirm));
+
+    expect(find.text(S.conditionNoReason), findsOneWidget);
+  });
+
   testWidgets('зайнятий транспорт узяти не можна — пояснюємо чому', (
     tester,
   ) async {
