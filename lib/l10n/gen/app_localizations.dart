@@ -3350,6 +3350,12 @@ abstract class AppLocalizations {
   /// **'Вільний · {place}'**
   String whereFreeAt(String place);
 
+  /// No description provided for @whereRentedOut.
+  ///
+  /// In uk, this message translates to:
+  /// **'В оренді'**
+  String get whereRentedOut;
+
   /// No description provided for @whereRented.
   ///
   /// In uk, this message translates to:
@@ -5305,6 +5311,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Цей модуль у компанії вимкнено.'**
   String get err_sync_module_disabled;
+
+  /// No description provided for @err_sync_rental_admin_only.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видавати інструмент клієнту й приймати його може лише власник компанії чи адміністратор.'**
+  String get err_sync_rental_admin_only;
 
   /// No description provided for @err_sync_subscription_expired.
   ///

@@ -113,14 +113,14 @@ class AuthRepository extends ChangeNotifier {
   AuthStatus _status = AuthStatus.signedOut;
   AuthStatus get status => _status;
 
-  /// Сповіщає лише про те, від чого залежить маршрут: [status] і тимчасовий
-  /// пароль. Інші зміни (PIN, біометрія) не повинні перебудовувати навігацію.
-  final ValueNotifier<(AuthStatus, bool)> routeChanges = ValueNotifier((
-    AuthStatus.signedOut,
-    false,
-  ));
+  /// Сповіщає лише про те, від чого залежить маршрут: [status], тимчасовий пароль і
+  /// роль. Інші зміни (PIN, біометрія) не повинні перебудовувати навігацію.
+  final ValueNotifier<(AuthStatus, bool, String?)> routeChanges = ValueNotifier(
+    (AuthStatus.signedOut, false, null),
+  );
 
-  (AuthStatus, bool) get _routeState => (_status, mustChangePassword);
+  (AuthStatus, bool, String?) get _routeState =>
+      (_status, mustChangePassword, _user?.role);
 
   bool get mustChangePassword => _user?.mustChangePassword ?? false;
 

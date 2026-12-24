@@ -34,7 +34,7 @@ class ToolPlace {
   final String subtitle;
   final ToolPlaceState state;
 
-  /// Хто тримає або хто орендує.
+  /// Хто тримає або хто орендує; клієнта бачить лише адміністрація.
   final String? holder;
   final String? holderId;
 
