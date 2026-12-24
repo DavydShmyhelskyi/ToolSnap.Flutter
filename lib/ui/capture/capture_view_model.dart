@@ -430,8 +430,9 @@ class CaptureViewModel extends ChangeNotifier {
       return ready.toResult();
     } finally {
       if (_waitingJob == draft.jobId) _waitingJob = null;
-      if (_disposed && _drafts.activeJobId == draft.jobId)
+      if (_disposed && _drafts.activeJobId == draft.jobId) {
         _drafts.activeJobId = null;
+      }
     }
   }
 
@@ -461,8 +462,9 @@ class CaptureViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     // Екран закрито (вихід чи блокування): чернетка лишається, push покажемо.
-    if (_waitingJob != null && _drafts.activeJobId == _waitingJob)
+    if (_waitingJob != null && _drafts.activeJobId == _waitingJob) {
       _drafts.activeJobId = null;
+    }
     super.dispose();
   }
 

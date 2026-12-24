@@ -1294,8 +1294,9 @@ Future<void> openFromDrawer(WidgetTester tester, String title) async {
   Future<void> tab(String label) =>
       tap(find.descendant(of: find.byType(TabBar), matching: find.text(label)));
 
-  if (title == S.menuProfile)
+  if (title == S.menuProfile) {
     return tap(find.byKey(const ValueKey('profile-card')));
+  }
   if (title == S.menuTransfers) {
     await item(S.menuMyTools);
     return tab(S.menuTransfers);

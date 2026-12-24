@@ -807,8 +807,9 @@ abstract final class S {
 
   /// «Сповіщення: 3 нові» — підпис дзвіночка для скрінрідера (docs/ui-ux.md, В10).
   static String notificationsWithCount(int count) {
-    if (count <= 0)
+    if (count <= 0) {
       return _t('notificationsWithCount', () => l.notificationsWithCount);
+    }
     final lastTwo = count % 100;
     final last = count % 10;
     final word = last == 1 && lastTwo != 11

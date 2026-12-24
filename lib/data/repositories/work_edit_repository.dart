@@ -136,8 +136,9 @@ class WorkEditRepository extends ChangeNotifier {
     var close = DateTime(event.year, event.month + 1);
     var working = 0;
     while (true) {
-      if (close.weekday <= DateTime.friday && ++working >= closeWorkingDay)
+      if (close.weekday <= DateTime.friday && ++working >= closeWorkingDay) {
         break;
+      }
       close = DateTime(close.year, close.month, close.day + 1);
     }
     close = DateTime(close.year, close.month, close.day, closeHour);
