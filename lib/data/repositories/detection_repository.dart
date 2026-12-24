@@ -247,12 +247,18 @@ class DetectionRepository {
     String? modelId,
   }) => _store.read(() {
     // Загублений, списаний, у ремонті чи в клієнта сервер однаково не видасть.
+    // Заброньований під оренду теж: видачу працівникові сервер відхилить.
+    final takenBack = {
+      for (final action in _store.actions)
+        if (!action.failed && action.type == ActionType.rentalReturn)
+          action.data['rentalItemId'],
+    };
     final rented = {
       for (final rental in _store.section(Sections.rentals))
         for (final item
             in (rental['items'] as List<Object?>? ?? const [])
                 .cast<Map<String, Object?>>())
-          if (item['handedOverAt'] != null && item['returnedAt'] == null)
+          if (item['returnedAt'] == null && !takenBack.contains(item['id']))
             item['toolId'],
     };
     return [
