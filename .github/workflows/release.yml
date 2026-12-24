@@ -6,6 +6,8 @@ name: Release
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  # Репетиція перед тегом: збирає APK так само, але нічого не публікує.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,12 +35,14 @@ jobs:
         with:
           fetch-depth: 0
       # У flutter-migration потрапляє лише те, що пройшло обов'язкові перевірки PR.
+      - name: Версія з pubspec.yaml
+        run: |
+          echo "APP_VERSION=$(sed -nE 's/^version: ([0-9.]+)\+[0-9]+[[:space:]]*$/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
       - name: Тег стоїть на flutter-migration і збігається з pubspec.yaml
+        if: github.ref_type == 'tag'
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/flutter-migration
-          version="${TAG#v}"
-          grep -qE "^version: ${version//./\\.}\+[0-9]+[[:space:]]*$" pubspec.yaml || { echo "::error::Версія в pubspec.yaml інша"; exit 1; }
-          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+          [ "$TAG" = "v$APP_VERSION" ] || { echo "::error::Версія в pubspec.yaml інша: $APP_VERSION"; exit 1; }
       - name: Розділ CHANGELOG
         run: |
           awk -v head="## [$APP_VERSION]" 'index($0, head) == 1 { on = 1; next } /^## \[/ { on = 0 } on' CHANGELOG.md > notes.md
@@ -46,7 +50,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          # Android lint у релізній збірці потребує щонайменше Java 21.
+          java-version: 21
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -64,6 +69,7 @@ jobs:
           mv build/app/outputs/flutter-apk/app-release.apk "$name"
           sha256sum "$name" > "$name.sha256"
       - name: Сторінка релізу
+        if: github.ref_type == 'tag'
         run: |
           {
             printf '\n### Про APK\n\n'

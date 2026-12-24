@@ -5,6 +5,16 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-24
+
+Перший випуск з APK. Для користувача — те саме, що [1.0.0](CHANGELOG.md#100---2026-12-24): прочитайте там «Перед
+оновленням».
+
+### Виправлено
+
+- Релізна збірка в CI: Android lint потребує Java 21. Через це у версії 1.0.0 є лише тег, без APK.
+- `release.yml` можна запустити вручну як репетицію: APK збирається, але нічого не публікується.
+
 ## [1.0.0] - 2026-12-24
 
 Перша версія з тегом. До неї змін окремо не записували, тому тут — те, що змінилося наприкінці грудня 2026.
@@ -31,5 +41,6 @@
 
 - Лічильники не обрізаються, зокрема «99+» і з великим шрифтом.
 
-[Unreleased]: https://github.com/DavydShmyhelskyi/ToolSnap.Flutter/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/DavydShmyhelskyi/ToolSnap.Flutter/releases/tag/v1.0.0
+[Unreleased]: https://github.com/DavydShmyhelskyi/ToolSnap.Flutter/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/DavydShmyhelskyi/ToolSnap.Flutter/releases/tag/v1.0.1
+[1.0.0]: https://github.com/DavydShmyhelskyi/ToolSnap.Flutter/tree/v1.0.0
