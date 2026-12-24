@@ -3485,4 +3485,207 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get errSide_dashboard => 'панель з пробігом чи мотогодинами';
+
+  @override
+  String get err_photos_locked =>
+      'За цими фото вже є дія чи рішення: змінити або додати не можна.';
+
+  @override
+  String get errField_fullName => 'ПІБ';
+
+  @override
+  String get errField_email => 'Пошта';
+
+  @override
+  String get errField_phone => 'Телефон';
+
+  @override
+  String get errField_username => 'Ім\'я користувача';
+
+  @override
+  String get errField_password => 'Пароль';
+
+  @override
+  String get errField_newPassword => 'Новий пароль';
+
+  @override
+  String get errField_currentPassword => 'Чинний пароль';
+
+  @override
+  String get errField_companyName => 'Назва компанії';
+
+  @override
+  String get errField_title => 'Назва';
+
+  @override
+  String get errField_name => 'Назва';
+
+  @override
+  String get errField_address => 'Адреса';
+
+  @override
+  String get errField_latitude => 'Широта';
+
+  @override
+  String get errField_longitude => 'Довгота';
+
+  @override
+  String get errField_note => 'Примітка';
+
+  @override
+  String get errField_comment => 'Коментар';
+
+  @override
+  String get errField_description => 'Опис';
+
+  @override
+  String get errField_text => 'Текст';
+
+  @override
+  String get errField_reason => 'Причина';
+
+  @override
+  String get errField_price => 'Ціна';
+
+  @override
+  String get errField_amount => 'Сума';
+
+  @override
+  String get errField_cost => 'Вартість';
+
+  @override
+  String get errField_deposit => 'Застава';
+
+  @override
+  String get errField_prepayment => 'Передоплата';
+
+  @override
+  String get errField_liters => 'Літри';
+
+  @override
+  String get errField_usageAtEvent => 'Пробіг або мотогодини';
+
+  @override
+  String get errField_serialNumber => 'Серійний номер';
+
+  @override
+  String get errField_plateNumber => 'Державний номер';
+
+  @override
+  String get errField_vin => 'VIN';
+
+  @override
+  String get errField_yearMade => 'Рік випуску';
+
+  @override
+  String get errField_number => 'Номер';
+
+  @override
+  String get errField_dueAt => 'Термін';
+
+  @override
+  String get errField_endedAt => 'Кінець';
+
+  @override
+  String get errField_file => 'Файл';
+
+  @override
+  String get errField_photos => 'Фото';
+
+  @override
+  String get errField_photoSessionId => 'Фото';
+
+  @override
+  String get errField_toolId => 'Інструмент';
+
+  @override
+  String get errField_toolTypeId => 'Тип інструмента';
+
+  @override
+  String get errField_toolStatusId => 'Статус';
+
+  @override
+  String get errField_brandId => 'Бренд';
+
+  @override
+  String get errField_modelId => 'Модель';
+
+  @override
+  String get errField_locationId => 'Об\'єкт';
+
+  @override
+  String get errField_takenLocationId => 'Об\'єкт';
+
+  @override
+  String get errField_returnedLocationId => 'Об\'єкт';
+
+  @override
+  String get errField_locationTypeId => 'Тип об\'єкта';
+
+  @override
+  String get errField_userId => 'Працівник';
+
+  @override
+  String get errField_toUserId => 'Кому';
+
+  @override
+  String get errField_roleId => 'Роль';
+
+  @override
+  String get errField_vehicleId => 'Техніка';
+
+  @override
+  String get errField_vehicleCategoryId => 'Категорія';
+
+  @override
+  String get errField_vehicleStatusId => 'Статус';
+
+  @override
+  String get errField_vehicleBrandId => 'Бренд';
+
+  @override
+  String get errField_vehicleDocumentTypeId => 'Тип документа';
+
+  @override
+  String get errField_renterId => 'Орендар';
+
+  @override
+  String errRuleRequired(String field) {
+    return '«$field» — заповніть';
+  }
+
+  @override
+  String errRuleTooLong(String field, String max) {
+    return '«$field» — не більше $max символів';
+  }
+
+  @override
+  String errRuleTooShort(String field, String min) {
+    return '«$field» — від $min символів';
+  }
+
+  @override
+  String errRuleRange(String field, String min, String max) {
+    return '«$field» — від $min до $max';
+  }
+
+  @override
+  String errRuleRangeMin(String field, String min) {
+    return '«$field» — не менше $min';
+  }
+
+  @override
+  String errRuleRangeMax(String field, String max) {
+    return '«$field» — не більше $max';
+  }
+
+  @override
+  String errRuleFormat(String field) {
+    return '«$field» — неправильний формат';
+  }
+
+  @override
+  String errRuleInvalid(String field) {
+    return '«$field» — таке значення не приймається';
+  }
 }

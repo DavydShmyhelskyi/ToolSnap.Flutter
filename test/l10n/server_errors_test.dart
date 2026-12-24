@@ -41,6 +41,47 @@ void main() {
     );
   });
 
+  test('відмова через поля називає кожне поле й причину', () {
+    String? refusal(List<Object?>? fields) => S.serverErrorBody(
+      jsonEncode({
+        'code': 'validation_failed',
+        'message': 'Validation failed',
+        'fields': ?fields,
+      }),
+    );
+    S.use('uk');
+
+    expect(
+      refusal([
+        {
+          'field': 'title',
+          'rule': 'too_long',
+          'params': {'max': '100'},
+        },
+        {
+          'field': 'latitude',
+          'rule': 'range',
+          'params': {'min': '-90', 'max': '90'},
+        },
+        {
+          'field': 'price',
+          'rule': 'range',
+          'params': {'min': '0'},
+        },
+        {'field': 'takenDetectedToolId', 'rule': 'required'},
+      ]),
+      '«Назва» — не більше 100 символів; «Широта» — від -90 до 90; '
+      '«Ціна» — не менше 0',
+    );
+    expect(
+      refusal([
+        {'field': 'takenDetectedToolId', 'rule': 'required'},
+      ]),
+      'Перевірте введені дані.',
+    );
+    expect(refusal(null), 'Перевірте введені дані.');
+  });
+
   test('невідомий код — текст сервера', () {
     expect(S.serverError('no_such_code', 'Текст сервера'), 'Текст сервера');
   });

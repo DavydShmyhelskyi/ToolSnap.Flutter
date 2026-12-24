@@ -6295,6 +6295,378 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'панель з пробігом чи мотогодинами'**
   String get errSide_dashboard;
+
+  /// No description provided for @err_photos_locked.
+  ///
+  /// In uk, this message translates to:
+  /// **'За цими фото вже є дія чи рішення: змінити або додати не можна.'**
+  String get err_photos_locked;
+
+  /// No description provided for @errField_fullName.
+  ///
+  /// In uk, this message translates to:
+  /// **'ПІБ'**
+  String get errField_fullName;
+
+  /// No description provided for @errField_email.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пошта'**
+  String get errField_email;
+
+  /// No description provided for @errField_phone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Телефон'**
+  String get errField_phone;
+
+  /// No description provided for @errField_username.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ім\'я користувача'**
+  String get errField_username;
+
+  /// No description provided for @errField_password.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пароль'**
+  String get errField_password;
+
+  /// No description provided for @errField_newPassword.
+  ///
+  /// In uk, this message translates to:
+  /// **'Новий пароль'**
+  String get errField_newPassword;
+
+  /// No description provided for @errField_currentPassword.
+  ///
+  /// In uk, this message translates to:
+  /// **'Чинний пароль'**
+  String get errField_currentPassword;
+
+  /// No description provided for @errField_companyName.
+  ///
+  /// In uk, this message translates to:
+  /// **'Назва компанії'**
+  String get errField_companyName;
+
+  /// No description provided for @errField_title.
+  ///
+  /// In uk, this message translates to:
+  /// **'Назва'**
+  String get errField_title;
+
+  /// No description provided for @errField_name.
+  ///
+  /// In uk, this message translates to:
+  /// **'Назва'**
+  String get errField_name;
+
+  /// No description provided for @errField_address.
+  ///
+  /// In uk, this message translates to:
+  /// **'Адреса'**
+  String get errField_address;
+
+  /// No description provided for @errField_latitude.
+  ///
+  /// In uk, this message translates to:
+  /// **'Широта'**
+  String get errField_latitude;
+
+  /// No description provided for @errField_longitude.
+  ///
+  /// In uk, this message translates to:
+  /// **'Довгота'**
+  String get errField_longitude;
+
+  /// No description provided for @errField_note.
+  ///
+  /// In uk, this message translates to:
+  /// **'Примітка'**
+  String get errField_note;
+
+  /// No description provided for @errField_comment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Коментар'**
+  String get errField_comment;
+
+  /// No description provided for @errField_description.
+  ///
+  /// In uk, this message translates to:
+  /// **'Опис'**
+  String get errField_description;
+
+  /// No description provided for @errField_text.
+  ///
+  /// In uk, this message translates to:
+  /// **'Текст'**
+  String get errField_text;
+
+  /// No description provided for @errField_reason.
+  ///
+  /// In uk, this message translates to:
+  /// **'Причина'**
+  String get errField_reason;
+
+  /// No description provided for @errField_price.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ціна'**
+  String get errField_price;
+
+  /// No description provided for @errField_amount.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сума'**
+  String get errField_amount;
+
+  /// No description provided for @errField_cost.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вартість'**
+  String get errField_cost;
+
+  /// No description provided for @errField_deposit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Застава'**
+  String get errField_deposit;
+
+  /// No description provided for @errField_prepayment.
+  ///
+  /// In uk, this message translates to:
+  /// **'Передоплата'**
+  String get errField_prepayment;
+
+  /// No description provided for @errField_liters.
+  ///
+  /// In uk, this message translates to:
+  /// **'Літри'**
+  String get errField_liters;
+
+  /// No description provided for @errField_usageAtEvent.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пробіг або мотогодини'**
+  String get errField_usageAtEvent;
+
+  /// No description provided for @errField_serialNumber.
+  ///
+  /// In uk, this message translates to:
+  /// **'Серійний номер'**
+  String get errField_serialNumber;
+
+  /// No description provided for @errField_plateNumber.
+  ///
+  /// In uk, this message translates to:
+  /// **'Державний номер'**
+  String get errField_plateNumber;
+
+  /// No description provided for @errField_vin.
+  ///
+  /// In uk, this message translates to:
+  /// **'VIN'**
+  String get errField_vin;
+
+  /// No description provided for @errField_yearMade.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рік випуску'**
+  String get errField_yearMade;
+
+  /// No description provided for @errField_number.
+  ///
+  /// In uk, this message translates to:
+  /// **'Номер'**
+  String get errField_number;
+
+  /// No description provided for @errField_dueAt.
+  ///
+  /// In uk, this message translates to:
+  /// **'Термін'**
+  String get errField_dueAt;
+
+  /// No description provided for @errField_endedAt.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кінець'**
+  String get errField_endedAt;
+
+  /// No description provided for @errField_file.
+  ///
+  /// In uk, this message translates to:
+  /// **'Файл'**
+  String get errField_file;
+
+  /// No description provided for @errField_photos.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото'**
+  String get errField_photos;
+
+  /// No description provided for @errField_photoSessionId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото'**
+  String get errField_photoSessionId;
+
+  /// No description provided for @errField_toolId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент'**
+  String get errField_toolId;
+
+  /// No description provided for @errField_toolTypeId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип інструмента'**
+  String get errField_toolTypeId;
+
+  /// No description provided for @errField_toolStatusId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Статус'**
+  String get errField_toolStatusId;
+
+  /// No description provided for @errField_brandId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бренд'**
+  String get errField_brandId;
+
+  /// No description provided for @errField_modelId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Модель'**
+  String get errField_modelId;
+
+  /// No description provided for @errField_locationId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Об\'єкт'**
+  String get errField_locationId;
+
+  /// No description provided for @errField_takenLocationId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Об\'єкт'**
+  String get errField_takenLocationId;
+
+  /// No description provided for @errField_returnedLocationId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Об\'єкт'**
+  String get errField_returnedLocationId;
+
+  /// No description provided for @errField_locationTypeId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип об\'єкта'**
+  String get errField_locationTypeId;
+
+  /// No description provided for @errField_userId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Працівник'**
+  String get errField_userId;
+
+  /// No description provided for @errField_toUserId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кому'**
+  String get errField_toUserId;
+
+  /// No description provided for @errField_roleId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Роль'**
+  String get errField_roleId;
+
+  /// No description provided for @errField_vehicleId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніка'**
+  String get errField_vehicleId;
+
+  /// No description provided for @errField_vehicleCategoryId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Категорія'**
+  String get errField_vehicleCategoryId;
+
+  /// No description provided for @errField_vehicleStatusId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Статус'**
+  String get errField_vehicleStatusId;
+
+  /// No description provided for @errField_vehicleBrandId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бренд'**
+  String get errField_vehicleBrandId;
+
+  /// No description provided for @errField_vehicleDocumentTypeId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тип документа'**
+  String get errField_vehicleDocumentTypeId;
+
+  /// No description provided for @errField_renterId.
+  ///
+  /// In uk, this message translates to:
+  /// **'Орендар'**
+  String get errField_renterId;
+
+  /// No description provided for @errRuleRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{field}» — заповніть'**
+  String errRuleRequired(String field);
+
+  /// No description provided for @errRuleTooLong.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{field}» — не більше {max} символів'**
+  String errRuleTooLong(String field, String max);
+
+  /// No description provided for @errRuleTooShort.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{field}» — від {min} символів'**
+  String errRuleTooShort(String field, String min);
+
+  /// No description provided for @errRuleRange.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{field}» — від {min} до {max}'**
+  String errRuleRange(String field, String min, String max);
+
+  /// No description provided for @errRuleRangeMin.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{field}» — не менше {min}'**
+  String errRuleRangeMin(String field, String min);
+
+  /// No description provided for @errRuleRangeMax.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{field}» — не більше {max}'**
+  String errRuleRangeMax(String field, String max);
+
+  /// No description provided for @errRuleFormat.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{field}» — неправильний формат'**
+  String errRuleFormat(String field);
+
+  /// No description provided for @errRuleInvalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{field}» — таке значення не приймається'**
+  String errRuleInvalid(String field);
 }
 
 class _AppLocalizationsDelegate
