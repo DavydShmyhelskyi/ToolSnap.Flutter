@@ -37,12 +37,28 @@ abstract final class S {
       }, _t) ??
       fallback;
 
+  static String _fieldRefusals(Object? fields) => [
+    for (final item in fields is List ? fields : const [])
+      if (item is Map)
+        if (fieldText(l, item['field'] as String?) case final name?)
+          fieldRuleText(
+            l,
+            name,
+            item['rule'] as String?,
+            (item['params'] as Map?)?.cast<String, Object?>() ?? const {},
+          ),
+  ].join('; ');
+
   /// Тіло відмови API (`{code, params, message}`) — текст мовою користувача.
   static String? serverErrorBody(String body) {
     try {
       final json = jsonDecode(body);
       if (json is String) return json;
       if (json is Map<String, Object?>) {
+        if (json['code'] == 'validation_failed') {
+          final reasons = _fieldRefusals(json['fields']);
+          if (reasons.isNotEmpty) return reasons;
+        }
         return serverError(
           json['code'] as String?,
           json['message'] as String?,

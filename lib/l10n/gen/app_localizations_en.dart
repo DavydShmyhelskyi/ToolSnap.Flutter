@@ -3517,4 +3517,207 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errSide_dashboard => 'dashboard with mileage or engine hours';
+
+  @override
+  String get err_photos_locked =>
+      'These photos already have an action or a decision: they cannot be changed or added to.';
+
+  @override
+  String get errField_fullName => 'Full name';
+
+  @override
+  String get errField_email => 'E-mail';
+
+  @override
+  String get errField_phone => 'Phone';
+
+  @override
+  String get errField_username => 'Username';
+
+  @override
+  String get errField_password => 'Password';
+
+  @override
+  String get errField_newPassword => 'New password';
+
+  @override
+  String get errField_currentPassword => 'Current password';
+
+  @override
+  String get errField_companyName => 'Company name';
+
+  @override
+  String get errField_title => 'Name';
+
+  @override
+  String get errField_name => 'Name';
+
+  @override
+  String get errField_address => 'Address';
+
+  @override
+  String get errField_latitude => 'Latitude';
+
+  @override
+  String get errField_longitude => 'Longitude';
+
+  @override
+  String get errField_note => 'Note';
+
+  @override
+  String get errField_comment => 'Comment';
+
+  @override
+  String get errField_description => 'Description';
+
+  @override
+  String get errField_text => 'Text';
+
+  @override
+  String get errField_reason => 'Reason';
+
+  @override
+  String get errField_price => 'Price';
+
+  @override
+  String get errField_amount => 'Amount';
+
+  @override
+  String get errField_cost => 'Cost';
+
+  @override
+  String get errField_deposit => 'Deposit';
+
+  @override
+  String get errField_prepayment => 'Prepayment';
+
+  @override
+  String get errField_liters => 'Litres';
+
+  @override
+  String get errField_usageAtEvent => 'Mileage or engine hours';
+
+  @override
+  String get errField_serialNumber => 'Serial number';
+
+  @override
+  String get errField_plateNumber => 'Plate number';
+
+  @override
+  String get errField_vin => 'VIN';
+
+  @override
+  String get errField_yearMade => 'Year of manufacture';
+
+  @override
+  String get errField_number => 'Number';
+
+  @override
+  String get errField_dueAt => 'Due date';
+
+  @override
+  String get errField_endedAt => 'End';
+
+  @override
+  String get errField_file => 'File';
+
+  @override
+  String get errField_photos => 'Photos';
+
+  @override
+  String get errField_photoSessionId => 'Photos';
+
+  @override
+  String get errField_toolId => 'Tool';
+
+  @override
+  String get errField_toolTypeId => 'Tool type';
+
+  @override
+  String get errField_toolStatusId => 'Status';
+
+  @override
+  String get errField_brandId => 'Brand';
+
+  @override
+  String get errField_modelId => 'Model';
+
+  @override
+  String get errField_locationId => 'Site';
+
+  @override
+  String get errField_takenLocationId => 'Site';
+
+  @override
+  String get errField_returnedLocationId => 'Site';
+
+  @override
+  String get errField_locationTypeId => 'Site type';
+
+  @override
+  String get errField_userId => 'Worker';
+
+  @override
+  String get errField_toUserId => 'Recipient';
+
+  @override
+  String get errField_roleId => 'Role';
+
+  @override
+  String get errField_vehicleId => 'Vehicle';
+
+  @override
+  String get errField_vehicleCategoryId => 'Category';
+
+  @override
+  String get errField_vehicleStatusId => 'Status';
+
+  @override
+  String get errField_vehicleBrandId => 'Brand';
+
+  @override
+  String get errField_vehicleDocumentTypeId => 'Document type';
+
+  @override
+  String get errField_renterId => 'Renter';
+
+  @override
+  String errRuleRequired(String field) {
+    return '$field: required';
+  }
+
+  @override
+  String errRuleTooLong(String field, String max) {
+    return '$field: at most $max characters';
+  }
+
+  @override
+  String errRuleTooShort(String field, String min) {
+    return '$field: at least $min characters';
+  }
+
+  @override
+  String errRuleRange(String field, String min, String max) {
+    return '$field: from $min to $max';
+  }
+
+  @override
+  String errRuleRangeMin(String field, String min) {
+    return '$field: at least $min';
+  }
+
+  @override
+  String errRuleRangeMax(String field, String max) {
+    return '$field: at most $max';
+  }
+
+  @override
+  String errRuleFormat(String field) {
+    return '$field: wrong format';
+  }
+
+  @override
+  String errRuleInvalid(String field) {
+    return '$field: this value is not accepted';
+  }
 }
