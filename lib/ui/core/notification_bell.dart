@@ -9,6 +9,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/inbox_repository.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
+import 'count_badge.dart';
 
 /// Дзвіночок у шапці кожного основного екрана.
 class NotificationBell extends StatefulWidget {
@@ -40,9 +41,8 @@ class _NotificationBellState extends State<NotificationBell> {
       // Число на значку не озвучуємо окремо: інакше воно стає назвою кнопки («1»)
       // замість підпису «Сповіщення: 1 нове».
       icon: ExcludeSemantics(
-        child: Badge(
-          isLabelVisible: unread > 0,
-          label: Text('$unread'),
+        child: CountBadge(
+          count: unread,
           child: const Icon(Icons.notifications_outlined),
         ),
       ),
@@ -57,8 +57,8 @@ class _NotificationBellState extends State<NotificationBell> {
           onPressed: () => context.push(Routes.queue),
           // Як і дзвіночок: інакше назвою кнопки стає саме число.
           icon: ExcludeSemantics(
-            child: Badge(
-              label: Text('$queued'),
+            child: CountBadge(
+              count: queued,
               child: const Icon(Icons.cloud_upload_outlined),
             ),
           ),

@@ -9,6 +9,7 @@ import '../../data/repositories/subscription_repository.dart';
 import '../../data/repositories/transfer_repository.dart';
 import '../../data/sync/local_store.dart';
 import '../../routing/routes.dart';
+import 'count_badge.dart';
 import 'section_tabs.dart';
 
 /// Бічне меню — відповідник flyout-меню MAUI Shell.
@@ -36,7 +37,7 @@ class AppDrawer extends StatelessWidget {
         ListTile(
           leading: Icon(icon),
           title: Text(title),
-          trailing: badge > 0 ? Badge(label: Text('$badge')) : null,
+          trailing: badge > 0 ? Badge(label: Text(countLabel(badge))) : null,
           selected: current == route || _paired[route] == current,
           onTap: () {
             Navigator.pop(context);

@@ -7,6 +7,7 @@ import '../../config/strings.dart';
 import '../../data/models/transfer_models.dart';
 import '../../data/sync/sync_service.dart';
 import 'theme.dart';
+import 'tones.dart';
 
 /// Тіло екрана зі списком: індикатор, помилка з повтором або вміст
 /// з оновленням потягуванням.
@@ -145,13 +146,13 @@ class StatusChip extends StatelessWidget {
 
   /// Чекає на когось.
   StatusChip.waiting(this.label, ColorScheme colors, {super.key})
-    : background = _color(colors, 0xFFF6E3A1, 0xFF4B3F0F),
-      foreground = _color(colors, 0xFF4A3B00, 0xFFF3DF95);
+    : background = colors.tertiaryContainer,
+      foreground = colors.onTertiaryContainer;
 
   /// Прийнято.
   StatusChip.good(this.label, ColorScheme colors, {super.key})
-    : background = _color(colors, 0xFFD5F0DB, 0xFF17402A),
-      foreground = _color(colors, 0xFF14532D, 0xFFBFE8CB);
+    : background = _good(colors).$1,
+      foreground = _good(colors).$2;
 
   /// Відхилено.
   StatusChip.bad(this.label, ColorScheme colors, {super.key})
@@ -163,10 +164,10 @@ class StatusChip extends StatelessWidget {
     : background = colors.surfaceContainerHighest,
       foreground = colors.onSurfaceVariant;
 
-  /// Сталі кольори: вибраний колір оформлення не повинен зробити «Очікує» схожим на
-  /// «Відхилено».
-  static Color _color(ColorScheme colors, int light, int dark) =>
-      Color(colors.brightness == Brightness.dark ? dark : light);
+  /// Відтінок трохи наближається до вибраного кольору, але «Очікує» не стає схожим на
+  /// «Відхилено»: межі зсуву — у [Tone].
+  static (Color, Color) _good(ColorScheme colors) =>
+      Tone.good.of(colors.primary, dark: colors.brightness == Brightness.dark);
 
   final String label;
   final Color background;
