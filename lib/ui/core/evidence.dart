@@ -267,6 +267,7 @@ class _EvidenceDialogState extends State<_EvidenceDialog> {
                 ),
               ),
             ),
+          if (needsAppSettings(_message)) const OpenSettingsButton(),
         ],
       ),
     ),

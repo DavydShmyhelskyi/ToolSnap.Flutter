@@ -326,6 +326,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               ),
             ),
           ),
+        if (needsAppSettings(_message)) const OpenSettingsButton(),
         const SizedBox(height: 16),
         FilledButton(
           onPressed: _sending ? null : _send,

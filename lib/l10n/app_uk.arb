@@ -1319,6 +1319,7 @@
   "err_rental_handed_over": "Інструмент уже в клієнта: прийміть його й закрийте оренду з розрахунком.",
   "err_rental_item_closed": "Ця позиція оренди вже закрита.",
   "err_rental_item_duplicated": "Інструмент повторюється.",
+  "err_rental_item_handed_over": "Інструмент уже видано клієнтові.",
   "err_rental_item_returned": "Цей інструмент уже повернуто.",
   "err_rental_items_required": "Додайте хоча б один інструмент.",
   "err_rental_not_found": "Оренду не знайдено.",

@@ -294,6 +294,7 @@ class _LiabilityCardState extends State<_LiabilityCard> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(error, style: TextStyle(color: colors.error)),
               ),
+            if (needsAppSettings(_error)) const OpenSettingsButton(),
             const SizedBox(height: 8),
             FilledButton.icon(
               onPressed: _sending ? null : _send,

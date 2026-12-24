@@ -896,6 +896,7 @@
   "err_rental_handed_over": "The client already has the tool: take it back and close the rental with a settlement.",
   "err_rental_item_closed": "This rental item is already closed.",
   "err_rental_item_duplicated": "A tool is repeated.",
+  "err_rental_item_handed_over": "The tool has already been handed over to the client.",
   "err_rental_item_returned": "This tool has already been returned.",
   "err_rental_items_required": "Add at least one tool.",
   "err_rental_not_found": "Rental not found.",
