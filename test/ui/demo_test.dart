@@ -136,7 +136,7 @@ void main() {
     expect(find.textContaining('BSH-0013'), findsOneWidget);
     expect(find.textContaining('DEMO-0001'), findsNothing);
 
-    // У профілі замовника — адреса панелі й пояснення.
+    // У профілі власника компанії — адреса панелі й пояснення.
     await openFromDrawer(tester, S.menuProfile);
     expect(find.text('https://admin.example.test'), findsOneWidget);
   });

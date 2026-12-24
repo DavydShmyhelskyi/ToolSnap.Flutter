@@ -56,7 +56,7 @@ class InboxRepository extends ChangeNotifier {
 
   final LocalStore _store;
 
-  /// Замовник чи адміністратор: їм приходять push про ДТП.
+  /// Власник компанії чи адміністратор: їм приходять push про ДТП.
   final bool Function()? _manager;
 
   void _onData() {
@@ -111,7 +111,7 @@ class InboxRepository extends ChangeNotifier {
           at: DateTime.now().toUtc(),
           route: Routes.workTime,
         ),
-      // ДТП і «не працює», ще не розглянуті: сюди веде push замовнику й адміністратору.
+      // ДТП і «не працює», ще не розглянуті: сюди веде push власнику компанії й адміністратору.
       if (_manager?.call() ?? false)
         for (final record in _store.section(Sections.damageReports))
           if (record['status'] == 'new' &&

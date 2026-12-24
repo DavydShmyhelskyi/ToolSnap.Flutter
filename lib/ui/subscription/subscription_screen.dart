@@ -11,7 +11,7 @@ import '../../utils/result.dart';
 import '../core/app_drawer.dart';
 import '../core/widgets.dart';
 
-/// Стан підписки й оплата. Оплачує лише замовник; сума й результат — від сервера.
+/// Стан підписки й оплата. Оплачує лише власник компанії; сума й результат — від сервера.
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
 

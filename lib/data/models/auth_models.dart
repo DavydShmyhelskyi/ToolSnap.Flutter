@@ -9,7 +9,7 @@ class LoginRequest {
   Map<String, Object?> toJson() => {'login': login, 'password': password};
 }
 
-/// Тіло `POST auth/register`: самостійна реєстрація замовника.
+/// Тіло `POST auth/register`: самостійна реєстрація власника компанії.
 class RegisterRequest {
   const RegisterRequest({
     required this.fullName,
@@ -99,7 +99,7 @@ class SessionUser {
   /// Розробник застосунку: даних компаній не бачить, але має режим презентації.
   bool get isDeveloper => role == 'appdeveloper';
 
-  /// Замовник або адміністратор.
+  /// Власник компанії або адміністратор.
   bool get isManager => role == 'owner' || role == 'admin';
   final bool isActive;
   final bool emailConfirmed;

@@ -61,7 +61,7 @@ void main() {
     await tapVisible(tester, find.byType(Switch));
   }
 
-  /// Режим, увімкнений замовником: нова версія входу не дає, але такий телефон має вийти
+  /// Режим, увімкнений власником компанії: нова версія входу не дає, але такий телефон має вийти
   /// чисто. Тому тут — в обхід екрана.
   Future<void> enterAsOwner(WidgetTester tester) async {
     await context(tester).read<ShowcaseRepository>().enter();
