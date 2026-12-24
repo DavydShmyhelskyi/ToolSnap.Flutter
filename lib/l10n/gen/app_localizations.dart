@@ -3122,6 +3122,36 @@ abstract class AppLocalizations {
   /// **'Є пошкодження'**
   String get damagedWarningTitle;
 
+  /// No description provided for @conditionAdminsTold.
+  ///
+  /// In uk, this message translates to:
+  /// **'Адміністратор отримає сповіщення, що ви її берете.'**
+  String get conditionAdminsTold;
+
+  /// No description provided for @conditionNoReason.
+  ///
+  /// In uk, this message translates to:
+  /// **'Причину не вказано. Уточніть в адміністратора.'**
+  String get conditionNoReason;
+
+  /// No description provided for @vehicleWrittenOff.
+  ///
+  /// In uk, this message translates to:
+  /// **'Списана: взяти не можна'**
+  String get vehicleWrittenOff;
+
+  /// No description provided for @vehicleInService.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніка на ТО'**
+  String get vehicleInService;
+
+  /// No description provided for @vehicleInRepair.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніка в ремонті'**
+  String get vehicleInRepair;
+
   /// No description provided for @continueTaking.
   ///
   /// In uk, this message translates to:
@@ -6121,6 +6151,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Ви не можете відповісти на цю передачу.'**
   String get err_vehicle_transfer_unauthorized;
+
+  /// No description provided for @err_vehicle_written_off.
+  ///
+  /// In uk, this message translates to:
+  /// **'Техніку списано: взяти чи передати її не можна.'**
+  String get err_vehicle_written_off;
 
   /// No description provided for @err_work_note_required.
   ///

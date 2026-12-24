@@ -1691,6 +1691,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String get damagedWarningTitle => 'Є пошкодження';
 
   @override
+  String get conditionAdminsTold =>
+      'Адміністратор отримає сповіщення, що ви її берете.';
+
+  @override
+  String get conditionNoReason =>
+      'Причину не вказано. Уточніть в адміністратора.';
+
+  @override
+  String get vehicleWrittenOff => 'Списана: взяти не можна';
+
+  @override
+  String get vehicleInService => 'Техніка на ТО';
+
+  @override
+  String get vehicleInRepair => 'Техніка в ремонті';
+
+  @override
   String get continueTaking => 'Продовжити взяття';
 
   @override
@@ -3392,6 +3409,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get err_vehicle_transfer_unauthorized =>
       'Ви не можете відповісти на цю передачу.';
+
+  @override
+  String get err_vehicle_written_off =>
+      'Техніку списано: взяти чи передати її не можна.';
 
   @override
   String get err_work_note_required => 'Опишіть виконану роботу.';

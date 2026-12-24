@@ -65,7 +65,7 @@ class LocalStore extends ChangeNotifier {
 
   /// Набір полів у записах. Коли його розширено, телефон один раз забирає все заново:
   /// інакше старі записи лишилися б без нових полів, доки не зміняться на сервері.
-  static const _format = '3';
+  static const _format = '4';
   static const _formatKey = 'format';
 
   /// Позначка для наступного запиту; `null` — потрібен повний набір.

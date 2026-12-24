@@ -8,6 +8,7 @@ import '../../config/strings.dart';
 import '../../utils/result.dart';
 import '../models/damage_models.dart';
 import '../models/detection_models.dart';
+import '../models/vehicle_models.dart' show VehicleMark;
 import '../sync/local_store.dart';
 import '../sync/labels.dart';
 import '../sync/pending_action.dart';
@@ -62,6 +63,10 @@ class DamageRepository {
               (vehicleId != null && r.vehicleId == vehicleId)))
         r,
   ];
+
+  /// У якому стані техніка за даними адміністратора; `null` — у звичайному.
+  VehicleMark? vehicleMark(String vehicleId) =>
+      VehicleMark.parse(_store.find(Sections.vehicles, vehicleId)?['mark']);
 
   ContourSet get contours {
     final stored = _store.database.meta(LocalStore.contoursKey);

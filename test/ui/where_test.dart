@@ -83,7 +83,7 @@ void main() {
   ) async {
     await open(tester);
     expect(database.meta(LocalStore.cursorKey), isNotNull);
-    expect(database.meta('format'), '3');
+    expect(database.meta('format'), '4');
 
     Future<void> refresh() async {
       server.syncCursors.clear();
@@ -99,9 +99,9 @@ void main() {
     expect(server.syncCursors.first, isNotNull);
 
     // База від попередньої версії: позначка є, набору полів ще немає.
-    database.setMeta('format', '2');
+    database.setMeta('format', '3');
     await refresh();
     expect(server.syncCursors.first, isNull);
-    expect(database.meta('format'), '3');
+    expect(database.meta('format'), '4');
   });
 }

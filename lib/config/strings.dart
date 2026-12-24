@@ -126,6 +126,16 @@ abstract final class S {
 
   static String get damagedWarningTitle =>
       _t('damagedWarningTitle', () => l.damagedWarningTitle);
+  static String get conditionAdminsTold =>
+      _t('conditionAdminsTold', () => l.conditionAdminsTold);
+  static String get conditionNoReason =>
+      _t('conditionNoReason', () => l.conditionNoReason);
+  static String get vehicleWrittenOff =>
+      _t('vehicleWrittenOff', () => l.vehicleWrittenOff);
+  static String get vehicleInService =>
+      _t('vehicleInService', () => l.vehicleInService);
+  static String get vehicleInRepair =>
+      _t('vehicleInRepair', () => l.vehicleInRepair);
 
   static String get continueTaking =>
       _t('continueTaking', () => l.continueTaking);
