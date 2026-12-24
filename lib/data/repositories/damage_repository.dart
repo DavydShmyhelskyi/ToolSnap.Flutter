@@ -41,9 +41,9 @@ class DamageRepository {
     final (known, bytes) = _store.database.photo(key);
     if (known) return bytes;
     try {
-      final files =
-          await _api.get('photos-for-detection/session/$session/files')
-              as List<Object?>;
+      final files = await _api.get(
+        'photos-for-detection/session/$session/files',
+      ) as List<Object?>;
       if (files.isEmpty) return null;
       final first = files.first! as Map<String, Object?>;
       final loaded = base64Decode(first['contentBase64']! as String);

@@ -43,19 +43,22 @@ void main() {
         body: (r) => r.toolTitle,
       );
 
-  test('push про термін прибирає своє нагадування й не планує його знову', () async {
-    final service = NotificationService();
-    await plan(service);
-    final first = idOf(of('zonedSchedule').first);
-    expect(of('zonedSchedule'), hasLength(2));
+  test(
+    'push про термін прибирає своє нагадування й не планує його знову',
+    () async {
+      final service = NotificationService();
+      await plan(service);
+      final first = idOf(of('zonedSchedule').first);
+      expect(of('zonedSchedule'), hasLength(2));
 
-    await service.dropReminder('as-1');
-    expect(of('cancel').map(idOf), [first]);
+      await service.dropReminder('as-1');
+      expect(of('cancel').map(idOf), [first]);
 
-    // Наступна синхронізація перепланує нагадування — але не це.
-    calls.clear();
-    await plan(service);
-    expect(of('zonedSchedule'), hasLength(1));
-    expect(idOf(of('zonedSchedule').single), isNot(first));
-  });
+      // Наступна синхронізація перепланує нагадування — але не це.
+      calls.clear();
+      await plan(service);
+      expect(of('zonedSchedule'), hasLength(1));
+      expect(idOf(of('zonedSchedule').single), isNot(first));
+    },
+  );
 }

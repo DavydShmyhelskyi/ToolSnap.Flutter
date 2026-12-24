@@ -13,38 +13,39 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('вхід: пошта й пароль — одна група, збереження лише після успіху', (
-    tester,
-  ) async {
-    final calls = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.textInput,
-      (call) async {
-        calls.add(call.method);
-        return null;
-      },
-    );
-    await pumpApp(
-      tester,
-      server: FakeServer(),
-      biometrics: FakeBiometricService(),
-    );
+  testWidgets(
+    'вхід: пошта й пароль — одна група, збереження лише після успіху',
+    (tester) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.textInput,
+        (call) async {
+          calls.add(call.method);
+          return null;
+        },
+      );
+      await pumpApp(
+        tester,
+        server: FakeServer(),
+        biometrics: FakeBiometricService(),
+      );
 
-    final fields = tester
-        .widgetList<TextField>(
-          find.descendant(
-            of: find.byType(AutofillGroup),
-            matching: find.byType(TextField),
-          ),
-        )
-        .toList();
-    expect(fields.first.autofillHints, contains(AutofillHints.email));
-    expect(fields.last.autofillHints, [AutofillHints.password]);
+      final fields = tester
+          .widgetList<TextField>(
+            find.descendant(
+              of: find.byType(AutofillGroup),
+              matching: find.byType(TextField),
+            ),
+          )
+          .toList();
+      expect(fields.first.autofillHints, contains(AutofillHints.email));
+      expect(fields.last.autofillHints, [AutofillHints.password]);
 
-    await tester.enterText(find.byType(TextField).first, 'ivan@example.com');
-    await tester.enterText(find.byType(TextField).last, 'secret');
-    await tapVisible(tester, find.text(S.signIn));
+      await tester.enterText(find.byType(TextField).first, 'ivan@example.com');
+      await tester.enterText(find.byType(TextField).last, 'secret');
+      await tapVisible(tester, find.text(S.signIn));
 
-    expect(calls, contains('TextInput.finishAutofillContext'));
-  });
+      expect(calls, contains('TextInput.finishAutofillContext'));
+    },
+  );
 }

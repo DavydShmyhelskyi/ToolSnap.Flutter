@@ -92,9 +92,7 @@ class CaptureViewModel extends ChangeNotifier {
 
   /// Для взяття й повернення — лише камера. Розмитий чи темний знімок просимо перезняти.
   /// [camera] — камера з контуром; без неї системна.
-  Future<void> addFromCamera({
-    Future<PickedPhoto?> Function()? camera,
-  }) async {
+  Future<void> addFromCamera({Future<PickedPhoto?> Function()? camera}) async {
     try {
       final result = await _gate.shoot(_picker, camera: camera);
       if (result.photo case final photo?) {
@@ -359,7 +357,10 @@ class CaptureViewModel extends ChangeNotifier {
     return _guarded(
       () => _wait(
         draft,
-        DetectionJobStatus(jobId: draft.jobId, state: DetectionJobState.pending),
+        DetectionJobStatus(
+          jobId: draft.jobId,
+          state: DetectionJobState.pending,
+        ),
       ),
     );
   }
@@ -401,7 +402,11 @@ class CaptureViewModel extends ChangeNotifier {
           // Чернетка лишається: результат відкриє push або повторний вхід на екран.
           return _fail(S.detectionTakesLong);
         }
-        await _delay(pollPauses[attempt < pollPauses.length ? attempt : pollPauses.length - 1]);
+        await _delay(
+          pollPauses[attempt < pollPauses.length
+              ? attempt
+              : pollPauses.length - 1],
+        );
         attempt++;
         if (_waitingJob != draft.jobId || _disposed) return null;
         switch (await _detection.jobStatus(draft.jobId)) {
@@ -425,7 +430,9 @@ class CaptureViewModel extends ChangeNotifier {
       return ready.toResult();
     } finally {
       if (_waitingJob == draft.jobId) _waitingJob = null;
-      if (_disposed && _drafts.activeJobId == draft.jobId) _drafts.activeJobId = null;
+      if (_disposed && _drafts.activeJobId == draft.jobId) {
+        _drafts.activeJobId = null;
+      }
     }
   }
 
@@ -455,7 +462,9 @@ class CaptureViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     // Екран закрито (вихід чи блокування): чернетка лишається, push покажемо.
-    if (_waitingJob != null && _drafts.activeJobId == _waitingJob) _drafts.activeJobId = null;
+    if (_waitingJob != null && _drafts.activeJobId == _waitingJob) {
+      _drafts.activeJobId = null;
+    }
     super.dispose();
   }
 

@@ -224,8 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onTap: () => context.push(Routes.adminLogin),
                 ),
               // Лише для розробника застосунку — хоч би від чийого імені йшов показ.
-              if (context.watch<AuthRepository>().account?.isDeveloper ??
-                  false)
+              if (context.watch<AuthRepository>().account?.isDeveloper ?? false)
                 ListTile(
                   leading: const Icon(Icons.slideshow),
                   title: Text(S.showcaseTitle),
@@ -265,47 +264,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onChanged: viewModel.setBiometricEnabled,
                 ),
               if (!context.watch<AuthRepository>().inShowcase)
-              ExpansionTile(
-                title: Text(S.changePassword),
-                childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                children: [
-                  AutofillGroup(
-                    onDisposeAction: AutofillContextAction.cancel,
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _passwordField(
-                            _current,
-                            S.currentPassword,
-                            (_) => null,
-                            AutofillHints.password,
-                          ),
-                          _passwordField(
-                            _next,
-                            S.newPassword,
-                            (value) =>
-                                isStrongPassword(value) ? null : S.passwordTooShort,
-                          ),
-                          _passwordField(
-                            _confirm,
-                            S.confirmPassword,
-                            (value) =>
-                                value != _next.text ? S.passwordsDiffer : null,
-                          ),
-                          FilledButton.tonal(
-                            onPressed: viewModel.changingPassword
-                                ? null
-                                : _changePassword,
-                            child: Text(S.changePassword),
-                          ),
-                        ],
+                ExpansionTile(
+                  title: Text(S.changePassword),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  children: [
+                    AutofillGroup(
+                      onDisposeAction: AutofillContextAction.cancel,
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _passwordField(
+                              _current,
+                              S.currentPassword,
+                              (_) => null,
+                              AutofillHints.password,
+                            ),
+                            _passwordField(
+                              _next,
+                              S.newPassword,
+                              (value) => isStrongPassword(value)
+                                  ? null
+                                  : S.passwordTooShort,
+                            ),
+                            _passwordField(
+                              _confirm,
+                              S.confirmPassword,
+                              (value) => value != _next.text
+                                  ? S.passwordsDiffer
+                                  : null,
+                            ),
+                            FilledButton.tonal(
+                              onPressed: viewModel.changingPassword
+                                  ? null
+                                  : _changePassword,
+                              child: Text(S.changePassword),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               const Divider(),
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -381,7 +382,5 @@ class _HeaderColors extends StatelessWidget {
 }
 
 /// Підпис кнопки з кількох сегментів: не переноситься посеред слова.
-Widget _segment(String text) => FittedBox(
-  fit: BoxFit.scaleDown,
-  child: Text(text, maxLines: 1),
-);
+Widget _segment(String text) =>
+    FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));

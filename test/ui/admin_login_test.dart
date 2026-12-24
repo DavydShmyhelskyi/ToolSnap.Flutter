@@ -114,20 +114,21 @@ void main() {
     expect(find.text(S.menuAdminLogin), findsNothing);
   });
 
-  testWidgets('розробнику застосунку пункт є, і синхронізація даних компанії не запускається', (
-    tester,
-  ) async {
-    signedIn('appdeveloper');
-    await start(tester);
-    await openFromDrawer(tester, S.menuProfile);
-    await tester.scrollUntilVisible(
-      find.text(S.menuAdminLogin),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+  testWidgets(
+    'розробнику застосунку пункт є, і синхронізація даних компанії не запускається',
+    (tester) async {
+      signedIn('appdeveloper');
+      await start(tester);
+      await openFromDrawer(tester, S.menuProfile);
+      await tester.scrollUntilVisible(
+        find.text(S.menuAdminLogin),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
 
-    expect(find.text(S.menuAdminLogin), findsOneWidget);
-    // Сервер відповів би 403: запитів даних компанії немає.
-    expect(server.bodies.containsKey('/sync'), isFalse);
-  });
+      expect(find.text(S.menuAdminLogin), findsOneWidget);
+      // Сервер відповів би 403: запитів даних компанії немає.
+      expect(server.bodies.containsKey('/sync'), isFalse);
+    },
+  );
 }

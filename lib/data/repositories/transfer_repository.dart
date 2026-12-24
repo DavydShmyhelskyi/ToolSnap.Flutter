@@ -60,20 +60,19 @@ class TransferRepository extends ChangeNotifier {
     String title,
     String transferId, [
     Evidence? evidence,
-  ]) =>
-      _sync.submit(
-        () => _store.add(
-          type,
-          {'transferId': transferId, ...?evidence?.toData()},
-          files: evidenceFiles(evidence),
-          label: _store.toolLabel(
-            title,
-            _store.find(Sections.transfers, transferId)?['toolId'],
-          ),
-        ),
-        saved: evidence?.saved,
-        refused: evidence?.refused,
-      );
+  ]) => _sync.submit(
+    () => _store.add(
+      type,
+      {'transferId': transferId, ...?evidence?.toData()},
+      files: evidenceFiles(evidence),
+      label: _store.toolLabel(
+        title,
+        _store.find(Sections.transfers, transferId)?['toolId'],
+      ),
+    ),
+    saved: evidence?.saved,
+    refused: evidence?.refused,
+  );
 
   Future<Result<List<ToolTransfer>>> _list(bool Function(ToolTransfer) match) =>
       _store.read(() => _all().where(match).toList());

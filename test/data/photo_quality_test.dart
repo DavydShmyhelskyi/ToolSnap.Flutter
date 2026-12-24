@@ -39,8 +39,7 @@ void main() {
   });
 
   test('після трьох невдалих спроб знімок проходить з позначкою', () async {
-    final picker = FakePhotoPickerService()
-      ..photoProblem = PhotoProblem.blurry;
+    final picker = FakePhotoPickerService()..photoProblem = PhotoProblem.blurry;
     final gate = PhotoGate();
 
     for (var i = 0; i < 3; i++) {

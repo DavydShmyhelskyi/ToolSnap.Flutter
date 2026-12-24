@@ -151,10 +151,7 @@ class _PaidDialog extends StatelessWidget {
       ],
     ),
     actions: [
-      FilledButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(S.ok),
-      ),
+      FilledButton(onPressed: () => Navigator.pop(context), child: Text(S.ok)),
     ],
   );
 }

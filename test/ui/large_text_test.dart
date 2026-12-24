@@ -23,8 +23,9 @@ void main() {
     required bool dark,
   }) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
-    tester.platformDispatcher.platformBrightnessTestValue =
-        dark ? Brightness.dark : Brightness.light;
+    tester.platformDispatcher.platformBrightnessTestValue = dark
+        ? Brightness.dark
+        : Brightness.light;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
   }
@@ -34,7 +35,9 @@ void main() {
       'access_token': 'access',
       'refresh_token': 'refresh',
     });
-    SharedPreferences.setMockInitialValues({'current_user': jsonEncode(authJson())});
+    SharedPreferences.setMockInitialValues({
+      'current_user': jsonEncode(authJson()),
+    });
   }
 
   for (final dark in [false, true]) {
@@ -44,11 +47,18 @@ void main() {
       FlutterSecureStorage.setMockInitialValues({});
       SharedPreferences.setMockInitialValues({});
       await withLargeTextAndTheme(tester, dark: dark);
-      await pumpApp(tester, server: server, biometrics: FakeBiometricService(), autoPin: false);
+      await pumpApp(
+        tester,
+        server: server,
+        biometrics: FakeBiometricService(),
+        autoPin: false,
+      );
 
       expect(find.text(S.signIn), findsWidgets);
-      expect(Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
-          dark ? Brightness.dark : Brightness.light);
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
+        dark ? Brightness.dark : Brightness.light,
+      );
       await tester.ensureVisible(find.byTooltip(S.showPassword));
       await tester.pumpAndSettle();
       expect(find.byTooltip(S.showPassword), findsOneWidget);
@@ -56,15 +66,28 @@ void main() {
 
     testWidgets('PIN: шрифт 2,0, $theme', (tester) async {
       FlutterSecureStorage.setMockInitialValues({'refresh_token': 'saved'});
-      SharedPreferences.setMockInitialValues({'current_user': jsonEncode(authJson())});
+      SharedPreferences.setMockInitialValues({
+        'current_user': jsonEncode(authJson()),
+      });
       await const AppLockService().setPin('1234');
       await withLargeTextAndTheme(tester, dark: dark);
-      await pumpApp(tester, server: server, biometrics: FakeBiometricService(), autoPin: false);
+      await pumpApp(
+        tester,
+        server: server,
+        biometrics: FakeBiometricService(),
+        autoPin: false,
+      );
 
       expect(find.byType(PinPad), findsOneWidget);
       // Усі десять цифр видно й можна натиснути.
       for (var digit = 0; digit <= 9; digit++) {
-        expect(find.descendant(of: find.byType(PinPad), matching: find.text('$digit')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(PinPad),
+            matching: find.text('$digit'),
+          ),
+          findsOneWidget,
+        );
       }
     });
 
@@ -83,9 +106,13 @@ void main() {
     });
   }
 
-  testWidgets('скелет списку: один підпис «Завантаження…» для скрінрідера', (tester) async {
+  testWidgets('скелет списку: один підпис «Завантаження…» для скрінрідера', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: ListSkeleton())));
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: ListSkeleton())),
+    );
 
     expect(find.bySemanticsLabel(S.loading), findsOneWidget);
     handle.dispose();
@@ -94,7 +121,11 @@ void main() {
   testWidgets('спільна помилка: текст і «Повторити»', (tester) async {
     var retried = false;
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: ErrorMessage('Немає зв\'язку', onRetry: () => retried = true))),
+      MaterialApp(
+        home: Scaffold(
+          body: ErrorMessage('Немає зв\'язку', onRetry: () => retried = true),
+        ),
+      ),
     );
 
     await tester.tap(find.text(S.retry));

@@ -281,13 +281,22 @@ class FakeServer {
   Map<String, Object?> get _showcase => {
     'createdAt': '2026-12-22T10:00:00Z',
     'users': [
-      {'id': 'boss-$showcaseRound', 'fullName': 'Олена Ковальчук', 'role': 'owner'},
-      {'id': 'show-$showcaseRound', 'fullName': 'Андрій Мельник', 'role': 'worker'},
+      {
+        'id': 'boss-$showcaseRound',
+        'fullName': 'Олена Ковальчук',
+        'role': 'owner',
+      },
+      {
+        'id': 'show-$showcaseRound',
+        'fullName': 'Андрій Мельник',
+        'role': 'worker',
+      },
     ],
   };
 
   http.Response _showcaseSync(String person, Map<String, Object?> body) {
-    final sent = (body['actions']! as List<Object?>).cast<Map<String, Object?>>();
+    final sent = (body['actions']! as List<Object?>)
+        .cast<Map<String, Object?>>();
     showcaseActions.addAll(sent);
     return jsonResponse({
       'cursor': 1,
@@ -295,11 +304,19 @@ class FakeServer {
       'results': [
         for (final a in sent) {'id': a['id'], 'status': 'applied'},
       ],
-      'subscription': {...subscription, 'state': 'active', 'modules': <String>[]},
+      'subscription': {
+        ...subscription,
+        'state': 'active',
+        'modules': <String>[],
+      },
       'changed': {
         ..._snapshot(),
         'tools': [
-          {..._tool('show-tool', 'SHOW-1', 700), 'holderId': person, 'takenLocationId': 'loc-1'},
+          {
+            ..._tool('show-tool', 'SHOW-1', 700),
+            'holderId': person,
+            'takenLocationId': 'loc-1',
+          },
         ],
         'assignments': const <Object?>[],
       },
@@ -660,7 +677,9 @@ class FakeServer {
 
     final person = request.headers['x-showcase-user'];
     if (!path.startsWith('/auth/')) {
-      (person == null ? realCalls : showcaseCalls).add('${request.method} $path');
+      (person == null ? realCalls : showcaseCalls).add(
+        '${request.method} $path',
+      );
     }
 
     // Токен доступу вимкненого пристрою вже не приймається.
@@ -669,7 +688,8 @@ class FakeServer {
     }
 
     // Керує режимом лише власник сесії: від імені вигаданого працівника — 403.
-    if (path.startsWith('/showcase') && (person?.startsWith('show-') ?? false)) {
+    if (path.startsWith('/showcase') &&
+        (person?.startsWith('show-') ?? false)) {
       return http.Response('', 403);
     }
     if (path == '/showcase/reset') showcaseRound++;
@@ -772,7 +792,9 @@ class FakeServer {
         return jsonResponse({'id': 'photo-${uploads.length}'}, 201);
       case ('POST', '/photos-for-detection/detect/session-1'):
         if (detectionLimit) {
-          return jsonResponse({'error': 'Денний ліміт розпізнавань вичерпано.'}, 429);
+          return jsonResponse({
+            'error': 'Денний ліміт розпізнавань вичерпано.',
+          }, 429);
         }
         if (detectionQueue) {
           return jsonResponse({'jobId': 'job-1', 'status': 'queued'}, 202);
@@ -780,9 +802,16 @@ class FakeServer {
         return jsonResponse({'detections': detections, 'detection': '{}'});
       case ('PATCH', '/detection-jobs/job-1/cancel'):
         cancelledJobs.add('job-1');
-        return jsonResponse({'id': 'job-1', 'status': 'cancelled', 'cancelled': true});
+        return jsonResponse({
+          'id': 'job-1',
+          'status': 'cancelled',
+          'cancelled': true,
+        });
       case ('GET', '/detection-jobs/job-1'):
-        final status = jobStatuses[jobPolls < jobStatuses.length ? jobPolls : jobStatuses.length - 1];
+        final status =
+            jobStatuses[jobPolls < jobStatuses.length
+                ? jobPolls
+                : jobStatuses.length - 1];
         jobPolls++;
         return jsonResponse({
           'id': 'job-1',
@@ -1217,25 +1246,25 @@ Future<void> pumpApp(
   }
 
   final app = MultiProvider(
-      providers: buildProviders(
-        api: api,
-        auth: auth,
-        prefs: prefs,
-        geolocation: geolocation ?? FakeGeolocationService(),
-        photoPicker: photos ?? FakePhotoPickerService(),
-        notifications: notifications ?? FakeNotificationService(),
-        push: push ?? FakePushService(),
-        mapTiles: const MapTileSource(null),
-        geocoding:
-            geocoding ??
-            GeocodingService(
-              client: MockClient((_) async => http.Response('[]', 200)),
-            ),
-        database: database ?? LocalDatabase.inMemory(),
-        connectivity: connectivity ?? FakeConnectivity(),
-        appIcons: appIcons ?? FakeAppIconService(),
-      ),
-      child: ToolSnapApp(clock: clock ?? DateTime.now),
+    providers: buildProviders(
+      api: api,
+      auth: auth,
+      prefs: prefs,
+      geolocation: geolocation ?? FakeGeolocationService(),
+      photoPicker: photos ?? FakePhotoPickerService(),
+      notifications: notifications ?? FakeNotificationService(),
+      push: push ?? FakePushService(),
+      mapTiles: const MapTileSource(null),
+      geocoding:
+          geocoding ??
+          GeocodingService(
+            client: MockClient((_) async => http.Response('[]', 200)),
+          ),
+      database: database ?? LocalDatabase.inMemory(),
+      connectivity: connectivity ?? FakeConnectivity(),
+      appIcons: appIcons ?? FakeAppIconService(),
+    ),
+    child: ToolSnapApp(clock: clock ?? DateTime.now),
   );
   await tester.pumpWidget(wrap?.call(app) ?? app);
   await tester.pumpAndSettle();
@@ -1262,11 +1291,12 @@ Future<void> openFromDrawer(WidgetTester tester, String title) async {
 
   await tap(find.byTooltip('Відкрити меню навігації'));
   Future<void> item(String label) => tap(find.widgetWithText(ListTile, label));
-  Future<void> tab(String label) => tap(
-    find.descendant(of: find.byType(TabBar), matching: find.text(label)),
-  );
+  Future<void> tab(String label) =>
+      tap(find.descendant(of: find.byType(TabBar), matching: find.text(label)));
 
-  if (title == S.menuProfile) return tap(find.byKey(const ValueKey('profile-card')));
+  if (title == S.menuProfile) {
+    return tap(find.byKey(const ValueKey('profile-card')));
+  }
   if (title == S.menuTransfers) {
     await item(S.menuMyTools);
     return tab(S.menuTransfers);
@@ -1288,7 +1318,11 @@ Future<void> openFromDrawer(WidgetTester tester, String title) async {
   if (title == S.menuAdminLogin || title == S.menuSubscription) {
     await tap(find.byKey(const ValueKey('profile-card')));
     final target = find.widgetWithText(ListTile, title);
-    await tester.scrollUntilVisible(target, 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      target,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     return tap(target);
   }
   await item(title);

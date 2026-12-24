@@ -33,7 +33,11 @@ class PhotoGate {
     if (_failed >= attempts) {
       _failed = 0;
       return (
-        photo: PickedPhoto(name: photo.name, bytes: photo.bytes, lowQuality: true),
+        photo: PickedPhoto(
+          name: photo.name,
+          bytes: photo.bytes,
+          lowQuality: true,
+        ),
         message: null,
       );
     }

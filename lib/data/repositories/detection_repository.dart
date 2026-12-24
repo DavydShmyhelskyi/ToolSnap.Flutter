@@ -176,7 +176,9 @@ class DetectionRepository {
       ) as Map<String, Object?>;
       return Ok(_status(json));
     } on ApiException catch (e) {
-      return Err(e.statusCode == 429 ? S.detectionLimitReached : S.detectionFailed);
+      return Err(
+        e.statusCode == 429 ? S.detectionLimitReached : S.detectionFailed,
+      );
     } on Exception {
       return Err(S.noConnection);
     }

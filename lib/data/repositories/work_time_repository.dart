@@ -57,7 +57,10 @@ class WorkTimeRepository {
         case ActionType.breakStart when index >= 0 && !shifts[index].onBreak:
           final open = shifts[index];
           shifts[index] = open.copyWith(
-            breaks: [...open.breaks, WorkBreak(startedAt: at)],
+            breaks: [
+              ...open.breaks,
+              WorkBreak(startedAt: at),
+            ],
             pending: true,
           );
         case ActionType.breakEnd when index >= 0 && shifts[index].onBreak:
@@ -94,9 +97,11 @@ class WorkTimeRepository {
         }, label: S.shiftEnd),
       );
 
-  Future<Result<void>> startBreak() =>
-      _sync.submit(() => _store.add(ActionType.breakStart, {}, label: S.breakStart));
+  Future<Result<void>> startBreak() => _sync.submit(
+    () => _store.add(ActionType.breakStart, {}, label: S.breakStart),
+  );
 
-  Future<Result<void>> endBreak() =>
-      _sync.submit(() => _store.add(ActionType.breakEnd, {}, label: S.breakEnd));
+  Future<Result<void>> endBreak() => _sync.submit(
+    () => _store.add(ActionType.breakEnd, {}, label: S.breakEnd),
+  );
 }

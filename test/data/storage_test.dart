@@ -125,29 +125,32 @@ void main() {
     expect(database.records('tools').single['id'], 'a');
   });
 
-  test('замінене на сервері фото оновлюється, без зв\'язку лишається старе', () async {
-    var offline = false;
-    var calls = 0;
-    final raw = sqlite3.openInMemory();
-    final rig = await syncRig(
-      raw: raw,
-      MockClient((_) async {
-        calls++;
-        if (offline) throw http.ClientException('немає мережі');
-        return jsonResponse({'fileName': 'f.jpg', 'content': 'AgI='});
-      }),
-    );
-    final tools = ToolRepository(api: rig.api, store: rig.store);
-    // Збережено попередньою версією: коли саме — невідомо.
-    rig.db.putPhoto('tool:t', Uint8List.fromList([1]));
-    raw.execute('update photos set saved_at = null');
+  test(
+    'замінене на сервері фото оновлюється, без зв\'язку лишається старе',
+    () async {
+      var offline = false;
+      var calls = 0;
+      final raw = sqlite3.openInMemory();
+      final rig = await syncRig(
+        raw: raw,
+        MockClient((_) async {
+          calls++;
+          if (offline) throw http.ClientException('немає мережі');
+          return jsonResponse({'fileName': 'f.jpg', 'content': 'AgI='});
+        }),
+      );
+      final tools = ToolRepository(api: rig.api, store: rig.store);
+      // Збережено попередньою версією: коли саме — невідомо.
+      rig.db.putPhoto('tool:t', Uint8List.fromList([1]));
+      raw.execute('update photos set saved_at = null');
 
-    offline = true;
-    expect(await tools.frontPhoto('t'), [1]);
-    offline = false;
-    expect(await tools.frontPhoto('t'), [2, 2]);
-    final settled = calls;
-    expect(await tools.frontPhoto('t'), [2, 2]);
-    expect(calls, settled);
-  });
+      offline = true;
+      expect(await tools.frontPhoto('t'), [1]);
+      offline = false;
+      expect(await tools.frontPhoto('t'), [2, 2]);
+      final settled = calls;
+      expect(await tools.frontPhoto('t'), [2, 2]);
+      expect(calls, settled);
+    },
+  );
 }

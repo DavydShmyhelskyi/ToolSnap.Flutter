@@ -152,11 +152,10 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
   PickedPhoto? _shot;
 
   /// Застосунок на екрані. Доки стан невідомий, вважаємо, що так.
-  bool get _active =>
-      switch (WidgetsBinding.instance.lifecycleState) {
-        null || AppLifecycleState.resumed => true,
-        _ => false,
-      };
+  bool get _active => switch (WidgetsBinding.instance.lifecycleState) {
+    null || AppLifecycleState.resumed => true,
+    _ => false,
+  };
 
   @override
   void initState() {
@@ -384,8 +383,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
   Widget build(BuildContext context) {
     final camera = _camera;
     final shot = _shot;
-    final portrait =
-        MediaQuery.orientationOf(context) == Orientation.portrait;
+    final portrait = MediaQuery.orientationOf(context) == Orientation.portrait;
     final bounds = _path.getBounds();
     final wide = bounds.width > bounds.height * 1.2;
 
@@ -425,9 +423,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
               color: Colors.white,
               disabledColor: Colors.white38,
               onPressed: camera == null || _busy ? null : _toggleTorch,
-              icon: Icon(
-                _torch ? Icons.flashlight_off : Icons.flashlight_on,
-              ),
+              icon: Icon(_torch ? Icons.flashlight_off : Icons.flashlight_on),
             ),
             FloatingActionButton.large(
               onPressed: camera == null || _busy ? null : _shoot,

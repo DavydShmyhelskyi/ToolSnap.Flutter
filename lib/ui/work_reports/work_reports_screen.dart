@@ -182,10 +182,7 @@ class _AnswerDialogState extends State<_AnswerDialog> {
     ),
     actions: [
       TextButton(onPressed: _cancel, child: Text(S.cancel)),
-      FilledButton(
-        onPressed: _send,
-        child: Text(S.reportAnswer),
-      ),
+      FilledButton(onPressed: _send, child: Text(S.reportAnswer)),
     ],
   );
 }

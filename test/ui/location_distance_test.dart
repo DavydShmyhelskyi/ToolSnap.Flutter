@@ -71,40 +71,49 @@ void main() {
     expect(find.byType(ConfirmScreen), findsNothing);
   });
 
-  testWidgets('«Оновити геопозицію» перераховує: ближче, але ще далеко — нові цифри', (
-    tester,
-  ) async {
-    await recognizeFarAway(tester);
+  testWidgets(
+    '«Оновити геопозицію» перераховує: ближче, але ще далеко — нові цифри',
+    (tester) async {
+      await recognizeFarAway(tester);
 
-    geolocation.reading = const LocationReading.ok(50.4520, 30.5234);
-    await tester.tap(find.text(S.refreshLocation));
-    await tester.pumpAndSettle();
+      geolocation.reading = const LocationReading.ok(50.4520, 30.5234);
+      await tester.tap(find.text(S.refreshLocation));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.text(
-        '${S.nearestLocationDistance('Головний склад', metersTo(50.4520, 30.5234))} '
-        '${S.gpsAccuracyUnknown}',
-      ),
-      findsOneWidget,
-    );
-    expect(find.textContaining('±25 м'), findsNothing);
-  });
+      expect(
+        find.text(
+          '${S.nearestLocationDistance('Головний склад', metersTo(50.4520, 30.5234))} '
+          '${S.gpsAccuracyUnknown}',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('±25 м'), findsNothing);
+    },
+  );
 
-  testWidgets('«Оновити геопозицію» поруч зі складом — помилка зникає, можна продовжувати', (
-    tester,
-  ) async {
-    await recognizeFarAway(tester);
+  testWidgets(
+    '«Оновити геопозицію» поруч зі складом — помилка зникає, можна продовжувати',
+    (tester) async {
+      await recognizeFarAway(tester);
 
-    geolocation.reading = const LocationReading.ok(50.4501, 30.5234, accuracy: 8);
-    await tester.tap(find.text(S.refreshLocation));
-    await tester.pumpAndSettle();
+      geolocation.reading = const LocationReading.ok(
+        50.4501,
+        30.5234,
+        accuracy: 8,
+      );
+      await tester.tap(find.text(S.refreshLocation));
+      await tester.pumpAndSettle();
 
-    expect(find.text(S.noLocationNearby), findsNothing);
-    expect(find.text(S.refreshLocation), findsNothing);
-    expect(find.text(S.locationFoundNearby('Головний склад')), findsOneWidget);
+      expect(find.text(S.noLocationNearby), findsNothing);
+      expect(find.text(S.refreshLocation), findsNothing);
+      expect(
+        find.text(S.locationFoundNearby('Головний склад')),
+        findsOneWidget,
+      );
 
-    await tester.tap(find.text(S.recognize));
-    await tester.pumpAndSettle();
-    expect(find.byType(ConfirmScreen), findsOneWidget);
-  });
+      await tester.tap(find.text(S.recognize));
+      await tester.pumpAndSettle();
+      expect(find.byType(ConfirmScreen), findsOneWidget);
+    },
+  );
 }

@@ -129,15 +129,15 @@ class ApiClient {
   }) => _send(
     (abort) =>
         http.AbortableMultipartRequest('POST', _uri(path), abortTrigger: abort)
-      ..fields.addAll(fields)
-      ..files.add(
-        http.MultipartFile.fromBytes(
-          fileField,
-          bytes,
-          filename: fileName,
-          contentType: contentType,
-        ),
-      ),
+          ..fields.addAll(fields)
+          ..files.add(
+            http.MultipartFile.fromBytes(
+              fileField,
+              bytes,
+              filename: fileName,
+              contentType: contentType,
+            ),
+          ),
     timeout: _longTimeout,
   );
 

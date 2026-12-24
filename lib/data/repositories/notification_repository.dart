@@ -70,13 +70,10 @@ class NotificationRepository {
     // Скасування не чекаємо: воно нічого не повертає, а очікування
     // лише затримало б вхід чи вихід.
     unawaited(_registrations?.cancel());
-    _registrations = _push.registrations.listen(
-      (deviceId) {
-        debugPrint('Push: FCM видав ідентифікатор пристрою.');
-        unawaited(_register(userId, deviceId));
-      },
-      onError: (Object e) => debugPrint('Push: помилка реєстрації FCM: $e'),
-    );
+    _registrations = _push.registrations.listen((deviceId) {
+      debugPrint('Push: FCM видав ідентифікатор пристрою.');
+      unawaited(_register(userId, deviceId));
+    }, onError: (Object e) => debugPrint('Push: помилка реєстрації FCM: $e'));
     await _push.register();
   }
 
@@ -127,12 +124,12 @@ class NotificationRepository {
       (paused?.call() ?? false)
       ? Future.value()
       : _local.syncDeadlineReminders(
-        reminders,
-        route: Routes.returnTool,
-        title: S.reminderTitle,
-        body: (r) => S.reminderBody(r.toolTitle, formatDateTime(r.dueAt)),
-        before: _push.ready
-            ? NotificationService.fallbackBefore
-            : NotificationService.remindBefore,
-      );
+          reminders,
+          route: Routes.returnTool,
+          title: S.reminderTitle,
+          body: (r) => S.reminderBody(r.toolTitle, formatDateTime(r.dueAt)),
+          before: _push.ready
+              ? NotificationService.fallbackBefore
+              : NotificationService.remindBefore,
+        );
 }

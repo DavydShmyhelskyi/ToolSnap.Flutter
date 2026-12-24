@@ -62,17 +62,16 @@ class RentalRepository {
     PickedPhoto? photo, {
     void Function()? saved,
     void Function()? refused,
-  }) =>
-      _sync.submit(
-        () => _store.add(
-          ActionType.rentalHandover,
-          {'rentalItemId': item.id, 'toolId': item.toolId},
-          label: S.actionOn(S.rentalHandover, item.title),
-          files: _files(photo),
-        ),
-        saved: saved,
-        refused: refused,
-      );
+  }) => _sync.submit(
+    () => _store.add(
+      ActionType.rentalHandover,
+      {'rentalItemId': item.id, 'toolId': item.toolId},
+      label: S.actionOn(S.rentalHandover, item.title),
+      files: _files(photo),
+    ),
+    saved: saved,
+    refused: refused,
+  );
 
   Future<Result<void>> returnItem(
     RentalItem item, {

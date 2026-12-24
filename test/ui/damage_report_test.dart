@@ -31,13 +31,22 @@ void main() {
   test('вибір компанії визначає контур і обов\'язкові сторони', () {
     final set = ContourSet.fromJson({
       'contours': [
-        {'id': 'c1', 'kind': 'tool', 'title': 'Дриль', 'side': 'any', 'path': 'M 0 0'},
+        {
+          'id': 'c1',
+          'kind': 'tool',
+          'title': 'Дриль',
+          'side': 'any',
+          'path': 'M 0 0',
+        },
       ],
       'choices': [
         {'toolTypeId': 'type-1', 'side': 'any', 'contourId': 'c1'},
       ],
       'rules': [
-        {'vehicleCategoryId': 'cat-1', 'sides': ['front']},
+        {
+          'vehicleCategoryId': 'cat-1',
+          'sides': ['front'],
+        },
       ],
     });
 

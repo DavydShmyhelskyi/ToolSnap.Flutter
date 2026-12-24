@@ -350,10 +350,12 @@ class LocalDatabase {
   void cachePhoto(String key, Uint8List? bytes, {int limit = cacheLimit}) {
     putPhoto(key, bytes);
     var size =
-        _db.select(
-              'select coalesce(sum(length(bytes)), 0) as size from photos '
-              'where $_cached',
-            ).first['size']
+        _db
+                .select(
+                  'select coalesce(sum(length(bytes)), 0) as size from photos '
+                  'where $_cached',
+                )
+                .first['size']
             as int;
     if (size <= limit) return;
     // Із запасом, щоб не прибирати на кожне нове фото.

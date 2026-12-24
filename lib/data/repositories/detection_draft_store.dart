@@ -77,17 +77,16 @@ class DetectionDraftStore {
   static String _scannedKey(CaptureMode mode) => 'scanned:${mode.name}';
 
   /// Інструмент з QR-наліпки, з яким відкрито зйомку: переживає блокування PIN, як і фото.
-  void saveScanned(CaptureMode mode, ScannedTool? tool) =>
-      _database().setMeta(
-        _scannedKey(mode),
-        tool == null
-            ? null
-            : jsonEncode({
-                'toolId': tool.toolId,
-                'title': tool.title,
-                'savedAt': _clock().toUtc().toIso8601String(),
-              }),
-      );
+  void saveScanned(CaptureMode mode, ScannedTool? tool) => _database().setMeta(
+    _scannedKey(mode),
+    tool == null
+        ? null
+        : jsonEncode({
+            'toolId': tool.toolId,
+            'title': tool.title,
+            'savedAt': _clock().toUtc().toIso8601String(),
+          }),
+  );
 
   ScannedTool? scanned(CaptureMode mode) {
     final raw = _database().meta(_scannedKey(mode));
@@ -200,7 +199,8 @@ class DetectionDraftStore {
     if (raw != null) {
       final items = (jsonDecode(raw) as Map<String, Object?>)['items'];
       for (final item in (items as List<Object?>?) ?? const []) {
-        if ((item! as Map<String, Object?>)['damageKey'] case final String key) {
+        if ((item! as Map<String, Object?>)['damageKey']
+            case final String key) {
           setDamagePhoto(mode, key, null);
         }
       }
