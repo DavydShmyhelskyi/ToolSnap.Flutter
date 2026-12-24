@@ -269,13 +269,13 @@ abstract class AppLocalizations {
   /// No description provided for @registerTitle.
   ///
   /// In uk, this message translates to:
-  /// **'Реєстрація замовника'**
+  /// **'Реєстрація власника компанії'**
   String get registerTitle;
 
   /// No description provided for @registerHint.
   ///
   /// In uk, this message translates to:
-  /// **'Буде створено окрему компанію. Працівникам реєструватися не треба: логін і пароль їм видає замовник.'**
+  /// **'Буде створено окрему компанію. Працівникам реєструватися не треба: логін і пароль їм видає власник компанії.'**
   String get registerHint;
 
   /// No description provided for @registerAction.
@@ -2561,7 +2561,7 @@ abstract class AppLocalizations {
   /// No description provided for @subscriptionWorkerHint.
   ///
   /// In uk, this message translates to:
-  /// **'Підписку оплачує замовник. Зверніться до нього.'**
+  /// **'Підписку оплачує власник компанії. Зверніться до нього.'**
   String get subscriptionWorkerHint;
 
   /// No description provided for @planName.
@@ -2705,7 +2705,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminLoginForbidden.
   ///
   /// In uk, this message translates to:
-  /// **'Підтверджувати вхід може лише замовник чи адміністратор.'**
+  /// **'Підтверджувати вхід може лише власник компанії чи адміністратор.'**
   String get adminLoginForbidden;
 
   /// No description provided for @adminLoginTooMany.
@@ -2753,7 +2753,7 @@ abstract class AppLocalizations {
   /// No description provided for @bannerRestrictedWorker.
   ///
   /// In uk, this message translates to:
-  /// **'Доступ обмежено: перегляд і повернення. Підписку оплачує замовник.'**
+  /// **'Доступ обмежено: перегляд і повернення. Підписку оплачує власник компанії.'**
   String get bannerRestrictedWorker;
 
   /// No description provided for @restrictedHint.
@@ -2945,7 +2945,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleTitle.
   ///
   /// In uk, this message translates to:
-  /// **'Замовник'**
+  /// **'Власник компанії'**
   String get roleTitle;
 
   /// No description provided for @roleTitle2.
@@ -3779,7 +3779,7 @@ abstract class AppLocalizations {
   /// No description provided for @err_admin_login_forbidden.
   ///
   /// In uk, this message translates to:
-  /// **'Підтверджувати вхід може лише замовник чи адміністратор.'**
+  /// **'Підтверджувати вхід може лише власник компанії чи адміністратор.'**
   String get err_admin_login_forbidden;
 
   /// No description provided for @err_admin_login_not_found.
@@ -3809,7 +3809,7 @@ abstract class AppLocalizations {
   /// No description provided for @err_admin_panel_role_forbidden.
   ///
   /// In uk, this message translates to:
-  /// **'Панель лише для замовника, адміністратора й розробника застосунку.'**
+  /// **'Панель лише для власника компанії, адміністратора й розробника застосунку.'**
   String get err_admin_panel_role_forbidden;
 
   /// No description provided for @err_admin_password_login_disabled.

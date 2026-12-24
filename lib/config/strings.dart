@@ -383,7 +383,7 @@ abstract final class S {
   static String welcomeBack(String name) =>
       _t('welcomeBack', () => l.welcomeBack('${name}'), {'name': '${name}'});
 
-  // Реєстрація замовника та тимчасовий пароль
+  // Реєстрація власника компанії та тимчасовий пароль
   static String get registerCompany =>
       _t('registerCompany', () => l.registerCompany);
   static String get registerTitle => _t('registerTitle', () => l.registerTitle);

@@ -213,7 +213,7 @@ class AuthRepository extends ChangeNotifier {
     }
   }
 
-  /// Самостійна реєстрація: нова компанія, а той, хто реєструється, — замовник.
+  /// Самостійна реєстрація: нова компанія, а той, хто реєструється, — власник компанії.
   /// Далі так само, як після [login].
   Future<Result<SessionUser>> register(RegisterRequest request) async {
     try {

@@ -8,7 +8,7 @@ import '../../utils/result.dart';
 import '../core/app_drawer.dart';
 import '../core/widgets.dart';
 
-/// Підтвердження входу в панель: замовник вводить код з екрана браузера,
+/// Підтвердження входу в панель: власник компанії вводить код з екрана браузера,
 /// бачить, звідки його запитано, і підтверджує або відхиляє.
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});

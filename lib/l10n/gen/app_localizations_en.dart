@@ -100,11 +100,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerCompany => 'Register a company';
 
   @override
-  String get registerTitle => 'Customer registration';
+  String get registerTitle => 'Company owner registration';
 
   @override
   String get registerHint =>
-      'A separate company will be created. Employees do not need to register: the customer gives them a login and password.';
+      'A separate company will be created. Employees do not need to register: the company owner gives them a login and password.';
 
   @override
   String get registerAction => 'Register';
@@ -1364,7 +1364,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionWorkerHint =>
-      'The customer pays for the subscription. Contact them.';
+      'The company owner pays for the subscription. Contact them.';
 
   @override
   String get planName => 'Month';
@@ -1447,7 +1447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminLoginForbidden =>
-      'Only the customer or an administrator can confirm sign-in.';
+      'Only the company owner or an administrator can confirm sign-in.';
 
   @override
   String get adminLoginTooMany =>
@@ -1480,7 +1480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bannerRestrictedWorker =>
-      'Access is limited: viewing and returns. The customer pays for the subscription.';
+      'Access is limited: viewing and returns. The company owner pays for the subscription.';
 
   @override
   String get restrictedHint =>
@@ -1587,7 +1587,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'When ready, pay for the subscription in “Subscription”. The demo is replaced by your data and the panel address appears in the profile. You can reopen this guide from the menu.';
 
   @override
-  String get roleTitle => 'Customer';
+  String get roleTitle => 'Company owner';
 
   @override
   String get roleTitle2 => 'Administrator';

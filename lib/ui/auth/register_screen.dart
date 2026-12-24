@@ -10,8 +10,8 @@ import '../../utils/result.dart';
 import 'auth_form.dart';
 import '../core/widgets.dart';
 
-/// Реєстрація замовника: створює окрему компанію. Працівники не реєструються
-/// самі — їх додає замовник у панелі.
+/// Реєстрація власника компанії: створює окрему компанію. Працівники не реєструються
+/// самі — їх додає власник компанії у панелі.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 

@@ -100,11 +100,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get registerCompany => 'Зареєструвати компанію';
 
   @override
-  String get registerTitle => 'Реєстрація замовника';
+  String get registerTitle => 'Реєстрація власника компанії';
 
   @override
   String get registerHint =>
-      'Буде створено окрему компанію. Працівникам реєструватися не треба: логін і пароль їм видає замовник.';
+      'Буде створено окрему компанію. Працівникам реєструватися не треба: логін і пароль їм видає власник компанії.';
 
   @override
   String get registerAction => 'Зареєструватися';
@@ -1364,7 +1364,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get subscriptionWorkerHint =>
-      'Підписку оплачує замовник. Зверніться до нього.';
+      'Підписку оплачує власник компанії. Зверніться до нього.';
 
   @override
   String get planName => 'Місяць';
@@ -1447,7 +1447,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get adminLoginForbidden =>
-      'Підтверджувати вхід може лише замовник чи адміністратор.';
+      'Підтверджувати вхід може лише власник компанії чи адміністратор.';
 
   @override
   String get adminLoginTooMany => 'Забагато спроб. Спробуйте за кілька хвилин.';
@@ -1480,7 +1480,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get bannerRestrictedWorker =>
-      'Доступ обмежено: перегляд і повернення. Підписку оплачує замовник.';
+      'Доступ обмежено: перегляд і повернення. Підписку оплачує власник компанії.';
 
   @override
   String get restrictedHint =>
@@ -1587,7 +1587,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Коли будете готові, оплатіть підписку в розділі «Підписка». Демо зміниться вашими даними, а в профілі з\'явиться адреса панелі адміністратора. Цей інструктаж можна відкрити знову в меню.';
 
   @override
-  String get roleTitle => 'Замовник';
+  String get roleTitle => 'Власник компанії';
 
   @override
   String get roleTitle2 => 'Адміністратор';
@@ -2045,7 +2045,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_admin_login_forbidden =>
-      'Підтверджувати вхід може лише замовник чи адміністратор.';
+      'Підтверджувати вхід може лише власник компанії чи адміністратор.';
 
   @override
   String get err_admin_login_not_found =>
@@ -2063,7 +2063,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get err_admin_panel_role_forbidden =>
-      'Панель лише для замовника, адміністратора й розробника застосунку.';
+      'Панель лише для власника компанії, адміністратора й розробника застосунку.';
 
   @override
   String get err_admin_password_login_disabled =>

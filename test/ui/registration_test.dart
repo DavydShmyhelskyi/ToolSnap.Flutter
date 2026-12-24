@@ -30,14 +30,14 @@ void main() {
     }
   }
 
-  testWidgets('замовник реєструється й переходить до створення PIN', (
+  testWidgets('власник компанії реєструється й переходить до створення PIN', (
     tester,
   ) async {
     await start(tester);
     await tapVisible(tester, find.text(S.registerCompany));
 
     await fill(tester, [
-      'Петро Замовник',
+      'Петро Власник компанії',
       'Будова',
       'petro@example.com',
       'Secret12',

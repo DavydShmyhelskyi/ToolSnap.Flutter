@@ -2,7 +2,7 @@
 
 Облік інструменту й техніки будівельної компанії для працівників: узяти, повернути й передати інструмент
 за фото або QR-наліпкою, навіть без мережі. Працює з сервером
-[ToolSnap.Server](https://github.com/DavydShmyhelskyi/ToolSnap.Server); панель для замовника й
+[ToolSnap.Server](https://github.com/DavydShmyhelskyi/ToolSnap.Server); панель для власника компанії й
 адміністраторів: [ToolSnap.AdminReact](https://github.com/DavydShmyhelskyi/ToolSnap.AdminReact).
 [Уся система разом: частини, зв'язки, запуск](https://github.com/DavydShmyhelskyi/ToolSnap.Server#уся-система).
 
