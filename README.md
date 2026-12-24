@@ -7,9 +7,9 @@
 
 Збирається й перевіряється для Android. Код для iOS є, але на iOS застосунок ще не збирали.
 
-| Home | Take a tool | Map |
-|---|---|---|
-| <img src="docs/screenshots/mobile-01-home.png" width="260" alt="Home"> | <img src="docs/screenshots/mobile-03-take-capture.png" width="260" alt="Take a tool"> | <img src="docs/screenshots/mobile-05-map.png" width="260" alt="Map"> |
+| Головна | Де інструмент | Техніка | Темна тема |
+|---|---|---|---|
+| <img src="docs/screenshots/home.png" width="200" alt="Головна"> | <img src="docs/screenshots/where.png" width="200" alt="Де інструмент"> | <img src="docs/screenshots/vehicles.png" width="200" alt="Техніка"> | <img src="docs/screenshots/home-dark.png" width="200" alt="Темна тема"> |
 
 ## Можливості
 
