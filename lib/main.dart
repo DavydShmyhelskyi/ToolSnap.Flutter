@@ -23,6 +23,7 @@ import 'data/repositories/settings_repository.dart';
 import 'data/repositories/admin_login_repository.dart';
 import 'data/repositories/app_icon_repository.dart';
 import 'data/services/app_icon_service.dart';
+import 'data/repositories/photo_check_repository.dart';
 import 'data/repositories/rental_repository.dart';
 import 'data/repositories/damage_repository.dart';
 import 'data/repositories/work_edit_repository.dart';
@@ -371,6 +372,7 @@ List<SingleChildWidget> buildProviders({
     Provider(
       create: (_) => RentalRepository(store: store, sync: sync),
     ),
+    Provider(create: (_) => PhotoCheckRepository(api: api)),
     ChangeNotifierProvider.value(value: inbox),
     Provider.value(value: notificationRepository),
     Provider.value(value: drafts),

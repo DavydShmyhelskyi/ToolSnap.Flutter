@@ -36,6 +36,7 @@ import '../ui/vehicles/fuel_log_screen.dart';
 import '../ui/vehicles/vehicle_search_screen.dart';
 import '../ui/vehicles/vehicles_screen.dart';
 import '../ui/vehicles/vehicles_view_model.dart';
+import '../ui/photo_checks/photo_checks_screen.dart';
 import '../ui/rentals/rentals_screen.dart';
 import '../ui/where/where_screen.dart';
 import '../ui/work_reports/work_reports_screen.dart';
@@ -112,9 +113,10 @@ GoRouter createRouter(
           !(auth.account?.isDeveloper ?? false)) {
         return Routes.home;
       }
-      // Оренда — лише для власника компанії й адміністратора. Сюди міг би привести й не меню, а
+      // Оренда й перевірки фото — лише для власника компанії й адміністратора. Сюди міг би привести й не меню, а
       // незавершена форма, збережена до зміни ролі чи оновлення застосунку.
-      if (location == Routes.rentals && !(auth.user?.isManager ?? false)) {
+      if ((location == Routes.rentals || location == Routes.photoChecks) &&
+          !(auth.user?.isManager ?? false)) {
         return Routes.home;
       }
       // Екрани деталей і передачі отримують інструмент через extra;
@@ -283,6 +285,10 @@ GoRouter createRouter(
       GoRoute(
         path: Routes.rentals,
         builder: (context, state) => _backHome(const RentalsScreen()),
+      ),
+      GoRoute(
+        path: Routes.photoChecks,
+        builder: (context, state) => _backHome(const PhotoChecksScreen()),
       ),
       GoRoute(
         path: Routes.notifications,

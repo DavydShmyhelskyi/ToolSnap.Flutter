@@ -2408,6 +2408,90 @@ abstract class AppLocalizations {
   /// **'Коментар до звіту'**
   String get reportCommentLabel;
 
+  /// No description provided for @menuPhotoChecks.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перевірки фото'**
+  String get menuPhotoChecks;
+
+  /// No description provided for @photoChecksHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'ШІ звіряє фото взяття й повернення. Рішення не змінює ні статусу інструмента, ні боргу.'**
+  String get photoChecksHint;
+
+  /// No description provided for @photoChecksEmpty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рішення нічого не чекає.'**
+  String get photoChecksEmpty;
+
+  /// No description provided for @photoCheckMismatch.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інший інструмент'**
+  String get photoCheckMismatch;
+
+  /// No description provided for @photoCheckDamaged.
+  ///
+  /// In uk, this message translates to:
+  /// **'Можливе пошкодження'**
+  String get photoCheckDamaged;
+
+  /// No description provided for @photoCheckSeen.
+  ///
+  /// In uk, this message translates to:
+  /// **'На фото: {seen}'**
+  String photoCheckSeen(String seen);
+
+  /// No description provided for @photoCheckTake.
+  ///
+  /// In uk, this message translates to:
+  /// **'Узято'**
+  String get photoCheckTake;
+
+  /// No description provided for @photoCheckReturn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернуто'**
+  String get photoCheckReturn;
+
+  /// No description provided for @photoCheckAccept.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прийнято'**
+  String get photoCheckAccept;
+
+  /// No description provided for @photoCheckBefore.
+  ///
+  /// In uk, this message translates to:
+  /// **'Попереднє фото'**
+  String get photoCheckBefore;
+
+  /// No description provided for @photoCheckAfter.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото цієї дії'**
+  String get photoCheckAfter;
+
+  /// No description provided for @photoCheckNoPrevious.
+  ///
+  /// In uk, this message translates to:
+  /// **'Попереднього фото немає.'**
+  String get photoCheckNoPrevious;
+
+  /// No description provided for @photoCheckNoPhoto.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото недоступне'**
+  String get photoCheckNoPhoto;
+
+  /// No description provided for @photoCheckNote.
+  ///
+  /// In uk, this message translates to:
+  /// **'Примітка (необов\'язково)'**
+  String get photoCheckNote;
+
   /// No description provided for @menuRentals.
   ///
   /// In uk, this message translates to:
@@ -4753,6 +4837,18 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Додайте фото.'**
   String get err_photo_add_required;
+
+  /// No description provided for @err_photo_check_decided.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рішення щодо цього фото вже є.'**
+  String get err_photo_check_decided;
+
+  /// No description provided for @err_photo_check_not_open.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ця перевірка не потребує рішення.'**
+  String get err_photo_check_not_open;
 
   /// No description provided for @err_photo_for_detection_not_found.
   ///

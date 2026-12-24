@@ -1279,6 +1279,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportCommentLabel => 'Comment on the report';
 
   @override
+  String get menuPhotoChecks => 'Photo checks';
+
+  @override
+  String get photoChecksHint =>
+      'AI checks the photos of checkouts and returns. Your decision changes neither the tool status nor any debt.';
+
+  @override
+  String get photoChecksEmpty => 'Nothing is waiting for a decision.';
+
+  @override
+  String get photoCheckMismatch => 'A different tool';
+
+  @override
+  String get photoCheckDamaged => 'Possible damage';
+
+  @override
+  String photoCheckSeen(String seen) {
+    return 'In the photo: $seen';
+  }
+
+  @override
+  String get photoCheckTake => 'Taken';
+
+  @override
+  String get photoCheckReturn => 'Returned';
+
+  @override
+  String get photoCheckAccept => 'Accepted';
+
+  @override
+  String get photoCheckBefore => 'Previous photo';
+
+  @override
+  String get photoCheckAfter => 'Photo of this action';
+
+  @override
+  String get photoCheckNoPrevious => 'There is no earlier photo.';
+
+  @override
+  String get photoCheckNoPhoto => 'The photo is unavailable';
+
+  @override
+  String get photoCheckNote => 'Note (optional)';
+
+  @override
   String get menuRentals => 'Rental';
 
   @override
@@ -2617,6 +2662,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_photo_add_required => 'Add a photo.';
+
+  @override
+  String get err_photo_check_decided => 'This photo already has a decision.';
+
+  @override
+  String get err_photo_check_not_open => 'This check does not need a decision.';
 
   @override
   String get err_photo_for_detection_not_found => 'Detection photo not found.';

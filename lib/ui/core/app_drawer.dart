@@ -94,6 +94,12 @@ class AppDrawer extends StatelessWidget {
               !store.demo &&
               (user?.isManager ?? false))
             item(Icons.handshake_outlined, S.menuRentals, Routes.rentals),
+          if (!store.demo && (user?.isManager ?? false))
+            item(
+              Icons.fact_check_outlined,
+              S.menuPhotoChecks,
+              Routes.photoChecks,
+            ),
           item(Icons.map_outlined, S.menuMap, Routes.map),
           item(Icons.history, S.menuHistoryDebts, Routes.history),
           if (store.demo)
