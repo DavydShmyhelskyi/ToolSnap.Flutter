@@ -1,0 +1,74 @@
+# Реліз за тегом vX.Y.Z: тестовий APK і сторінка релізу з розділом CHANGELOG.
+# Ключа підпису ще немає, тому APK підписано одноразовим debug-ключем цієї збірки: поверх уже встановленого
+# застосунку він не стане, а наступний реліз не стане поверх нього.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Та сама версія, що в ci.yml і README.
+  FLUTTER_VERSION: 3.50.0
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      # Змінна репозиторію (Settings → Secrets and variables → Actions → Variables): адреса вашого сервера.
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # У flutter-migration потрапляє лише те, що пройшло обов'язкові перевірки PR.
+      - name: Тег стоїть на flutter-migration і збігається з pubspec.yaml
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/flutter-migration
+          version="${TAG#v}"
+          grep -qE "^version: ${version//./\\.}\+[0-9]+[[:space:]]*$" pubspec.yaml || { echo "::error::Версія в pubspec.yaml інша"; exit 1; }
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Розділ CHANGELOG
+        run: |
+          awk -v head="## [$APP_VERSION]" 'index($0, head) == 1 { on = 1; next } /^## \[/ { on = 0 } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::У CHANGELOG немає розділу $APP_VERSION"; exit 1; }
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      # Без адреси сервера збірка придатна лише для емулятора на машині розробника.
+      - name: Зібрати APK
+        run: |
+          if [ -n "$API_BASE_URL" ]; then flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
+          else flutter build apk --release; fi
+      - name: Файл із контрольною сумою
+        run: |
+          kind=test; [ -n "$API_BASE_URL" ] || kind=emulator
+          name="toolsnap-$APP_VERSION-$kind-debugkey.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$name"
+          sha256sum "$name" > "$name.sha256"
+      - name: Сторінка релізу
+        run: |
+          {
+            printf '\n### Про APK\n\n'
+            echo 'Лише для перевірки: підписано одноразовим debug-ключем, push немає. Поверх встановленого застосунку він не стане.'
+            echo '**Не видаляйте робочий застосунок заради нього:** з ним зникне невідправлена черга.'
+            [ -n "$API_BASE_URL" ] || echo 'Адресу сервера не задано, тому APK працює лише в емуляторі поруч із сервером.'
+          } >> notes.md
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md toolsnap-*

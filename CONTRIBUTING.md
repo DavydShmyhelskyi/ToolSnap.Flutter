@@ -42,6 +42,18 @@
 - стиль: `flutter analyze і dart format --output=none --set-exit-if-changed lib test integration_test test_a11y`;
 - тести: `flutter test`.
 
+## Реліз
+
+1. PR `chore: реліз X.Y.Z`: `version: X.Y.Z+N` у `pubspec.yaml` (N щоразу більше) і розділ `## [X.Y.Z] - дата` в
+   `CHANGELOG.md`.
+2. Після злиття — тег на `flutter-migration`: `git tag -a vX.Y.Z -m "X.Y.Z"`, `git push origin vX.Y.Z`. APK і сторінку
+   релізу створить `release.yml`.
+3. Застосунок випускаємо після сервера. Опублікований тег не переносимо: виправлення — нова версія.
+
+**Ключа підпису ще немає.** Поки його немає, APK релізу — лише для перевірки: кожна збірка має інший debug-ключ, і
+Android не ставить одну поверх іншої. Перед роздачею працівникам створіть ключ, збережіть його копію поза комп'ютером і
+додайте підпис у `android/app/build.gradle.kts` через секрети репозиторію.
+
 ## Рев'ю
 
 - **blocker** — не зливаємо, доки не виправлено;
