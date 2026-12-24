@@ -6,6 +6,8 @@
 адміністраторів: [ToolSnap.AdminReact](https://github.com/DavydShmyhelskyi/ToolSnap.AdminReact).
 [Уся система разом: частини, зв'язки, запуск](https://github.com/DavydShmyhelskyi/ToolSnap.Server#уся-система).
 
+**▶ Спробувати: [демо в браузері](https://davydshmyhelskyi.github.io/ToolSnap.Demo/)** — панель і застосунок з вигаданими даними, без встановлення й входу.
+
 **📖 Документація: [davydshmyhelskyi.github.io/ToolSnap.Flutter](https://davydshmyhelskyi.github.io/ToolSnap.Flutter/)** —
 кожен екран за ролями, зі знімками. Поруч: [сервер](https://davydshmyhelskyi.github.io/ToolSnap.Server/),
 [панель](https://davydshmyhelskyi.github.io/ToolSnap.AdminReact/).
