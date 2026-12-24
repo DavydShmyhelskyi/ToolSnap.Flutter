@@ -54,6 +54,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Без кешу збірка щоразу тягне залежності з мережі: три падіння сталися саме на цьому.
+          cache: gradle
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
