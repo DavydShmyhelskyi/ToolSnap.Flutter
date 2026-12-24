@@ -2761,6 +2761,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_rental_item_duplicated => 'A tool is repeated.';
 
   @override
+  String get err_rental_item_handed_over =>
+      'The tool has already been handed over to the client.';
+
+  @override
   String get err_rental_item_returned => 'This tool has already been returned.';
 
   @override

@@ -715,6 +715,10 @@ String? serverErrorText(
       'err_rental_item_duplicated',
       () => l.err_rental_item_duplicated,
     ),
+    'rental_item_handed_over' => t(
+      'err_rental_item_handed_over',
+      () => l.err_rental_item_handed_over,
+    ),
     'rental_item_returned' => t(
       'err_rental_item_returned',
       () => l.err_rental_item_returned,

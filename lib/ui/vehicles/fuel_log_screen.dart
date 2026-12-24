@@ -316,6 +316,7 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
                 if (vm.error case final error?) ...[
                   const SizedBox(height: 12),
                   Text(error, style: TextStyle(color: theme.colorScheme.error)),
+                  if (needsAppSettings(error)) const OpenSettingsButton(),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(

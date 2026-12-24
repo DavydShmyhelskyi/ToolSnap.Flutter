@@ -149,6 +149,10 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
   Future<void> _closing = Future.value();
   bool _opening = false;
   bool _resumedWhileOpening = false;
+
+  /// Екран уже закривається. Під час переходу назад він ще живий, а вікно дозволу щойно зникло: повторне відкриття
+  /// показало б друге системне питання, після якого Android відмовляє назавжди.
+  bool _leaving = false;
   bool _busy = false;
   bool _torch = false;
   String? _message;
@@ -235,6 +239,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
   }
 
   Future<void> _open() async {
+    if (_leaving) return;
     if (_opening) {
       _resumedWhileOpening = true;
       return;
@@ -268,6 +273,7 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
       // Камера недоступна: екран закривається, далі працює системна камера.
       // Уже зроблений знімок не втрачаємо.
       if (_shot != null) return;
+      _leaving = true;
       (denied ? widget.onDenied ?? widget.onUnavailable : widget.onUnavailable)
           ?.call();
       Navigator.pop(context);

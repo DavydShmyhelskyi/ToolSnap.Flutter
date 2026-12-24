@@ -304,6 +304,7 @@ class _ItemSheetState extends State<_ItemSheet> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
+          if (needsAppSettings(_error)) const OpenSettingsButton(),
           if (!widget.handover) ...[
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,

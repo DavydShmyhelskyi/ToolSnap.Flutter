@@ -2744,6 +2744,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get err_rental_item_duplicated => 'Інструмент повторюється.';
 
   @override
+  String get err_rental_item_handed_over => 'Інструмент уже видано клієнтові.';
+
+  @override
   String get err_rental_item_returned => 'Цей інструмент уже повернуто.';
 
   @override

@@ -5006,6 +5006,12 @@ abstract class AppLocalizations {
   /// **'Інструмент повторюється.'**
   String get err_rental_item_duplicated;
 
+  /// No description provided for @err_rental_item_handed_over.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент уже видано клієнтові.'**
+  String get err_rental_item_handed_over;
+
   /// No description provided for @err_rental_item_returned.
   ///
   /// In uk, this message translates to:

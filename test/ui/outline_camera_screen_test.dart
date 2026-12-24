@@ -18,6 +18,10 @@ class _FakeCamera extends CameraPlatform {
   int opened = 0;
   int closed = 0;
   bool denied = false;
+
+  /// Скільки разів питали дозвіл і чи вікно запиту ще на екрані.
+  int asked = 0;
+  Completer<void>? prompt;
   bool shotFails = false;
 
   /// Знімок зависає, доки не завершать.
@@ -42,6 +46,8 @@ class _FakeCamera extends CameraPlatform {
     CameraDescription description,
     MediaSettings settings,
   ) async {
+    asked++;
+    await prompt?.future;
     if (denied) throw PlatformException(code: 'CameraAccessDenied');
     return ++opened;
   }
@@ -323,6 +329,24 @@ void main() {
     expect((denied, unavailable), (true, false));
     expect(find.byType(OutlineCameraScreen), findsNothing);
   });
+
+  testWidgets(
+    'застосунок повернувся під час закриття екрана: дозвіл не питаємо',
+    (tester) async {
+      final prompt = camera.prompt = Completer<void>();
+      camera.denied = true;
+      await open(tester, onDenied: () {});
+      // Вікно дозволу згортає застосунок і зникає трохи згодом після відповіді.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      prompt.complete();
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(camera.asked, 1);
+      expect(find.byType(OutlineCameraScreen), findsNothing);
+    },
+  );
 
   testWidgets('ліхтарик і фокус дотиком', (tester) async {
     await open(tester);
