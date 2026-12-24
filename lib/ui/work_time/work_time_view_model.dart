@@ -73,9 +73,12 @@ class WorkTimeViewModel extends ChangeNotifier {
 
   /// Позначка з координатами в мить натискання. Без дозволу — без координат.
   Future<String?> _mark(
-    Future<Result<void>> Function(double? lat, double? lng) action, {
+    Future<Result<void>> Function(double? lat, double? lng, DateTime at)
+    action, {
     bool withLocation = false,
   }) async {
+    // Координати шукаються до пів хвилини, а рахується мить натискання.
+    final at = DateTime.now().toUtc();
     busy = true;
     notifyListeners();
     double? lat;
@@ -85,7 +88,7 @@ class WorkTimeViewModel extends ChangeNotifier {
       lat = reading.latitude;
       lng = reading.longitude;
     }
-    final result = await action(lat, lng);
+    final result = await action(lat, lng, at);
     busy = false;
     await load();
     return result is Err<void> ? result.message : null;
@@ -95,7 +98,8 @@ class WorkTimeViewModel extends ChangeNotifier {
     final id = selectedLocationId;
     if (id == null) return null;
     return _mark(
-      (lat, lng) => _workTime.start(
+      (lat, lng, at) => _workTime.start(
+        at: at,
         locationId: id,
         locationName: locationName(id),
         latitude: lat,
@@ -106,12 +110,12 @@ class WorkTimeViewModel extends ChangeNotifier {
   }
 
   Future<String?> end() => _mark(
-    (lat, lng) => _workTime.end(latitude: lat, longitude: lng),
+    (lat, lng, at) => _workTime.end(latitude: lat, longitude: lng, at: at),
     withLocation: true,
   );
 
   Future<String?> toggleBreak() => _mark(
-    (_, _) =>
+    (_, _, _) =>
         open?.onBreak ?? false ? _workTime.endBreak() : _workTime.startBreak(),
   );
 }

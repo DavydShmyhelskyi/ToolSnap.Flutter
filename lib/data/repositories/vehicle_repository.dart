@@ -142,12 +142,20 @@ class VehicleRepository {
 
   /// Уся історія «взяв / повернув» користувача.
   Future<Result<List<VehicleAssignment>>> assignments(String userId) =>
-      _store.read(
-        () => [
+      _store.read(() {
+        final now = DateTime.now().toUtc();
+        return [
           for (final r in _store.section(Sections.vehicleAssignments))
-            if (r['userId'] == userId) VehicleAssignment.fromJson(r),
-        ],
-      );
+            if (r['userId'] == userId)
+              // Як і для інструментів: термін минає й без змін на сервері.
+              VehicleAssignment.fromJson({
+                ...r,
+                'isOverdue':
+                    r['returnedAt'] == null &&
+                    (parseUtcOrNull(r['dueAt'])?.isBefore(now) ?? false),
+              }),
+        ];
+      });
 
   Future<Result<void>> take({
     required String vehicleId,

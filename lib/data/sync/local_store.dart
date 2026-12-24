@@ -158,6 +158,7 @@ class LocalStore extends ChangeNotifier {
     Map<String, Object?> data, {
     required String label,
     List<ActionFile> files = const [],
+    DateTime? at,
   }) {
     final user = userId!;
     String? dependsOn;
@@ -182,7 +183,7 @@ class LocalStore extends ChangeNotifier {
       id: newUuid(),
       userId: user,
       type: type,
-      occurredAt: DateTime.now().toUtc(),
+      occurredAt: at ?? DateTime.now().toUtc(),
       data: data,
       label: label,
       dependsOn: dependsOn,
