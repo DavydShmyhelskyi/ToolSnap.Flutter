@@ -1645,5 +1645,7 @@
   "errRuleFormat": "«{field}» — неправильний формат",
   "@errRuleFormat": {"placeholders": {"field": {"type": "String"}}},
   "errRuleInvalid": "«{field}» — таке значення не приймається",
-  "@errRuleInvalid": {"placeholders": {"field": {"type": "String"}}}
+  "@errRuleInvalid": {"placeholders": {"field": {"type": "String"}}},
+  "openAppSettings": "Відкрити налаштування",
+  "locationApproximate": "Застосунок бачить лише приблизне місце. Увімкніть «Точне місце» в налаштуваннях застосунку."
 }

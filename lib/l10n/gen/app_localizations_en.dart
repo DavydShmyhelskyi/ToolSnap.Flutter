@@ -3720,4 +3720,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String errRuleInvalid(String field) {
     return '$field: this value is not accepted';
   }
+
+  @override
+  String get openAppSettings => 'Open settings';
+
+  @override
+  String get locationApproximate =>
+      'The app sees only an approximate location. Turn on “Precise location” in the app settings.';
 }

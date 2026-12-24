@@ -6667,6 +6667,18 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'«{field}» — таке значення не приймається'**
   String errRuleInvalid(String field);
+
+  /// No description provided for @openAppSettings.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити налаштування'**
+  String get openAppSettings;
+
+  /// No description provided for @locationApproximate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Застосунок бачить лише приблизне місце. Увімкніть «Точне місце» в налаштуваннях застосунку.'**
+  String get locationApproximate;
 }
 
 class _AppLocalizationsDelegate

@@ -57,12 +57,22 @@ class _QrScanScreenState extends State<QrScanScreen> {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(
-                  error.errorCode == MobileScannerErrorCode.permissionDenied
-                      ? S.qrDenied
-                      : S.cameraFailed,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      error.errorCode == MobileScannerErrorCode.permissionDenied
+                          ? S.qrDenied
+                          : S.cameraFailed,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    if (error.errorCode ==
+                        MobileScannerErrorCode.permissionDenied) ...[
+                      const SizedBox(height: 16),
+                      const OpenSettingsButton(),
+                    ],
+                  ],
                 ),
               ),
             ),

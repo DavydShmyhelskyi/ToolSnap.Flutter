@@ -36,6 +36,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final LocalStore _store;
   late final HomeViewModel _viewModel;
+  bool _drawerOpen = false;
 
   @override
   void initState() {
@@ -87,119 +88,129 @@ class _HomeScreenState extends State<HomeScreen> {
         subscription.modules.contains(Modules.workTime) &&
         !context.watch<LocalStore>().demo;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const BrandMark(size: 32),
-            const SizedBox(width: 10),
-            Flexible(child: FieldLabel(S.appName)),
-          ],
+    // Про відкрите меню Android сам не знає: без цього «Назад» закривало б застосунок, а не меню.
+    return PopScope(
+      canPop: !_drawerOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.of(context).pop();
+      },
+      child: Scaffold(
+        onDrawerChanged: (open) => setState(() => _drawerOpen = open),
+        appBar: AppBar(
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const BrandMark(size: 32),
+              const SizedBox(width: 10),
+              Flexible(child: FieldLabel(S.appName)),
+            ],
+          ),
+          actions: const [NotificationBell()],
         ),
-        actions: const [NotificationBell()],
-      ),
-      drawer: const AppDrawer(),
-      bottomNavigationBar: const SafeArea(child: SyncBanner()),
-      body: ReloadOnSync(
-        onChanged: _viewModel.load,
-        child: ListenableBuilder(
-          listenable: _viewModel,
-          builder: (context, _) => Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-                children: [
-                  _Greeting(
-                    name: context.watch<AuthRepository>().user?.fullName,
-                  ),
-                  const SizedBox(height: 16),
-                  _Stats(viewModel: _viewModel),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    style: _big,
-                    onPressed: canTake ? () => context.push(Routes.take) : null,
-                    icon: const Icon(Icons.arrow_circle_down, size: 28),
-                    label: Text(S.takeTool),
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton.tonalIcon(
-                    style: _big,
-                    onPressed: () => context.push(Routes.returnTool),
-                    icon: const Icon(Icons.arrow_circle_up, size: 28),
-                    label: Text(S.returnTool),
-                  ),
-                  if (!canTake) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      S.restrictedHint,
-                      style: Theme.of(context).textTheme.bodySmall,
-                      textAlign: TextAlign.center,
+        drawer: const AppDrawer(),
+        bottomNavigationBar: const SafeArea(child: SyncBanner()),
+        body: ReloadOnSync(
+          onChanged: _viewModel.load,
+          child: ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) => Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+                  children: [
+                    _Greeting(
+                      name: context.watch<AuthRepository>().user?.fullName,
                     ),
-                  ],
-                  const SizedBox(height: 16),
-                  if (qrEnabled(context)) ...[
+                    const SizedBox(height: 16),
+                    _Stats(viewModel: _viewModel),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      style: _big,
+                      onPressed: canTake
+                          ? () => context.push(Routes.take)
+                          : null,
+                      icon: const Icon(Icons.arrow_circle_down, size: 28),
+                      label: Text(S.takeTool),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.tonalIcon(
+                      style: _big,
+                      onPressed: () => context.push(Routes.returnTool),
+                      icon: const Icon(Icons.arrow_circle_up, size: 28),
+                      label: Text(S.returnTool),
+                    ),
+                    if (!canTake) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        S.restrictedHint,
+                        style: Theme.of(context).textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    if (qrEnabled(context)) ...[
+                      Card(
+                        margin: EdgeInsets.zero,
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          leading: Icon(
+                            Icons.qr_code_scanner,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          title: Text(S.qrScan),
+                          subtitle: Text(S.qrScanHint),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => scanTool(context),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     Card(
                       margin: EdgeInsets.zero,
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(
                         leading: Icon(
-                          Icons.qr_code_scanner,
+                          Icons.travel_explore,
                           color: Theme.of(context).colorScheme.primary,
                         ),
-                        title: Text(S.qrScan),
-                        subtitle: Text(S.qrScanHint),
+                        title: Text(S.whereTitle),
+                        subtitle: Text(S.whereHint),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => scanTool(context),
+                        onTap: () => context.push(Routes.where),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                  ],
-                  Card(
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      leading: Icon(
-                        Icons.travel_explore,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      title: Text(S.whereTitle),
-                      subtitle: Text(S.whereHint),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push(Routes.where),
-                    ),
-                  ),
-                  if (workTime) ...[
-                    const SizedBox(height: 8),
-                    _ShiftCard(since: _viewModel.shiftSince),
-                  ],
-                  if (_viewModel.recent.isNotEmpty) ...[
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            S.homeRecent,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => context.go(Routes.history),
-                          child: Text(S.homeAll),
-                        ),
-                      ],
-                    ),
-                    Card(
-                      child: Column(
+                    if (workTime) ...[
+                      const SizedBox(height: 8),
+                      _ShiftCard(since: _viewModel.shiftSince),
+                    ],
+                    if (_viewModel.recent.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      Row(
                         children: [
-                          for (final item in _viewModel.recent)
-                            HistoryTile(item),
+                          Expanded(
+                            child: Text(
+                              S.homeRecent,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => context.go(Routes.history),
+                            child: Text(S.homeAll),
+                          ),
                         ],
                       ),
-                    ),
+                      Card(
+                        child: Column(
+                          children: [
+                            for (final item in _viewModel.recent)
+                              HistoryTile(item),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

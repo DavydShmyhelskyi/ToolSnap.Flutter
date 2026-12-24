@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../../config/strings.dart';
 import '../../data/models/detection_models.dart';
 import '../../data/models/transfer_models.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -172,11 +171,7 @@ class MapViewModel extends ChangeNotifier {
       _myPosition = (latitude: latitude, longitude: longitude);
       positionNotice = null;
     } else {
-      positionNotice = switch (reading.failure) {
-        LocationFailure.serviceDisabled => S.locationServiceOff,
-        LocationFailure.permissionDenied => S.locationDenied,
-        _ => S.locationUnavailable,
-      };
+      positionNotice = (reading.failure ?? LocationFailure.unavailable).text;
     }
     _notify();
   }

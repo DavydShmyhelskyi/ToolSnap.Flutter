@@ -14,7 +14,27 @@ import 'photo_resize.dart';
 import 'temp_photos.dart';
 
 /// Чому не вдалося отримати координати.
-enum LocationFailure { serviceDisabled, permissionDenied, unavailable }
+enum LocationFailure {
+  serviceDisabled,
+  permissionDenied,
+
+  /// Дозволено лише приблизне місце: до локації з ним не дотягнутися, скільки не повторюй.
+  approximate,
+  unavailable;
+
+  String get text => switch (this) {
+    serviceDisabled => S.locationServiceOff,
+    permissionDenied => S.locationDenied,
+    approximate => S.locationApproximate,
+    unavailable => S.locationUnavailable,
+  };
+}
+
+/// Чи виправляється ця відмова лише в налаштуваннях застосунку.
+bool needsAppSettings(String? message) =>
+    message == S.qrDenied ||
+    message == S.locationDenied ||
+    message == S.locationApproximate;
 
 /// Координати пристрою або причина, з якої їх немає.
 class LocationReading {
@@ -55,6 +75,10 @@ class GeolocationService {
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
         return const LocationReading.failed(LocationFailure.permissionDenied);
+      }
+      if (await Geolocator.getLocationAccuracy() ==
+          LocationAccuracyStatus.reduced) {
+        return const LocationReading.failed(LocationFailure.approximate);
       }
       final position = await _position();
       return LocationReading.ok(
@@ -158,6 +182,7 @@ class PhotoPickerService {
     bool vehicle = false,
   }) async {
     var unavailable = false;
+    var denied = false;
     final photo = await Navigator.of(context).push<PickedPhoto>(
       MaterialPageRoute(
         builder: (_) => OutlineCameraScreen(
@@ -165,9 +190,11 @@ class PhotoPickerService {
           label: label,
           vehicle: vehicle,
           onUnavailable: () => unavailable = true,
+          onDenied: () => denied = true,
         ),
       ),
     );
+    if (denied) throw PlatformException(code: 'camera_access_denied');
     // Користувач, що натиснув «Назад», системну камеру не просив.
     return unavailable ? await fromCamera() : photo;
   }

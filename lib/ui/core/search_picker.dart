@@ -66,6 +66,8 @@ class SearchPickerField<T> extends StatelessWidget {
       enabled: enabled,
       label: text == null ? label : '$label: $text',
       excludeSemantics: true,
+      // Вкладений InkWell читачеві екрана не видно, тож дія має бути тут.
+      onTap: enabled ? () => _open(context) : null,
       child: InkWell(
         onTap: enabled ? () => _open(context) : null,
         child: InputDecorator(

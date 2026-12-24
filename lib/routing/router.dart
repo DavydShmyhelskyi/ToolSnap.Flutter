@@ -164,7 +164,7 @@ GoRouter createRouter(
       ),
       GoRoute(
         path: Routes.profile,
-        builder: (context, state) => const ProfileScreen(),
+        builder: (context, state) => _backHome(const ProfileScreen()),
       ),
       GoRoute(
         path: Routes.myTools,
@@ -265,7 +265,10 @@ GoRouter createRouter(
         path: Routes.queue,
         builder: (context, state) => const QueueScreen(),
       ),
-      GoRoute(path: Routes.map, builder: (context, state) => const MapScreen()),
+      GoRoute(
+        path: Routes.map,
+        builder: (context, state) => _backHome(const MapScreen()),
+      ),
       GoRoute(
         path: Routes.liability,
         builder: (context, state) => _backHome(const LiabilityScreen()),
@@ -296,7 +299,7 @@ GoRouter createRouter(
       ),
       GoRoute(
         path: Routes.history,
-        builder: (context, state) => const HistoryScreen(),
+        builder: (context, state) => _backHome(const HistoryScreen()),
       ),
     ],
   );
