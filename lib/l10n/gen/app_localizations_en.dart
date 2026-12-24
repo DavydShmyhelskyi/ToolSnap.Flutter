@@ -1845,14 +1845,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrForget => 'Different tool';
 
   @override
-  String get qrPhotoHint =>
-      'The label identifies the tool. Just take one photo, no recognition needed.';
-
-  @override
   String get qrNext => 'Next';
 
   @override
   String get qrFound => 'Found by its label';
+
+  @override
+  String get knownToolHint =>
+      'The tool is already known. Just one photo left, no recognition needed.';
+
+  @override
+  String get chosenFromCard => 'Chosen from the tool card';
 
   @override
   String get showcaseTitle => 'Presentation mode';

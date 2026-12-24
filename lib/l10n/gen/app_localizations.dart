@@ -3410,12 +3410,6 @@ abstract class AppLocalizations {
   /// **'Інший інструмент'**
   String get qrForget;
 
-  /// No description provided for @qrPhotoHint.
-  ///
-  /// In uk, this message translates to:
-  /// **'Інструмент відомий з наліпки. Лишилося одне фото, розпізнавання не потрібне.'**
-  String get qrPhotoHint;
-
   /// No description provided for @qrNext.
   ///
   /// In uk, this message translates to:
@@ -3427,6 +3421,18 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Знайдено за наліпкою'**
   String get qrFound;
+
+  /// No description provided for @knownToolHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інструмент уже відомий. Лишилося одне фото, розпізнавання не потрібне.'**
+  String get knownToolHint;
+
+  /// No description provided for @chosenFromCard.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вибрано з картки інструмента'**
+  String get chosenFromCard;
 
   /// No description provided for @showcaseTitle.
   ///

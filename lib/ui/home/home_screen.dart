@@ -139,21 +139,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                   const SizedBox(height: 16),
-                  Card(
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      leading: Icon(
-                        Icons.qr_code_scanner,
-                        color: Theme.of(context).colorScheme.primary,
+                  if (qrEnabled(context)) ...[
+                    Card(
+                      margin: EdgeInsets.zero,
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.qr_code_scanner,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        title: Text(S.qrScan),
+                        subtitle: Text(S.qrScanHint),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => scanTool(context),
                       ),
-                      title: Text(S.qrScan),
-                      subtitle: Text(S.qrScanHint),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => scanTool(context),
                     ),
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 8),
+                  ],
                   Card(
                     margin: EdgeInsets.zero,
                     clipBehavior: Clip.antiAlias,

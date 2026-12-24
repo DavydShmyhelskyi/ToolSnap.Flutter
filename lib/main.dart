@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'config/app_config.dart';
 import 'config/strings.dart';
 import 'data/local/local_database.dart';
+import 'data/models/work_models.dart' show Modules;
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/detection_draft_store.dart';
 import 'data/repositories/catalog_repository.dart';
@@ -129,6 +130,8 @@ List<SingleChildWidget> buildProviders({
 }) {
   final store = LocalStore(real: database, auth: auth);
   final subscription = SubscriptionRepository(api: api, prefs: prefs);
+  photoPicker.showOutlines = () =>
+      subscription.modules.contains(Modules.cameraContours);
   api.onPaymentRequired = () => unawaited(subscription.refresh());
   final sync = SyncService(
     api: api,

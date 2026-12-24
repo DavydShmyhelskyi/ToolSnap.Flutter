@@ -108,13 +108,14 @@ class OutlinePainter extends CustomPainter {
 class OutlineCameraScreen extends StatefulWidget {
   const OutlineCameraScreen({
     super.key,
-    required this.outline,
+    this.outline,
     required this.label,
     this.vehicle = false,
     this.onUnavailable,
   });
 
-  final String outline;
+  /// `null` — без рамки.
+  final String? outline;
   final String label;
 
   /// Контур техніки: не повертається, натомість просимо повернути телефон.
@@ -132,7 +133,10 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
   /// Довше знімок не робиться: камера зависла.
   static const _shotLimit = Duration(seconds: 15);
 
-  late final Path _path = outlinePath(widget.outline);
+  late final Path? _path = switch (widget.outline) {
+    null => null,
+    final outline => outlinePath(outline),
+  };
 
   CameraController? _camera;
 
@@ -345,9 +349,10 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              CustomPaint(
-                painter: OutlinePainter(_path, turn: !widget.vehicle),
-              ),
+              if (_path case final path?)
+                CustomPaint(
+                  painter: OutlinePainter(path, turn: !widget.vehicle),
+                ),
               if (_focus case final point?)
                 Positioned(
                   left: point.dx * box.maxWidth - 28,
@@ -384,8 +389,8 @@ class _OutlineCameraScreenState extends State<OutlineCameraScreen>
     final camera = _camera;
     final shot = _shot;
     final portrait = MediaQuery.orientationOf(context) == Orientation.portrait;
-    final bounds = _path.getBounds();
-    final wide = bounds.width > bounds.height * 1.2;
+    final bounds = _path?.getBounds();
+    final wide = bounds != null && bounds.width > bounds.height * 1.2;
 
     final frame = shot != null
         ? Center(

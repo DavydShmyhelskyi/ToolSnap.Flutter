@@ -156,6 +156,7 @@ class TakeRequest {
     this.manual = false,
     this.mocked = false,
     this.lowQuality = false,
+    this.viaQr = false,
   });
 
   final String toolId;
@@ -171,6 +172,9 @@ class TakeRequest {
   final bool mocked;
   final bool lowQuality;
 
+  /// Інструмент визначено за QR-наліпкою.
+  final bool viaQr;
+
   Map<String, Object?> toData() => {
     'toolId': toolId,
     'locationId': locationId,
@@ -183,6 +187,7 @@ class TakeRequest {
     'manual': manual,
     'isMocked': mocked,
     'lowQuality': lowQuality,
+    if (viaQr) 'viaQr': true,
   };
 }
 
@@ -203,6 +208,7 @@ class ReturnRequest {
     this.manual = false,
     this.mocked = false,
     this.lowQuality = false,
+    this.viaQr = false,
   });
 
   final String toolId;
@@ -221,6 +227,9 @@ class ReturnRequest {
   final bool mocked;
   final bool lowQuality;
 
+  /// Інструмент визначено за QR-наліпкою.
+  final bool viaQr;
+
   Map<String, Object?> toData() => {
     'toolId': toolId,
     'locationId': locationId,
@@ -234,6 +243,7 @@ class ReturnRequest {
     'manual': manual,
     'isMocked': mocked,
     'lowQuality': lowQuality,
+    if (viaQr) 'viaQr': true,
   };
 }
 
@@ -251,10 +261,14 @@ class DetectionResult {
     this.mocked = false,
     this.lowQuality = false,
     this.toolId,
+    this.viaQr = false,
   });
 
-  /// Інструмент із QR-наліпки: вибирати його на підтвердженні вже не треба.
+  /// Інструмент із QR-наліпки чи з картки: вибирати його на підтвердженні вже не треба.
   final String? toolId;
+
+  /// [toolId] прочитано з QR-наліпки.
+  final bool viaQr;
 
   /// Телефон повідомив, що геопозиція підроблена.
   final bool mocked;

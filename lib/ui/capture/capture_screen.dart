@@ -149,7 +149,11 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   Card(
                     margin: EdgeInsets.zero,
                     child: ListTile(
-                      leading: const Icon(Icons.qr_code_2),
+                      leading: Icon(
+                        scanned.viaQr
+                            ? Icons.qr_code_2
+                            : Icons.handyman_outlined,
+                      ),
                       title: Text(scanned.title),
                       trailing: vm.busy
                           ? null
@@ -163,7 +167,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   const SizedBox(height: 16),
                 ],
                 if (!vm.busy) ...[
-                  Text(vm.scanned == null ? S.captureHint : S.qrPhotoHint),
+                  Text(vm.scanned == null ? S.captureHint : S.knownToolHint),
                   const SizedBox(height: 16),
                   _CameraButton(
                     first: vm.photos.isEmpty,
