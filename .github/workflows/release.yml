@@ -47,7 +47,7 @@ jobs:
         run: |
           awk -v head="## [$APP_VERSION]" 'index($0, head) == 1 { on = 1; next } /^## \[/ { on = 0 } on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "::error::У CHANGELOG немає розділу $APP_VERSION"; exit 1; }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           # Android lint у релізній збірці потребує щонайменше Java 21.
