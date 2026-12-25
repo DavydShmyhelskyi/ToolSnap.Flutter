@@ -31,7 +31,7 @@ jobs:
       # Змінна репозиторію (Settings → Secrets and variables → Actions → Variables): адреса вашого сервера.
       API_BASE_URL: ${{ vars.API_BASE_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # У flutter-migration потрапляє лише те, що пройшло обов'язкові перевірки PR.
